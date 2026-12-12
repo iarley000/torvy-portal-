@@ -75,6 +75,27 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
   No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
   O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
 
+## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
+
+Com o domínio, o app abre em **https://torvy.com.br/app/** (o endereço do GitHub continua funcionando).
+
+1. Em https://registro.br, abra **torvy.com.br > DNS**. Se aparecer, clique em **Utilizar DNS do Registro.br**. Depois clique em **Editar zona**.
+2. Adicione estas entradas e salve:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | A | (deixe vazio) | 185.199.108.153 |
+   | A | (deixe vazio) | 185.199.109.153 |
+   | A | (deixe vazio) | 185.199.110.153 |
+   | A | (deixe vazio) | 185.199.111.153 |
+   | CNAME | www | iarley000.github.io |
+
+3. No GitHub, abra o repositório > **Settings > Pages**. Em **Custom domain**, escreva `torvy.com.br` e salve.
+   Quando a verificação ficar verde (de alguns minutos a algumas horas), marque **Enforce HTTPS**.
+4. Proteção extra (recomendado): no GitHub, abra a sua foto > **Settings > Pages > Add a domain** e siga a verificação. Assim ninguém consegue usar o seu domínio em outro site do GitHub.
+
+O robô já aceita o app vindo de torvy.com.br, então não precisa mudar nada no Cloudflare.
+
 ## Privacidade
 
 - O app só abre com usuário e senha. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.

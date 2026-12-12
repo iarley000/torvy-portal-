@@ -17,7 +17,7 @@
 //     NUMEROS_PERMITIDOS  seu celular com 55 + DDD, só números. Ex.: 5564999998888 (vários: separe por vírgula)
 //     MODELO              opcional. Padrão claude-haiku-5-5
 //     LIMITE_DIARIO       opcional. Máximo de perguntas à IA por dia (padrão 100), para proteger o crédito
-//     ORIGEM              opcional. Endereço do app. Padrão https://iarley000.github.io
+//     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -376,10 +376,11 @@ async function assinaturaValida(bruto, cabecalho, segredo) {
   return iguais(cabecalho.slice(7), esperado);
 }
 
+const ORIGENS_PADRAO = "https://torvy.com.br,https://www.torvy.com.br,https://iarley000.github.io";
 function cors(env, origem) {
-  const permitida = (env.ORIGEM || "https://iarley000.github.io").replace(/\/$/, "");
+  const permitidas = String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
   return {
-    "Access-Control-Allow-Origin": origem === permitida ? origem : permitida,
+    "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
     "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Usuario, X-Torvy-Senha",
     "Access-Control-Max-Age": "86400",
