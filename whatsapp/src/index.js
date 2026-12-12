@@ -121,13 +121,20 @@ async function tratarWhatsApp(corpo, env) {
     for (const mudanca of entrada.changes || []) {
       const valor = mudanca.value || {};
       for (const msg of valor.messages || []) {
-        const de = String(msg.from || "");
-        if (!permitidos.includes(de)) { console.log("número não permitido, ignorado"); continue; }
+        // Celular do Brasil: a Meta às vezes manda o número sem o 9 depois do DDD.
+        // Comparamos sem o 9 e respondemos para o número como você cadastrou (com o 9).
+        const de = permitidos.find((n) => semNove(n) === semNove(msg.from));
+        if (!de) { console.log("número não permitido, ignorado"); continue; }
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
         await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env);
       }
     }
   }
+}
+
+function semNove(n) {
+  const d = String(n || "").replace(/\D/g, "");
+  return /^55\d{2}9\d{8}$/.test(d) ? d.slice(0, 4) + d.slice(5) : d;
 }
 
 async function responderWhatsApp(msg, de, phoneId, env) {

@@ -71,13 +71,13 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
 
 - **WhatsApp:** salve o número de teste nos contatos e mande "oi". Pode escrever, mandar **áudio** ou **foto de recibo**.
   Exemplos: "gastei 32 no almoço", "agenda amanhã 15h dentista", "tarefa pagar boleto", "resumo", "uso".
-- **App:** abra https://iarley000.github.io/torvy-portal-/app/, coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
+- **App:** abra https://iarley000.github.io/torvy-portal-/ (ou **https://torvy.com.br**, depois da parte 6), coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
   No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
   O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
 
 ## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
 
-Com o domínio, o app abre em **https://torvy.com.br/app/**. O endereço antigo do GitHub passa a levar para o novo. Faça o passo 3 só depois do passo 2, senão o app fica fora do ar até o domínio funcionar.
+Com o domínio, o app abre digitando só **torvy.com.br**. O endereço antigo do GitHub passa a levar para o novo. Faça o passo 3 só depois do passo 2, senão o app fica fora do ar até o domínio funcionar.
 
 1. Em https://registro.br, abra **torvy.com.br > DNS**. Se aparecer, clique em **Utilizar DNS do Registro.br**. Depois clique em **Editar zona**.
 2. Adicione estas entradas e salve:
