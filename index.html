@@ -303,10 +303,19 @@ function intro(){msgs.innerHTML='';add('a','Olá! Sou o seu assistente. Pode me 
   if(hist.length){hist.forEach(h=>add(h.role==='user'?'u':'a',h.content));if(sampState==='off')off();return;}
   const w=document.createElement('div');w.className='sugs';SUGS.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);w.appendChild(b);});msgs.appendChild(w);
   if(sampState==='off') off();}
-function off(){const d=add('n','O assistente com IA funciona no portal aberto pela sua conta do Claude. Nesta cópia, use o texto e os áudios das etapas. ');const l=document.createElement('a');l.href='https://claude.ai/artifact/2vyBTyv2NNM3f6kP3CyCsf#assistente';l.target='_blank';l.rel='noopener';l.textContent='Abrir o assistente no Claude';d.appendChild(l);cin.disabled=true;csend.disabled=true;}
+let WK=null;try{WK=JSON.parse(localStorage.getItem('torvy-worker')||'null')}catch(e){}
+const useWorker=()=>sampState!=='ok'&&WK&&WK.url&&WK.senha;
+function setup(){
+  const d=add('n','Para usar a IA neste site, informe o endereço do seu Cloudflare Worker e a senha que você definiu nele. Fica salvo só neste aparelho.');
+  const f=document.createElement('form');f.className='sugs';f.style.flexDirection='column';
+  f.innerHTML='<input class="ghost" id="wkurl" type="url" placeholder="https://torvy-ia.SEU-NOME.workers.dev" style="font-size:16px"><input class="ghost" id="wkpass" type="password" placeholder="Senha" style="font-size:16px"><button class="solid" type="submit">Salvar e usar a IA</button>';
+  f.onsubmit=ev=>{ev.preventDefault();const u=f.querySelector('#wkurl').value.trim(),pw=f.querySelector('#wkpass').value;if(!/^https:\/\//.test(u)||!pw)return;WK={url:u,senha:pw};try{localStorage.setItem('torvy-worker',JSON.stringify(WK))}catch(x){}cin.disabled=false;csend.disabled=false;intro();};
+  msgs.appendChild(f);
+}
+function off(){ if(useWorker()) return; if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)){setup();} const d=add('n','O assistente com IA funciona no portal aberto pela sua conta do Claude. Nesta cópia, use o texto e os áudios das etapas. ');const l=document.createElement('a');l.href='https://claude.ai/artifact/2vyBTyv2NNM3f6kP3CyCsf#assistente';l.target='_blank';l.rel='noopener';l.textContent='Abrir o assistente no Claude';d.appendChild(l);cin.disabled=true;csend.disabled=true;}
 async function ask(q){
   q=q.trim(); if(!q||busy) return;
-  if(sampState!=='ok'){ if(sampState==='wait'){add('n','Conectando ao assistente… tente de novo em alguns segundos.');} else off(); return; }
+  if(sampState!=='ok'&&!useWorker()){ if(sampState==='wait'){add('n','Conectando ao assistente… tente de novo em alguns segundos.');} else off(); return; }
   document.querySelectorAll('.sugs').forEach(x=>x.remove());
   add('u',q); hist.push({role:'user',content:q}); saveHist(); cin.value='';
   const a=add('a','Pensando…'); busy=true; csend.disabled=true; ctl=new AbortController();
@@ -314,6 +323,14 @@ async function ask(q){
   const conv=[{role:'user',content:SYS+ctxNow+'\n\nHoje é '+new Date().toLocaleDateString('pt-BR')+'. A conversa começa agora. Responda à próxima mensagem como o assistente descrito acima.'},{role:'assistant',content:'Entendido. Estou pronto para conversar em português, do jeito do Claude.'},...hist.slice(-30)];
   try{
     let last='';
+    if(useWorker()){
+      const res=await fetch(WK.url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Torvy-Senha':WK.senha},body:JSON.stringify({system:SYS+ctxNow+'\n\nHoje é '+new Date().toLocaleDateString('pt-BR')+'.',messages:hist.slice(-30)})});
+      const j=await res.json().catch(()=>({}));
+      if(!res.ok){ if(res.status===401){WK=null;try{localStorage.removeItem('torvy-worker')}catch(x){}} throw {code:'worker',message:j.erro||('Erro '+res.status)}; }
+      last=j.text||''; a.innerHTML=md(last); hist.push({role:'assistant',content:last}); saveHist();
+      if(j.truncado) add('n','A resposta foi cortada. Peça para continuar.');
+      return;
+    }
     const r=await samp(conv,{cache:false,modelTier:'complex',signal:ctl.signal,onText:({text})=>{last=text;a.innerHTML=md(text);msgs.scrollTop=msgs.scrollHeight;}});
     last=r.text||last; a.innerHTML=md(last); hist.push({role:'assistant',content:last}); saveHist();
     if(r.truncated) add('n','A resposta foi cortada. Peça para continuar.');
@@ -321,6 +338,7 @@ async function ask(q){
     hist.pop(); saveHist(); a.remove();
     if(err&&err.code==='not_granted'){sampState='off';add('n','O assistente não foi autorizado nesta página. Recarregue e permita o uso do Claude quando pedir.');}
     else if(err&&err.code==='rate_limited') add('n','Muitas perguntas seguidas. Espere um minuto e tente de novo.');
+    else if(err&&err.code==='worker') add('n','A IA do site respondeu com erro: '+err.message);
     else if(err&&err.name==='AbortError') {}
     else add('n','Não consegui responder agora. Tente de novo em instantes.');
   }finally{busy=false;csend.disabled=false;ctl=null;}
