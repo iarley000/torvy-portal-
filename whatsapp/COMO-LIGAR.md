@@ -70,7 +70,11 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
 ## 5. Usar
 
 - **WhatsApp:** salve o número de teste nos contatos e mande "oi". Pode escrever, mandar **áudio** ou **foto de recibo**.
-  Exemplos: "gastei 32 no almoço", "agenda amanhã 15h dentista", "tarefa pagar boleto", "resumo", "uso".
+  Fale do seu jeito: "marca treino de perna hoje às 3", "comi 2 ovos e pão no café", "criar empresa Loja X",
+  "vendi 197 na Loja X", "novo projeto app de receitas", "elabore uma rotina de treino para mim", "altere minha dieta para 2000 kcal".
+  Para ver: "resumo", "agenda", "rotina", "dieta", "empresas", "contas", "projetos", "notas". "ajuda" mostra o menu.
+  A dieta guarda dados de saúde: ela só liga quando você responde **autorizo a dieta**.
+  Também dá para entrar no app escrevendo **entrar**: o Torvy manda um link que vale 15 minutos.
 - **App:** abra https://iarley000.github.io/torvy-portal-/ (ou **https://torvy.com.br**, depois da parte 6), coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
   No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
   O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
@@ -105,9 +109,10 @@ O número de teste da Meta aceita 5 pessoas, contando com você.
 3. O amigo salva o número de teste nos contatos e manda "oi".
 
 Como funciona:
-- Cada amigo tem os próprios gastos, agenda e tarefas, separados dos seus. Só você usa o app.
+- Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus.
 - Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
-- Cada amigo pode fazer 30 perguntas à IA por dia (`LIMITE_AMIGO` muda isso). Comandos simples não contam. A alimentação (kcal) fica desligada para os amigos.
+- Cada amigo também entra no app: manda **entrar** para o Torvy no WhatsApp e toca no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
+- A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
 
 ## Privacidade
 
@@ -129,7 +134,7 @@ Como funciona:
 
 | Serviço | Pode cobrar? | Trava |
 |---|---|---|
-| Anthropic | Só o que você comprou | Recarga automática desligada; limite de 100 perguntas por dia (`LIMITE_DIARIO`) |
+| Anthropic | Só o que você comprou | Recarga automática desligada; trava de 1.000 perguntas por dia (`LIMITE_DIARIO`), só contra erro em repetição |
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
 | Cloudflare | Não, no plano grátis | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |

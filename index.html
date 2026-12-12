@@ -392,6 +392,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
     <svg aria-hidden="true" style="width:44px;height:44px"><use href="#logo"/></svg>
     <h2 id="lockT" style="font-size:28px;margin-top:12px">Entrar no Torvy</h2>
     <p class="mut" style="margin:0 0 16px">Acesso pessoal. Só entra quem tem o usuário e a senha.</p>
+    <p class="mut" style="margin:-8px 0 16px;font-size:14px">Convidado? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder.</p>
     <div id="lockSrvBox"><label for="lockUrl">Endereço do seu Torvy (só na primeira vez)</label><input id="lockUrl" type="url" placeholder="https://torvy.seu-nome.workers.dev" autocomplete="url"></div>
     <label for="lockUser">Usuário</label><input id="lockUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
     <label for="lockPass">Senha</label><input id="lockPass" type="password" autocomplete="current-password" required>
@@ -416,6 +417,9 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
   <button class="nav" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button>
 </div>
 <script>
+// Convite do WhatsApp (#convite=...&s=...): lê e tira do endereço antes de tudo
+function lerConvite(){const m=location.hash.match(/^#convite=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
+const CONVITE=lerConvite();
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -630,7 +634,7 @@ function interpretar(t,deIA){
 let samplePr=null;
 async function pensar(t){
   let sample=null;try{samplePr=samplePr||window.claude?.use?.('sample');sample=await samplePr}catch(e){}
-  if(!sample){const r=await pensarSrv(t);if(r){if(r.comando){const out=interpretar(r.comando,true);if(out)return out}return r.resposta||'Não entendi, pode reformular?'}
+  if(!sample){const r=await pensarSrv(t);if(r){if(r.aplicado){setTimeout(srvSync,400);setTimeout(srvSync,2500)}if(r.comando){const out=interpretar(r.comando,true);if(out)return out}return r.resposta||'Não entendi, pode reformular?'}
     return 'Não entendi. Tente: "gastei 25 no uber", "agenda sexta 10h reunião", "comi salada 300 kcal", "tarefa ligar pro banco" ou "resumo".'+(SRV()?'':' Para eu entender qualquer frase, conecte o WhatsApp em Ajustes.')}
   try{
     const r=await sample.json(`Você é o Torvy, um assessor pessoal brasileiro, direto e discreto. Converta a mensagem do usuário em UMA linha de comando no formato exato de um destes exemplos, ou responda em texto curto se for só conversa/pergunta.
@@ -917,12 +921,13 @@ render();avisoDoDia();
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
 const LKS='torvy-servidor';
-function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&v.senha&&v.usuario?v:null}catch(e){return null}}
+function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
 function precisaEntrar(){return !window.claude&&!SRV()}
 let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStorage.getItem('torvy-servidor-sujo')==='1',srvT=null,srvRodando=false,srvOk=false,srvErro='';
 const srvMarca=()=>{try{localStorage.setItem('torvy-servidor-base',String(srvBase));localStorage.setItem('torvy-servidor-sujo',srvSujo?'1':'0')}catch(e){}};
 async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
-  const r=await fetch(s.url.replace(/\/+$/,'')+path,{...opt,headers:{'Content-Type':'application/json','X-Torvy-Usuario':encodeURIComponent(s.usuario),'X-Torvy-Senha':encodeURIComponent(s.senha)}});
+  const cred=s.sessao?{'X-Torvy-Sessao':s.sessao}:{'X-Torvy-Usuario':encodeURIComponent(s.usuario),'X-Torvy-Senha':encodeURIComponent(s.senha)};
+  const r=await fetch(s.url.replace(/\/+$/,'')+path,{...opt,headers:{'Content-Type':'application/json',...cred}});
   let j=null;try{j=await r.json()}catch(e){}
   if(r.status===401||r.status===429)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
@@ -953,8 +958,8 @@ async function srvSync(){
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
   srvMarca();srvRodando=false;renderZap();
 }
-async function srvConectar(url,usuario,senha){
-  url=url.trim().replace(/\/+$/,'');localStorage.setItem(LKS,JSON.stringify({url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
+async function srvConectar(url,usuario,senha,sessao){
+  url=url.trim().replace(/\/+$/,'');localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
   try{const r=await srvReq('/estado');
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
       trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
@@ -971,7 +976,7 @@ function renderZap(){const s=SRV(),on=!!s&&srvOk;
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
   $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro};
-$('#srvSair').onclick=()=>{localStorage.removeItem(LKS);srvOk=false;
+$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
   if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
@@ -982,6 +987,17 @@ $('#fLock').onsubmit=async e=>{e.preventDefault();const u=$('#lockUrl').value.tr
   $('#lockMsg').textContent='Entrando…';const r=await srvConectar(u,$('#lockUser').value,$('#lockPass').value);
   $('#lockPass').value='';$('#lockMsg').textContent=r.ok?'':r.erro;if(r.ok){location.hash='hoje';show('hoje')}};
 lockPrep();
+// Entrar pelo link que o Torvy manda no WhatsApp (convidados e você)
+async function entrarConvite(c){
+  if(!urlOk(c.s)){$('#lockMsg').textContent='Link de convite inválido.';return}
+  $('#lockMsg').textContent='Entrando com o link do WhatsApp…';
+  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
+    if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    const x=await srvConectar(c.s,'','',j.sessao);$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}
+  }catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}}
+if(CONVITE)entrarConvite(CONVITE);
+addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});
 setInterval(()=>{if(!document.hidden)srvSync()},15000);
 renderZap();srvSync();

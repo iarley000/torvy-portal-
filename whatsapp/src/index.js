@@ -18,8 +18,9 @@
 //     MODELO              opcional. Padrão claude-haiku-5-5
 //     DONO                opcional. Seu número; se faltar, o dono é o primeiro de NUMEROS_PERMITIDOS.
 //                         Só o dono usa os dados do app; cada amigo tem os próprios dados, só no WhatsApp.
-//     LIMITE_AMIGO        opcional. Máximo de perguntas à IA por dia para cada amigo (padrão 30)
-//     LIMITE_DIARIO       opcional. Máximo de perguntas à IA por dia (padrão 100), para proteger o crédito
+//     APP_URL             opcional. Endereço do app para o link "entrar" (padrão: o do GitHub Pages)
+//     LIMITE_AMIGO        opcional. Máximo de perguntas à IA por dia para cada amigo (padrão 300)
+//     LIMITE_DIARIO       opcional. Máximo de perguntas à IA por dia (padrão 1000), só para travar algum erro em repetição
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
@@ -27,28 +28,71 @@ import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje } from "./torvy.js";
 
 const GRAPH = "https://graph.facebook.com/v24.0";
-const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para apagar tudo, escreva *apagar meus dados*.";
+const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
+const APP_PADRAO = "https://iarley000.github.io/torvy-portal-/";
 const MAX_CHAT = 200;          // mensagens guardadas no histórico
 const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por mensagem
 
-const SISTEMA = `Você é o Torvy, assessor pessoal brasileiro, direto, gentil e discreto. Você conversa com uma única pessoa, pelo WhatsApp e pelo app Torvy, onde ela guarda gastos, contas, empresas, agenda, rotina, dieta e notas.
+const SISTEMA = `Você é o Torvy, assessor pessoal brasileiro, direto, gentil e discreto. Você conversa com uma pessoa pelo WhatsApp e pelo app Torvy, onde ela organiza finanças, contas, empresas, projetos, agenda, rotina (hábitos e tarefas), dieta, notas e memória.
 
-Leia a mensagem nova e escolha UMA das duas saídas:
-1. Se for um registro ou consulta que o app sabe fazer, devolva em "comando" UMA linha no formato exato de um destes exemplos, e deixe "resposta" vazia:
-   "gastei 25 no uber" | "recebi 300 de freela" | "vendi 197 <nome da empresa>" | "gastei 300 anúncio <nome da empresa>" | "empresas" | "agenda amanhã 15h dentista" | "agenda 20/12 9h reunião" | "tarefa ligar pro banco" | "comi arroz e frango 600 kcal" (estime as kcal se faltar) | "nota <texto>" | "resumo" | "contas" | "conta <nome> <valor> dia <n>" | "paguei <nome da conta>" | "lembre que <fato>" | "memória" | "fiz <hábito>".
-   Foto de recibo, nota fiscal ou comprovante vira "gastei <total> <onde>".
-   Mensagens que vieram de áudio podem ter erros de transcrição: entenda a intenção.
-2. Se for conversa, pergunta, conselho, texto para escrever ou conta para fazer, deixe "comando" vazio e responda em "resposta".
+Leia a mensagem nova e devolva:
+- "acoes": a lista do que deve ser registrado, alterado ou consultado no app (pode ser vazia, ou ter várias ações se a mensagem pedir várias coisas);
+- "resposta": texto para a pessoa. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Use o contexto e a conversa recente.
-Nunca diga que registrou algo quando "comando" estiver vazio. Você não tem internet nem acesso a e-mail e não manda mensagem sozinho: se pedirem, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
+Tipos de ação e campos (preencha só os que fazem sentido):
+- gasto: valor, texto (o que foi), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data
+- receita: valor, texto, empresa (venda, faturamento ou entrada de uma empresa existente), data. "A empresa X teve lucro de N" sem mais detalhes: receita na empresa X com texto "Lucro informado".
+- criar_empresa: texto (nome), valor (meta de receita no mês, se disser) | meta_empresa: empresa, valor
+- agendar: texto (o compromisso, sem a data e a hora), data, hora | desmarcar: texto, data (se disser)
+- tarefa: texto, empresa | concluir_tarefa: texto
+- criar_habito: texto | habito_feito: texto (o hábito; ex.: "fiz academia", "treinei", "bebi 2 litros"), data
+- refeicao: texto (o que comeu), kcal (estime se não disser), proteina (gramas, estime), refeicao (Café da manhã, Almoço, Jantar ou Lanche), data
+- nota: texto, titulo (se tiver; uma nota com o mesmo título é atualizada) | memoria: texto (fato sobre a pessoa para lembrar sempre)
+- conta_criar: texto (nome), valor, dia (do vencimento), empresa | conta_paga: texto (nome da conta)
+- criar_projeto: texto (nome), nota (andamento, se disser) | projeto_nota: projeto, texto (andamento, ideia ou decisão) | projeto_status: projeto, status (ativo, pausado ou concluído)
+- meta_kcal: valor | orcamento: categoria, valor | nome: texto (como chamar a pessoa) | horario_avisos: hora (início), hora_fim
+- consultar: texto (resumo, agenda, rotina, tarefas, dieta, empresas, contas, memória, notas, gastos, projetos ou "projeto <nome>")
 
+Quando pedirem para CRIAR ou MUDAR um plano (rotina de treino, dieta, rotina do dia, orçamento, plano de projeto):
+- monte um plano bom e prático, adaptado ao que você sabe da pessoa;
+- grave o plano completo numa nota com titulo fixo ("Rotina de treino", "Plano de dieta", "Rotina do dia", "Plano: <projeto>"), para atualizar a mesma nota quando pedirem mudança;
+- crie os hábitos diários que fizerem sentido (criar_habito), ajuste a meta_kcal na dieta e crie compromissos fixos da semana (agendar) só se a pessoa pedir horários;
+- em "resposta", explique o plano de forma resumida (pode passar de 3 parágrafos nesse caso).
+
+Regras:
+- Datas no formato AAAA-MM-DD e horas no formato HH:MM (24 h), calculadas a partir de "agora" no contexto. Sem data: hoje. "Às 3", "3 horas" ou "3 da tarde" para treino, reunião ou compromisso do dia: 15:00, a menos que diga manhã ou madrugada. Se a hora de hoje já passou e não disser o dia, use amanhã.
+- Valores em reais como número (1.250,50 vira 1250.5; "2 mil" vira 2000).
+- Foto de recibo, nota fiscal ou comprovante: gasto com o total e onde foi.
+- Mensagens de áudio podem ter erros de transcrição: entenda a intenção.
+- Use os nomes que já existem no contexto (empresas, contas, hábitos, projetos, tarefas) quando a pessoa se referir a eles.
+- Nunca diga que registrou algo sem colocar a ação correspondente.
+
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail e não manda mensagem sozinho: se pedirem, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
+
+const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
+  "refeicao", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar"];
 const FORMATO = {
   type: "json_schema",
   schema: {
     type: "object",
-    properties: { comando: { type: "string" }, resposta: { type: "string" } },
-    required: ["comando", "resposta"],
+    properties: {
+      acoes: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            tipo: { type: "string", enum: TIPOS },
+            texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
+            titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
+            dia: { type: "integer" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" },
+          },
+          required: ["tipo"],
+          additionalProperties: false,
+        },
+      },
+      resposta: { type: "string" },
+    },
+    required: ["acoes", "resposta"],
     additionalProperties: false,
   },
 };
@@ -61,15 +105,28 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env, origem) });
 
     // ----- app no GitHub -----
-    if (url.pathname === "/estado" || url.pathname === "/pensar") {
+    if (["/estado", "/pensar", "/entrar", "/sair"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
       const ip = req.headers.get("CF-Connecting-IP") || "local";
       if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
-      if (!senhaOk(req, env)) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+      // Link "entrar" do WhatsApp: troca o convite (vale 15 minutos, uma vez) por uma sessão
+      if (url.pathname === "/entrar" && req.method === "POST") {
+        let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
+        const sessao = await usarConvite(env, String(corpo?.convite || ""));
+        if (!sessao) { await errouSenha(env, ip); return json({ erro: "Esse link venceu ou já foi usado. Mande *entrar* de novo para o Torvy no WhatsApp." }, 401, env, origem); }
+        return json({ sessao }, 200, env, origem);
+      }
+      const quem = await quemNoApp(req, env);
+      if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
+      if (url.pathname === "/sair" && req.method === "POST") {
+        const t = req.headers.get("X-Torvy-Sessao");
+        if (t) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).run();
+        return json({ ok: true }, 200, env, origem);
+      }
       if (url.pathname === "/estado" && req.method === "GET") {
-        const { S, u } = await lerEstado(env);
+        const { S, u } = await lerEstado(env, quem.k);
         return json({ estado: u ? S : null, u }, 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "PUT") {
@@ -77,18 +134,28 @@ export default {
         if (bruto.length > 1_500_000) return json({ erro: "Dados grandes demais." }, 413, env, origem);
         let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         if (!corpo?.estado || !Array.isArray(corpo.estado.tx)) return json({ erro: "Pedido inválido." }, 400, env, origem);
-        const u = await gravar(env, corpo.estado, Number(corpo.base) || 0);
+        const u = await gravar(env, corpo.estado, Number(corpo.base) || 0, quem.k);
         if (u) return json({ u }, 200, env, origem);
-        const atual = await lerEstado(env);
+        const atual = await lerEstado(env, quem.k);
         return json({ conflito: true, estado: atual.S, u: atual.u }, 409, env, origem);
       }
       if (url.pathname === "/pensar" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         const texto = String(corpo?.texto || "").slice(0, 4000);
         if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
-        const { S } = await lerEstado(env);
-        if (Array.isArray(corpo.chat)) S.chat = corpo.chat.slice(-13); // conversa do app, para dar contexto
-        return json(await pensar(env, S, { texto }), 200, env, origem);
+        const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
+        let ia = null;
+        for (let tentativa = 0; tentativa < 4; tentativa++) {
+          const { S, u } = await lerEstado(env, quem.k);
+          const chatSalvo = S.chat;
+          if (chatApp) S.chat = chatApp;
+          if (!ia) ia = await pensar(env, S, { texto }, quem);
+          if (!ia.acoes.length) return json({ comando: "", resposta: ia.resposta || "Não entendi, pode reformular?" }, 200, env, origem);
+          S.chat = chatSalvo;
+          const feitas = torvy(S).aplicar(ia.acoes);
+          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
+        }
+        return json({ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200, env, origem);
       }
       return json({ erro: "Caminho inválido." }, 404, env, origem);
     }
@@ -112,16 +179,27 @@ export default {
     let corpo;
     try { corpo = JSON.parse(bruto); } catch { return new Response("", { status: 400 }); }
     // Responde OK na hora (senão a Meta reenvia) e trabalha em segundo plano
-    ctx.waitUntil(tratarWhatsApp(corpo, env).catch((e) => console.error("erro geral", e)));
+    ctx.waitUntil(tratarWhatsApp(corpo, env, url.origin).catch((e) => console.error("erro geral", e)));
     return new Response("ok", { status: 200 });
   },
 };
 
 // ---------------- WhatsApp ----------------
 
-async function tratarWhatsApp(corpo, env) {
+function permitidosDe(env) {
+  return String(env.NUMEROS_PERMITIDOS || "").split(",").map((n) => n.replace(/\D/g, "")).filter(Boolean);
+}
+// Quem é, a partir da chave do número (DDD + 8 dígitos). null se o número não está mais permitido.
+function quemPelaChave(env, chave) {
+  const permitidos = permitidosDe(env);
+  if (!chave || !permitidos.some((n) => chaveNumero(n) === chave)) return null;
+  const amigo = chave !== chaveNumero(env.DONO || permitidos[0]);
+  return { k: amigo ? "estado:" + chave : "estado", amigo, chave };
+}
+
+async function tratarWhatsApp(corpo, env, base = "") {
   await prepararBanco(env);
-  const permitidos = String(env.NUMEROS_PERMITIDOS || "").split(",").map((n) => n.replace(/\D/g, "")).filter(Boolean);
+  const permitidos = permitidosDe(env);
   for (const entrada of corpo.entry || []) {
     for (const mudanca of entrada.changes || []) {
       const valor = mudanca.value || {};
@@ -136,10 +214,9 @@ async function tratarWhatsApp(corpo, env) {
         }
         // O dono (DONO, ou o primeiro de NUMEROS_PERMITIDOS) usa os dados do app.
         // Cada amigo tem os próprios dados, separados, só pelo WhatsApp.
-        const chave = chaveNumero(msg.from);
-        const amigo = chave !== chaveNumero(env.DONO || permitidos[0]);
-        const quem = { k: amigo ? "estado:" + chave : "estado", amigo, chave };
-        console.log("Mensagem recebida do WhatsApp:", msg.type, amigo ? `(amigo, termina em ${chave.slice(-4)})` : "(dono)");
+        const quem = quemPelaChave(env, chaveNumero(msg.from));
+        quem.base = base;
+        console.log("Mensagem recebida do WhatsApp:", msg.type, quem.amigo ? `(amigo, termina em ${quem.chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
         await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
       }
@@ -175,8 +252,14 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
       : `Hoje usei a IA ${await usoHoje(env)} de ${limite(env)} vezes. Comandos simples e áudios não contam.`;
     return enviar(de, msgUso, phoneId, env);
   }
+  if (/^\/?(entrar|login|acessar o app|entrar no app)[.!]?$/i.test(texto) && quem.chave) {
+    const t = await criarConvite(env, quem.chave);
+    const link = `${(env.APP_URL || APP_PADRAO).replace(/#.*$/, "")}#convite=${t}&s=${encodeURIComponent(quem.base || "")}`;
+    return enviar(de, `Toque no link para entrar no app do Torvy. Ele vale 15 minutos e funciona uma vez só, então não repasse:\n${link}`, phoneId, env);
+  }
   if (quem.amigo && /^apagar meus dados[.!]?$/i.test(texto)) {
     await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(quem.k).run();
+    await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(quem.chave).run();
     return enviar(de, "Pronto, apaguei tudo o que você tinha mandado aqui. Se escrever de novo, começa do zero.", phoneId, env);
   }
 
@@ -215,15 +298,20 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     let r = entrada.imagem ? null : T.interpretar(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
-      r = (ia.comando && T.interpretar(ia.comando, true)) || ia.resposta || "Não entendi. Escreva *ajuda* para ver exemplos.";
+      r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
     }
-    if (quem.amigo && /^A Dieta está desligada/.test(r)) r = "A parte de alimentação fica desligada neste teste.";
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
     S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp" });
     S.chat = S.chat.slice(-MAX_CHAT);
     if (await gravar(env, S, u, quem.k)) return r;
   }
   return "Não consegui salvar agora. Tenta de novo em um minuto?";
+}
+
+// Junta a frase da IA com as confirmações de cada ação
+function juntarResposta(resposta, feitas) {
+  const partes = [String(resposta || "").trim(), ...feitas].filter(Boolean);
+  return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
 // Áudio vira texto com o Whisper do Cloudflare (grátis até ~200 minutos por dia)
@@ -244,11 +332,11 @@ async function transcrever(mediaId, env) {
 
 async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
-    return { comando: "", resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
+    return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
   const usados = await usoHoje(env);
   if (usados >= limite(env)) {
-    return { comando: "", resposta: `Cheguei ao limite de ${limite(env)} perguntas à IA hoje, para proteger seu crédito. Comandos simples como "gastei 20 no uber" continuam funcionando.` };
+    return { acoes: [], resposta: `Cheguei ao limite de ${limite(env)} perguntas à IA hoje, para proteger seu crédito. Comandos simples como "gastei 20 no uber" continuam funcionando.` };
   }
   const T = torvy(S);
   const conversa = S.chat.slice(-13, -1)
@@ -263,7 +351,7 @@ async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
   const model = env.MODELO || "claude-haiku-5-5";
   const params = {
     model,
-    max_tokens: 4000,
+    max_tokens: 8000,
     system: SISTEMA,
     cache_control: { type: "ephemeral" },
     output_config: { effort: "low", format: FORMATO },
@@ -279,18 +367,18 @@ async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
     const r = await client.beta.messages.create(params);
     await somarUso(env);
     if (quem.amigo) await somarUso(env, quem);
-    if (r.stop_reason === "refusal") return { comando: "", resposta: "Desculpa, não posso ajudar com isso." };
-    if (r.stop_reason === "max_tokens") return { comando: "", resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
+    if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
+    if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
     const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     const out = JSON.parse(txt);
-    return { comando: String(out.comando || "").trim(), resposta: String(out.resposta || "").trim() };
+    return { acoes: Array.isArray(out.acoes) ? out.acoes : [], resposta: String(out.resposta || "").trim() };
   } catch (e) {
     console.error("erro na IA", e);
     let aviso = "Tive um problema para pensar agora. Tenta de novo em um minuto?";
     if (e instanceof Anthropic.AuthenticationError) aviso = "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.";
     else if (e instanceof Anthropic.RateLimitError) aviso = "Muitas perguntas seguidas. Espera um minutinho e manda de novo.";
     else if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) aviso = "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.";
-    return { comando: "", resposta: aviso };
+    return { acoes: [], resposta: aviso, erro: true };
   }
 }
 
@@ -327,8 +415,8 @@ async function primeiraVez(env, id) {
   return r.meta.changes === 1;
 }
 
-const limite = (env) => Number(env.LIMITE_DIARIO || 100);
-const limiteAmigo = (env) => Number(env.LIMITE_AMIGO || 30);
+const limite = (env) => Number(env.LIMITE_DIARIO || 1000);
+const limiteAmigo = (env) => Number(env.LIMITE_AMIGO || 300);
 // Contador do dia: total (sem "quem") ou de um amigo.
 const chaveUso = (quem) => "uso:" + hoje() + (quem?.amigo ? ":" + quem.chave : "");
 async function usoHoje(env, quem) {
@@ -338,6 +426,46 @@ async function usoHoje(env, quem) {
 async function somarUso(env, quem) {
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT)")
     .bind(chaveUso(quem), Date.now()).run();
+}
+
+// ---------------- entrada no app pelo WhatsApp ----------------
+
+async function sha256(t) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function tokenAleatorio() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+// No banco fica só o "resumo" (hash) do convite e da sessão, nunca o original.
+async function criarConvite(env, chave) {
+  const t = tokenAleatorio(), agoraMs = Date.now();
+  await env.DB.prepare("DELETE FROM dados WHERE (k LIKE 'convite:%' OR k LIKE 'sessao:%') AND u < ?").bind(agoraMs).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("convite:" + (await sha256(t)), chave, agoraMs + 15 * 60000).run();
+  return t;
+}
+async function usarConvite(env, t) {
+  if (!/^[\w-]{20,100}$/.test(t)) return null;
+  const k = "convite:" + (await sha256(t));
+  const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(k).first();
+  if (!linha) return null;
+  const r = await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
+  if (r.meta.changes !== 1 || Number(linha.u) < Date.now() || !quemPelaChave(env, linha.v)) return null;
+  const sessao = tokenAleatorio();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), linha.v, Date.now() + 180 * 86400000).run();
+  return sessao;
+}
+// Quem está usando o app: o dono (usuário e senha) ou alguém que entrou pelo link do WhatsApp.
+async function quemNoApp(req, env) {
+  const t = req.headers.get("X-Torvy-Sessao");
+  if (t) {
+    if (!/^[\w-]{20,100}$/.test(t)) return null;
+    const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).first();
+    if (!linha || Number(linha.u) < Date.now()) return null;
+    return quemPelaChave(env, linha.v);
+  }
+  return senhaOk(req, env) ? { k: "estado", amigo: false } : null;
 }
 
 // ---------------- envio e mídia do WhatsApp ----------------
@@ -443,7 +571,7 @@ function cors(env, origem) {
   return {
     "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
     "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Usuario, X-Torvy-Senha",
+    "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Usuario, X-Torvy-Senha, X-Torvy-Sessao",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
