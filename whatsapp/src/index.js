@@ -102,6 +102,7 @@ export default {
     // ----- WhatsApp: mensagem chegando. Confere que veio mesmo da Meta -----
     const bruto = await req.text();
     if (!(await assinaturaValida(bruto, req.headers.get("X-Hub-Signature-256"), env.APP_SECRET))) {
+      console.log("Mensagem recusada: assinatura inválida. Confira se o APP_SECRET é a chave secreta atual do app da Meta.");
       return new Response("assinatura inválida", { status: 401 });
     }
     let corpo;
@@ -124,7 +125,12 @@ async function tratarWhatsApp(corpo, env) {
         // Celular do Brasil: a Meta às vezes manda o número sem o 9 depois do DDD.
         // Comparamos sem o 9 e respondemos para o número como você cadastrou (com o 9).
         const de = permitidos.find((n) => semNove(n) === semNove(msg.from));
-        if (!de) { console.log("número não permitido, ignorado"); continue; }
+        if (!de) {
+          const n = String(msg.from || "");
+          console.log(`Número não permitido, ignorado: termina em ${n.slice(-4)} (${n.length} dígitos). Confira NUMEROS_PERMITIDOS.`);
+          continue;
+        }
+        console.log("Mensagem recebida do WhatsApp:", msg.type);
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
         await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env);
       }
