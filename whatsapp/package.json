@@ -1,0 +1,11 @@
+{
+  "name": "torvy-whatsapp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --platform=neutral --main-fields=module,main --conditions=worker,browser --minify --outfile=dist/torvy-whatsapp.js",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": { "@anthropic-ai/sdk": "1.20.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

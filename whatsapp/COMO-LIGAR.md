@@ -1,0 +1,122 @@
+# Como ligar o Torvy no WhatsApp (uso pessoal)
+
+Custo: só o crédito da IA (US$ 5, uns R$ 30, uma vez). WhatsApp de teste, Cloudflare e GitHub ficam no plano grátis.
+Tempo: uns 30 minutos, no computador.
+
+Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
+
+---
+
+## 1. Anthropic (a IA)
+
+1. Entre em https://console.anthropic.com e crie a conta.
+2. Em **Billing**, compre US$ 5. **Deixe a recarga automática desligada**: quando o crédito acabar, a IA só para, sem cobrar mais nada.
+3. Em **API Keys**, clique em **Create Key** e copie a chave (começa com `sk-ant-`). Guarde num lugar seguro.
+
+## 2. Meta (o WhatsApp)
+
+1. Entre em https://developers.facebook.com com o seu Facebook e aceite os termos de desenvolvedor.
+2. **Meus apps > Criar app**. Escolha **"Conectar-se com clientes pelo WhatsApp"**. Se ele pedir um portfólio empresarial, crie um só com um nome (ex.: Torvy).
+3. Abra **WhatsApp > Configuração da API**. Ali aparecem:
+   - um **número de teste** (grátis, já vem pronto);
+   - o **Phone number ID** (copie);
+   - o botão **Gerar token de acesso** (copie o token; ele vale umas 24 horas, a parte 4.2 deixa ele permanente).
+4. No campo **Para**, adicione o seu celular e confirme com o código que chegar no WhatsApp.
+5. Em **Configurações do app > Básico**, clique em **Mostrar** na **Chave secreta do app** e copie.
+6. **Não cadastre cartão de crédito na Meta.** Sem cartão, ela não tem como cobrar nada.
+
+(O resto da Meta fica para a parte 4, depois do Cloudflare.)
+
+## 3. Cloudflare (o robô e os seus dados)
+
+1. Crie a conta grátis em https://dash.cloudflare.com.
+2. **Workers e Pages > Criar > Worker** (comece pelo "Hello World"). Dê o nome `torvy` e clique em **Implantar**.
+3. Clique em **Editar código**. Apague tudo, cole o conteúdo do arquivo
+   [`whatsapp/dist/torvy-whatsapp.js`](https://raw.githubusercontent.com/iarley000/torvy-portal-/main/whatsapp/dist/torvy-whatsapp.js)
+   (abra o link, aperte Ctrl+A e Ctrl+C) e clique em **Implantar**.
+4. **Banco de dados:** no menu, **Armazenamento e bancos de dados > D1 > Criar**, com o nome `torvy`.
+5. Volte no Worker `torvy` > **Configurações > Ligações (Bindings) > Adicionar**:
+   - **Banco de dados D1**: nome da variável `DB`, banco `torvy`;
+   - **Workers AI**: nome da variável `AI` (é o que entende áudio, grátis).
+6. Ainda em **Configurações > Variáveis e segredos > Adicionar**. Use o tipo **Segredo** para:
+
+   | Nome | O que colocar |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | a chave da Anthropic (passo 1) |
+   | `WHATSAPP_TOKEN` | o token da Meta (passo 2.3) |
+   | `APP_SECRET` | a chave secreta do app da Meta (passo 2.5) |
+   | `VERIFY_TOKEN` | uma palavra que você inventa, ex.: `torvy-verifica-2026` |
+   | `USUARIO` | o usuário para entrar no app, ex.: `iarley` |
+   | `SENHA_APP` | a senha para entrar no app. Use uma senha longa, com 12 letras ou mais |
+
+   E o tipo **Texto** para:
+
+   | Nome | O que colocar |
+   |---|---|
+   | `PHONE_NUMBER_ID` | o Phone number ID (passo 2.3) |
+   | `NUMEROS_PERMITIDOS` | o seu celular só com números: 55 + DDD + número, ex.: `5564999998888` |
+   | `MODELO` | `claude-haiku-5-5` (opcional, já é o padrão) |
+
+7. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
+
+## 4. Ligar o WhatsApp ao robô
+
+1. Na Meta, abra **WhatsApp > Configuração**. Em **Webhook**, clique em **Editar**:
+   - **URL de callback**: o endereço do Worker;
+   - **Token de verificação**: a mesma palavra do `VERIFY_TOKEN`;
+   - clique em **Verificar e salvar**. Depois, em **Campos do webhook**, assine **messages**.
+2. **Token permanente** (para não parar amanhã): em https://business.facebook.com > **Configurações > Usuários do sistema > Adicionar** (função Admin). Clique em **Atribuir ativos**, marque o app e a conta do WhatsApp com controle total, e depois em **Gerar token**: escolha o app, validade **Nunca**, e marque `whatsapp_business_messaging` e `whatsapp_business_management`. Troque o `WHATSAPP_TOKEN` no Cloudflare por esse token novo.
+
+## 5. Usar
+
+- **WhatsApp:** salve o número de teste nos contatos e mande "oi". Pode escrever, mandar **áudio** ou **foto de recibo**.
+  Exemplos: "gastei 32 no almoço", "agenda amanhã 15h dentista", "tarefa pagar boleto", "resumo", "uso".
+- **App:** abra https://iarley000.github.io/torvy-portal-/app/, coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
+  No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
+  O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
+
+## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
+
+Com o domínio, o app abre em **https://torvy.com.br/app/**. O endereço antigo do GitHub passa a levar para o novo. Faça o passo 3 só depois do passo 2, senão o app fica fora do ar até o domínio funcionar.
+
+1. Em https://registro.br, abra **torvy.com.br > DNS**. Se aparecer, clique em **Utilizar DNS do Registro.br**. Depois clique em **Editar zona**.
+2. Adicione estas entradas e salve:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | A | (deixe vazio) | 185.199.108.153 |
+   | A | (deixe vazio) | 185.199.109.153 |
+   | A | (deixe vazio) | 185.199.110.153 |
+   | A | (deixe vazio) | 185.199.111.153 |
+   | CNAME | www | iarley000.github.io |
+
+3. No GitHub, abra o repositório > **Settings > Pages**. Em **Custom domain**, escreva `torvy.com.br` e salve.
+   Quando a verificação ficar verde (de alguns minutos a algumas horas), marque **Enforce HTTPS**.
+4. Proteção extra (recomendado): no GitHub, abra a sua foto > **Settings > Pages > Add a domain** e siga a verificação. Assim ninguém consegue usar o seu domínio em outro site do GitHub.
+
+O robô já aceita o app vindo de torvy.com.br, então não precisa mudar nada no Cloudflare.
+
+## Privacidade
+
+- O app só abre com usuário e senha. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.
+- O robô só responde ao seu número (`NUMEROS_PERMITIDOS`). Mensagens de outros números são ignoradas.
+- O app pede para não aparecer no Google (noindex).
+- O **código** fica público no GitHub, como uma receita. Os **dados** (gastos, agenda, notas) e as **chaves** ficam só no seu Cloudflare e no seu aparelho.
+- **Sair deste aparelho** (em Ajustes) apaga a cópia local. Os dados continuam no seu Torvy.
+
+## Se algo não funcionar
+
+- **O robô não responde:** confira se o seu número em `NUMEROS_PERMITIDOS` está igual ao do WhatsApp (com 55), e se o webhook está com **messages** assinado. Em Workers > torvy > **Logs**, aparece o motivo.
+- **"A chave da IA está errada":** confira `ANTHROPIC_API_KEY`.
+- **Parou no dia seguinte:** o token temporário venceu. Faça a parte 4.2.
+- **O app diz "Usuário ou senha incorretos":** confira `USUARIO` e `SENHA_APP` no Cloudflare.
+- **Ver gasto da IA:** mande "uso" no WhatsApp, ou veja em console.anthropic.com.
+
+## O que pode gerar custo (e como está travado)
+
+| Serviço | Pode cobrar? | Trava |
+|---|---|---|
+| Anthropic | Só o que você comprou | Recarga automática desligada; limite de 100 perguntas por dia (`LIMITE_DIARIO`) |
+| Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
+| Cloudflare | Não, no plano grátis | Se passar do limite, para naquele dia |
+| GitHub Pages | Não | — |

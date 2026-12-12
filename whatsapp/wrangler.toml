@@ -1,0 +1,13 @@
+# Só para quem preferir publicar pelo terminal (npx wrangler deploy).
+# Pelo painel do Cloudflare não precisa deste arquivo: siga COMO-LIGAR.md.
+name = "torvy"
+main = "dist/torvy-whatsapp.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "torvy"
+database_id = "cole-aqui-o-id-do-banco"
