@@ -77,7 +77,7 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
 
 ## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
 
-Com o domínio, o app abre em **https://torvy.com.br/app/** (o endereço do GitHub continua funcionando).
+Com o domínio, o app abre em **https://torvy.com.br/app/**. O endereço antigo do GitHub passa a levar para o novo. Faça o passo 3 só depois do passo 2, senão o app fica fora do ar até o domínio funcionar.
 
 1. Em https://registro.br, abra **torvy.com.br > DNS**. Se aparecer, clique em **Utilizar DNS do Registro.br**. Depois clique em **Editar zona**.
 2. Adicione estas entradas e salve:
