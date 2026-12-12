@@ -122,9 +122,9 @@ async function tratarWhatsApp(corpo, env) {
     for (const mudanca of entrada.changes || []) {
       const valor = mudanca.value || {};
       for (const msg of valor.messages || []) {
-        // Celular do Brasil: a Meta às vezes manda o número sem o 9 depois do DDD.
-        // Comparamos sem o 9 e respondemos para o número como você cadastrou (com o 9).
-        const de = permitidos.find((n) => semNove(n) === semNove(msg.from));
+        // Celular do Brasil: a Meta às vezes manda o número sem o 9 depois do DDD,
+        // e você pode ter cadastrado com ou sem 55, com ou sem o 9. Comparamos só DDD + 8 dígitos.
+        const de = permitidos.some((n) => chaveNumero(n) === chaveNumero(msg.from)) ? destinos(msg.from) : null;
         if (!de) {
           const n = String(msg.from || "");
           console.log(`Número não permitido, ignorado: termina em ${n.slice(-4)} (${n.length} dígitos). Confira NUMEROS_PERMITIDOS.`);
@@ -138,9 +138,22 @@ async function tratarWhatsApp(corpo, env) {
   }
 }
 
-function semNove(n) {
-  const d = String(n || "").replace(/\D/g, "");
-  return /^55\d{2}9\d{8}$/.test(d) ? d.slice(0, 4) + d.slice(5) : d;
+// DDD + 8 dígitos, sem 55, sem zero na frente e sem o 9 do celular.
+function chaveNumero(n) {
+  let d = String(n || "").replace(/\D/g, "").replace(/^0+/, "");
+  if (d.startsWith("55") && d.length >= 12) d = d.slice(2);
+  if (d.length === 11 && d[2] === "9") d = d.slice(0, 2) + d.slice(3);
+  return d;
+}
+
+// Para onde responder: primeiro com o 9 (como fica na lista "Para" da Meta), depois como a Meta mandou.
+// Guarda qual funcionou para as próximas partes da resposta.
+function destinos(de) {
+  const d = String(de || "").replace(/\D/g, "");
+  const lista = [];
+  if (/^55\d{10}$/.test(d)) lista.push(d.slice(0, 4) + "9" + d.slice(4));
+  lista.push(d);
+  return { lista };
 }
 
 async function responderWhatsApp(msg, de, phoneId, env) {
@@ -304,12 +317,21 @@ async function somarUso(env) {
 // ---------------- envio e mídia do WhatsApp ----------------
 
 async function enviar(para, texto, phoneId, env) {
-  const r = await fetch(`${GRAPH}/${phoneId}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", to: para, type: "text", text: { body: texto, preview_url: false } }),
-  });
-  if (!r.ok) console.error("erro ao enviar no WhatsApp", r.status, await r.text());
+  const lista = typeof para === "string" ? [para] : para.lista;
+  for (let i = 0; i < lista.length; i++) {
+    const r = await fetch(`${GRAPH}/${phoneId}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: lista[i], type: "text", text: { body: texto, preview_url: false } }),
+    });
+    if (r.ok) {
+      if (i > 0) lista.unshift(...lista.splice(i, 1)); // usa este primeiro da próxima vez
+      return;
+    }
+    const erro = await r.text();
+    console.error(`erro ao enviar no WhatsApp para o número que termina em ${lista[i].slice(-4)} (${lista[i].length} dígitos)`, r.status, erro);
+    if (r.status !== 400) return; // token errado ou fora do ar: tentar outro número não adianta
+  }
 }
 
 async function marcarLidaDigitando(messageId, phoneId, env) {
