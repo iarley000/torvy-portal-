@@ -37,7 +37,8 @@ const SISTEMA = `Você é o Torvy, assessor pessoal brasileiro, direto, gentil e
 
 Leia a mensagem nova e devolva:
 - "acoes": a lista do que deve ser registrado, alterado ou consultado no app (pode ser vazia, ou ter várias ações se a mensagem pedir várias coisas);
-- "resposta": texto para a pessoa. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
+- "resposta": texto para a pessoa.
+- Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
 - gasto: valor, texto (o que foi), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data
@@ -144,12 +145,30 @@ export default {
         const texto = String(corpo?.texto || "").slice(0, 4000);
         if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
         const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
+        // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
+        // acabado de ser criado e ainda não ter chegado ao servidor.
+        const info = corpo.projeto && typeof corpo.projeto === "object" ? corpo.projeto : null;
+        const idProj = info ? String(info.id || "").slice(0, 40) : String(corpo.projeto || "").slice(0, 40);
         let ia = null;
         for (let tentativa = 0; tentativa < 4; tentativa++) {
           const { S, u } = await lerEstado(env, quem.k);
           const chatSalvo = S.chat;
           if (chatApp) S.chat = chatApp;
-          if (!ia) ia = await pensar(env, S, { texto }, quem);
+          S.projetos = Array.isArray(S.projetos) ? S.projetos : [];
+          let pj = idProj ? S.projetos.find((x) => x.id === idProj) : null;
+          if (!pj && info && info.n && !(S.projApagados || []).includes(idProj)) {
+            pj = { id: idProj, n: String(info.n).slice(0, 80), st: String(info.st || "ativo"), ini: String(info.ini || hoje()),
+              notas: (Array.isArray(info.notas) ? info.notas : []).slice(-50).map((n) => ({ d: String(n.d || hoje()), x: String(n.x || "").slice(0, 2000), ts: +n.ts || Date.now() })) };
+            S.projetos.push(pj);
+          }
+          if (!ia) {
+            const pedido = pj
+              ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}). Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
+                `Ajude a planejar e decidir. Quando a pessoa decidir algo, concluir uma etapa ou pedir para guardar, use projeto_nota com projeto "${pj.n}". ` +
+                `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
+              : texto;
+            ia = await pensar(env, S, { texto: pedido }, quem);
+          }
           if (!ia.acoes.length) return json({ comando: "", resposta: ia.resposta || "Não entendi, pode reformular?" }, 200, env, origem);
           S.chat = chatSalvo;
           const feitas = torvy(S).aplicar(ia.acoes);
@@ -270,7 +289,7 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
   } else if (msg.type === "audio") {
     const falado = await transcrever(msg.audio?.id, env);
     if (!falado) return enviar(de, "Não consegui entender esse áudio. 🙉 Pode tentar de novo, mais perto do microfone, ou escrever?", phoneId, env);
-    entrada = { texto: falado, rotulo: "🎤 " + falado };
+    entrada = { texto: falado, rotulo: "🎤 " + falado, audio: true };
   } else if (msg.type === "image" || (msg.type === "document" && /^image\//.test(msg.document?.mime_type || ""))) {
     const midia = msg.image || msg.document;
     const arq = await baixarMidia(midia.id, env);
@@ -295,7 +314,9 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     const novoAmigo = quem.amigo && u === 0;
     const T = torvy(S);
     S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via: "whatsapp" });
-    let r = entrada.imagem ? null : T.interpretar(entrada.texto);
+    // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
+    // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
+    let r = entrada.imagem || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
       r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
@@ -308,9 +329,16 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
   return "Não consegui salvar agora. Tenta de novo em um minuto?";
 }
 
+const PEDIDOS = /\b(gastei|paguei|comprei|recebi|ganhei|vendi|faturei|agend\w*|marc[ao]\w*|marque|desmarc\w*|tarefa|comi|almocei|jantei|lanchei|tomei|anot\w*|nota|lembr\w*|fiz|treinei|conta|projeto|empresa|meta)\b/gi;
+function variosPedidos(t) {
+  t = String(t || "");
+  return (t.match(PEDIDOS) || []).length >= 2 || t.length > 90;
+}
+
 // Junta a frase da IA com as confirmações de cada ação
 function juntarResposta(resposta, feitas) {
-  const partes = [String(resposta || "").trim(), ...feitas].filter(Boolean);
+  const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
+  const partes = [lista, String(resposta || "").trim()].filter(Boolean);
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
