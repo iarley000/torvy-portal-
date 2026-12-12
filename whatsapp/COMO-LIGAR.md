@@ -96,6 +96,19 @@ Com o domínio, o app abre digitando só **torvy.com.br**. O endereço antigo do
 
 O robô já aceita o app vindo de torvy.com.br, então não precisa mudar nada no Cloudflare.
 
+## 7. Amigos testando (até 4)
+
+O número de teste da Meta aceita 5 pessoas, contando com você.
+
+1. Na Meta, em **WhatsApp > Configuração da API**, adicione o número do amigo em **"Para"**. Ele recebe um código no WhatsApp e te passa.
+2. No Cloudflare, em `NUMEROS_PERMITIDOS`, coloque **o seu número primeiro** e os dos amigos depois, separados por vírgula. Pode ser com ou sem 55, com ou sem o 9.
+3. O amigo salva o número de teste nos contatos e manda "oi".
+
+Como funciona:
+- Cada amigo tem os próprios gastos, agenda e tarefas, separados dos seus. Só você usa o app.
+- Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
+- Cada amigo pode fazer 30 perguntas à IA por dia (`LIMITE_AMIGO` muda isso). Comandos simples não contam. A alimentação (kcal) fica desligada para os amigos.
+
 ## Privacidade
 
 - O app só abre com usuário e senha. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.

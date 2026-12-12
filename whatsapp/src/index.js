@@ -14,8 +14,11 @@
 //     SENHA_APP           sua senha para entrar no app. Use uma senha longa (12 letras ou mais)
 //   Variáveis comuns (tipo Text):
 //     PHONE_NUMBER_ID     identificação do número de envio (Meta > WhatsApp > Configuração da API)
-//     NUMEROS_PERMITIDOS  seu celular com 55 + DDD, só números. Ex.: 5564999998888 (vários: separe por vírgula)
+//     NUMEROS_PERMITIDOS  seu celular com 55 + DDD, só números. Ex.: 5564999998888 (vários: separe por vírgula; o seu primeiro)
 //     MODELO              opcional. Padrão claude-haiku-5-5
+//     DONO                opcional. Seu número; se faltar, o dono é o primeiro de NUMEROS_PERMITIDOS.
+//                         Só o dono usa os dados do app; cada amigo tem os próprios dados, só no WhatsApp.
+//     LIMITE_AMIGO        opcional. Máximo de perguntas à IA por dia para cada amigo (padrão 30)
 //     LIMITE_DIARIO       opcional. Máximo de perguntas à IA por dia (padrão 100), para proteger o crédito
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
@@ -24,6 +27,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje } from "./torvy.js";
 
 const GRAPH = "https://graph.facebook.com/v24.0";
+const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para apagar tudo, escreva *apagar meus dados*.";
 const MAX_CHAT = 200;          // mensagens guardadas no histórico
 const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por mensagem
 
@@ -130,9 +134,14 @@ async function tratarWhatsApp(corpo, env) {
           console.log(`Número não permitido, ignorado: termina em ${n.slice(-4)} (${n.length} dígitos). Confira NUMEROS_PERMITIDOS.`);
           continue;
         }
-        console.log("Mensagem recebida do WhatsApp:", msg.type);
+        // O dono (DONO, ou o primeiro de NUMEROS_PERMITIDOS) usa os dados do app.
+        // Cada amigo tem os próprios dados, separados, só pelo WhatsApp.
+        const chave = chaveNumero(msg.from);
+        const amigo = chave !== chaveNumero(env.DONO || permitidos[0]);
+        const quem = { k: amigo ? "estado:" + chave : "estado", amigo, chave };
+        console.log("Mensagem recebida do WhatsApp:", msg.type, amigo ? `(amigo, termina em ${chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
-        await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env);
+        await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
       }
     }
   }
@@ -156,12 +165,19 @@ function destinos(de) {
   return { lista };
 }
 
-async function responderWhatsApp(msg, de, phoneId, env) {
+async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", amigo: false }) {
   await marcarLidaDigitando(msg.id, phoneId, env);
   const texto = msg.type === "text" ? (msg.text?.body || "").trim() : "";
 
   if (/^\/?uso$/i.test(texto)) {
-    return enviar(de, `Hoje usei a IA ${await usoHoje(env)} de ${limite(env)} vezes. Comandos simples e áudios não contam.`, phoneId, env);
+    const msgUso = quem.amigo
+      ? `Hoje você usou a IA ${await usoHoje(env, quem)} de ${limiteAmigo(env)} vezes. Comandos simples como "gastei 20 no uber" não contam.`
+      : `Hoje usei a IA ${await usoHoje(env)} de ${limite(env)} vezes. Comandos simples e áudios não contam.`;
+    return enviar(de, msgUso, phoneId, env);
+  }
+  if (quem.amigo && /^apagar meus dados[.!]?$/i.test(texto)) {
+    await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(quem.k).run();
+    return enviar(de, "Pronto, apaguei tudo o que você tinha mandado aqui. Se escrever de novo, começa do zero.", phoneId, env);
   }
 
   let entrada;
@@ -184,25 +200,28 @@ async function responderWhatsApp(msg, de, phoneId, env) {
     return enviar(de, "Por enquanto eu entendo texto, áudio e fotos. 🙂", phoneId, env);
   }
 
-  const resposta = await processar(env, entrada);
+  const resposta = await processar(env, entrada, quem);
   for (const parte of partir(resposta)) await enviar(de, parte, phoneId, env);
 }
 
 // Lê os dados, aplica a mensagem e grava. Se o app gravou no meio do caminho, tenta de novo.
-async function processar(env, entrada) {
+async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
   let ia = null;
   for (let tentativa = 0; tentativa < 4; tentativa++) {
-    const { S, u } = await lerEstado(env);
+    const { S, u } = await lerEstado(env, quem.k);
+    const novoAmigo = quem.amigo && u === 0;
     const T = torvy(S);
     S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via: "whatsapp" });
     let r = entrada.imagem ? null : T.interpretar(entrada.texto);
     if (r === null) {
-      if (!ia) ia = await pensar(env, S, entrada);
+      if (!ia) ia = await pensar(env, S, entrada, quem);
       r = (ia.comando && T.interpretar(ia.comando, true)) || ia.resposta || "Não entendi. Escreva *ajuda* para ver exemplos.";
     }
+    if (quem.amigo && /^A Dieta está desligada/.test(r)) r = "A parte de alimentação fica desligada neste teste.";
+    if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
     S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp" });
     S.chat = S.chat.slice(-MAX_CHAT);
-    if (await gravar(env, S, u)) return r;
+    if (await gravar(env, S, u, quem.k)) return r;
   }
   return "Não consegui salvar agora. Tenta de novo em um minuto?";
 }
@@ -223,7 +242,10 @@ async function transcrever(mediaId, env) {
 
 // ---------------- Claude ----------------
 
-async function pensar(env, S, { texto, imagem }) {
+async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
+  if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
+    return { comando: "", resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
+  }
   const usados = await usoHoje(env);
   if (usados >= limite(env)) {
     return { comando: "", resposta: `Cheguei ao limite de ${limite(env)} perguntas à IA hoje, para proteger seu crédito. Comandos simples como "gastei 20 no uber" continuam funcionando.` };
@@ -256,6 +278,7 @@ async function pensar(env, S, { texto, imagem }) {
   try {
     const r = await client.beta.messages.create(params);
     await somarUso(env);
+    if (quem.amigo) await somarUso(env, quem);
     if (r.stop_reason === "refusal") return { comando: "", resposta: "Desculpa, não posso ajudar com isso." };
     if (r.stop_reason === "max_tokens") return { comando: "", resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
     const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
@@ -280,20 +303,20 @@ async function prepararBanco(env) {
   bancoPronto = true;
 }
 
-async function lerEstado(env) {
-  const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'estado'").first();
+async function lerEstado(env, k = "estado") {
+  const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(k).first();
   if (!linha) return { S: estadoVazio(), u: 0 };
   return { S: JSON.parse(linha.v), u: Number(linha.u) };
 }
 
 // Grava só se ninguém gravou depois da versão "base". Devolve a nova versão, ou 0 se houve conflito.
-async function gravar(env, S, base) {
+async function gravar(env, S, base, k = "estado") {
   const u = Math.max(Date.now(), base + 1);
   S.u = u;
   const v = JSON.stringify(S);
   const r = base === 0
-    ? await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('estado', ?, ?) ON CONFLICT(k) DO NOTHING").bind(v, u).run()
-    : await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = 'estado' AND u = ?").bind(v, u, base).run();
+    ? await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, v, u).run()
+    : await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ? AND u = ?").bind(v, u, k, base).run();
   return r.meta.changes === 1 ? u : 0;
 }
 
@@ -305,13 +328,16 @@ async function primeiraVez(env, id) {
 }
 
 const limite = (env) => Number(env.LIMITE_DIARIO || 100);
-async function usoHoje(env) {
-  const linha = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("uso:" + hoje()).first();
+const limiteAmigo = (env) => Number(env.LIMITE_AMIGO || 30);
+// Contador do dia: total (sem "quem") ou de um amigo.
+const chaveUso = (quem) => "uso:" + hoje() + (quem?.amigo ? ":" + quem.chave : "");
+async function usoHoje(env, quem) {
+  const linha = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(chaveUso(quem)).first();
   return Number(linha?.v || 0);
 }
-async function somarUso(env) {
+async function somarUso(env, quem) {
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT)")
-    .bind("uso:" + hoje(), Date.now()).run();
+    .bind(chaveUso(quem), Date.now()).run();
 }
 
 // ---------------- envio e mídia do WhatsApp ----------------
