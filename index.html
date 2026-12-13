@@ -261,6 +261,31 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .lkSheet h2{font-size:26px;margin:0 0 4px}.lkDica{margin:0 0 18px;font-size:14.5px}
 .lkSheet label{font-size:13.5px;color:var(--mut);margin-top:2px}.lkSheet input{width:100%;margin:4px 0 12px;min-height:46px;font-size:16px}
 .lkSheet[hidden]{display:none!important}
+.navK{margin-left:auto;opacity:0;transition:opacity .15s}.side:hover .navK,.side:focus-within .navK{opacity:1}
+#dicaAt{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}#dicaAt.on{opacity:1;transform:translate(-50%,0)}
+.kbl h4{grid-column:1/-1;margin:12px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}.kbl h4:first-child{margin-top:0}
+[data-card]{position:relative}[data-card]>h3,.resumo>h3{padding-right:40px}
+.expBt{position:absolute;top:10px;right:10px;width:34px;height:34px;display:grid;place-items:center;border:1px solid transparent;border-radius:9px;background:none;color:var(--mut);cursor:pointer;z-index:1}
+.expBt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.expBt:hover,.expBt:focus-visible{background:var(--hov);color:var(--ink);border-color:var(--line)}
+.wid[data-card] .expBt{top:4px;right:4px;width:30px;height:30px}
+.expv .shBox{max-height:94svh;min-height:min(70svh,640px);display:flex;flex-direction:column}
+.expNav{display:flex;gap:4px}.expNav .x{font-size:22px}
+#expBody{flex:1;padding:6px 0 10px}
+.skel i{display:block;height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,var(--hov) 25%,var(--line) 50%,var(--hov) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}.skel i.g{height:24px;width:60%}@keyframes skel{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
+.expQ{display:flex;gap:8px;margin:14px 0 8px}.expQ input{flex:1;min-height:40px;font-size:14px;border-radius:10px;padding:0 12px}.expQ .btn{min-height:40px;padding:0 14px;font-size:14px}.expQr{font-size:14px;line-height:1.5;background:var(--hov);border-radius:12px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap}.expQr.carrega{color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.expFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
+.expNum{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.expNum span{display:block;font-size:12.5px;color:var(--mut)}.expNum b{font-size:22px;font-variant-numeric:tabular-nums}
+.expDias{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 14px}
+.expDia{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.expDia b{display:block;font-size:20px;margin:2px 0}
+.expHoras{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:6px 0 14px}.expHoras div{flex:0 0 64px;text-align:center;background:var(--soft);border-radius:10px;padding:8px 4px;font-size:13px}.expHoras b{display:block;font-size:16px}
+.expDiaT{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.strip.grande{height:140px}
+.semana{display:flex;gap:4px}.semana i{width:14px;height:14px;border-radius:4px;background:var(--line)}.semana i.on{background:var(--ink)}
+.lnk{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+@media(min-width:761px){.expv .shBox{width:min(960px,100%);max-height:calc(100svh - 48px);padding:18px 26px 20px}}
+@media(max-width:760px){.expv .shBox{min-height:94svh}}
 #convList li{gap:8px}#convList li>.grow{flex:1 1 100%;min-width:0}#convList li>.btn{min-height:40px;padding:8px 14px}
 .lkEsq{display:block;margin:6px 0 4px auto;font-size:13.5px}
 .lkPass{position:relative}.lkPass input{padding-right:84px}.lkPass .lk{position:absolute;right:10px;top:4px;height:46px;font-size:13.5px}
@@ -403,9 +428,9 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <section data-v="hoje" class="on">
     <div class="pic"><svg data-ic="hoje"></svg></div>
     <h2 id="saud">Boa noite</h2><p class="sub" id="hojeData"></p>
-    <div class="card resumo" id="resumoDia"></div>
+    <div class="card resumo" id="resumoDia" data-card="resumo"></div>
     <div class="card wids" id="hojeWid" style="margin-top:14px" hidden></div>
-    <div class="card" style="margin-top:14px">
+    <div class="card" style="margin-top:14px" data-card="saldo"><button type="button" class="expBt" data-exp="saldo" aria-label="Expandir saldo pessoal (Shift+S)" title="Expandir · Shift+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
       <div class="mut" id="mesNome">Saldo do mês</div>
       <div class="big" id="saldo">R$ 0,00</div>
       <div class="figs"><div><span class="mut">Entrou</span><b id="ent">R$ 0</b></div><div><span class="mut">Saiu</span><b id="sai">R$ 0</b></div><div><span class="mut">Média por dia</span><b id="med">R$ 0</b></div></div>
@@ -413,11 +438,12 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="axis mut"><span>Dia 1</span><span id="stripMax"></span><span id="stripEnd"></span></div>
     </div>
     <div class="grid" style="margin-top:14px">
-      <div class="card"><h3>Contas a pagar</h3><ul class="list" id="hojeContas"></ul></div>
-      <div class="card"><h3>Próximos compromissos</h3><ul class="list" id="hojeAg"></ul></div>
-      <div class="card"><h3>Hábitos de hoje</h3><ul class="list" id="hojeHab"></ul></div>
-      <div class="card"><h3>Tarefas</h3><ul class="list" id="hojeTar"></ul></div>
-      <div class="card"><h3>Dieta hoje</h3><div id="hojeDie"></div></div>
+      <div class="card" data-card="contas"><button type="button" class="expBt" data-exp="contas" aria-label="Expandir contas a pagar (Shift+C)" title="Expandir · Shift+C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Contas a pagar</h3><ul class="list" id="hojeContas"></ul></div>
+      <div class="card" data-card="agenda"><button type="button" class="expBt" data-exp="agenda" aria-label="Expandir agenda (Shift+A)" title="Expandir · Shift+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Próximos compromissos</h3><ul class="list" id="hojeAg"></ul></div>
+      <div class="card" data-card="proj"><button type="button" class="expBt" data-exp="proj" aria-label="Expandir projetos (Shift+O)" title="Expandir · Shift+O"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Projetos</h3><ul class="list" id="hojeProj"></ul></div>
+      <div class="card" data-card="hab"><button type="button" class="expBt" data-exp="hab" aria-label="Expandir hábitos (Shift+H)" title="Expandir · Shift+H"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Hábitos de hoje</h3><ul class="list" id="hojeHab"></ul></div>
+      <div class="card" data-card="tar"><button type="button" class="expBt" data-exp="tar" aria-label="Expandir tarefas (Shift+F)" title="Expandir · Shift+F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Tarefas</h3><ul class="list" id="hojeTar"></ul></div>
+      <div class="card" data-card="die"><button type="button" class="expBt" data-exp="die" aria-label="Expandir dieta (Shift+D)" title="Expandir · Shift+D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Dieta hoje</h3><div id="hojeDie"></div></div>
     </div>
   </section>
   <section data-v="rel">
@@ -836,17 +862,36 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
     <div class="shHead"><h3 id="atT">Atalhos</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <dl class="kbl">
-      <dt><kbd class="kK">Ctrl K</kbd></dt><dd>Buscar qualquer função</dd>
+      <h4>Ir para</h4>
+      <dt><kbd>1</kbd>…<kbd>7</kbd></dt><dd>Hoje, Treino, Dieta, Agenda, Projetos, Finanças, Notas</dd>
+      <dt><kbd class="kK">Ctrl K</kbd></dt><dd>Buscar qualquer função (funciona até dentro de um campo)</dd>
+      <dt><kbd>M</kbd></dt><dd>Abrir o menu com todas as áreas</dd>
+      <h4>Fazer</h4>
       <dt><kbd>N</kbd></dt><dd>Registrar (treino, refeição, gasto…)</dd>
       <dt><kbd>/</kbd></dt><dd>Escrever para o Torvy</dd>
-      <dt><kbd>1</kbd>…<kbd>7</kbd></dt><dd>Hoje, Treino, Dieta, Agenda, Projetos, Finanças, Notas</dd>
-      <dt><kbd>M</kbd></dt><dd>Abrir o menu</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Enviar a mensagem, salvar o formulário ou escolher a opção marcada</dd>
+      <h4>Tela Hoje</h4>
+      <dt><kbd>Shift</kbd> + letra</dt><dd>Expandir um cartão: <kbd>R</kbd> resumo, <kbd>P</kbd> previsão do tempo, <kbd>S</kbd> saldo, <kbd>C</kbd> contas, <kbd>A</kbd> agenda, <kbd>O</kbd> projetos, <kbd>H</kbd> hábitos, <kbd>F</kbd> tarefas, <kbd>D</kbd> dieta</dd>
+      <dt><kbd>E</kbd></dt><dd>Expandir o cartão em que você está</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Com um cartão aberto, ir para o anterior ou o próximo</dd>
+      <h4>Geral</h4>
       <dt><kbd>T</kbd></dt><dd>Trocar entre claro e escuro</dd>
-      <dt><kbd>?</kbd></dt><dd>Esta lista</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Fechar</dd>
+      <dt><kbd>?</kbd> ou <kbd>F1</kbd></dt><dd>Esta lista</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Fechar o que está aberto, ou sair do campo de texto para os atalhos voltarem a funcionar</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Andar pelas opções; o item escolhido fica em destaque</dd>
     </dl>
     <h4 style="margin:16px 0 6px">No celular</h4>
     <ul class="mut" style="margin:0;padding-left:18px;font-size:14px;line-height:1.6"><li>O botão <b>+</b> no meio da barra registra rápido; <b>Mais</b> abre todas as áreas.</li><li>A barra some quando você rola para baixo e volta quando rola para cima. Toque de novo na aba atual para voltar ao topo.</li><li>No iPhone, segure o ícone do Torvy na tela de início para ver os atalhos Registrar, Treino e Dieta.</li><li>Funciona com VoiceOver, TalkBack, texto grande (Ajustes &gt; Preferências) e com teclado conectado.</li><li>Se o aparelho estiver em "Reduzir movimento", o Torvy desliga as animações.</li></ul>
+  </div>
+</div>
+<div class="shv expv" id="exp" role="dialog" aria-modal="true" aria-labelledby="expT" hidden>
+  <div class="shBack" data-fecha></div>
+  <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
+    <div class="shHead"><h3 id="expT">Expandir</h3><div class="expNav"><button type="button" class="x" id="expAnt" aria-label="Cartão anterior (seta para a esquerda)">‹</button><button type="button" class="x" id="expProx" aria-label="Próximo cartão (seta para a direita)">›</button><button type="button" class="x" data-fecha aria-label="Fechar (Esc)">×</button></div></div>
+    <div id="expBody" aria-live="polite"></div>
+    <form class="expQ" id="expQ" autocomplete="off"><label for="expQin" class="sr">Tirar dúvida sobre este cartão</label><input id="expQin" maxlength="300" placeholder="Tirar dúvida sobre este cartão…" enterkeyhint="send"><button class="btn ghost" type="submit">Perguntar</button></form>
+    <div class="expQr" id="expQr" aria-live="polite" hidden></div>
+    <div class="expFoot"><span class="mut" id="expDica"></span><button type="button" class="btn ghost" id="expIr" hidden></button></div>
   </div>
 </div>
 <div class="shv cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Buscar função" hidden>
@@ -974,6 +1019,9 @@ function renderHoje(){
   const pend=S.tasks.filter(x=>!x.ok);
   $('#hojeTar').innerHTML=pend.length?pend.slice(0,5).map(x=>`<li><button class="chk" data-tar="${x.id}" aria-label="Concluir"></button><span class="grow">${esc(x.t)}</span></li>`).join(''):'<li class="empty">Tudo feito.</li>';
   $('#hojeDie').innerHTML=saudeOk()?dieMeter():'<p class="empty">Dieta desligada. Autorize em Ajustes.</p>';
+  const pj=PROJ().filter(p=>p.st==='ativo').map(p=>({p,i:projInfo(p)})).sort((a,b)=>(a.i.dias??9999)-(b.i.dias??9999)).slice(0,3);
+  $('#hojeProj').innerHTML=pj.length?pj.map(({p,i})=>`<li><button type="button" class="lnk grow" data-abreproj="${esc(p.id)}"><b>${esc(p.n)}</b><br><span class="mut">${i.prox?'Próximo: '+esc(i.prox.t):i.tot?'Etapas feitas':'Sem etapas ainda'}${i.dias!==null?' · '+prazoTxt(i.dias):''}</span></button><span class="num">${i.tot?i.pct+'%':''}</span></li>`).join(''):'<li class="empty">Nenhum projeto ativo.</li>';
+  if(shAberta?.id==='exp')expRender();
 }
 function dieMeter(){const{k,p}=kcalHoje(),meta=+S.metaKcal||2000,pc=Math.min(100,k/meta*100);return `<div class="big" style="font-size:40px">${k.toLocaleString('pt-BR')} <span class="mut" style="font-size:16px;font-weight:400">de ${meta.toLocaleString('pt-BR')} kcal</span></div><div class="meter"><span style="width:${pc}%"></span></div><div class="mut">${k>meta?'Passou '+(k-meta)+' kcal da meta':'Faltam '+(meta-k)+' kcal'} · ${p} g de proteína</div>`}
 
@@ -1386,11 +1434,12 @@ function renderLeg(){
   for(const[k,id]of[['resp','#cfgResp'],['doc','#cfgDoc'],['mail','#cfgMail']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
   $('#cfgSaude').checked=saudeOk();
   const k=S.consent;$('#consInfo').textContent=k?.ts?`Termos e política v${k.v} aceitos em ${new Date(k.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda não aceitos';
-  $('#lfoot').innerHTML=`<span>${esc(APP)} · Responsável: ${esc(c.resp||RESP_NOME)}${c.doc?' · '+esc(c.doc):''} · Contato: ${esc(c.mail||RESP_MAIL||RESP_CANAL)}</span><button type="button" data-leg="termos">Termos de uso</button><button type="button" data-leg="priv">Privacidade</button><button type="button" data-leg="faq">Cancelar e reembolso</button>`;
+  $('#lfoot').innerHTML=`<span>${esc(APP)} · Responsável: ${esc(c.resp||RESP_NOME)}${c.doc?' · '+esc(c.doc):''} · Contato: ${esc(c.mail||RESP_MAIL||RESP_CANAL)}</span><button type="button" data-leg="termos">Termos de uso</button><button type="button" data-leg="priv">Privacidade</button><button type="button" data-leg="faq">Cancelar e reembolso</button><a href="https://instagram.com/torvy.ai" target="_blank" rel="noopener">Instagram @torvy.ai</a>`;
   gateUpd();
 }
 const gChk=()=>{$('#gOk').disabled=!($('#gTermos').checked&&$('#gIdade').checked)};
 $('#gTermos').onchange=$('#gIdade').onchange=gChk;
+$('#gate').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('a,button:not(#gOk)')){e.preventDefault();if($('#gOk').disabled){$('#gTermos').checked?$('#gIdade').focus():$('#gTermos').focus()}else $('#gOk').click()}});
 $('#gOk').onclick=()=>{if($('#gOk').disabled)return;S.consent={v:LEGAL_V,ts:Date.now(),saude:$('#gSaude').checked,maior:true};save(true)};
 $('#legAceitar').onclick=()=>{location.hash='hoje';show('hoje')};
 document.addEventListener('click',e=>{
@@ -1445,6 +1494,62 @@ function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   shFecha(true);
   if(z)renderChat();else{document.querySelector('main').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0)}document.querySelector('.bb')?.classList.remove('esconde');if(v==='aj')setTimeout(segCarrega,50);if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
+/* ---------- expandir os cartões da tela Hoje ---------- */
+const EXP=[['resumo','Resumo do dia','R',null],['clima','Previsão do tempo','P','plg'],['saldo','Saldo pessoal','S','fin'],['contas','Contas a pagar','C','fin'],['agenda','Agenda','A','ag'],['proj','Projetos','O','proj'],['hab','Hábitos','H','rot'],['tar','Tarefas','F','rot'],['die','Dieta','D','die']];
+function EXPBT(k){const e=EXP.find(x=>x[0]===k);return `<button type="button" class="expBt" data-exp="${k}" aria-label="Expandir ${e[1].toLowerCase()} (Shift+${e[2]})" title="Expandir · Shift+${e[2]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`}
+let expAtual=null;
+const NOMEIR={plg:'Abrir Plugins',fin:'Abrir Finanças',ag:'Abrir Agenda',proj:'Abrir Projetos',rot:'Abrir Treino e rotina',die:'Abrir Dieta'};
+function expAbre(k,de){if(!EXP.some(x=>x[0]===k))return;if(expAtual!==k){$('#expQr').hidden=true;$('#expQin').value=''}expAtual=k;expRender();if(shAberta?.id!=='exp')shAbre('exp',de);else $('#exp .shBox').scrollTop=0}
+$('#expQ').addEventListener('submit',async e=>{e.preventDefault();const q=$('#expQin').value.trim(),r=$('#expQr'),b=e.submitter||$('#expQ .btn');if(!q||b.disabled)return;
+  const card=expAtual,tit=$('#expT').textContent;r.hidden=false;r.classList.add('carrega');r.textContent='Pensando…';b.disabled=true;
+  const pedido=`Dúvida sobre o cartão "${tit}" da tela Hoje. Responda curto e direto, só com base nestes dados, sem registrar nem alterar nada. Dados do cartão: ${$('#expBody').innerText.replace(/\s+/g,' ').slice(0,1800)}\nPergunta: ${q}`;
+  let t='';try{if(SRV()){const x=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:pedido,analise:true})});t=x?.j?.resposta||''}else t='Para perguntar à IA, entre com o servidor do Torvy (Ajustes > Servidor).'}catch(_){}
+  b.disabled=false;if(expAtual!==card)return;r.classList.remove('carrega');r.textContent=t||'Não consegui responder agora. Tente de novo em um minuto.'});
+function expPasso(d){const i=EXP.findIndex(x=>x[0]===expAtual);expAbre(EXP[(i+d+EXP.length)%EXP.length][0])}
+function expRender(){const e=EXP.find(x=>x[0]===expAtual);if(!e)return;$('#expT').textContent=e[1];
+  $('#expDica').innerHTML=`Atalho: <kbd>Shift</kbd>+<kbd>${e[2]}</kbd> · <kbd>←</kbd> <kbd>→</kbd> outros cartões · <kbd>Esc</kbd> fecha`;
+  const ir=e[3]&&!(e[0]==='clima'&&CFG().clima?.on);$('#expIr').hidden=!e[3];$('#expIr').textContent=e[0]==='clima'?(CFG().clima?.on?'Trocar a cidade em Plugins':'Ligar a previsão em Plugins'):NOMEIR[e[3]]||'';$('#expIr').dataset.ir=e[3]||'';
+  $('#expBody').innerHTML=EXPV[e[0]]()}
+const lin2=(a,b)=>`<div class="lin"><span>${a}</span><span>${b}</span></div>`;
+const numBox=(a,b)=>`<div class="expNum"><span>${a}</span><b>${b}</b></div>`;
+const EXPV={
+  resumo(){const t=totais(),ab=CONTAS().filter(x=>contaSt(x).k!=='ok'),ev=proxEv(5),{k}=kcalHoje(),hb=S.hab.filter(x=>x.done[hoje()]).length,pend=S.tasks.filter(x=>!x.ok),pj=PROJ().filter(p=>p.st==='ativo');
+    return `<div class="expGrid">${numBox('Saldo do mês',brl(t.b))}${numBox('Contas em aberto',ab.length?brl(ab.reduce((a,x)=>a+ +x.val,0)):'tudo pago')}${numBox('Hábitos',hb+' de '+S.hab.length)}${numBox('Tarefas abertas',pend.length)}${saudeOk()?numBox('Dieta',k+' de '+S.metaKcal+' kcal'):''}${numBox('Projetos ativos',pj.length)}</div>
+    ${climaD&&CFG().clima?.on?`<h4 class="expDiaT">Tempo</h4><p>${WMO(climaD.w)[0]} ${climaD.t}°, ${WMO(climaD.w)[1]} · ${climaD.min}° a ${climaD.max}° · chuva ${climaD.chuva??0}%</p>`:''}
+    <h4 class="expDiaT">Próximos compromissos</h4><ul class="list">${ev.length?ev.map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}<br><span class="mut">${esc(quando(x.d))}</span></span></li>`).join(''):'<li class="empty">Nada agendado.</li>'}</ul>
+    <h4 class="expDiaT">Contas que vencem logo</h4><ul class="list">${ab.filter(c=>contaSt(c).dif<=7).map(c=>contaLi(c,true)).join('')||'<li class="empty">Nada vence nos próximos 7 dias.</li>'}</ul>
+    <h4 class="expDiaT">Tarefas</h4><ul class="list">${pend.slice(0,8).map(x=>`<li><button class="chk" data-tar="${x.id}" aria-label="Concluir"></button><span class="grow">${esc(x.t)}</span></li>`).join('')||'<li class="empty">Tudo feito.</li>'}</ul>`},
+  clima(){const c=CFG().clima;if(!c?.on)return '<p class="empty">A previsão do tempo está desligada. Ligue em Plugins e escolha a sua cidade.</p>';if(!climaD)return '<p class="empty">Buscando a previsão…</p>';
+    const[i,d]=WMO(climaD.w),dd=climaD.dias||[],hh=climaD.horas||[];
+    return `<p class="mut" style="margin:0">${esc(c.nome)}</p><div class="big" style="font-size:44px">${i} ${climaD.t}°</div><p>${d}, mínima ${climaD.min}° e máxima ${climaD.max}°, chuva ${climaD.chuva??0}%.${(climaD.chuvaAm??0)>=60?' Amanhã '+climaD.chuvaAm+'% de chuva: leve guarda-chuva.':''}</p>
+    ${hh.length?`<h4 class="expDiaT">Próximas horas</h4><div class="expHoras">${hh.filter((_,j)=>j%2===0).map(x=>`<div><span class="mut">${x.h}</span><b>${WMO(x.w??climaD.w)[0]} ${x.t}°</b><span class="mut">${x.chuva}%</span></div>`).join('')}</div>`:''}
+    ${dd.length?`<h4 class="expDiaT">Próximos dias</h4><div class="expDias">${dd.map((x,j)=>{const dt=parseD(x.d);return `<div class="expDia"><span class="mut">${j===0?'Hoje':j===1?'Amanhã':DIAS[dt.getDay()].slice(0,3)+' '+dt.getDate()}</span><b>${WMO(x.w??0)[0]}</b>${x.min}° / ${x.max}°<br><span class="mut">chuva ${x.chuva}%</span></div>`}).join('')}</div>`:''}
+    <p class="mut" style="font-size:12.5px">Dados: Open-Meteo, atualizados a cada 30 minutos.</p>`},
+  saldo(){const t=new Date(),{e,s,b,m}=totais(),nd=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),per=Array(nd).fill(0),cat={};
+    m.filter(x=>x.tipo==='saida').forEach(x=>{per[parseD(x.d).getDate()-1]+=x.val;cat[x.cat]=(cat[x.cat]||0)+x.val});const mx=Math.max(1,...per),cs=Object.entries(cat).sort((a,b)=>b[1]-a[1]),cmx=cs[0]?.[1]||1;
+    const ult=[...m].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10);
+    return `<div class="expGrid">${numBox('Saldo de '+MESES[t.getMonth()],brl(b))}${numBox('Entrou',brl(e))}${numBox('Saiu',brl(s))}${numBox('Média por dia',brl(s/Math.max(1,t.getDate())))}${numBox('Gasto previsto no mês',brl(s/Math.max(1,t.getDate())*nd))}</div>
+    <h4 class="expDiaT">Gastos por dia</h4><div class="strip grande" aria-label="Gastos por dia no mês">${per.map((v,i)=>`<i class="${i+1>t.getDate()?'fut':''}${i+1===t.getDate()?' hoje':''}" style="height:${i+1>t.getDate()?4:Math.max(2,v/mx*100)}%" title="Dia ${i+1}: ${brl(v)}"></i>`).join('')}</div><div class="axis mut"><span>Dia 1</span><span>maior dia: ${brl(per.some(v=>v)?mx:0)}</span><span>Dia ${nd}</span></div>
+    <h4 class="expDiaT">Onde foi o dinheiro</h4>${cs.length?cs.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="track"><span style="width:${v/cmx*100}%"></span></div><span class="num">${brl(v)}</span></div>`).join(''):'<p class="empty">Nenhum gasto neste mês.</p>'}
+    <h4 class="expDiaT">Últimos lançamentos</h4><ul class="list">${ult.map(x=>`<li><span class="grow">${esc(x.desc)}<br><span class="mut">${esc(quando(x.d))} · ${esc(x.cat)}</span></span><span class="num" style="font-weight:600">${x.tipo==='entrada'?'+ ':'− '}${brl(x.val)}</span></li>`).join('')||'<li class="empty">Nada lançado.</li>'}</ul>`},
+  contas(){const l=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia),pend=l.filter(c=>contaSt(c).k!=='ok'),late=pend.filter(c=>contaSt(c).k==='late'),pagas=l.length-pend.length;
+    return `<div class="expGrid">${numBox('Falta pagar',brl(pend.reduce((a,c)=>a+ +c.val,0)))}${numBox('Vencidas ou hoje',late.length)}${numBox('Pagas no mês',pagas+' de '+l.length)}</div><ul class="list">${l.length?l.map(c=>contaLi(c,true)).join(''):'<li class="empty">Cadastre aluguel, luz, cartão e outras contas fixas em Finanças.</li>'}</ul>`},
+  agenda(){const h=hoje(),lim=ymd(new Date(Date.now()+30*864e5)),l=S.ev.filter(e=>e.d>=h&&e.d<=lim).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)),g={};l.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
+    return `<p class="mut" style="margin:0 0 4px">Próximos 30 dias · ${l.length} compromisso(s)</p>${Object.keys(g).length?Object.entries(g).map(([d,es])=>`<h4 class="expDiaT">${esc(quando(d))}</h4><ul class="list">${es.map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`).join(''):'<p class="empty">Nada agendado. Diga "marca dentista sexta 15h" no chat ou no WhatsApp.</p>'}`},
+  proj(){const l=PROJ().map(p=>({p,i:projInfo(p)})).sort((a,b)=>(a.p.st==='ativo'?0:1)-(b.p.st==='ativo'?0:1)||(a.i.dias??9999)-(b.i.dias??9999));
+    return l.length?`<ul class="list">${l.map(({p,i})=>`<li style="flex-wrap:wrap"><button type="button" class="lnk grow" data-abreproj="${esc(p.id)}"><b>${esc(p.n)}</b> <span class="mut">· ${esc(p.st)}${i.dias!==null?' · '+prazoTxt(i.dias):''}</span><br><span class="mut">${i.prox?'Próximo passo: '+esc(i.prox.t):i.tot?'Todas as etapas feitas':'Sem etapas ainda'}</span></button><span class="num">${i.tot?i.f+' de '+i.tot:''}</span><span class="pjBar" aria-hidden="true" style="flex-basis:100%"><span style="width:${i.pct}%"></span></span></li>`).join('')}</ul>`:'<p class="empty">Nenhum projeto. Crie em Projetos.</p>'},
+  hab(){const h=hoje(),dias=[...Array(7)].map((_,i)=>ymd(new Date(Date.now()-(6-i)*864e5)));
+    return S.hab.length?`<p class="mut" style="margin:0 0 6px">Hoje e os últimos 7 dias.</p><ul class="list">${S.hab.map(x=>`<li class="${x.done[h]?'done':''}"><button class="chk ${x.done[h]?'on':''}" data-hab="${x.id}" data-d="${h}" aria-label="Marcar ${esc(x.n)}"></button><span class="grow">${esc(x.n)}</span><span class="semana" aria-label="${dias.filter(d=>x.done[d]).length} de 7 dias">${dias.map(d=>`<i class="${x.done[d]?'on':''}" title="${esc(quando(d))}"></i>`).join('')}</span></li>`).join('')}</ul>`:'<p class="empty">Crie hábitos na aba Treino e rotina.</p>'},
+  tar(){const pend=S.tasks.filter(x=>!x.ok),ok=S.tasks.length-pend.length;
+    return `<p class="mut" style="margin:0 0 6px">${pend.length} aberta(s) · ${ok} feita(s)</p><ul class="list">${pend.map(x=>`<li><button class="chk" data-tar="${x.id}" aria-label="Concluir"></button><span class="grow">${esc(x.t)}</span></li>`).join('')||'<li class="empty">Tudo feito.</li>'}</ul>`},
+  die(){if(!saudeOk())return '<p class="empty">Dieta desligada. Autorize em Ajustes.</p>';const{ms,k,p}=kcalHoje();
+    return dieMeter()+`<div class="expGrid" style="margin-top:12px">${numBox('Calorias',k+' kcal')}${numBox('Proteína',p+' g')}${numBox('Meta',(+S.metaKcal||2000)+' kcal')}</div><h4 class="expDiaT">Refeições de hoje</h4><ul class="list">${ms.map(m=>`<li><span class="grow">${esc(m.ref||'')}${m.desc&&m.desc!==m.ref?' · '+esc(m.desc):''}</span><span class="num">${+m.kcal||0} kcal</span></li>`).join('')||'<li class="empty">Nenhuma refeição registrada hoje.</li>'}</ul>`}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-exp]');if(b){e.preventDefault();expAbre(b.dataset.exp,b);return}
+  const pj=e.target.closest('[data-abreproj]');if(pj){shFecha(true);selProj=pj.dataset.abreproj;irPara('proj');renderProj()}});
+$('#expAnt').onclick=()=>expPasso(-1);$('#expProx').onclick=()=>expPasso(1);
+$('#expIr').onclick=()=>{const v=$('#expIr').dataset.ir;shFecha(true);if(v)irPara(v)};
+$('#exp').addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowLeft'){e.preventDefault();expPasso(-1)}else if(e.key==='ArrowRight'){e.preventDefault();expPasso(1)}});
 /* ---------- efeito magnético (só com mouse; desliga com "reduzir movimento") ---------- */
 (()=>{const fino=matchMedia('(hover:hover) and (pointer:fine)'),calmo=matchMedia('(prefers-reduced-motion: reduce)'),SEL='.btn,.nav,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]';let at=null,raf=0;
   const solta=()=>{cancelAnimationFrame(raf);if(at){at.style.translate='';at.classList.remove('magOn');at=null}};
@@ -1456,10 +1561,11 @@ function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
 /* ---------- menu, folhas, registrar, busca, atalhos e rolagem ---------- */
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 document.querySelectorAll('.kK').forEach(k=>k.textContent=MAC?'⌘ K':'Ctrl K');
+for(const[n,v]of Object.entries({'1':'hoje','2':'rot','3':'die','4':'ag','5':'proj','6':'fin','7':'not'})){const b=document.querySelector('.side .nav[data-t="'+v+'"]');if(b&&!b.querySelector('.navK')){b.insertAdjacentHTML('beforeend','<kbd class="navK" aria-hidden="true">'+n+'</kbd>');b.setAttribute('aria-keyshortcuts',n)}}
 function shAbre(id,de){const el=$('#'+id);if(!el)return;if(shAberta&&shAberta!==el)shFecha(true);shVolta=de||document.activeElement;el.hidden=false;shAberta=el;
   document.querySelectorAll('[data-mais]').forEach(b=>b.setAttribute('aria-expanded',id==='more'));
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
-  setTimeout(()=>{const f=id==='cmdk'?$('#cmdkIn'):el.querySelector('.tile[aria-current=true]')||el.querySelector('.tile,button:not(.x),input');(f||el.querySelector('.shBox')).focus()},60)}
+  setTimeout(()=>{const f=id==='cmdk'?$('#cmdkIn'):id==='exp'?el.querySelector('.shBox'):el.querySelector('.tile[aria-current=true]')||el.querySelector('.tile,button:not(.x),input');(f||el.querySelector('.shBox')).focus()},60)}
 function shFecha(rapido){const el=shAberta;if(!el)return;shAberta=null;el.classList.remove('on');document.querySelectorAll('[data-mais]').forEach(b=>b.setAttribute('aria-expanded','false'));
   const fim=()=>{if(!el.classList.contains('on'))el.hidden=true};if(rapido||matchMedia('(prefers-reduced-motion: reduce)').matches)fim();else setTimeout(fim,260);
   if(!rapido&&shVolta&&document.contains(shVolta))try{shVolta.focus({preventScroll:true})}catch(e){}}
@@ -1483,6 +1589,7 @@ document.addEventListener('click',e=>{
 /* busca de funções (Ctrl K / ⌘ K) */
 const CMD=[['hoje','Hoje','hoje'],['rot','Treino e rotina','rot'],['die','Dieta','die'],['ag','Agenda','ag'],['proj','Projetos','proj'],['fin','Finanças e contas','fin'],['not','Notas e memória','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','WhatsApp e chat','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
   ['#treinei ','Registrar treino feito','rot'],['#almocei ','Registrar refeição','die'],['#gastei ','Registrar gasto','fin'],['#pesei ','Registrar peso','rel'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
+  ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],['!exp:die','Expandir dieta','die'],
   ['!tema','Trocar entre claro e escuro','aj'],['!intro','Ver a introdução','hoje'],['!atalhos','Ver atalhos do teclado','kbd'],['!backup','Baixar backup dos dados','aj']];
 const semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let cmdSel=0,cmdRes=[];
@@ -1491,9 +1598,9 @@ function cmdRender(){const q=semAc($('#cmdkIn').value.trim());cmdRes=CMD.filter(
   $('#cmdkIn').setAttribute('aria-activedescendant',cmdRes.length?'cmd'+cmdSel:'');$('#cmd'+cmdSel)?.scrollIntoView({block:'nearest'})}
 function cmdExec(c){const q=$('#cmdkIn').value.trim();shFecha(true);$('#cmdkIn').value='';
   if(!c){if(q)abreChat(q);return}
-  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else irPara(k)}
-$('#cmdkIn').addEventListener('input',()=>{cmdSel=0;cmdRender()});
-$('#cmdkIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+cmdRes.length)%Math.max(1,cmdRes.length);cmdRender()}else if(e.key==='Enter'){e.preventDefault();cmdExec(cmdRes[cmdSel])}});
+  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else if(k.startsWith('!exp:'))expAbre(k.slice(5));else irPara(k)}
+let cmdT=0;$('#cmdkIn').addEventListener('input',()=>{cmdSel=0;clearTimeout(cmdT);cmdT=setTimeout(cmdRender,60)});
+$('#cmdkIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+cmdRes.length)%Math.max(1,cmdRes.length);cmdRender()}else if(e.key==='Enter'){e.preventDefault();clearTimeout(cmdT);cmdRender();cmdExec(cmdRes[cmdSel])}});
 $('#cmdkList').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)cmdExec(cmdRes[+li.dataset.i])});
 new MutationObserver(()=>{if(!$('#cmdk').hidden)cmdRender()}).observe($('#cmdk'),{attributes:true,attributeFilter:['hidden']});
 function temaAlterna(){const esc=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);temaMudar({id:'padrao',modo:esc?'claro':'escuro'})}
@@ -1501,18 +1608,40 @@ function temaAlterna(){const esc=document.documentElement.dataset.theme==='dark'
 const TECLAS={'1':'hoje','2':'rot','3':'die','4':'ag','5':'proj','6':'fin','7':'not'};
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){if(bloqueioTela())return;e.preventDefault();shAberta?.id==='cmdk'?shFecha():shAbre('cmdk');return}
-  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}if(!$('#intro').hidden){introFecha();return}if(location.hash.slice(1)==='zap'&&!wide.matches){history.back();return}}
+  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}const ti=e.target;if(ti&&ti!==document.body&&(ti.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ti.tagName))&&!bloqueioTela()){e.preventDefault();ti.blur();$('#conteudo').focus({preventScroll:true});dicaAtalho('Atalhos liberados. Aperte ? para ver a lista.');return}if(!$('#intro').hidden){introFecha();return}if(location.hash.slice(1)==='zap'&&!wide.matches){history.back();return}}
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
-  if(shAberta||bloqueioTela())return;
+  if(bloqueioTela())return;
+  if(e.shiftKey&&/^Key[A-Z]$/.test(e.code)){const x=EXP.find(z=>z[2]===e.code.slice(3));if(x&&(!shAberta||shAberta.id==='exp')){e.preventDefault();expAbre(x[0]);return}}
+  if(shAberta)return;
   const k=e.key;
+  if((k==='e'||k==='E')&&!e.shiftKey){const c=(document.activeElement?.closest('[data-card]')||document.querySelector('[data-card]:hover'));if(c){e.preventDefault();expAbre(c.dataset.card,document.activeElement);return}}
   if(TECLAS[k]){e.preventDefault();irPara(TECLAS[k])}
   else if(k==='n'||k==='N'){e.preventDefault();shAbre('novo')}
   else if(k==='/'){e.preventDefault();abreChat()}
-  else if(k==='?'){e.preventDefault();shAbre('atalhos')}
+  else if(k==='?'||k==='F1'||(e.code==='IntlRo'&&e.shiftKey)){e.preventDefault();shAbre('atalhos')}
   else if(k==='m'||k==='M'){e.preventDefault();shAbre('more')}
   else if(k==='t'||k==='T'){e.preventDefault();temaAlterna()}
 });
+/* teclado: PageUp/PageDown, setas, Home/End e espaço rolam a área certa; ← → trocam de página */
+const ORDEM_PAG=['hoje','rot','die','ag','proj','fin','not'];
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(bloqueioTela())return;
+  const k=e.key,cx=shAberta?shAberta.querySelector('.shBox'):rolador(),alt=cx?cx.clientHeight:innerHeight,suave=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  const rola=(top,abs)=>{e.preventDefault();const o={top,behavior:Math.abs(top)>100||abs?suave:'auto'};abs?(cx||window).scrollTo(o):(cx||window).scrollBy(o)};
+  if(k==='PageDown'||(k===' '&&!(t&&/^(BUTTON|A|SUMMARY)$/.test(t.tagName))))rola(alt*.85);
+  else if(k==='PageUp')rola(-alt*.85);
+  else if(k==='ArrowDown')rola(70);
+  else if(k==='ArrowUp')rola(-70);
+  else if(k==='Home')rola(0,1);
+  else if(k==='End')rola((cx||document.documentElement).scrollHeight,1);
+  else if((k==='ArrowLeft'||k==='ArrowRight')&&!shAberta&&!(t&&t.closest&&t.closest('[role=tablist],[role=radiogroup],.seg,.chips,[data-semteclas]'))){
+    const v=document.querySelector('section[data-v].on')?.dataset.v,i=ORDEM_PAG.indexOf(v);if(i<0)return;
+    e.preventDefault();irPara(ORDEM_PAG[(i+(k==='ArrowRight'?1:-1)+ORDEM_PAG.length)%ORDEM_PAG.length])}
+});
+function dicaAtalho(t){let d=$('#dicaAt');if(!d){d=document.createElement('div');d.id='dicaAt';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2200)}
 function bloqueioTela(){return !$('#intro').hidden||$('#lock').classList.contains('on')||$('#gate').classList.contains('on')||$('#boas')?.classList.contains('on')}
 /* rolagem: barra some ao descer, volta ao subir; botão de voltar ao topo */
 const rolador=()=>matchMedia('(max-width:760px)').matches?null:document.querySelector('main');
@@ -1566,7 +1695,7 @@ function renderAj(){const c=CFG();
   $('#hojeData').textContent=DIAS[n.getDay()]+', '+n.getDate()+' de '+MESES[n.getMonth()]+(l?'':' · modo discreto ativo');
   const t=totais(),ab=CONTAS().filter(x=>contaSt(x).k!=='ok'),ev=proxEv(2),{k}=kcalHoje(),hb=S.hab.filter(x=>x.done[hoje()]).length;
   const lin=(a,b)=>`<div class="lin"><span>${a}</span><span>${esc(b)}</span></div>`;
-  $('#resumoDia').innerHTML='<h3 style="margin-bottom:6px">Resumo do dia</h3>'+lin('Saldo do mês',brl(t.b))+lin('Contas',ab.length?`${ab.length} em aberto, ${brl(ab.reduce((a,x)=>a+ +x.val,0))}`:'tudo pago')+lin('Próximo',ev.length?`${quando(ev[0].d).toLowerCase()} ${ev[0].h}, ${ev[0].t}`:'nada agendado')+lin('Rotina',`${hb} de ${S.hab.length} hábitos · ${S.tasks.filter(x=>!x.ok).length} tarefa(s)`)+(saudeOk()?lin('Dieta',`${k} de ${S.metaKcal} kcal`):'')+'<p class="mut" style="margin:8px 0 0">É isso que o Torvy manda no WhatsApp no fim do dia.</p>';
+  $('#resumoDia').innerHTML=EXPBT('resumo')+'<h3 style="margin-bottom:6px">Resumo do dia</h3>'+lin('Saldo do mês',brl(t.b))+lin('Contas',ab.length?`${ab.length} em aberto, ${brl(ab.reduce((a,x)=>a+ +x.val,0))}`:'tudo pago')+lin('Próximo',ev.length?`${quando(ev[0].d).toLowerCase()} ${ev[0].h}, ${ev[0].t}`:'nada agendado')+lin('Rotina',`${hb} de ${S.hab.length} hábitos · ${S.tasks.filter(x=>!x.ok).length} tarefa(s)`)+(saudeOk()?lin('Dieta',`${k} de ${S.metaKcal} kcal`):'')+'<p class="mut" style="margin:8px 0 0">É isso que o Torvy manda no WhatsApp no fim do dia.</p>';
 }
 async function notificar(txt){try{const r=await navigator.serviceWorker?.getRegistration?.();if(r){await r.showNotification('Torvy',{body:txt,icon:'icon-192.png',tag:'assis-'+hoje()});return true}new Notification('Torvy',{body:txt});return true}catch(e){return false}}
 
@@ -1884,15 +2013,19 @@ $('#siriOff').onclick=async()=>{if(!confirm('Desligar o atalho? O link para de f
 const MOEDAS=[['USD','Dólar'],['EUR','Euro'],['GBP','Libra'],['ARS','Peso argentino'],['BTC','Bitcoin']];
 const WMO=c=>c===0?['☀️','céu limpo']:c<=2?['🌤️','poucas nuvens']:c===3?['☁️','nublado']:c<=48?['🌫️','neblina']:c<=57?['🌦️','garoa']:c<=67?['🌧️','chuva']:c<=77?['🌨️','neve']:c<=82?['🌧️','pancadas de chuva']:['⛈️','tempestade'];
 let climaD=null,climaT=0,cambioD=null,cambioT=0;
-async function climaBusca(){const c=CFG().clima;if(!c?.on||!c.lat)return;if(climaD&&Date.now()-climaT<30*60000&&climaD.k===c.lat+','+c.lon)return;
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`);const j=await r.json();
-    climaD={k:c.lat+','+c.lon,t:Math.round(j.current.temperature_2m),w:j.current.weather_code,max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),chuva:j.daily.precipitation_probability_max[0],chuvaAm:j.daily.precipitation_probability_max[1]};climaT=Date.now()}catch(e){climaD=null}renderWid()}
+let climaVai=false;
+async function climaBusca(){const c=CFG().clima;if(!c?.on||!c.lat||climaVai)return;if(climaD&&Date.now()-climaT<30*60000&&climaD.k===c.lat+','+c.lon)return;
+  climaVai=true;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=24&timezone=auto&forecast_days=7`);const j=await r.json();
+    climaD={k:c.lat+','+c.lon,t:Math.round(j.current.temperature_2m),w:j.current.weather_code,max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),chuva:j.daily.precipitation_probability_max[0],chuvaAm:j.daily.precipitation_probability_max[1],
+      dias:(j.daily.time||[]).map((d,i)=>({d,w:j.daily.weather_code?.[i],max:Math.round(j.daily.temperature_2m_max[i]),min:Math.round(j.daily.temperature_2m_min[i]),chuva:j.daily.precipitation_probability_max?.[i]??0})),
+      horas:(j.hourly?.time||[]).map((h,i)=>({h:h.slice(11,16),t:Math.round(j.hourly.temperature_2m[i]),w:j.hourly.weather_code?.[i],chuva:j.hourly.precipitation_probability?.[i]??0}))};climaT=Date.now()}catch(e){climaD=null}renderWid()}
 async function cambioBusca(){const c=CFG().cambio;if(!c?.on)return;const m=(c.m||['USD','EUR']).filter(x=>MOEDAS.some(y=>y[0]===x));if(!m.length)return;if(cambioD&&Date.now()-cambioT<15*60000&&cambioD.k===m.join())return;
   try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/'+m.map(x=>x+'-BRL').join(','));const j=await r.json();cambioD={k:m.join(),l:m.map(x=>({m:x,v:+j[x+'BRL']?.bid,p:+j[x+'BRL']?.pctChange})).filter(x=>x.v>0)};cambioT=Date.now()}catch(e){cambioD=null}renderWid()}
-function renderWid(){const c=CFG(),w=$('#hojeWid');if(!w)return;const p=[];
-  if(c.clima?.on&&climaD){const[i,d]=WMO(climaD.w);p.push(`<div class="wid"><span class="mut">${esc(c.clima.nome)}</span><b>${i} ${climaD.t}°</b><span class="mut">${d}, ${climaD.min}° a ${climaD.max}° · chuva ${climaD.chuva??0}%${(climaD.chuvaAm??0)>=60?' · amanhã '+climaD.chuvaAm+'%, leve guarda-chuva':''}</span></div>`)}
+function renderWid(){const c=CFG(),w=$('#hojeWid');if(!w)return;const p=[];if(c.clima?.on&&c.clima.lat&&(!climaD||climaD.k!==c.clima.lat+','+c.clima.lon)&&!climaVai)setTimeout(climaBusca);
+  if(c.clima?.on&&climaD){const[i,d]=WMO(climaD.w);p.push(`<div class="wid" data-card="clima">${EXPBT('clima')}<span class="mut">${esc(c.clima.nome)}</span><b>${i} ${climaD.t}°</b><span class="mut">${d}, ${climaD.min}° a ${climaD.max}° · chuva ${climaD.chuva??0}%${(climaD.chuvaAm??0)>=60?' · amanhã '+climaD.chuvaAm+'%, leve guarda-chuva':''}</span></div>`)}
+  else if(c.clima?.on&&c.clima.lat)p.push(`<div class="wid skel" aria-busy="true" aria-label="Carregando a previsão do tempo"><i></i><i class="g"></i><i></i></div>`);
   if(c.cambio?.on&&cambioD?.l.length)p.push(...cambioD.l.map(x=>`<div class="wid"><span class="mut">${esc((MOEDAS.find(y=>y[0]===x.m)||[,x.m])[1])}</span><b>${x.m==='BTC'?brl(x.v).replace(/,\d+$/,''):brl(x.v)}</b><span class="mut">${x.p>0?'▲':x.p<0?'▼':''} ${Math.abs(x.p||0).toFixed(2).replace('.',',')}% hoje</span></div>`));
-  w.innerHTML=p.join('');w.hidden=!p.length}
+  w.innerHTML=p.join('');w.hidden=!p.length;if(shAberta?.id==='exp'&&expAtual==='clima')expRender()}
 function renderPlg(){if(!$('#climaCard'))return;const c=CFG();
   $('#clLig').checked=!!c.clima?.on;$('#clSt').textContent=c.clima?.nome?'Cidade: '+c.clima.nome+(c.clima.on?'':' (desligado)'):'Busque sua cidade para ligar.';
   $('#cbLig').checked=!!c.cambio?.on;const m=c.cambio?.m||['USD','EUR'];

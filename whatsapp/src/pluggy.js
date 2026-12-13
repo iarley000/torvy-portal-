@@ -4,6 +4,8 @@
 // nunca voltam para o app. O Torvy só lê contas e transações; não move dinheiro.
 import { guessCat } from "./torvy.js";
 import { fechar, abrir } from "./cripto.js";
+// Toda chamada externa tem tempo máximo, para nada ficar preso esperando
+const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
 const API = "https://api.pluggy.ai";
 
@@ -11,7 +13,7 @@ async function cifrar(env, obj, k) { return fechar(env, "pluggy|" + k, JSON.stri
 async function decifrar(env, s, k) { return JSON.parse(await abrir(env, "pluggy|" + k, s, true)); }
 
 async function chamar(caminho, apiKey, init = {}) {
-  const r = await fetch(API + caminho, { ...init, headers: { "Content-Type": "application/json", ...(apiKey ? { "X-API-KEY": apiKey } : {}), ...(init.headers || {}) } });
+  const r = await buscar(API + caminho, { ...init, headers: { "Content-Type": "application/json", ...(apiKey ? { "X-API-KEY": apiKey } : {}), ...(init.headers || {}) } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.message || "Erro " + r.status), { status: r.status });
   return j;
@@ -94,6 +96,6 @@ export async function sincronizarPluggy(env, k, ler, gravar) {
 
 // Para o Cron Trigger (opcional): sincroniza todo mundo que ligou o plugin
 export async function sincronizarTodos(env, ler, gravar) {
-  const r = await env.DB.prepare("SELECT k FROM dados WHERE k LIKE 'pluggy:%'").all();
+  const r = await env.DB.prepare("SELECT k FROM dados WHERE (k >= 'pluggy:' AND k < 'pluggy;')").all();
   for (const l of r.results || []) await sincronizarPluggy(env, l.k.slice(7), ler, gravar).catch(() => {});
 }
