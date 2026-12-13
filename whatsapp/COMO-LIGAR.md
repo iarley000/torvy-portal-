@@ -48,6 +48,7 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
    | `VERIFY_TOKEN` | uma palavra que você inventa, ex.: `torvy-verifica-2026` |
    | `USUARIO` | o usuário para entrar no app, ex.: `iarley` |
    | `SENHA_APP` | a senha para entrar no app. Use uma senha longa, com 12 letras ou mais |
+   | `CHAVE_MESTRA` | a chave que criptografa os seus dados no banco. Abra `https://SEU-WORKER.workers.dev/gerar-chave`, copie a linha e cole aqui. **Guarde uma cópia** (sem ela os dados não abrem). Detalhes em [SEGURANCA.md](SEGURANCA.md) |
 
    E o tipo **Texto** para:
 
@@ -57,7 +58,9 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
    | `NUMEROS_PERMITIDOS` | o seu celular só com números: 55 + DDD + número, ex.: `5564999998888` |
    | `MODELO` | `claude-haiku-5-5` (opcional, já é o padrão) |
 
-7. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
+7. **Lembretes (Cron Trigger):** no Worker `torvy` > **Configurações > Gatilhos (Triggers) > Eventos Cron > Adicionar**, escolha **Personalizado** e cole `*/5 * * * *` (a cada 5 minutos). É o que manda os lembretes, o aviso 30 minutos antes dos compromissos, o aviso das contas e, por volta das 6h, a importação do Meu Pluggy. Grátis.
+   As chaves das notificações no celular (VAPID) o Torvy cria sozinho no banco: não precisa de variável nova.
+8. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
 
 ## 4. Ligar o WhatsApp ao robô
 
@@ -70,10 +73,21 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
 ## 5. Usar
 
 - **WhatsApp:** salve o número de teste nos contatos e mande "oi". Pode escrever, mandar **áudio** ou **foto de recibo**.
-  Exemplos: "gastei 32 no almoço", "agenda amanhã 15h dentista", "tarefa pagar boleto", "resumo", "uso".
+  Fale do seu jeito: "marca treino de perna hoje às 3", "comi 2 ovos e pão no café", "criar empresa Loja X",
+  "vendi 197 na Loja X", "novo projeto app de receitas", "elabore uma rotina de treino para mim", "altere minha dieta para 2000 kcal".
+  Para ver: "resumo", "agenda", "rotina", "dieta", "empresas", "contas", "projetos", "notas". "ajuda" mostra o menu.
+  A dieta guarda dados de saúde: ela só liga quando você responde **autorizo a dieta**.
+  Também dá para entrar no app escrevendo **entrar**: o Torvy manda um link que vale 15 minutos.
 - **App:** abra https://iarley000.github.io/torvy-portal-/ (ou **https://torvy.com.br**, depois da parte 6), coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
   No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
   O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
+- **Plugins (no app, menu Plugins):**
+  - **Lembretes:** "me lembra de beber água às 10h todo dia", "me lembra de comprar água às 18h", ou os atalhos (água de 2 em 2 horas, almoço, jantar, suplemento). Lembrete de remédio só com **autorizo a dieta** (é dado de saúde). Escreva **lembretes** para ver a lista.
+  - **Notificação no celular:** no iPhone, abra o Torvy pelo ícone da tela de início (iOS 16.4 ou mais novo), vá em Plugins e toque em **Ativar neste aparelho**, depois em **Testar**. Pelo WhatsApp os avisos só chegam até 24 horas depois da sua última mensagem (regra do WhatsApp); fora disso vão por notificação.
+  - **Agenda no calendário do celular:** Plugins > **Gerar meu link** (ou mande **calendário** no WhatsApp) e assine no Calendário do iPhone ou no Google Agenda.
+  - **Siri:** Plugins > **Gerar link do atalho** (ou mande **atalho**) e siga os 5 passos que aparecem.
+  - **Clima e câmbio:** ligue em Plugins; aparecem na tela Hoje.
+  - **Open Finance (Meu Pluggy):** opcional, uso pessoal; o passo a passo está no próprio cartão.
 
 ## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
 
@@ -96,13 +110,30 @@ Com o domínio, o app abre digitando só **torvy.com.br**. O endereço antigo do
 
 O robô já aceita o app vindo de torvy.com.br, então não precisa mudar nada no Cloudflare.
 
+## 7. Amigos testando (até 4)
+
+O número de teste da Meta aceita 5 pessoas, contando com você.
+
+1. Na Meta, em **WhatsApp > Configuração da API**, adicione o número do amigo em **"Para"**. Ele recebe um código no WhatsApp e te passa.
+2. No Cloudflare, em `NUMEROS_PERMITIDOS`, coloque **o seu número primeiro** e os dos amigos depois, separados por vírgula. Pode ser com ou sem 55, com ou sem o 9.
+3. O amigo salva o número de teste nos contatos e manda "oi".
+
+Como funciona:
+- Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus e criptografados com uma chave só dele.
+- Para tirar alguém do teste sem mexer no Cloudflare: no app, **Ajustes > Segurança e convidados > Bloquear**, ou mande **bloquear 11988887777** para o Torvy no WhatsApp (**desbloquear** para liberar, **convidados** para ver a lista). O bloqueado sai de todos os aparelhos na hora; ainda pode mandar **apagar meus dados**.
+- Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
+- Cada amigo também entra no app: manda **entrar** para o Torvy no WhatsApp e toca no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
+- A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
+
 ## Privacidade
 
-- O app só abre com usuário e senha. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.
+- O app só abre com usuário e senha. A senha vira uma **sessão** de 180 dias e não fica guardada no aparelho. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.
+- Com a `CHAVE_MESTRA`, os dados ficam **criptografados no banco** (AES-256). Sem ela, o app avisa em Ajustes.
 - O robô só responde ao seu número (`NUMEROS_PERMITIDOS`). Mensagens de outros números são ignoradas.
 - O app pede para não aparecer no Google (noindex).
 - O **código** fica público no GitHub, como uma receita. Os **dados** (gastos, agenda, notas) e as **chaves** ficam só no seu Cloudflare e no seu aparelho.
-- **Sair deste aparelho** (em Ajustes) apaga a cópia local. Os dados continuam no seu Torvy.
+- **Sair deste aparelho** (em Plugins > WhatsApp) apaga a cópia local. Os dados continuam no seu Torvy. **Sair de todos** (em Ajustes) desconecta todos os aparelhos que entraram pelo link.
+- **Apagar todos os meus dados** (em Ajustes) apaga também no servidor: dados, notificações, links e chaves do Pluggy.
 
 ## Se algo não funcionar
 
@@ -110,13 +141,14 @@ O robô já aceita o app vindo de torvy.com.br, então não precisa mudar nada n
 - **"A chave da IA está errada":** confira `ANTHROPIC_API_KEY`.
 - **Parou no dia seguinte:** o token temporário venceu. Faça a parte 4.2.
 - **O app diz "Usuário ou senha incorretos":** confira `USUARIO` e `SENHA_APP` no Cloudflare.
+- **Lembrete não chegou:** confira o Cron Trigger (parte 3.7) e, em Plugins, se o tipo está ligado. Notificação no iPhone só com o app aberto pelo ícone da tela de início.
 - **Ver gasto da IA:** mande "uso" no WhatsApp, ou veja em console.anthropic.com.
 
 ## O que pode gerar custo (e como está travado)
 
 | Serviço | Pode cobrar? | Trava |
 |---|---|---|
-| Anthropic | Só o que você comprou | Recarga automática desligada; limite de 100 perguntas por dia (`LIMITE_DIARIO`) |
+| Anthropic | Só o que você comprou | Recarga automática desligada; trava de 1.000 perguntas por dia (`LIMITE_DIARIO`), só contra erro em repetição |
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
-| Cloudflare | Não, no plano grátis | Se passar do limite, para naquele dia |
+| Cloudflare | Não, no plano grátis (o Cron a cada 5 minutos usa 288 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |

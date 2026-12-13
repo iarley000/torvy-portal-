@@ -14,11 +14,28 @@ const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i };
 const CATN = [...Object.keys(CATS), "Outros"];
-const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
+export const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
 const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
 const DSEM = { domingo: 0, segunda: 1, "terça": 2, terca: 2, quarta: 3, quinta: 4, sexta: 5, "sábado": 6, sabado: 6 };
 
-export const AJUDA = "Oi! Sou o Torvy. Me mande coisas como:\n• gastei 32 no almoço\n• recebi 650 freela\n• agenda amanhã 15h dentista\n• comi 2 ovos 160 kcal\n• tarefa pagar boleto\n• conta luz 180 dia 10 / paguei luz\n• lembre que meu cartão fecha dia 3\n• vendi 197 curso\n• empresas (resumo dos negócios)\n• resumo\nOu pergunte qualquer coisa. Pode mandar foto de recibo também.";
+export const AJUDA = [
+  "Oi! Sou o Torvy. 👋 Pode escrever ou mandar áudio do seu jeito. Exemplos:",
+  "",
+  "💰 *Finanças*: gastei 32 no almoço · recebi 650 freela · conta luz 180 dia 10 · paguei a luz",
+  "🏢 *Empresas*: criar empresa Loja X · vendi 197 na Loja X · Loja X teve lucro de 2 mil",
+  "📅 *Agenda*: marca treino de perna hoje às 15h · desmarca o dentista",
+  "✅ *Rotina*: criar hábito beber água · fiz academia · tarefa pagar boleto · concluí o boleto",
+  "🍽️ *Dieta*: comi 2 ovos e pão no café · minha meta é 2000 kcal · pesei 82,5",
+  "📁 *Projetos*: novo projeto app de receitas · no projeto app, terminei a tela de login",
+  "📝 *Notas e memória*: anota ideia de vídeo · lembre que meu cartão fecha dia 3",
+  "",
+  "Para ver: *resumo* · *evolução* · *agenda* · *rotina* · *dieta* · *empresas* · *contas* · *projetos* · *notas*",
+  "Pode mandar foto de recibo também. *entrar* manda o link do app.",
+].join("\n");
+
+const ORDEM_REF = ["Café da manhã", "Almoço", "Lanche", "Jantar"];
+const refPelaHora = () => { const h = agora().getHours(); return h < 10 ? "Café da manhã" : h >= 11 && h < 15 ? "Almoço" : h >= 18 && h < 23 ? "Jantar" : "Lanche"; };
+const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados de saúde. Para eu registrar, responda *autorizo a dieta* (ou autorize no app em Ajustes > Privacidade e seus dados).";
 
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
@@ -28,8 +45,8 @@ export function estadoVazio() {
 
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
-  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat"]) if (!Array.isArray(S[k])) S[k] = [];
-  S.orc = S.orc || {}; S.cfg = S.cfg || {};
+  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
+  S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
   const EMPS = () => S.emps, CONTAS = () => S.contas, MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
   const achaEmp = (t) => { const l = t.toLowerCase(); return EMPS().find((e) => e.n.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !/^(de|da|do)$/.test(w)).some((w) => l.includes(w)) || l.includes(e.n.toLowerCase())); };
@@ -70,6 +87,11 @@ export function torvy(S) {
     const s = t.trim(); let m;
     if (/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s) && s.split(/\s+/).length <= 3) return AJUDA;
     if (/^(resumo|saldo|como estou|status)\b/i.test(s)) return resumo();
+    if (/^(minha |meus |minhas |ver )?(agenda|compromissos|rotina|h[áa]bitos|tarefas|dieta|calorias|projetos|notas|lan[çc]amentos|extrato|gastos|lembretes|perfil)( de hoje| do m[êe]s)?\??$/i.test(s)) return consultar(s);
+    if ((m = s.match(/^(?:(?:eu )?pesei|(?:meu )?peso(?: hoje| de hoje)?|estou pesando|t[ôo] pesando)\s*:?\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\.?$/i) || s.match(/^(?:estou com|t[ôo] com)\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)\.?$/i))) return registrarPeso(num(m[1]));
+    if (/^(minha )?(evolu[çc][ãa]o|progresso|feedback|relat[óo]rio)( da semana| do m[êe]s)?\??$/i.test(s)) return evolucao();
+    if (/^(eu )?autorizo (a )?dieta|^(ligar|ativar) (a )?dieta/i.test(s)) return autorizarDieta();
+    if (/^(desligar|desativar) (a )?dieta/i.test(s)) return desligarDieta();
     if (/^(empresas?|neg[óo]cios|faturamento)\b/i.test(s)) { const a = empTot(); return `Empresas em ${MESES[agora().getMonth()]}\n` + EMPS().map((e) => { const t = empTot(e.id); return `${e.n}: receita ${brl(t.r)}, lucro ${brl(t.l)}${e.meta ? ` (${Math.round((t.r / e.meta) * 100)}% da meta)` : ""}`; }).join("\n") + `\n\nTotal: lucro ${brl(a.l)}`; }
     if ((m = s.match(/^(vendi|venda|faturei|vendemos)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|no|na|em)?\s*(.*)$/i))) {
       const v = num(m[3]); if (!(v > 0)) return null; const e = achaEmp(m[5] || "");
@@ -92,19 +114,19 @@ export function torvy(S) {
     if ((m = s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i))) {
       const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
     }
-    if ((m = s.match(/^(agenda|agendar|marcar|marca|lembrete|lembra)\s*:?\s*(.*)$/i))) {
+    if ((m = s.match(/^(agend[ae]r?|marc[ae]r?|marque)\s*:?\s*(.*)$/i))) {
       const x = lerData(m[2]); if (!x.r) return "Me diga o compromisso, por exemplo: agenda sexta 10h reunião";
       // escrito de um jeito solto ("às 3 da tarde"): deixa a IA entender
-      if (!deIA && !x.h && /\d|tarde|manh[ãa]|noite|meio.dia/i.test(x.r)) return null;
+      if (!deIA && ((!x.h && /\d|tarde|manh[ãa]|noite|meio.dia/i.test(x.r)) || (x.h && x.h < "07:00") || /^(um|uma|o|a)\s/i.test(x.r) || !x.d && /semana|m[êe]s|dia\s/i.test(x.r))) return null;
       const ev = { id: uid(), d: x.d || hoje(), h: x.h || "09:00", t: x.r.replace(/^(de|o|a|para|pra)\s+/i, "") }; S.ev.push(ev);
       return `Agendado: ${ev.t}\n${quando(ev.d)} às ${ev.h}.${x.h ? "" : " (Sem horário, coloquei 09:00.)"}`;
     }
     if ((m = s.match(/^(tarefa|fazer|to ?do)\s*:?\s*(.+)$/i))) { const e = achaEmp(m[2]); S.tasks.push({ id: uid(), t: m[2], ok: false, emp: e?.id }); return `Tarefa criada: ${m[2]}. Você tem ${S.tasks.filter((x) => !x.ok).length} pendente(s).`; }
     if ((m = s.match(/^(comi|almocei|jantei|lanchei|tomei caf[ée]( da manh[ãa])?)\s*:?\s*(.*)$/i))) {
-      if (!saudeOk()) return "A Dieta está desligada porque refeições são dados de saúde. Para eu registrar, autorize no app em Ajustes > Privacidade e seus dados.";
+      if (!saudeOk()) return DIETA_OFF;
       const k = m[3].match(/(\d+)\s*kcal/i), p = m[3].match(/(\d+)\s*g\s*(de\s*)?prot/i);
       if (!k) return null;
-      const v = m[1].toLowerCase(), ref = v.startsWith("almo") ? "Almoço" : v.startsWith("jant") ? "Jantar" : v.startsWith("tomei") ? "Café da manhã" : "Lanche";
+      const v = m[1].toLowerCase(), ref = v.startsWith("almo") ? "Almoço" : v.startsWith("jant") ? "Jantar" : v.startsWith("tomei") ? "Café da manhã" : v.startsWith("lanch") ? "Lanche" : refPelaHora();
       S.meals.push({ id: uid(), d: hoje(), ref, desc: m[3].replace(k[0], "").replace(p?.[0] || "#", "").trim() || ref, kcal: +k[1], prot: p ? +p[1] : 0 });
       return `Registrado no ${ref.toLowerCase()}: ${k[1]} kcal.\nHoje: ${kcalHoje().k} de ${S.metaKcal} kcal.`;
     }
@@ -113,10 +135,267 @@ export function torvy(S) {
     return null;
   }
 
-  // O que a IA precisa saber para entender o pedido (o mesmo que o app manda)
+  // O que a IA precisa saber para entender o pedido
   function contexto() {
-    return `hoje é ${hoje()} (${DIAS[agora().getDay()]}); o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}; contas fixas: ${CONTAS().map((c) => c.n + " dia " + c.dia).join(", ") || "nenhuma"}; empresas: ${EMPS().map((e) => e.n).join(", ") || "nenhuma"}; saldo do mês ${brl(totais().b)}; próximos compromissos: ${proxEv(5).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}; tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 10).map((x) => x.t).join("; ") || "nenhuma"}.`;
+    const n = agora(), h = hoje(), sem = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+    const prox7 = Array.from({ length: 7 }, (_, i) => { const d = addD(n, i); return sem[d.getDay()] + " " + ymd(d); }).join(", ");
+    return [
+      `agora: ${h} ${pad(n.getHours())}:${pad(n.getMinutes())} (${sem[n.getDay()]}); próximos dias: ${prox7}`,
+      `nome: ${S.cfg.nome || "não informado"}`,
+      `perfil (informado pela pessoa): ${perfilTexto() || "nada ainda"}; perguntar_perfil: ${perguntaPerfil()}`,
+      `estilo de resposta: ${S.perfil.estilo === "curto" ? "bem curto" : S.perfil.estilo === "detalhado" ? "mais detalhado" : "normal"}`,
+      `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
+      `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
+      `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
+      `contas fixas: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia).join(", ") || "nenhuma"}`,
+      `saldo do mês ${brl(totais().b)}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
+      `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
+      `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
+      `hábitos da rotina: ${S.hab.map((x) => x.n + (x.done?.[h] ? " (feito hoje)" : "")).join("; ") || "nenhum"}`,
+      `dieta: ${saudeOk() ? "ligada; hoje " + kcalHoje().k + " de " + S.metaKcal + " kcal" : "desligada (falta autorizar dados de saúde)"}`,
+      `notas: ${S.notes.slice(-8).map((x) => x.t).join("; ") || "nenhuma"}`,
+      `projetos: ${S.projetos.map((x) => { const et = Array.isArray(x.etapas) ? x.etapas : [], pr = et.find((e) => !e.ok); return x.n + " (" + x.st + (et.length ? ", " + et.filter((e) => e.ok).length + "/" + et.length + " etapas" : "") + (pr ? ", próximo: " + pr.t : "") + (x.prazo ? ", prazo " + x.prazo : "") + ")"; }).join("; ") || "nenhum"}`,
+      `peso: ${[...S.peso].sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((x) => x.d + " " + x.kg + "kg").join(", ") || "sem registros"}${S.cfg.metaPeso ? "; meta " + S.cfg.metaPeso + "kg" : ""}; treinos nos últimos 7 dias: ${treinosEm(7)}`,
+    ].join("\n");
   }
 
-  return { interpretar, resumo, contexto };
+
+  // ---------- perfil (só o que a pessoa conta; nada de busca externa) ----------
+  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo" };
+  function perfilTexto() {
+    const P = S.perfil; return Object.entries(PERFIL_CAMPOS).filter(([k]) => P[k] != null && P[k] !== "" && (k !== "metaSaude" || saudeOk()))
+      .map(([k, n]) => n + ": " + (k === "renda" ? brl(+P[k]) : P[k])).join("; ");
+  }
+  function perguntaPerfil() {
+    const P = S.perfil; if (P.pulou || (P.perg || 0) >= 8) return "não";
+    const falta = [!S.cfg.nome && "como quer ser chamado", !P.funcao && "o que faz (profissão ou função)", !P.objetivo && "o que mais quer organizar com o Torvy", !P.rotina && "como é a rotina (que horas acorda, trabalha e dorme)", !P.metaFin && "uma meta financeira", P.renda == null && !P.semRenda && "a renda mensal, se quiser contar (opcional)"].filter(Boolean);
+    return falta.length ? "sim, a próxima pergunta é: " + falta[0] : "não";
+  }
+  // ---------- lembretes ----------
+  const NOMES_DIA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  function diasDe(rep, data) {
+    rep = String(rep || "").toLowerCase();
+    if (!rep || /^(uma vez|única|unica|n[ãa]o)/.test(rep)) return [];
+    if (/di[áa]ri|todo dia|todos os dias|sempre|cada dia/.test(rep)) return [0, 1, 2, 3, 4, 5, 6];
+    if (/[úu]te|seg\w* a sex/.test(rep)) return [1, 2, 3, 4, 5];
+    if (/fim de semana|fins de semana/.test(rep)) return [0, 6];
+    const d = []; [[/dom/, 0], [/seg/, 1], [/ter/, 2], [/qua/, 3], [/qui/, 4], [/sex/, 5], [/s[áa]b/, 6]].forEach(([re, i]) => { if (re.test(rep)) d.push(i); });
+    if (d.length) return d;
+    if (/seman/.test(rep)) return [new Date((data || hoje()) + "T12:00:00").getDay()];
+    return [0, 1, 2, 3, 4, 5, 6];
+  }
+  const descDias = (x) => (x.dias?.length ? (x.dias.length === 7 ? "todo dia" : x.dias.join(",") === "1,2,3,4,5" ? "dias úteis" : x.dias.map((i) => NOMES_DIA[i]).join(", ")) : x.d ? "em " + x.d.slice(8, 10) + "/" + x.d.slice(5, 7) : "uma vez");
+  const TIPO_LEM = (c, t) => { c = String(c || "").toLowerCase(); const x = c + " " + String(t || "").toLowerCase();
+    return /rem[ée]dio|medic|comprimido|insulina|rem\b/.test(x) ? "remedio" : /suplement|creatina|whey|vitamina|[ôo]mega/.test(x) ? "suplemento" : /[áa]gua/.test(x) ? "agua" : /almo[çc]|jantar|janta|caf[ée] da manh|lanche|refei[çc]|comer/.test(x) ? "refeicao" : "outro"; };
+  function criarLembrete(a) {
+    const t = cap(a.texto).slice(0, 140), h = horaOk(a.hora); if (!t || !h) return null;
+    if (S.lembretes.length >= 40) return "Você já tem 40 lembretes. Apague alguns antes (escreva *lembretes* para ver).";
+    const dias = diasDe(a.repetir, a.data); let d = null;
+    if (!dias.length) { d = dataOk(a.data); const n = agora(); if (!a.data && h <= pad(n.getHours()) + ":" + pad(n.getMinutes())) d = ymd(addD(n, 1)); }
+    const igual = S.lembretes.find((x) => x.t.toLowerCase() === t.toLowerCase() && x.h === h && x.d === d && (x.dias || []).join() === dias.join());
+    if (igual) return `Esse lembrete já existe: ${t}, ${h}.`;
+    const tipo = TIPO_LEM(a.categoria, t);
+    if (tipo === "remedio" && !saudeOk()) return 'Lembrete de remédio é dado de saúde pela LGPD, então preciso da sua autorização antes. Responda *autorizo a dieta* (vale para dieta, peso e remédios) ou ligue em Ajustes > Privacidade.';
+    S.lembretes.push({ id: uid(), t, h, d, dias, tipo, on: true, ts: Date.now() });
+    return `⏰ Lembrete criado: ${t}, ${h} ${descDias({ d, dias })}.` + (tipo === "remedio" ? " Vou só lembrar no horário que você pediu; dose e uso, sempre com o seu médico." : "");
+  }
+  function apagarLembrete(t) {
+    const l = S.lembretes.filter((x) => parecido(x.t, t)); if (!l.length) return `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`;
+    S.lembretes = S.lembretes.filter((x) => !l.includes(x)); S.lemApag = [...(S.lemApag || []), ...l.map((x) => x.id)].slice(-100); return `Lembrete apagado: ${l.map((x) => x.t + " " + x.h).join(", ")}.`;
+  }
+  // ---------- evolução (peso, dieta, treinos, finanças) ----------
+  const kg = (v) => (Math.round(v * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
+  const dmy = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const mudou = (dif) => (Math.abs(dif) < 0.05 ? "manteve o peso" : dif < 0 ? "perdeu " + kg(-dif) : "ganhou " + kg(dif));
+  const ehTreino = (n) => /trein|academia|muscula|corrid|corri|pedal|nata|crossfit|perna|caminh/i.test(n);
+  function treinosEm(dias) {
+    const ini = ymd(addD(agora(), -(dias - 1))); let n = 0;
+    for (const h of S.hab) if (ehTreino(h.n)) for (const d of Object.keys(h.done || {})) if (d >= ini && h.done[d]) n++;
+    return n;
+  }
+  function kcalMedia(dias) {
+    const ini = ymd(addD(agora(), -(dias - 1))), por = {};
+    for (const m of S.meals) if (m.d >= ini) por[m.d] = (por[m.d] || 0) + (+m.kcal || 0);
+    const v = Object.values(por); return v.length ? { media: Math.round(v.reduce((a, x) => a + x, 0) / v.length), dias: v.length } : null;
+  }
+  function evolucao() {
+    const linhas = [], P = [...S.peso].sort((a, b) => a.d.localeCompare(b.d) || a.ts - b.ts);
+    if (P.length) {
+      const ult = P.at(-1), pri = P[0], dif = ult.kg - pri.kg;
+      linhas.push(`⚖️ Peso: ${kg(ult.kg)} (${dmy(ult.d)}).` + (P.length > 1 ? ` Desde ${dmy(pri.d)} você ${mudou(dif)}.` : ""));
+      const ini7 = ymd(addD(agora(), -7)), ant = [...P].reverse().find((x) => x.d <= ini7);
+      if (ant && ant !== ult && ant !== pri) linhas.push(`Na última semana: ${mudou(ult.kg - ant.kg)}.`);
+      if (S.cfg.metaPeso) { const falta = ult.kg - S.cfg.metaPeso; linhas.push(Math.abs(falta) < 0.05 ? `🎯 Você chegou à meta de ${kg(S.cfg.metaPeso)}!` : `🎯 Meta ${kg(S.cfg.metaPeso)}: faltam ${kg(Math.abs(falta))}.`); }
+    } else linhas.push('⚖️ Peso: nenhum registro ainda. Mande, por exemplo, "pesei 82,5".');
+    const k = kcalMedia(7); if (k) linhas.push(`🍽️ Dieta (7 dias): média de ${k.media} kcal por dia registrado, meta de ${S.metaKcal}.`);
+    linhas.push(`💪 Treinos nos últimos 7 dias: ${treinosEm(7)}.`);
+    linhas.push(`💰 Saldo do mês: ${brl(totais().b)}.`);
+    return "Sua evolução\n" + linhas.join("\n");
+  }
+  function registrarPeso(v, d) {
+    if (!saudeOk()) return DIETA_OFF;
+    if (!(v >= 25 && v <= 350)) return "Esse peso parece estranho. Mande só o número em kg, por exemplo: pesei 82,5";
+    const dia = dataOk(d); S.peso = S.peso.filter((x) => x.d !== dia); S.peso.push({ d: dia, kg: Math.round(v * 10) / 10, ts: Date.now() });
+    const P = [...S.peso].sort((a, b) => a.d.localeCompare(b.d)), pri = P[0], dif = v - pri.kg;
+    let r = `Peso registrado: ${kg(v)}.`;
+    if (P.length > 1 && pri.d !== dia) r += ` Desde ${dmy(pri.d)} você ${mudou(dif)}.`;
+    if (S.cfg.metaPeso) { const falta = v - S.cfg.metaPeso; r += Math.abs(falta) < 0.05 ? " Meta alcançada! 🎉" : ` Faltam ${kg(Math.abs(falta))} para a meta.`; }
+    return r;
+  }
+
+  // ---------- ações estruturadas que a IA devolve ----------
+  const cap = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) : x; };
+  const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : hoje());
+  const horaOk = (h) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ":" + m[2] : null; };
+  const parecido = (a, b) => { a = String(a || "").toLowerCase().trim(); b = String(b || "").toLowerCase().trim(); return !!a && !!b && (a === b || a.includes(b) || b.includes(a)); };
+  const empPorNome = (n) => EMPS().find((e) => parecido(e.n, n)) || (n ? achaEmp(n) : null);
+  const CATS_OK = [...CATN];
+  const catOk = (c, desc) => CATS_OK.find((x) => x.toLowerCase() === String(c || "").toLowerCase()) || guessCat(desc || "");
+  const listar = (titulo, itens, vazio) => (itens.length ? titulo + "\n" + itens.map((x) => "• " + x).join("\n") : vazio);
+
+  function consultar(o) {
+    o = String(o || "").toLowerCase(); const h = hoje();
+    if (/peso|evolu|progresso|feedback|relat[óo]rio|desempenho/.test(o)) return evolucao();
+    if (/lembrete/.test(o)) { const g = new Map(); for (const x of [...S.lembretes].sort((a, b) => a.h.localeCompare(b.h))) { const k = [x.t, descDias(x), x.on === false].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+      return listar("Seus lembretes:", [...g.values()].map((l) => `${l.map((x) => x.h).join(", ")} ${l[0].t} (${descDias(l[0])})${l[0].on === false ? " · desligado" : ""}`), 'Nenhum lembrete. Ex.: "me lembra de beber água às 10h todo dia".'); }
+    if (/perfil/.test(o)) return perfilTexto() ? "Seu perfil:\n" + perfilTexto().split("; ").map((x) => "• " + x).join("\n") + "\n\nPara mudar, é só me contar. Para apagar, use Ajustes > Seu perfil no app." : "Ainda não sei nada do seu perfil. Me conte o que você faz e o que quer organizar.";
+    if (/agenda|compromisso/.test(o)) return listar("Próximos compromissos:", proxEv(10).map((x) => `${quando(x.d)} ${x.h}: ${x.t}`), "Nada agendado.");
+    if (/tarefa/.test(o)) return listar("Tarefas pendentes:", S.tasks.filter((x) => !x.ok).map((x) => x.t), "Nenhuma tarefa pendente. 🎉");
+    if (/h[áa]bito|rotina/.test(o)) return listar("Rotina de hoje:", S.hab.map((x) => (x.done?.[h] ? "✅ " : "⬜ ") + x.n), "Nenhum hábito criado. Ex.: criar hábito beber 2 litros de água") + (S.tasks.filter((x) => !x.ok).length ? `\n\n${S.tasks.filter((x) => !x.ok).length} tarefa(s) pendente(s). Escreva *tarefas* para ver.` : "");
+    if (/dieta|caloria|kcal|refei/.test(o)) { if (!saudeOk()) return DIETA_OFF; const { ms, k, p } = kcalHoje(); return listar(`Dieta de hoje: ${k} de ${S.metaKcal} kcal${p ? `, ${p} g de proteína` : ""}`, [...ms].sort((x, y) => ORDEM_REF.indexOf(x.ref) - ORDEM_REF.indexOf(y.ref)).map((m) => `${m.ref}: ${m.desc} (${m.kcal} kcal)`), `Nada registrado hoje. Meta: ${S.metaKcal} kcal.`); }
+    if (/empresa|neg[óo]cio/.test(o)) return interpretar("empresas");
+    if (/conta/.test(o)) return interpretar("contas");
+    if (/mem[óo]ria/.test(o)) return interpretar("memória");
+    if (/projeto/.test(o)) {
+      const nome = o.replace(/projetos?/g, "").trim(), pj = nome ? S.projetos.find((x) => parecido(x.n, nome)) : null;
+      if (pj) { const et = Array.isArray(pj.etapas) ? pj.etapas : [], feitas = et.filter((x) => x.ok).length, prox = et.find((x) => !x.ok);
+        return `Projeto ${pj.n} (${pj.st}${et.length ? `, ${feitas} de ${et.length} etapas` : ""}${pj.prazo ? ", prazo " + pj.prazo.split("-").reverse().join("/") : ""})\n` +
+          (prox ? `Próximo passo: ${prox.t}\n` : "") + (et.length ? et.slice(-15).map((x) => `${x.ok ? "✅" : "⬜"} ${x.t}`).join("\n") + "\n" : "") +
+          (pj.notas.length ? "Anotações:\n" + pj.notas.slice(-8).map((x) => `• ${x.d.slice(8, 10)}/${x.d.slice(5, 7)}: ${x.x}`).join("\n") : "Sem anotações ainda."); }
+      return listar("Seus projetos:", S.projetos.map((x) => `${x.n} (${x.st}${x.notas.length ? ", " + x.notas.length + " anotação(ões)" : ""})`), "Nenhum projeto ainda. Ex.: novo projeto app de receitas");
+    }
+    if (/nota/.test(o)) return listar("Suas notas:", S.notes.slice(-10).map((x) => x.t), "Nenhuma nota ainda.");
+    if (/gasto|financ|extrato/.test(o)) { const m = mesTx().slice(-10).reverse(); return listar("Últimos lançamentos do mês:", m.map((x) => `${x.tipo === "entrada" ? "+" : "−"} ${brl(x.val)} ${x.desc}`), "Nenhum lançamento no mês.") + "\n\n" + resumo().split("\n").slice(1, 3).join("\n"); }
+    return resumo();
+  }
+
+  // Aplica as ações e devolve uma linha de confirmação para cada uma
+  function aplicar(acoes) {
+    const out = [];
+    for (const a of (Array.isArray(acoes) ? acoes : []).slice(0, 10)) {
+      try { const r = aplicarUma(a); if (r) out.push(r); } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
+    }
+    return out;
+  }
+  function aplicarUma(a) {
+    const t = String(a.texto || "").trim(), v = +a.valor || 0, d = dataOk(a.data);
+    switch (a.tipo) {
+      case "gasto": case "receita": {
+        if (!(v > 0)) return null;
+        const emp = a.empresa ? empPorNome(a.empresa) : null;
+        if (a.empresa && !emp) return `Não achei a empresa "${a.empresa}". Crie primeiro: criar empresa ${a.empresa}`;
+        const entrada = a.tipo === "receita";
+        S.tx.push({ id: uid(), d, desc: cap(t) || (entrada ? "Entrada" : "Gasto"), cat: emp ? (entrada ? "Vendas" : "Despesas") : entrada ? "Outros" : catOk(a.categoria, t), val: v, tipo: entrada ? "entrada" : "saida", emp: emp?.id });
+        if (emp) { const x = empTot(emp.id); return `${entrada ? "Entrada" : "Despesa"} anotada em ${emp.n}: ${entrada ? "+" : "−"} ${brl(v)}. Lucro no mês: ${brl(x.l)}.`; }
+        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${cap(t) || "Gasto"}).`;
+      }
+      case "criar_empresa": {
+        if (!t) return null; if (empPorNome(t)) return `A empresa ${empPorNome(t).n} já existe.`;
+        EMPS().push({ id: uid(), n: cap(t), meta: v > 0 ? v : 0 }); return `Empresa criada: ${cap(t)}${v > 0 ? `, meta de ${brl(v)} por mês` : ""}.`;
+      }
+      case "meta_empresa": { const e = empPorNome(a.empresa || t); if (!e || !(v > 0)) return null; e.meta = v; return `Meta de ${e.n}: ${brl(v)} por mês.`; }
+      case "agendar": {
+        if (!t) return null; const hh = horaOk(a.hora);
+        const ev = { id: uid(), d, h: hh || "09:00", t: cap(t) }; S.ev.push(ev);
+        return `Agendado: ${ev.t}, ${quando(ev.d).toLowerCase()} às ${ev.h}.${hh ? "" : " (Sem horário, coloquei 09:00.)"}`;
+      }
+      case "desmarcar": {
+        const cand = S.ev.filter((e) => parecido(e.t, t) && (!a.data || e.d === a.data)).sort((x, y) => (x.d + x.h).localeCompare(y.d + y.h));
+        if (!cand.length) return `Não achei "${t}" na agenda.`;
+        S.ev = S.ev.filter((e) => e !== cand[0]); return `Desmarquei: ${cand[0].t} (${quando(cand[0].d).toLowerCase()} às ${cand[0].h}).`;
+      }
+      case "tarefa": { if (!t) return null; const e = a.empresa ? empPorNome(a.empresa) : achaEmp(t); S.tasks.push({ id: uid(), t: cap(t), ok: false, emp: e?.id }); return `Tarefa criada: ${cap(t)}.`; }
+      case "concluir_tarefa": { const x = S.tasks.find((k) => !k.ok && parecido(k.t, t)); if (!x) return `Não achei a tarefa "${t}".`; x.ok = true; return `Tarefa concluída: ${x.t}. ✅`; }
+      case "refeicao": {
+        if (!saudeOk()) return DIETA_OFF;
+        const k = Math.round(+a.kcal || 0); if (!(k > 0)) return null;
+        const ref = ["Café da manhã", "Almoço", "Jantar", "Lanche"].find((r) => r.toLowerCase() === String(a.refeicao || "").toLowerCase()) || refPelaHora();
+        S.meals.push({ id: uid(), d, ref, desc: cap(t) || ref, kcal: k, prot: Math.round(+a.proteina || 0) });
+        return `Registrado no ${ref.toLowerCase()}: ${cap(t) || ref}, ${k} kcal. Hoje: ${kcalHoje().k} de ${S.metaKcal} kcal.`;
+      }
+      case "criar_habito": { if (!t) return null; if (S.hab.some((x) => parecido(x.n, t))) return `O hábito "${t}" já existe.`; S.hab.push({ id: uid(), n: cap(t), done: {} }); return `Hábito criado na rotina: ${cap(t)}.`; }
+      case "habito_feito": {
+        let x = S.hab.find((k) => parecido(k.n, t)); let novo = false;
+        if (!x) { if (!t) return null; x = { id: uid(), n: cap(t), done: {} }; S.hab.push(x); novo = true; }
+        x.done = x.done || {}; x.done[d] = 1; return `${novo ? "Criei o hábito e marquei" : "Marquei"}: ${x.n} ✅`;
+      }
+      case "nota": {
+        if (!t) return null; const tit = String(a.titulo || "").trim();
+        const ja = tit && S.notes.find((x) => x.t.toLowerCase() === tit.toLowerCase().slice(0, 60));
+        if (ja) { ja.b = t; ja.u = Date.now(); return `Nota "${ja.t}" atualizada em Notas.`; }
+        S.notes.push({ id: uid(), t: (tit || cap(t)).slice(0, 60), b: t, u: Date.now() }); return tit ? `Nota "${tit.slice(0, 60)}" salva em Notas.` : "Nota salva em Notas.";
+      }
+      case "memoria": { if (!t) return null; MEM().push({ id: uid(), x: cap(t), ts: Date.now() }); return `Guardado na memória: "${cap(t)}".`; }
+      case "conta_criar": {
+        const dia = Math.round(+a.dia || 0); if (!t || !(v > 0) || dia < 1 || dia > 31) return null;
+        const e = a.empresa ? empPorNome(a.empresa) : null; CONTAS().push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {} });
+        return `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
+      }
+      case "conta_paga": { const c = achaConta(t); if (!c) return `Não achei a conta "${t}".`; if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}).`; }
+      case "meta_kcal": { if (!(v >= 800 && v <= 6000)) return null; S.metaKcal = Math.round(v); return `Meta da dieta: ${S.metaKcal} kcal por dia.`; }
+      case "orcamento": { const c = catOk(a.categoria, t); if (!(v > 0)) return null; S.orc[c] = v; return `Orçamento de ${c}: ${brl(v)} por mês.`; }
+      case "nome": { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return `Prazer, ${S.cfg.nome}! Vou te chamar assim.`; }
+      case "horario_avisos": { const i = horaOk(a.hora), f = horaOk(a.hora_fim); if (!i && !f) return null; if (i) S.cfg.ini = i; if (f) S.cfg.fim = f; return `Avisos das ${S.cfg.ini} às ${S.cfg.fim}.`; }
+      case "criar_projeto": {
+        if (!t) return null; let pj = S.projetos.find((x) => parecido(x.n, t));
+        const nota = String(a.nota || "").trim();
+        if (pj) { if (nota) pj.notas.push({ d: hoje(), x: cap(nota), ts: Date.now() }); pj.st = "ativo"; return `Projeto ${pj.n} já existe${nota ? "; anotei o andamento" : ""}.`; }
+        pj = { id: uid(), n: cap(t), st: "ativo", ini: hoje(), notas: nota ? [{ d: hoje(), x: cap(nota), ts: Date.now() }] : [] }; S.projetos.push(pj);
+        return `Projeto criado: ${pj.n}.${nota ? " Anotei o andamento." : ""}`;
+      }
+      case "projeto_nota": {
+        const nome = a.projeto || ""; let pj = S.projetos.find((x) => parecido(x.n, nome));
+        if (!pj) { if (!nome) return "De qual projeto? Ex.: no projeto X, terminei a tela de login"; pj = { id: uid(), n: cap(nome), st: "ativo", ini: hoje(), notas: [] }; S.projetos.push(pj); }
+        if (!t) return null; pj.notas.push({ d: hoje(), x: cap(t), ts: Date.now() }); return `Anotado no projeto ${pj.n}: ${cap(t)}`;
+      }
+      case "projeto_etapa": case "projeto_etapa_ok": case "projeto_prazo": {
+        const nome = a.projeto || ""; let pj = S.projetos.find((x) => parecido(x.n, nome));
+        if (!pj) { if (!nome || a.tipo !== "projeto_etapa") return nome ? `Não achei o projeto "${nome}".` : "De qual projeto?"; pj = { id: uid(), n: cap(nome), st: "ativo", ini: hoje(), notas: [] }; S.projetos.push(pj); }
+        pj.etapas = Array.isArray(pj.etapas) ? pj.etapas : [];
+        if (a.tipo === "projeto_prazo") { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(a.data || ""))) return null; pj.prazo = a.data; return `Prazo de ${pj.n}: ${a.data.split("-").reverse().join("/")}.`; }
+        if (!t) return null;
+        if (a.tipo === "projeto_etapa") { if (pj.etapas.some((e) => !e.ok && parecido(e.t, t))) return null; pj.etapas.push({ id: uid(), t: cap(t).slice(0, 200), ok: false, ts: Date.now() }); pj.etapas = pj.etapas.slice(-60); return `Etapa em ${pj.n}: ${cap(t)}`; }
+        const e = pj.etapas.find((x) => !x.ok && parecido(x.t, t)); if (!e) return `Não achei a etapa "${t}" em ${pj.n}.`;
+        e.ok = true; e.feito = Date.now(); const prox = pj.etapas.find((x) => !x.ok);
+        return `Etapa concluída em ${pj.n}: ${e.t} ✅${prox ? ` Próxima: ${prox.t}.` : " Todas as etapas feitas."}`;
+      }
+      case "projeto_status": {
+        const pj = S.projetos.find((x) => parecido(x.n, a.projeto || t)); if (!pj) return `Não achei o projeto "${a.projeto || t}".`;
+        const st = /conclu|termin|finaliz/i.test(a.status || "") ? "concluído" : /paus|parad/i.test(a.status || "") ? "pausado" : "ativo";
+        pj.st = st; return `Projeto ${pj.n}: ${st}.`;
+      }
+      case "peso": return registrarPeso(v, a.data);
+      case "meta_peso": { if (!(v >= 25 && v <= 350)) return null; S.cfg.metaPeso = Math.round(v * 10) / 10; return `Meta de peso: ${kg(S.cfg.metaPeso)}.`; }
+      case "consultar": return consultar(t);
+      case "lembrete": return criarLembrete(a);
+      case "apagar_lembrete": return t ? apagarLembrete(t) : null;
+      case "perfil": {
+        const c = String(a.campo || "").trim(); const P = S.perfil;
+        if (c === "pular") { P.pulou = Date.now(); return null; }
+        if (c === "nome") { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return null; }
+        if (c === "renda") { if (v > 0) { P.renda = Math.round(v * 100) / 100; delete P.semRenda; } else P.semRenda = true; return null; }
+        if (c === "diaPag") { const d = Math.round(v || +t); if (d >= 1 && d <= 31) P.diaPag = d; return null; }
+        if (c === "metaSaude" && !saudeOk()) return null;
+        if (!PERFIL_CAMPOS[c] || !t) return null;
+        P[c] = String(t).slice(0, 200); P.ok = P.ok || Date.now(); return null;
+      }
+      default: return null;
+    }
+  }
+
+  // Autorização da Dieta pelo WhatsApp (dado de saúde: só com o "sim" da pessoa)
+  function autorizarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = true; S.consent.saudeTs = Date.now(); return "Dieta ligada. ✅ Agora posso registrar suas refeições e calorias. Para desligar, escreva *desligar dieta* (ou use Ajustes no app)."; }
+  function desligarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = false; S.consent.saudeTs = Date.now(); return "Dieta desligada. Não vou mais registrar refeições."; }
+
+  return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
 }
