@@ -1309,6 +1309,32 @@ $('#voz').onclick=()=>{vozOn=!vozOn;$('#voz').setAttribute('aria-pressed',vozOn)
     if(!ouvindo){const v=$('#cIn').value.trim();base='';if(v){$('#cIn').value='';enviar(v)}}});
   $('#mic').onclick=()=>{if(ouvindo){dic.stop().catch(()=>{});return}base=$('#cIn').value.trim();dic.start().catch(err=>{if(err?.code==='not_granted')$('#mic').hidden=true})};
 })();
+/* microfone no site: grava a voz, transforma em WAV 16 kHz no aparelho e o servidor (Whisper) devolve o texto, que vai como mensagem */
+(()=>{if(window.claude)return;const pode=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext));
+  const mic=$('#mic'),inp=$('#cIn');let rec=null,pedacos=[],fluxo=null,t0=0,tick=0,limite=0;
+  const mostra=()=>{mic.hidden=!(pode()&&SRV())};mostra();setInterval(mostra,4000);
+  const estado=(on,txt)=>{ouvindo=on;mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar o áudio':'Gravar áudio');inp.placeholder=txt||'Mensagem';inp.disabled=!!txt&&!on?true:false};
+  async function paraWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();const ab=await blob.arrayBuffer(),buf=await new Promise((ok,er)=>{const p=ac.decodeAudioData(ab,ok,er);if(p&&p.then)p.then(ok,er)});ac.close?.();
+    const sr=16000,len=Math.ceil(buf.duration*sr),off=new OfflineAudioContext(1,len,sr),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const r=await off.startRendering(),d=r.getChannelData(0);
+    const out=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)out.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');out.setUint32(4,36+d.length*2,true);w(8,'WAVE');w(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,d.length*2,true);
+    for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*32768:v*32767,true)}return new Uint8Array(out.buffer)}
+  const toast=t=>{const m=$('#msgs');if(!m)return;const d=document.createElement('div');d.className='m bot';d.setAttribute('role','status');d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight;setTimeout(()=>d.remove(),9000)};
+  const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)};
+  async function envia(blob){estado(false,'Ouvindo o áudio…');try{const wav=await paraWav(blob);
+      const r=await srvReq('/ouvir',{method:'POST',body:JSON.stringify({audio:b64(wav)})});const t=String(r?.j?.texto||'').trim();
+      estado(false);inp.disabled=false;if(r?.st!==200){toast(r?.j?.erro||'Não consegui ouvir agora. Tente de novo.');return}
+      if(!t){toast('Não entendi o áudio. Fale mais perto do microfone e tente de novo.');return}enviar(t)}
+    catch(e){estado(false);inp.disabled=false;toast('Não consegui ouvir agora. Tente de novo.')}}
+  async function comeca(){try{fluxo=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast(e?.name==='NotAllowedError'?'O navegador bloqueou o microfone. Libere o microfone para este site nas configurações do navegador.':'Não achei um microfone neste aparelho.');return}
+    pedacos=[];rec=new MediaRecorder(fluxo);rec.ondataavailable=e=>{if(e.data?.size)pedacos.push(e.data)};
+    rec.onstop=()=>{clearInterval(tick);clearTimeout(limite);fluxo.getTracks().forEach(x=>x.stop());const blob=new Blob(pedacos,{type:rec.mimeType||'audio/webm'});rec=null;if(Date.now()-t0<700){estado(false);toast('Áudio curto demais. Toque, fale e toque de novo para enviar.');return}envia(blob)};
+    rec.start(250);t0=Date.now();estado(true,'Gravando 0:00 · toque 🎙️ para enviar');
+    tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);inp.placeholder='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' · toque 🎙️ para enviar'},500);
+    limite=setTimeout(()=>rec?.state==='recording'&&rec.stop(),60000)}
+  mic.onclick=()=>{if(rec?.state==='recording'){rec.stop();return}if(!inp.disabled)comeca()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec?.state==='recording'){pedacos=[];rec.onstop=()=>{clearInterval(tick);clearTimeout(limite);fluxo.getTracks().forEach(x=>x.stop());rec=null;estado(false)};rec.stop()}},true);
+})();
 const EX=['contas','paguei internet','lembre que meu cartão fecha dia 3','vendi 197 curso','empresas','gastei 32 no almoço','recebi 650 de freela','agenda amanhã 15h dentista','comi salada com frango 450 kcal','tarefa pagar boleto','fiz treinar','resumo'];
 $('#chips').innerHTML=EX.map(x=>`<button type="button">${esc(x)}</button>`).join('');
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)enviar(b.textContent)};
@@ -1499,7 +1525,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Neste aparelho</b>, no armazenamento do navegador.</li>
 <li><b>No servidor do ${APP}</b> (Cloudflare Workers, com o banco D1), quando o WhatsApp ou o servidor estiver ligado. Cada pessoa tem a própria área, criptografada com uma chave só dela: um convidado não vê os dados de outro. Quem convida informa só o nome, o WhatsApp e, se quiser, o e-mail do convidado, que ficam criptografados e servem só para liberar o acesso e mandar o convite; remover o convidado apaga tudo dele. O responsável administra o servidor e só abre dados de alguém para manter o serviço funcionando ou a seu pedido.</li>
 <li><b>Inteligência artificial (Anthropic, Claude, nos EUA)</b>: recebe o texto ou a foto que você mandou e um resumo do contexto (data, perfil, fatos da memória, nomes de contas, empresas, projetos e lembretes, saldo do mês e, se a Dieta estiver autorizada, as calorias do dia), só para entender o pedido e responder. A Anthropic não usa esses dados para treinar modelos pela API.</li>
-<li><b>Voz</b>: o áudio do WhatsApp vira texto na própria Cloudflare (Workers AI).</li>
+<li><b>Voz</b>: o áudio do WhatsApp e do microfone do app vira texto na própria Cloudflare (Workers AI) e não fica guardado.</li>
 <li><b>WhatsApp (Meta)</b>: as mensagens passam pela Meta, que segue as regras dela.</li>
 <li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
 <li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
