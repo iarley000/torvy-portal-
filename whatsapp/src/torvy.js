@@ -25,17 +25,17 @@ export const AJUDA = [
   "🏢 *Empresas*: criar empresa Loja X · vendi 197 na Loja X · Loja X teve lucro de 2 mil",
   "📅 *Agenda*: marca treino de perna hoje às 15h · desmarca o dentista",
   "✅ *Rotina*: criar hábito beber água · fiz academia · tarefa pagar boleto · concluí o boleto",
-  "🍽️ *Dieta*: comi 2 ovos e pão no café · minha meta é 2000 kcal",
+  "🍽️ *Dieta*: comi 2 ovos e pão no café · minha meta é 2000 kcal · pesei 82,5",
   "📁 *Projetos*: novo projeto app de receitas · no projeto app, terminei a tela de login",
   "📝 *Notas e memória*: anota ideia de vídeo · lembre que meu cartão fecha dia 3",
   "",
-  "Para ver: *resumo* · *agenda* · *rotina* · *dieta* · *empresas* · *contas* · *projetos* · *notas*",
+  "Para ver: *resumo* · *evolução* · *agenda* · *rotina* · *dieta* · *empresas* · *contas* · *projetos* · *notas*",
   "Pode mandar foto de recibo também. *entrar* manda o link do app.",
 ].join("\n");
 
 const ORDEM_REF = ["Café da manhã", "Almoço", "Lanche", "Jantar"];
 const refPelaHora = () => { const h = agora().getHours(); return h < 10 ? "Café da manhã" : h >= 11 && h < 15 ? "Almoço" : h >= 18 && h < 23 ? "Jantar" : "Lanche"; };
-const DIETA_OFF = "A Dieta está desligada porque refeições são dados de saúde. Para eu registrar, responda *autorizo a dieta* (ou autorize no app em Ajustes > Privacidade e seus dados).";
+const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados de saúde. Para eu registrar, responda *autorizo a dieta* (ou autorize no app em Ajustes > Privacidade e seus dados).";
 
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
@@ -45,7 +45,7 @@ export function estadoVazio() {
 
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
-  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos"]) if (!Array.isArray(S[k])) S[k] = [];
+  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso"]) if (!Array.isArray(S[k])) S[k] = [];
   S.orc = S.orc || {}; S.cfg = S.cfg || {};
   const EMPS = () => S.emps, CONTAS = () => S.contas, MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
@@ -88,6 +88,8 @@ export function torvy(S) {
     if (/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s) && s.split(/\s+/).length <= 3) return AJUDA;
     if (/^(resumo|saldo|como estou|status)\b/i.test(s)) return resumo();
     if (/^(minha |meus |minhas |ver )?(agenda|compromissos|rotina|h[áa]bitos|tarefas|dieta|calorias|projetos|notas|lan[çc]amentos|extrato|gastos)( de hoje| do m[êe]s)?\??$/i.test(s)) return consultar(s);
+    if ((m = s.match(/^(?:(?:eu )?pesei|(?:meu )?peso(?: hoje| de hoje)?|estou pesando|t[ôo] pesando)\s*:?\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\.?$/i) || s.match(/^(?:estou com|t[ôo] com)\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)\.?$/i))) return registrarPeso(num(m[1]));
+    if (/^(minha )?(evolu[çc][ãa]o|progresso|feedback|relat[óo]rio)( da semana| do m[êe]s)?\??$/i.test(s)) return evolucao();
     if (/^(eu )?autorizo (a )?dieta|^(ligar|ativar) (a )?dieta/i.test(s)) return autorizarDieta();
     if (/^(desligar|desativar) (a )?dieta/i.test(s)) return desligarDieta();
     if (/^(empresas?|neg[óo]cios|faturamento)\b/i.test(s)) { const a = empTot(); return `Empresas em ${MESES[agora().getMonth()]}\n` + EMPS().map((e) => { const t = empTot(e.id); return `${e.n}: receita ${brl(t.r)}, lucro ${brl(t.l)}${e.meta ? ` (${Math.round((t.r / e.meta) * 100)}% da meta)` : ""}`; }).join("\n") + `\n\nTotal: lucro ${brl(a.l)}`; }
@@ -150,7 +152,48 @@ export function torvy(S) {
       `dieta: ${saudeOk() ? "ligada; hoje " + kcalHoje().k + " de " + S.metaKcal + " kcal" : "desligada (falta autorizar dados de saúde)"}`,
       `notas: ${S.notes.slice(-8).map((x) => x.t).join("; ") || "nenhuma"}`,
       `projetos: ${S.projetos.map((x) => x.n + " (" + x.st + ")").join("; ") || "nenhum"}`,
+      `peso: ${[...S.peso].sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((x) => x.d + " " + x.kg + "kg").join(", ") || "sem registros"}${S.cfg.metaPeso ? "; meta " + S.cfg.metaPeso + "kg" : ""}; treinos nos últimos 7 dias: ${treinosEm(7)}`,
     ].join("\n");
+  }
+
+  // ---------- evolução (peso, dieta, treinos, finanças) ----------
+  const kg = (v) => (Math.round(v * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
+  const dmy = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const mudou = (dif) => (Math.abs(dif) < 0.05 ? "manteve o peso" : dif < 0 ? "perdeu " + kg(-dif) : "ganhou " + kg(dif));
+  const ehTreino = (n) => /trein|academia|muscula|corrid|corri|pedal|nata|crossfit|perna|caminh/i.test(n);
+  function treinosEm(dias) {
+    const ini = ymd(addD(agora(), -(dias - 1))); let n = 0;
+    for (const h of S.hab) if (ehTreino(h.n)) for (const d of Object.keys(h.done || {})) if (d >= ini && h.done[d]) n++;
+    return n;
+  }
+  function kcalMedia(dias) {
+    const ini = ymd(addD(agora(), -(dias - 1))), por = {};
+    for (const m of S.meals) if (m.d >= ini) por[m.d] = (por[m.d] || 0) + (+m.kcal || 0);
+    const v = Object.values(por); return v.length ? { media: Math.round(v.reduce((a, x) => a + x, 0) / v.length), dias: v.length } : null;
+  }
+  function evolucao() {
+    const linhas = [], P = [...S.peso].sort((a, b) => a.d.localeCompare(b.d) || a.ts - b.ts);
+    if (P.length) {
+      const ult = P.at(-1), pri = P[0], dif = ult.kg - pri.kg;
+      linhas.push(`⚖️ Peso: ${kg(ult.kg)} (${dmy(ult.d)}).` + (P.length > 1 ? ` Desde ${dmy(pri.d)} você ${mudou(dif)}.` : ""));
+      const ini7 = ymd(addD(agora(), -7)), ant = [...P].reverse().find((x) => x.d <= ini7);
+      if (ant && ant !== ult && ant !== pri) linhas.push(`Na última semana: ${mudou(ult.kg - ant.kg)}.`);
+      if (S.cfg.metaPeso) { const falta = ult.kg - S.cfg.metaPeso; linhas.push(Math.abs(falta) < 0.05 ? `🎯 Você chegou à meta de ${kg(S.cfg.metaPeso)}!` : `🎯 Meta ${kg(S.cfg.metaPeso)}: faltam ${kg(Math.abs(falta))}.`); }
+    } else linhas.push('⚖️ Peso: nenhum registro ainda. Mande, por exemplo, "pesei 82,5".');
+    const k = kcalMedia(7); if (k) linhas.push(`🍽️ Dieta (7 dias): média de ${k.media} kcal por dia registrado, meta de ${S.metaKcal}.`);
+    linhas.push(`💪 Treinos nos últimos 7 dias: ${treinosEm(7)}.`);
+    linhas.push(`💰 Saldo do mês: ${brl(totais().b)}.`);
+    return "Sua evolução\n" + linhas.join("\n");
+  }
+  function registrarPeso(v, d) {
+    if (!saudeOk()) return DIETA_OFF;
+    if (!(v >= 25 && v <= 350)) return "Esse peso parece estranho. Mande só o número em kg, por exemplo: pesei 82,5";
+    const dia = dataOk(d); S.peso = S.peso.filter((x) => x.d !== dia); S.peso.push({ d: dia, kg: Math.round(v * 10) / 10, ts: Date.now() });
+    const P = [...S.peso].sort((a, b) => a.d.localeCompare(b.d)), pri = P[0], dif = v - pri.kg;
+    let r = `Peso registrado: ${kg(v)}.`;
+    if (P.length > 1 && pri.d !== dia) r += ` Desde ${dmy(pri.d)} você ${mudou(dif)}.`;
+    if (S.cfg.metaPeso) { const falta = v - S.cfg.metaPeso; r += Math.abs(falta) < 0.05 ? " Meta alcançada! 🎉" : ` Faltam ${kg(Math.abs(falta))} para a meta.`; }
+    return r;
   }
 
   // ---------- ações estruturadas que a IA devolve ----------
@@ -165,6 +208,7 @@ export function torvy(S) {
 
   function consultar(o) {
     o = String(o || "").toLowerCase(); const h = hoje();
+    if (/peso|evolu|progresso|feedback|relat[óo]rio|desempenho/.test(o)) return evolucao();
     if (/agenda|compromisso/.test(o)) return listar("Próximos compromissos:", proxEv(10).map((x) => `${quando(x.d)} ${x.h}: ${x.t}`), "Nada agendado.");
     if (/tarefa/.test(o)) return listar("Tarefas pendentes:", S.tasks.filter((x) => !x.ok).map((x) => x.t), "Nenhuma tarefa pendente. 🎉");
     if (/h[áa]bito|rotina/.test(o)) return listar("Rotina de hoje:", S.hab.map((x) => (x.done?.[h] ? "✅ " : "⬜ ") + x.n), "Nenhum hábito criado. Ex.: criar hábito beber 2 litros de água") + (S.tasks.filter((x) => !x.ok).length ? `\n\n${S.tasks.filter((x) => !x.ok).length} tarefa(s) pendente(s). Escreva *tarefas* para ver.` : "");
@@ -266,6 +310,8 @@ export function torvy(S) {
         const st = /conclu|termin|finaliz/i.test(a.status || "") ? "concluído" : /paus|parad/i.test(a.status || "") ? "pausado" : "ativo";
         pj.st = st; return `Projeto ${pj.n}: ${st}.`;
       }
+      case "peso": return registrarPeso(v, a.data);
+      case "meta_peso": { if (!(v >= 25 && v <= 350)) return null; S.cfg.metaPeso = Math.round(v * 10) / 10; return `Meta de peso: ${kg(S.cfg.metaPeso)}.`; }
       case "consultar": return consultar(t);
       default: return null;
     }
@@ -275,5 +321,5 @@ export function torvy(S) {
   function autorizarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = true; S.consent.saudeTs = Date.now(); return "Dieta ligada. ✅ Agora posso registrar suas refeições e calorias. Para desligar, escreva *desligar dieta* (ou use Ajustes no app)."; }
   function desligarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = false; S.consent.saudeTs = Date.now(); return "Dieta desligada. Não vou mais registrar refeições."; }
 
-  return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta };
+  return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
 }

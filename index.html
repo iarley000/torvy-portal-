@@ -187,6 +187,37 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .pend{border:1px solid var(--ink);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
 .pend[hidden]{display:none}
 .lfoot{font-size:13px;color:var(--mut);margin-top:40px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px}
+/* relatórios */
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+.relTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.relTop .tabs{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile .big{font-size:clamp(26px,3.4vw,32px);margin:4px 0 2px}
+.relCharts{display:grid;gap:14px;margin-top:14px}
+.chart{overflow:hidden}.chart svg{display:block;max-width:100%;height:auto}
+.chart .ax{font-size:12px;fill:var(--mut);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .meta{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}
+.chart .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.chart .br{fill:var(--ink);opacity:.85}.chart .s1{fill:var(--s1)}.chart .s2{fill:var(--s2)}
+.chart .hit{fill:transparent}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--ink);margin:-4px 0 6px}.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}.leg .sw1{background:var(--s1)}.leg .sw2{background:var(--s2)}
+details.tbl{margin-top:8px;font-size:13.5px}details.tbl summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
+details.tbl table{width:100%;border-collapse:collapse;margin-top:4px}details.tbl th,details.tbl td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}details.tbl th{font-weight:600}
+details.tbl .num{text-align:right}
+#tip{position:fixed;z-index:40;background:var(--ink);color:var(--inv);font-size:13px;padding:5px 9px;border-radius:6px;pointer-events:none;white-space:nowrap;max-width:90vw}
+#tip[hidden]{display:none}
+.printOnly{display:none}
+@media print{
+ :root{color-scheme:light!important}
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .side,.bb,.more,.chat,.gate,.noprint,#tip,.pic,.lfoot,#exLine{display:none!important}
+ .app{display:block;height:auto}main{overflow:visible;padding:0}
+ section[data-v]{display:none!important}section[data-v="rel"]{display:block!important}
+ .printOnly{display:block;color:#555;margin:0 0 12px}
+ .card{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -198,6 +229,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
   <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>Torvy</b><small id="sync">Salvo neste navegador</small></div></div>
   <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Hoje</button>
   <button class="nav" data-t="zap"><svg data-ic="zap"></svg>WhatsApp</button>
+  <button class="nav" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button>
   <div class="grp">Pessoal</div>
   <button class="nav" data-t="fin"><svg data-ic="fin"></svg>Finanças e contas</button>
   <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Agenda</button>
@@ -231,6 +263,23 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
       <div class="card"><h3>Tarefas</h3><ul class="list" id="hojeTar"></ul></div>
       <div class="card"><h3>Dieta hoje</h3><div id="hojeDie"></div></div>
     </div>
+  </section>
+  <section data-v="rel">
+    <div class="pic"><svg data-ic="rel"></svg></div>
+    <h2>Relatórios</h2><p class="sub">Sua evolução em peso, dieta, rotina e dinheiro.</p>
+    <p class="printOnly" id="relCab"></p>
+    <div class="relTop noprint">
+      <div class="tabs" id="relPer" role="group" aria-label="Período"><button type="button" data-per="7">7 dias</button><button type="button" data-per="30" aria-pressed="true">30 dias</button><button type="button" data-per="90">90 dias</button></div>
+      <span class="grow"></span>
+      <button class="btn ghost" type="button" id="relPdf">Exportar PDF</button><button class="btn ghost" type="button" id="relCsv">Exportar planilha</button>
+    </div>
+    <p class="mut noprint" id="relMsg" aria-live="polite"></p>
+    <div class="tiles" id="relTiles"></div>
+    <div class="card resumo" style="margin-top:14px"><h3>Seu feedback</h3><div id="relFbL"></div>
+      <div class="noprint" style="margin-top:8px"><button class="btn ghost" type="button" id="relIABtn">Pedir análise da IA</button></div>
+      <p id="relIA" style="white-space:pre-wrap;margin:8px 0 0" aria-live="polite"></p>
+      <p class="mut" style="margin:10px 0 0;font-size:12.5px">Acompanhamento de bem-estar, não é diagnóstico. Para metas de saúde, converse com um profissional.</p></div>
+    <div class="relCharts" id="relCharts"></div>
   </section>
   <section data-v="fin">
     <div class="pic"><svg data-ic="fin"></svg></div>
@@ -316,6 +365,12 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
     <div class="grid">
       <div class="card"><h3>Hoje</h3><div id="dieMeter"></div><label class="mut" for="meta">Meta diária (kcal)</label><input id="meta" inputmode="numeric" style="width:100%;margin-top:4px"></div>
       <div class="card"><h3>Refeições</h3><ul class="list" id="meals"></ul></div>
+      <div class="card" id="pesoCard"><h3>Peso</h3><div id="pesoRes"></div>
+        <form class="add" id="fPeso" style="margin:12px 0 4px"><input id="pesoKg" inputmode="decimal" placeholder="Peso de hoje (kg)" aria-label="Peso de hoje em kg" required><button class="btn">Registrar</button></form>
+        <p class="mut" id="pesoMsg" aria-live="polite" style="margin:0 0 6px"></p>
+        <label class="mut" for="metaPeso">Meta de peso (kg)</label><input id="metaPeso" inputmode="decimal" placeholder="Opcional" style="width:100%;margin-top:4px">
+        <ul class="list" id="pesos" style="margin-top:8px"></ul>
+        <p class="mut" style="margin:6px 0 0">Veja a evolução em <button type="button" class="lk" data-t="rel">Relatórios</button>.</p></div>
     </div>
   </section>
 
@@ -420,6 +475,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
     <button type="button" class="lk mut" id="lockTroca" hidden style="font-size:13px">Trocar o endereço do servidor</button>
   </form>
 </div>
+<div id="tip" role="tooltip" hidden></div>
 <nav class="bb" aria-label="Atalhos">
   <button data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Hoje</button>
   <button data-t="fin"><svg data-ic="fin"></svg>Finanças</button>
@@ -428,6 +484,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
   <button data-mais><svg data-ic="mais"></svg>Mais</button>
 </nav>
 <div class="more" id="more">
+  <button class="nav" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button>
   <button class="nav" data-t="rot"><svg data-ic="rot"></svg>Rotina</button>
   <button class="nav" data-t="die"><svg data-ic="die"></svg>Dieta</button>
   <button class="nav" data-t="not"><svg data-ic="not"></svg>Notas e memória</button>
@@ -470,9 +527,10 @@ function exemplo(){
   ev:[{id:uid(),d:d(0),h:'19:00',t:'Treino de perna'},{id:uid(),d:d(1),h:'09:30',t:'Reunião com cliente'},{id:uid(),d:d(1),h:'15:00',t:'Dentista'},{id:uid(),d:d(3),h:'20:00',t:'Gravar aula do curso'},{id:uid(),d:d(5),h:'10:00',t:'Feira e compras da semana'}],
   hab:[{id:uid(),n:'Beber 2 L de água',done:{[d(0)]:1,[d(-1)]:1,[d(-2)]:1,[d(-4)]:1}},{id:uid(),n:'Treinar',done:{[d(-1)]:1,[d(-3)]:1,[d(-5)]:1}},{id:uid(),n:'Ler 20 min',done:{[d(0)]:1,[d(-2)]:1,[d(-3)]:1,[d(-6)]:1}},{id:uid(),n:'Dormir antes da meia-noite',done:{[d(-1)]:1,[d(-2)]:1}}],
   tasks:[{id:uid(),t:'Gravar módulo 3 do curso',ok:false,emp:'e1'},{id:uid(),t:'Responder parceria de marca',ok:false,emp:'e2'},{id:uid(),t:'Repor estoque do mais vendido',ok:false,emp:'e3'},{id:uid(),t:'Pagar fatura do cartão',ok:false},{id:uid(),t:'Responder e-mails do curso',ok:true},{id:uid(),t:'Renovar CNH',ok:false}],
-  meals:[{id:uid(),d:d(0),ref:'Café da manhã',desc:'Pão integral, 2 ovos e café',kcal:380,prot:18},{id:uid(),d:d(0),ref:'Almoço',desc:'Arroz, feijão, frango e salada',kcal:720,prot:45},{id:uid(),d:d(0),ref:'Lanche',desc:'Iogurte com banana',kcal:210,prot:9}],
+  meals:[{id:uid(),d:d(0),ref:'Café da manhã',desc:'Pão integral, 2 ovos e café',kcal:380,prot:18},{id:uid(),d:d(0),ref:'Almoço',desc:'Arroz, feijão, frango e salada',kcal:720,prot:45},{id:uid(),d:d(0),ref:'Lanche',desc:'Iogurte com banana',kcal:210,prot:9},{id:uid(),d:d(-1),ref:'Almoço',desc:'Dia registrado',kcal:2150,prot:90},{id:uid(),d:d(-2),ref:'Almoço',desc:'Dia registrado',kcal:2380,prot:90},{id:uid(),d:d(-3),ref:'Almoço',desc:'Dia registrado',kcal:1990,prot:90},{id:uid(),d:d(-4),ref:'Almoço',desc:'Dia registrado',kcal:2240,prot:90},{id:uid(),d:d(-5),ref:'Almoço',desc:'Dia registrado',kcal:2050,prot:90},{id:uid(),d:d(-6),ref:'Almoço',desc:'Dia registrado',kcal:2310,prot:90},{id:uid(),d:d(-8),ref:'Almoço',desc:'Dia registrado',kcal:2120,prot:90},{id:uid(),d:d(-9),ref:'Almoço',desc:'Dia registrado',kcal:2290,prot:90},{id:uid(),d:d(-11),ref:'Almoço',desc:'Dia registrado',kcal:2010,prot:90},{id:uid(),d:d(-12),ref:'Almoço',desc:'Dia registrado',kcal:2400,prot:90}],
   notes:[{id:uid(),t:'Ideias para o assessor',b:'- Lembrete diário às 8h pelo WhatsApp\n- Resumo de gastos toda sexta\n- Foto do recibo vira lançamento\n- Plano pago para outras pessoas',u:Date.now()},{id:uid(),t:'Lista de mercado',b:'Arroz\nFeijão\nFrango\nBanana\nAveia',u:Date.now()-86400000}],
-  cfg:{nome:'Iarley',ini:'18:00',fim:'22:00',fds:true,curto:true},
+  peso:[{d:d(-28),kg:84.6,ts:1},{d:d(-21),kg:84.1,ts:2},{d:d(-14),kg:83.5,ts:3},{d:d(-7),kg:83.2,ts:4},{d:d(0),kg:82.7,ts:5}],
+  cfg:{nome:'Iarley',ini:'18:00',fim:'22:00',fds:true,curto:true,metaPeso:80},
   chat:[{w:'bot',x:'Oi! Sou o Torvy. Me mande coisas como:\n• gastei 32 no almoço\n• recebi 650 freela\n• agenda amanhã 15h dentista\n• comi 2 ovos 160 kcal\n• tarefa pagar boleto\n• conta luz 180 dia 10 / paguei luz\n• lembre que meu cartão fecha dia 3\n• vendi 197 curso\n• empresas (resumo dos negócios)\n• resumo',ts:Date.now()}]};
 }
 
@@ -525,7 +583,7 @@ function dieMeter(){const{k,p}=kcalHoje(),meta=+S.metaKcal||2000,pc=Math.min(100
 function renderFin(){
   const{m}=totais(),porCat={};
   m.filter(x=>x.tipo==='saida').forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.val);
-  $('#cats').innerHTML=CATN.map(c=>{const v=porCat[c]||0,lim=+S.orc[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)} <span class="mut">/ ${brl(lim)}</span></span></div>`}).join('');
+  $('#cats').innerHTML=CATN.map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)} <span class="mut">/ ${brl(lim)}</span></span></div>`}).join('');
   const q=($('#txBusca').value||'').toLowerCase();
   const en=id=>EMPS().find(e=>e.id===id)?.n||'';
   const l=mesAll().filter(x=>!q||(x.desc+' '+x.cat+' '+en(x.emp)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -634,7 +692,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil, prático e organizado. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){renderProj();renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){renderProj();renderPeso();renderRel();renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -659,6 +717,8 @@ function interpretar(t,deIA){
   const s=t.trim();let m;
   if(/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s))return S.chat[0]?.x||'Oi!';
   if(/^(resumo|saldo|como estou|status)\b/i.test(s))return resumo();
+  if(m=s.match(/^(?:(?:eu )?pesei|(?:meu )?peso(?: hoje| de hoje)?|estou pesando|t[ôo] pesando)\s*:?\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\.?$/i)||s.match(/^(?:estou com|t[ôo] com)\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)\.?$/i))return registrarPeso(num(m[1]));
+  if(/^(minha )?(evolu[çc][ãa]o|progresso|feedback|relat[óo]rio)( da semana| do m[êe]s)?\??$/i.test(s)){const D=relDados(30);return 'Sua evolução (30 dias)\n'+relFeedback(D).join('\n')}
   if(/^(empresas?|neg[óo]cios|faturamento)\b/i.test(s)){const a=empTot();return `Empresas em ${MESES[new Date().getMonth()]}\n`+EMPS().map(e=>{const t=empTot(e.id);return `${e.n}: receita ${brl(t.r)}, lucro ${brl(t.l)}${e.meta?` (${Math.round(t.r/e.meta*100)}% da meta)`:''}`}).join('\n')+`\n\nTotal: lucro ${brl(a.l)}`}
   if(m=s.match(/^(vendi|venda|faturei|vendemos)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|no|na|em)?\s*(.*)$/i)){
     const v=num(m[3]);if(!(v>0))return null;const e=achaEmp(m[5]||'');
@@ -928,11 +988,12 @@ const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
  die:'<path d="M6 20c-1-7 3-14 13-15 0 10-6 14-13 15zM6 20l7-8"/>',
  not:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
  zap:'<path d="M4 5h16v11H10l-6 4z"/>',
+ rel:'<path d="M3 21h18"/><path d="M6 17v-5M11 17V6M16 17v-8M21 17v-3"/>',
  aj:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  leg:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
-const VIEWS=['hoje','fin','emp','proj','ag','rot','die','not','zap','aj','leg'];
+const VIEWS=['hoje','rel','fin','emp','proj','ag','rot','die','not','zap','aj','leg'];
 const wide=matchMedia('(min-width:1241px)');
 function show(v){if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'&&wide.matches)v='hoje';
@@ -941,7 +1002,7 @@ function show(v){if(!VIEWS.includes(v))v='hoje';
   const z=location.hash.slice(1)==='zap'&&!wide.matches;
   $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   $('#more').classList.remove('on');
-  if(z)renderChat();else document.querySelector('main').scrollTop=0;gateUpd();}
+  if(z)renderChat();else document.querySelector('main').scrollTop=0;if(v==='rel')setTimeout(renderRel);gateUpd();}
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mais]');if(m){$('#more').classList.toggle('on');return}
   const b=e.target.closest('[data-t]');if(b){location.hash=b.dataset.t;show(b.dataset.t);return}
@@ -985,6 +1046,167 @@ $('#cfgFds').onchange=e=>{CFG().fds=e.target.checked;save()};
 $('#cfgCurto').onchange=e=>{CFG().curto=e.target.checked;save()};
 function avisoDoDia(){try{if(!('Notification' in window)||Notification.permission!=='granted'||!liberado())return;const k='assis-aviso-'+hoje();if(localStorage.getItem(k))return;const a=avisos();if(a.length>1){notificar(a.slice(0,-1).join(' '));localStorage.setItem(k,'1')}}catch(e){}}
 setInterval(()=>{renderAj();avisoDoDia()},60000);
+/* ---------- peso ---------- */
+const PESO=()=>S.peso||(S.peso=[]);
+const kgF=v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';
+const mudou=dif=>Math.abs(dif)<0.05?'manteve o peso':dif<0?'perdeu '+kgF(-dif):'ganhou '+kgF(dif);
+const pesosOrd=()=>[...PESO()].sort((a,b)=>a.d.localeCompare(b.d));
+function registrarPeso(v,d){
+  if(!saudeOk())return 'A Dieta está desligada porque peso e refeições são dados de saúde. Autorize em Ajustes ou responda "autorizo a dieta".';
+  if(!(v>=25&&v<=350))return 'Esse peso parece estranho. Mande só o número em kg, por exemplo: pesei 82,5';
+  const dia=d||hoje();S.peso=PESO().filter(x=>x.d!==dia);S.peso.push({d:dia,kg:Math.round(v*10)/10,ts:Date.now()});
+  const P=pesosOrd(),pri=P[0];let r=`Peso registrado: ${kgF(v)}.`;
+  if(P.length>1&&pri.d!==dia)r+=` Desde ${dm2(pri.d)} você ${mudou(v-pri.kg)}.`;
+  const mp=+CFG().metaPeso;if(mp)r+=Math.abs(v-mp)<0.05?' Meta alcançada! 🎉':` Faltam ${kgF(Math.abs(v-mp))} para a meta.`;
+  return r}
+function renderPeso(){
+  const box=$('#pesoCard');if(!box)return;box.hidden=!saudeOk();if(!saudeOk())return;
+  const P=pesosOrd(),ult=P.at(-1),pri=P[0],mp=+CFG().metaPeso||0;
+  if(document.activeElement!==$('#metaPeso'))$('#metaPeso').value=mp?String(mp).replace('.',','):'';
+  $('#pesoRes').innerHTML=ult?`<div class="big" style="font-size:34px">${kgF(ult.kg)}</div><div class="mut">${P.length>1?'Desde '+dm2(pri.d)+' você '+mudou(ult.kg-pri.kg)+'. ':''}${mp?(Math.abs(ult.kg-mp)<0.05?'Meta alcançada!':'Faltam '+kgF(Math.abs(ult.kg-mp))+' para a meta de '+kgF(mp)+'.'):'Defina uma meta para ver quanto falta.'}</div>`:'<p class="empty">Nenhum peso registrado. Anote abaixo ou mande "pesei 82,5" no WhatsApp.</p>';
+  $('#pesos').innerHTML=[...P].reverse().slice(0,5).map(x=>`<li><span class="grow">${esc(quando(x.d))}</span><span class="num">${kgF(x.kg)}</span><button class="x" data-delpeso="${esc(x.d)}" aria-label="Apagar peso de ${esc(x.d)}">×</button></li>`).join('');
+}
+
+/* ---------- relatórios ---------- */
+let relPer=30;
+const relIni=n=>ymd(addD(new Date(),-(n-1)));
+const diasDe=n=>[...Array(n)].map((_,i)=>ymd(addD(new Date(),i-(n-1))));
+const ehTreino=n=>/trein|academia|muscula|corrid|corri|pedal|nata|crossfit|perna|caminh/i.test(n);
+const brl0=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const kcalNum=v=>Math.round(v).toLocaleString('pt-BR');
+function relDados(n){
+  const ini=relIni(n),dias=diasDe(n),pIni=ymd(addD(new Date(),-(2*n-1)));
+  const P=pesosOrd(),pp=P.filter(x=>x.d>=ini),antes=[...P].reverse().find(x=>x.d<ini);
+  const kd={};S.meals.filter(m=>m.d>=ini).forEach(m=>kd[m.d]=(kd[m.d]||0)+(+m.kcal||0));
+  const kv=Object.values(kd),kMed=kv.length?kv.reduce((a,x)=>a+x,0)/kv.length:0;
+  const conta=(h,a,b)=>Object.keys(h.done||{}).filter(d=>h.done[d]&&d>=a&&d<=b).length;
+  const hab=S.hab.map(h=>({n:h.n,f:conta(h,ini,hoje()),pc:Math.round(conta(h,ini,hoje())/n*100)}));
+  const treinos=S.hab.filter(h=>ehTreino(h.n)).reduce((a,h)=>a+conta(h,ini,hoje()),0);
+  const treinosAnt=S.hab.filter(h=>ehTreino(h.n)).reduce((a,h)=>a+conta(h,pIni,ymd(addD(parseD(ini),-1))),0);
+  const tx=S.tx.filter(x=>!x.emp&&x.d>=ini&&x.d<=hoje());
+  const ent=tx.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+x.val,0),sai=tx.filter(x=>x.tipo==='saida').reduce((a,x)=>a+x.val,0);
+  const cat={};tx.filter(x=>x.tipo==='saida').forEach(x=>cat[x.cat]=(cat[x.cat]||0)+x.val);
+  return{n,ini,dias,pp,antes,kd,kMed,kDias:kv.length,hab,treinos,treinosAnt,tx,ent,sai,cat}}
+// grupos para o gráfico de finanças: 7 dias = por dia, 30 = por semana, 90 = por mês
+function relGrupos(D){
+  if(D.n<=7)return D.dias.map(d=>({k:dm2(d),ini:d,fim:d}));
+  if(D.n<=30){const g=[];for(let i=0;i<D.dias.length;i+=7){const a=D.dias[i],b=D.dias[Math.min(i+6,D.dias.length-1)];g.push({k:dm2(a)+'–'+dm2(b),ax:dm2(a),ini:a,fim:b})}return g}
+  const g=[];D.dias.forEach(d=>{const k=d.slice(0,7);if(!g.length||g.at(-1).m!==k)g.push({m:k,k:MESES[+k.slice(5)-1].slice(0,3),ini:d,fim:d});else g.at(-1).fim=d});return g}
+function niceTicks(lo,hi,n=4){const span=hi-lo||1,st=Math.pow(10,Math.floor(Math.log10(span/n))),err=span/n/st,step=st*(err>=7.5?10:err>=3.5?5:err>=1.5?2:1);
+  const a=Math.floor(lo/step)*step,b=Math.ceil(hi/step)*step,t=[];for(let v=a;v<=b+step/2;v+=step)t.push(+v.toFixed(6));return t}
+const relW=()=>Math.max(260,Math.min(884,($('main .sheet')?.clientWidth||600)-38));
+const tblDet=(cab,linhas)=>`<details class="tbl"><summary>Ver dados em tabela</summary><table><thead><tr>${cab.map((c,i)=>`<th${i?' class="num"':''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map((c,i)=>`<td${i?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cab.length}" class="mut">Sem dados no período.</td></tr>`}</tbody></table></details>`;
+// eixo de tempo comum
+function relX(D,W,L,R){const t0=parseD(D.ini).getTime(),t1=parseD(hoje()).getTime()||t0+1;return d=>L+(W-L-R)*((parseD(d).getTime()-t0)/Math.max(1,t1-t0))}
+function eixoX(D,x,H,B){const ds=D.n<=7?D.dias:[D.dias[0],D.dias[Math.floor(D.dias.length/2)],D.dias.at(-1)];
+  return ds.map((d,i)=>`<text x="${x(d)}" y="${H-B+18}" text-anchor="${D.n>7?(i===0?'start':i===ds.length-1?'end':'middle'):'middle'}" class="ax">${dm2(d)}</text>`).join('')}
+function eixoY(ticks,y,W,L,R,fmt){return ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
+function graficoPeso(D){
+  const pts=D.pp,mp=+CFG().metaPeso||0;
+  if(pts.length<2)return `<p class="empty">${pts.length?'Registre o peso em mais um dia para ver a linha.':'Nenhum peso registrado no período. Mande "pesei 82,5" no WhatsApp ou anote na aba Dieta.'}</p>`;
+  const W=relW(),H=210,L=44,R=mp?64:14,T=12,B=28,vs=pts.map(p=>p.kg).concat(mp?[mp]:[]),tk=niceTicks(Math.min(...vs)-0.5,Math.max(...vs)+0.5);
+  const x=relX(D,W,L,R),y=v=>T+(H-T-B)*(1-(v-tk[0])/(tk.at(-1)-tk[0]||1));
+  const path=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+' '+y(p.kg).toFixed(1)).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Peso de ${dm2(pts[0].d)} a ${dm2(pts.at(-1).d)}: de ${kgF(pts[0].kg)} para ${kgF(pts.at(-1).kg)}">
+    ${eixoY(tk,y,W,L,R,v=>v.toLocaleString('pt-BR'))}
+    ${mp?`<line x1="${L}" x2="${W-R}" y1="${y(mp)}" y2="${y(mp)}" class="meta"/><text x="${W-R+6}" y="${y(mp)+4}" class="ax">meta ${String(mp).replace('.',',')}</text>`:''}
+    <path d="${path}" class="ln"/>
+    ${pts.map(p=>`<circle cx="${x(p.d)}" cy="${y(p.kg)}" r="4" class="pt"/><circle cx="${x(p.d)}" cy="${y(p.kg)}" r="14" class="hit" data-tip="${dm2(p.d)}: ${kgF(p.kg)}"/>`).join('')}
+    ${eixoX(D,x,H,B)}</svg>`}
+function graficoKcal(D){
+  const meta=+S.metaKcal||2000,sem=D.n>30;let barras;
+  if(sem){barras=[];for(let i=0;i<D.dias.length;i+=7){const g=D.dias.slice(i,i+7),v=g.filter(d=>D.kd[d]!=null);barras.push({d:g[0],f:g.at(-1),v:v.length?v.reduce((a,d)=>a+D.kd[d],0)/v.length:null,lab:'média da semana '+dm2(g[0])+'–'+dm2(g.at(-1))})}}
+  else barras=D.dias.map(d=>({d,v:D.kd[d]??null,lab:dm2(d)}));
+  if(!barras.some(b=>b.v))return '<p class="empty">Nenhuma refeição registrada no período.</p>';
+  const W=relW(),H=210,L=52,R=80,T=12,B=28,tk=niceTicks(0,Math.max(meta,...barras.map(b=>b.v||0))*1.05,4);
+  const n=barras.length,slot=(W-L-R)/n,bw=Math.max(2,Math.min(28,slot-2)),y=v=>T+(H-T-B)*(1-v/tk.at(-1));
+  const bar=(b,i)=>{if(!b.v)return `<rect x="${L+i*slot}" y="${T}" width="${slot}" height="${H-T-B}" class="hit" data-tip="${b.lab}: sem registro"/>`;
+    const x0=L+i*slot+(slot-bw)/2,y0=y(b.v),h=H-B-y0,r=Math.min(4,bw/2,h);
+    return `<path d="M${x0} ${H-B}V${y0+r}Q${x0} ${y0} ${x0+r} ${y0}H${x0+bw-r}Q${x0+bw} ${y0} ${x0+bw} ${y0+r}V${H-B}Z" class="br"/><rect x="${L+i*slot}" y="${T}" width="${slot}" height="${H-T-B}" class="hit" data-tip="${b.lab}: ${kcalNum(b.v)} kcal"/>`};
+  const x=d=>L+slot*(barras.findIndex(b=>b.d===d)+0.5);
+  const lx=sem?barras.map((b,i)=>i%Math.ceil(n/4)===0?`<text x="${L+slot*(i+.5)}" y="${H-B+18}" text-anchor="middle" class="ax">${dm2(b.d)}</text>`:'').join(''):eixoX(D,x,H,B);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calorias por dia, meta ${meta} kcal">
+    ${eixoY(tk,y,W,L,R,v=>v>=1000?(v/1000).toLocaleString('pt-BR')+' mil':String(v))}
+    ${barras.map(bar).join('')}
+    <line x1="${L}" x2="${W-R}" y1="${y(meta)}" y2="${y(meta)}" class="meta"/><text x="${W-R+6}" y="${y(meta)+4}" class="ax">meta ${kcalNum(meta)}</text>
+    ${lx}</svg>`}
+function graficoFin(D){
+  const G=relGrupos(D).map(g=>{const t=D.tx.filter(x=>x.d>=g.ini&&x.d<=g.fim);return{...g,e:t.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+x.val,0),s:t.filter(x=>x.tipo==='saida').reduce((a,x)=>a+x.val,0)}});
+  if(!G.some(g=>g.e||g.s))return{svg:'<p class="empty">Nenhum lançamento pessoal no período.</p>',G};
+  const W=relW(),H=220,L=62,R=10,T=12,B=28,tk=niceTicks(0,Math.max(...G.map(g=>Math.max(g.e,g.s))),4);
+  const n=G.length,slot=(W-L-R)/n,bw=Math.max(3,Math.min(26,(slot-8)/2-1)),y=v=>T+(H-T-B)*(1-v/tk.at(-1));
+  const col=(x0,v,cls,tip)=>{if(!v)return '';const y0=y(v),h=H-B-y0,r=Math.min(4,bw/2,h);return `<path d="M${x0} ${H-B}V${y0+r}Q${x0} ${y0} ${x0+r} ${y0}H${x0+bw-r}Q${x0+bw} ${y0} ${x0+bw} ${y0+r}V${H-B}Z" class="${cls}"/>`};
+  const every=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-L-R)/64))));
+  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Entradas e saídas por ${D.n<=7?'dia':D.n<=30?'semana':'mês'}">
+    ${eixoY(tk,y,W,L,R,v=>v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR')+' mil':'R$ '+v)}
+    ${G.map((g,i)=>{const c=L+slot*(i+.5);return col(c-bw-1,g.e,'s1')+col(c+1,g.s,'s2')+`<rect x="${L+i*slot}" y="${T}" width="${slot}" height="${H-T-B}" class="hit" data-tip="${g.k}: entrou ${brl(g.e)}, saiu ${brl(g.s)}"/>`+(i%every===0?`<text x="${c}" y="${H-B+18}" text-anchor="middle" class="ax">${g.ax||g.k}</text>`:'')}).join('')}
+  </svg>`;return{svg,G}}
+function relFeedback(D){
+  const L=[],mp=+CFG().metaPeso||0;
+  if(saudeOk()){
+    const P=D.pp,base=D.antes||P[0],ult=P.at(-1);
+    if(ult&&base&&base!==ult)L.push(`⚖️ Nos últimos ${D.n} dias você ${mudou(ult.kg-base.kg)}${mp?(Math.abs(ult.kg-mp)<0.05?' e chegou à meta. Parabéns!':`. Faltam ${kgF(Math.abs(ult.kg-mp))} para a meta de ${kgF(mp)}.`):'.'}`);
+    else if(ult)L.push(`⚖️ Peso atual: ${kgF(ult.kg)}. Registre mais vezes para acompanhar a evolução.`);
+    else L.push('⚖️ Ainda não há peso no período. Uma pesagem por semana, no mesmo horário, já mostra a tendência.');
+    if(D.kDias){const meta=+S.metaKcal||2000,dif=Math.round(D.kMed-meta);L.push(`🍽️ Média de ${kcalNum(D.kMed)} kcal nos ${D.kDias} dia(s) com refeições registradas, ${Math.abs(dif)<50?'bem perto da meta':Math.abs(dif)+' kcal '+(dif<0?'abaixo':'acima')+' da meta'} de ${kcalNum(meta)}.${D.kDias<D.n*0.5?' Registrar mais dias deixa a média mais fiel.':''}`)}
+  }
+  L.push(`💪 ${D.treinos} treino(s) no período${D.treinosAnt||D.treinos?(D.treinos>D.treinosAnt?`, ${D.treinos-D.treinosAnt} a mais que nos ${D.n} dias anteriores. Bom ritmo!`:D.treinos<D.treinosAnt?`, ${D.treinosAnt-D.treinos} a menos que nos ${D.n} dias anteriores.`:', igual ao período anterior.'):'. Que tal marcar um treino na agenda?'}`);
+  const hs=[...D.hab].sort((a,b)=>b.pc-a.pc);if(hs.length>1)L.push(`✅ Hábito mais firme: ${hs[0].n} (${hs[0].pc}% dos dias). Pede atenção: ${hs.at(-1).n} (${hs.at(-1).pc}%).`);
+  const cs=Object.entries(D.cat).sort((a,b)=>b[1]-a[1]);
+  L.push(`💰 Entrou ${brl(D.ent)} e saiu ${brl(D.sai)}: saldo de ${brl(D.ent-D.sai)}.${cs[0]?` Maior gasto: ${cs[0][0]} (${brl(cs[0][1])}).`:''}`);
+  return L}
+function renderRel(){
+  const sec=$('section[data-v="rel"]');if(!sec||!sec.classList.contains('on'))return;
+  const D=relDados(relPer),ok=saudeOk(),mp=+CFG().metaPeso||0,P=D.pp,ult=P.at(-1),base=D.antes||P[0];
+  document.querySelectorAll('#relPer [data-per]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.per===relPer));
+  $('#relCab').textContent=`Torvy · relatório de ${dm2(D.ini)}/${D.ini.slice(0,4)} a ${dm2(hoje())}/${hoje().slice(0,4)}${CFG().nome?' · '+CFG().nome:''}`;
+  const tile=(lab,v,sub)=>`<div class="card tile"><div class="mut">${lab}</div><div class="big">${v}</div><div class="mut">${sub}</div></div>`;
+  $('#relTiles').innerHTML=[
+    ok?tile('Peso atual',ult?kgF(ult.kg):'—',ult&&base&&base!==ult?'você '+mudou(ult.kg-base.kg):(mp?'meta '+kgF(mp):'sem registros no período')):tile('Peso','—','Dieta desligada'),
+    ok?tile('Média de calorias',D.kDias?kcalNum(D.kMed)+' kcal':'—',D.kDias?'meta de '+kcalNum(+S.metaKcal||2000)+' kcal':'sem refeições no período'):tile('Calorias','—','Dieta desligada'),
+    tile('Treinos',String(D.treinos),D.treinosAnt?'antes: '+D.treinosAnt:'nos últimos '+D.n+' dias'),
+    tile('Saldo do período',brl0(D.ent-D.sai),'entrou '+brl0(D.ent)+' · saiu '+brl0(D.sai))].join('');
+  $('#relFbL').innerHTML=relFeedback(D).map(l=>`<p>${esc(l)}</p>`).join('');
+  $('#relIABtn').hidden=!(SRV()||window.claude);
+  const pk=[...P].reverse().map(p=>[dm2(p.d),kgF(p.kg)]),kk=Object.keys(D.kd).sort().reverse().map(d=>[dm2(d),kcalNum(D.kd[d])+' kcal']);
+  const F=graficoFin(D),cs=Object.entries(D.cat).sort((a,b)=>b[1]-a[1]),cmx=cs[0]?.[1]||1;
+  $('#relCharts').innerHTML=(ok?`
+    <div class="card"><h3>Peso</h3><div class="chart">${graficoPeso(D)}</div>${tblDet(['Data','Peso'],pk)}</div>
+    <div class="card"><h3>Calorias por ${D.n>30?'semana (média por dia)':'dia'}</h3><div class="chart">${graficoKcal(D)}</div>${tblDet(['Data','Calorias'],kk)}</div>`:
+    `<div class="card"><h3>Peso e calorias</h3><p class="empty">A Dieta está desligada. Para ver peso e calorias, autorize em Ajustes.</p></div>`)+`
+    <div class="card"><h3>Rotina: hábitos feitos</h3>${D.hab.length?`<div class="rows">${D.hab.map(h=>`<div class="bar"><span>${esc(h.n)}</span><div class="track"><span style="width:${h.pc}%"></span></div><span class="num">${h.f} de ${D.n} dias</span></div>`).join('')}</div>`:'<p class="empty">Nenhum hábito criado.</p>'}</div>
+    <div class="card"><h3>Finanças pessoais</h3><div class="leg"><span><i class="sw1"></i>Entradas</span><span><i class="sw2"></i>Saídas</span></div><div class="chart">${F.svg}</div>${tblDet(['Período','Entradas','Saídas','Saldo'],F.G.map(g=>[g.k,brl(g.e),brl(g.s),brl(g.e-g.s)]))}</div>
+    <div class="card"><h3>Gastos por categoria</h3>${cs.length?`<div class="rows">${cs.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="track"><span style="width:${v/cmx*100}%"></span></div><span class="num">${brl(v)}</span></div>`).join('')}</div>`:'<p class="empty">Nenhum gasto no período.</p>'}</div>`;
+}
+function csvRel(n){
+  const D=relDados(n),q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nb=v=>String(Math.round(v*100)/100).replace('.',','),br=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+  const L=[['Área','Data','Descrição','Categoria','Valor','Unidade']];
+  [...D.tx].sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>L.push(['Finanças',br(x.d),x.desc,x.cat,nb(x.tipo==='entrada'?x.val:-x.val),'R$']));
+  S.tx.filter(x=>x.emp&&x.d>=D.ini).sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>L.push(['Empresa: '+(EMPS().find(e=>e.id===x.emp)?.n||''),br(x.d),x.desc,x.cat,nb(x.tipo==='entrada'?x.val:-x.val),'R$']));
+  if(saudeOk()){D.pp.forEach(p=>L.push(['Peso',br(p.d),'Pesagem','',nb(p.kg),'kg']));
+    S.meals.filter(m=>m.d>=D.ini).sort((a,b)=>a.d.localeCompare(b.d)).forEach(m=>L.push(['Dieta',br(m.d),m.desc,m.ref||'',nb(+m.kcal||0),'kcal']))}
+  S.hab.forEach(h=>Object.keys(h.done||{}).filter(d=>h.done[d]&&d>=D.ini).sort().forEach(d=>L.push(['Rotina',br(d),h.n,'Hábito feito','1',''])));
+  S.ev.filter(e=>e.d>=D.ini).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)).forEach(e=>L.push(['Agenda',br(e.d),(e.h?e.h+' ':'')+e.t,'','','']));
+  return '﻿'+L.map(l=>l.map(q).join(';')).join('\r\n')}
+$('#relPer').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;relPer=+b.dataset.per;$('#relIA').textContent='';renderRel()});
+$('#relPdf').onclick=()=>{$('#relMsg').textContent='Na janela que abrir, escolha "Salvar como PDF".';setTimeout(()=>{try{window.print()}catch(e){$('#relMsg').textContent='Este navegador não abriu a impressão. Use o menu do navegador > Imprimir.'}},50)};
+$('#relCsv').onclick=async()=>{const f='torvy-relatorio-'+relPer+'-dias-'+hoje()+'.csv',ok=await salvarArquivo(f,csvRel(relPer),'text/csv;charset=utf-8');
+  $('#relMsg').textContent=ok?`Planilha salva: ${f}. Abre no Excel e no Google Planilhas (Arquivo > Importar).`:'Não consegui baixar a planilha neste navegador.'};
+$('#relIABtn').onclick=async()=>{const D=relDados(relPer),b=$('#relIABtn');if(b.disabled)return;b.disabled=true;$('#relIA').textContent='Analisando…';
+  const pedido=`Analise meu relatório dos últimos ${relPer} dias e me dê um feedback curto e motivador, em linguagem de bem-estar e sem diagnóstico médico, com até 3 sugestões práticas para dieta, treino, rotina e finanças. Não registre nem altere nada, só analise. Dados: ${relFeedback(D).join(' ')} Pesos no período: ${D.pp.map(p=>dm2(p.d)+' '+p.kg+'kg').join(', ')||'nenhum'}.`;
+  let r='';try{if(SRV()){const x=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:pedido,analise:true})});r=x?.j?.resposta||''}
+    else{samplePr=samplePr||window.claude?.use?.('sample');const s=await samplePr;const j=await s.json(`Você é o Torvy, assessor pessoal brasileiro. ${pedido} Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});r=j?.resposta||''}}catch(e){}
+  b.disabled=false;$('#relIA').textContent=r||'Não consegui analisar agora. Tente de novo em um minuto.'};
+// dica ao passar o mouse ou tocar num ponto do gráfico
+{const tip=$('#tip');const mostra=e=>{const t=e.target.closest?.('[data-tip]');if(!t||!t.closest('#relCharts')){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;
+  const r=tip.getBoundingClientRect(),x=Math.min(innerWidth-r.width-8,Math.max(8,e.clientX-r.width/2)),y=e.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=(y<8?e.clientY+18:y)+'px'};
+  document.addEventListener('pointermove',mostra);document.addEventListener('pointerdown',mostra);document.addEventListener('scroll',()=>tip.hidden=true,true)}
+let relRT=null;addEventListener('resize',()=>{clearTimeout(relRT);relRT=setTimeout(renderRel,150)});
+// peso na aba Dieta
+$('#fPeso').onsubmit=e=>{e.preventDefault();const v=num($('#pesoKg').value);const r=registrarPeso(v);if(!/^Peso registrado/.test(r)){$('#pesoMsg').textContent=r;return}$('#pesoMsg').textContent=r;$('#pesoKg').value='';save()};
+$('#metaPeso').onchange=e=>{const v=num(e.target.value);if(e.target.value.trim()===''){delete CFG().metaPeso;save();return}if(v>=25&&v<=350){CFG().metaPeso=Math.round(v*10)/10;save()}else e.target.value=''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delpeso]');if(!b)return;const d=b.dataset.delpeso,x=PESO().find(p=>p.d===d);if(!x)return;
+  S.pesoApag=[...(S.pesoApag||[]),x.d+'|'+x.ts].slice(-100);S.peso=PESO().filter(p=>p!==x);save()});
 render();avisoDoDia();
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
@@ -1011,6 +1233,9 @@ function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv));
   const un=(a,b)=>{const v=new Set(a.map(n=>n.ts+'|'+n.x));return [...a,...b.filter(n=>!v.has(n.ts+'|'+n.x))].sort((m,n)=>m.ts-n.ts)};
   for(const x of loc.projetos||[]){const y=pm.get(x.id);pm.set(x.id,y?{...y,...x,notas:un(y.notas||[],x.notas||[]),chat:un(y.chat||[],x.chat||[]).slice(-200)}:x)}
   out.projetos=[...pm.values()].filter(p=>!apag.has(p.id));if(apag.size)out.projApagados=[...apag].slice(-100);
+  const pa=new Set([...(srv.pesoApag||[]),...(loc.pesoApag||[])]),pd=new Map();
+  for(const x of [...(out.peso||[]),...(loc.peso||[])]){if(pa.has(x.d+'|'+x.ts))continue;const y=pd.get(x.d);if(!y||(x.ts||0)>(y.ts||0))pd.set(x.d,x)}
+  out.peso=[...pd.values()];if(pa.size)out.pesoApag=[...pa].slice(-100);
   out.exemplo=false;return out}
 function srvMudou(){if(!SRV())return;srvSujo=true;srvMarca();clearTimeout(srvT);srvT=setTimeout(srvSync,2500)}
 function trocaEstado(v){S=v;S.exemplo=false;if(!S.notes?.some(n=>n.id===selNote))selNote=S.notes?.[0]?.id;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}render()}

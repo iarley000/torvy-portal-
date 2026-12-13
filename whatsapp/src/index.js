@@ -51,8 +51,10 @@ Tipos de ação e campos (preencha só os que fazem sentido):
 - nota: texto, titulo (se tiver; uma nota com o mesmo título é atualizada) | memoria: texto (fato sobre a pessoa para lembrar sempre)
 - conta_criar: texto (nome), valor, dia (do vencimento), empresa | conta_paga: texto (nome da conta)
 - criar_projeto: texto (nome), nota (andamento, se disser) | projeto_nota: projeto, texto (andamento, ideia ou decisão) | projeto_status: projeto, status (ativo, pausado ou concluído)
+- peso: valor (kg), data | meta_peso: valor (kg)
 - meta_kcal: valor | orcamento: categoria, valor | nome: texto (como chamar a pessoa) | horario_avisos: hora (início), hora_fim
-- consultar: texto (resumo, agenda, rotina, tarefas, dieta, empresas, contas, memória, notas, gastos, projetos ou "projeto <nome>")
+- consultar: texto (resumo, evolução, agenda, rotina, tarefas, dieta, empresas, contas, memória, notas, gastos, projetos ou "projeto <nome>")
+Pedidos de feedback ou análise da evolução (peso, dieta, treinos): use consultar "evolução" e, em "resposta", dê sugestões práticas de bem-estar para a rotina e a dieta, com base no contexto. Sem diagnóstico médico; para metas agressivas ou problemas de saúde, sugira um profissional.
 
 Quando pedirem para CRIAR ou MUDAR um plano (rotina de treino, dieta, rotina do dia, orçamento, plano de projeto):
 - monte um plano bom e prático, adaptado ao que você sabe da pessoa;
@@ -71,7 +73,7 @@ Regras:
 Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail e não manda mensagem sozinho: se pedirem, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -166,10 +168,11 @@ export default {
               ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}). Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
                 `Ajude a planejar e decidir. Quando a pessoa decidir algo, concluir uma etapa ou pedir para guardar, use projeto_nota com projeto "${pj.n}". ` +
                 `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
-              : texto;
+              : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}` : texto;
             ia = await pensar(env, S, { texto: pedido }, quem);
           }
-          if (!ia.acoes.length) return json({ comando: "", resposta: ia.resposta || "Não entendi, pode reformular?" }, 200, env, origem);
+          // Análise do relatório: só lê, nunca grava nada
+          if (corpo.analise === true || !ia.acoes.length) return json({ comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200, env, origem);
           S.chat = chatSalvo;
           const feitas = torvy(S).aplicar(ia.acoes);
           if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
