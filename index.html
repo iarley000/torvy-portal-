@@ -23,6 +23,7 @@
    LAYOUT desktop: sidebar, page, chat panel; tablet: sidebar and page; phone: page with a bottom bar */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#ebebea);--mut:light-dark(#787774,#9b9a97);--line:light-dark(#ececeb,#2f2f2f);--side:light-dark(#f7f7f5,#202020);--hov:light-dark(#efefed,#2a2a2a);--soft:light-dark(#f7f7f5,#232323);--inv:light-dark(#fff,#191919)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--acc:var(--ink);--onacc:var(--inv)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -37,18 +38,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:6px;padding:7px 10px;min-height:36px;cursor:pointer;text-align:left;color:var(--ink);opacity:.82}
 .nav:hover{background:var(--hov);opacity:1}
 .nav[aria-current=true]{background:var(--hov);opacity:1;font-weight:600}
-.nav svg,.bb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav svg,.bb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;color:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sideFoot{margin-top:auto;padding:12px 10px 4px;font-size:12.5px;color:var(--mut)}
 main{overflow-y:auto;padding:44px clamp(16px,5vw,64px) 96px}
 .sheet{max-width:920px;margin:0 auto}
 section[data-v]{display:none}section[data-v].on{display:block}
-.pic{width:30px;height:30px;color:var(--mut);margin-bottom:6px}
+.pic{width:30px;height:30px;color:var(--acc);margin-bottom:6px}
 .pic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:clamp(30px,4vw,40px);line-height:1.08;letter-spacing:-.025em;margin:0 0 6px;font-weight:700;text-wrap:balance}
 h3{font-size:15.5px;margin:0 0 10px;font-weight:600}
 .sub{color:var(--mut);margin:0 0 24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
-.card,.dark{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card,.dark{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--card,var(--bg))}
 .big{font-size:clamp(34px,5vw,48px);font-weight:700;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
 .figs{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
 .figs b{display:block;font-size:18px;white-space:nowrap;font-weight:600}
@@ -64,7 +65,7 @@ h3{font-size:15.5px;margin:0 0 10px;font-weight:600}
 .rows{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
 .track{height:8px;background:var(--soft);border-radius:6px;overflow:hidden}
-.track span{display:block;height:100%;background:var(--ink);border-radius:6px}
+.track span{display:block;height:100%;background:var(--acc);border-radius:6px}
 .track span.over{background:repeating-linear-gradient(45deg,var(--ink) 0 4px,var(--mut) 4px 8px)}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 ul.list{list-style:none;margin:0;padding:0}
@@ -78,22 +79,22 @@ form.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 form.add>*{flex:1 1 120px}
 input,select,textarea{font-size:16px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);min-height:40px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
-.btn{background:var(--ink);color:var(--inv);border:0;border-radius:7px;padding:8px 14px;min-height:40px;font-weight:500;cursor:pointer;flex:0 0 auto}
+.btn{background:var(--acc);color:var(--onacc);border:0;border-radius:7px;padding:8px 14px;min-height:40px;font-weight:500;cursor:pointer;flex:0 0 auto}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--hov)}
 .nav:focus-visible,.btn:focus-visible,.bb button:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chk{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;background:none;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
-.chk.on{background:var(--ink)}
-.chk.on::after{content:"";width:9px;height:5px;border:2px solid var(--inv);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.chk.on{background:var(--acc);border-color:var(--acc)}
+.chk.on::after{content:"";width:9px;height:5px;border:2px solid var(--onacc);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 li.done .grow{text-decoration:line-through;color:var(--mut)}
 .week{display:grid;grid-template-columns:minmax(7em,1.4fr) repeat(7,minmax(28px,1fr));gap:6px;align-items:center}
 .week .h{font-size:12.5px;color:var(--mut);text-align:center}
 .cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:6px;background:none;cursor:pointer;max-width:34px;justify-self:center;width:100%}
-.cell.on{background:var(--ink);border-color:var(--ink)}
+.cell.on{background:var(--acc);border-color:var(--acc)}
 .day{margin-top:16px}.day:first-child{margin-top:0}
 .day>p{font-weight:600;margin:0 0 4px;font-size:14.5px}
 .meter{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:10px 0 6px}
-.meter span{display:block;height:100%;background:var(--ink)}
+.meter span{display:block;height:100%;background:var(--acc)}
 .notes{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
 .notes ul li{cursor:pointer;padding:8px 10px;border-radius:6px;border:0;display:block}
 .notes ul li:hover{background:var(--hov)}
@@ -112,7 +113,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .set p{margin:0;color:var(--mut);font-size:13.5px;grid-column:1}
 .sw{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;border:0;padding:0;min-height:0;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--bg);transition:left .15s}
-.sw:checked{background:var(--ink)}.sw:checked::after{left:21px}
+.sw:checked{background:var(--acc)}.sw:checked::after{left:21px}
 .prev{display:grid;gap:8px;margin-top:10px}
 .prev div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .prev b{display:block;font-size:12.5px;font-weight:600}
@@ -126,7 +127,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px;background:var(--soft);min-height:0}
 .m{max-width:85%;padding:7px 10px 4px;border-radius:10px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .m small{display:block;text-align:right;font-size:11px;opacity:.6;margin-top:2px}
-.m.eu{align-self:flex-end;background:var(--ink);color:var(--inv);border-bottom-right-radius:3px}
+.m.eu{align-self:flex-end;background:var(--acc);color:var(--onacc);border-bottom-right-radius:3px}
 .m.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:3px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;border-top:1px solid var(--line)}
 .chips button{flex:none;font-size:12.5px;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 10px;cursor:pointer;min-height:30px}
@@ -142,7 +143,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .pjChat .msgs{flex:1}
 .cin .btn{border-radius:20px}
 .mic{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
-.mic.on{background:var(--ink);color:var(--inv)}
+.mic.on{background:var(--acc);color:var(--onacc)}
 .mic svg{width:18px;height:18px}
 .foot{font-size:13px;color:var(--mut);margin-top:28px}
 /* bottom bar (phone) */
@@ -174,7 +175,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .legal a{color:inherit}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .tabs button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 12px;cursor:pointer;min-height:36px;font-size:13.5px}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .falta{background:var(--soft);border-radius:4px;padding:0 4px;font-style:italic}
 .gate{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:20}
 .gate.on{display:grid}
@@ -218,6 +219,18 @@ details.tbl .num{text-align:right}
  .printOnly{display:block;color:#555;margin:0 0 12px}
  .card{break-inside:avoid}
 }
+/* temas */
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:6px 0 12px}
+.temaBt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);cursor:pointer;text-align:left;min-height:64px}
+.temaBt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.temaBt .sws{display:flex;gap:3px}.temaBt .sws i{width:18px;height:18px;border-radius:50%;border:1px solid rgb(127 127 127/.35)}
+.temaBt span{font-size:13px}
+.cores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 16px}
+.cor{display:flex;align-items:center;gap:8px}.cor input[type=color]{width:44px;height:40px;padding:2px;border-radius:8px;cursor:pointer;flex:none}
+.cor input[type=text]{width:6.5em;font-family:ui-monospace,monospace;font-size:14px}.cor label{flex:1;font-size:14px}
+#temaCard+.card,#perfilCard+.card,#prefCard+.card{margin-top:14px}
+.gate label.campo{display:block;padding:4px 0;cursor:default;font-size:14px}.gate label.campo input,.gate label.campo select{width:100%;margin-top:4px}
+.aviso{border-left:3px solid var(--acc);padding:6px 10px;background:var(--soft);border-radius:6px;font-size:14px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -385,10 +398,47 @@ details.tbl .num{text-align:right}
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Modo discreto, notificações e seus dados.</p>
-    <div class="card">
+    <h2>Ajustes</h2><p class="sub">Aparência, perfil, preferências, notificações e seus dados.</p>
+    <div class="card" id="temaCard">
+      <h3>Aparência</h3>
+      <p class="mut" style="margin:-4px 0 6px">Escolha um tema ou monte o seu. Muda na hora, só para você, e vale no celular e no computador.</p>
+      <div class="temas" id="temas" role="group" aria-label="Temas"></div>
+      <div class="set" id="temaModoSet"><label for="temaModo">Claro ou escuro</label><select id="temaModo"><option value="auto">Igual ao aparelho</option><option value="claro">Sempre claro</option><option value="escuro">Sempre escuro</option></select></div>
+      <h3 style="margin:14px 0 8px;font-size:14.5px">Suas cores</h3>
+      <div class="cores" id="cores">
+        <div class="cor"><input type="color" id="corAcc" aria-label="Cor dos ícones e botões"><label for="corAccH">Ícones e botões</label><input type="text" id="corAccH" maxlength="7" spellcheck="false"></div>
+        <div class="cor"><input type="color" id="corInk" aria-label="Cor do texto"><label for="corInkH">Texto</label><input type="text" id="corInkH" maxlength="7" spellcheck="false"></div>
+        <div class="cor"><input type="color" id="corBg" aria-label="Cor do fundo"><label for="corBgH">Fundo</label><input type="text" id="corBgH" maxlength="7" spellcheck="false"></div>
+        <div class="cor"><input type="color" id="corCard" aria-label="Cor dos cartões e do menu"><label for="corCardH">Cartões e menu</label><input type="text" id="corCardH" maxlength="7" spellcheck="false"></div>
+      </div>
+      <div class="aviso" id="temaAviso" hidden></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="temaFix" hidden>Corrigir contraste</button><button class="btn ghost" type="button" id="temaReset">Restaurar o padrão</button></div>
+    </div>
+    <div class="card" id="perfilCard" style="margin-top:14px">
+      <h3>Seu perfil</h3>
+      <p class="mut" style="margin:-4px 0 6px">Ajuda o Torvy a personalizar respostas, metas e planos. Tudo é opcional e só você vê. Renda e metas de saúde ficam guardadas só se você preencher. O Torvy não busca nada sobre você na internet.</p>
+      <div class="set"><label for="pfNome">Como quer ser chamado</label><input id="pfNome" style="width:14em" autocomplete="nickname"></div>
+      <div class="set"><label for="pfFuncao">O que você faz (profissão ou função)</label><input id="pfFuncao" style="width:14em"></div>
+      <div class="set"><label for="pfObj">Seu objetivo principal com o Torvy</label><input id="pfObj" style="width:14em" placeholder="Ex.: organizar o dinheiro"></div>
+      <div class="set"><span>Acorda e dorme</span><span style="display:flex;gap:6px;align-items:center"><input id="pfAcorda" type="time" aria-label="Que horas acorda"> e <input id="pfDorme" type="time" aria-label="Que horas dorme"></span></div>
+      <div class="set"><label for="pfRotina">Como é a sua rotina</label><input id="pfRotina" style="width:14em" placeholder="Ex.: trabalho das 8h às 18h"></div>
+      <div class="set"><label for="pfMetaFin">Meta financeira</label><input id="pfMetaFin" style="width:14em" placeholder="Ex.: juntar R$ 20 mil"></div>
+      <div class="set"><label for="pfRenda">Renda mensal <span class="mut">(opcional)</span></label><input id="pfRenda" inputmode="decimal" style="width:14em" placeholder="Ex.: 4200"><p>Serve para calcular quanto sobra e sugerir metas realistas.</p></div>
+      <div class="set"><label for="pfDiaPag">Dia em que recebe <span class="mut">(opcional)</span></label><input id="pfDiaPag" inputmode="numeric" style="width:6em" placeholder="Ex.: 5"></div>
+      <div class="set" id="pfSaudeSet"><label for="pfMetaSaude">Meta de saúde e bem-estar <span class="mut">(opcional)</span></label><input id="pfMetaSaude" style="width:14em" placeholder="Ex.: treinar 4x por semana"><p>Só aparece com a Dieta autorizada, porque é dado de saúde.</p></div>
+      <div class="set"><label for="pfEstilo">Respostas do Torvy</label><select id="pfEstilo"><option value="">Normais</option><option value="curto">Bem curtas</option><option value="detalhado">Mais detalhadas</option></select></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="pfApaga">Apagar meu perfil</button><span class="mut" id="pfMsg" aria-live="polite"></span></div>
+    </div>
+    <div class="card" id="prefCard">
+      <h3>Preferências</h3>
+      <div class="set"><span>Áreas que aparecem no menu</span><span></span><div id="mods" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap" class="tabs"></div></div>
+      <div class="set"><label for="prFonte">Tamanho do texto</label><select id="prFonte"><option value="">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></div>
+      <div class="set"><label for="prTreinos">Meta de treinos por semana</label><input id="prTreinos" inputmode="numeric" style="width:6em" placeholder="Ex.: 4"><p>Aparece no feedback de Relatórios.</p></div>
+      <div class="set"><label for="prEcon">Quanto quer guardar por mês</label><input id="prEcon" inputmode="decimal" style="width:8em" placeholder="Ex.: 500"><p>O Torvy compara com o saldo do mês.</p></div>
+      <div class="set"><span>Aparelhos conectados<br><span class="mut" style="font-size:13.5px">Saia de todos os celulares e computadores onde você entrou pelo link do WhatsApp.</span></span><button class="btn ghost" type="button" id="prSairTodos">Sair de todos</button><span class="mut" id="prMsg" style="grid-column:1/-1"></span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
       <h3>Modo discreto</h3>
-      <div class="set"><label for="cfgNome">Seu nome</label><input id="cfgNome" style="width:12em"><p>Usado na saudação e nas mensagens.</p></div>
       <div class="set"><span>Avisos só entre</span><span style="display:flex;gap:6px;align-items:center"><input id="cfgIni" type="time" aria-label="Início"> e <input id="cfgFim" type="time" aria-label="Fim"></span><p>Fora desse horário o Torvy guarda os avisos e manda tudo junto no começo da próxima janela. Bom para não mexer no celular durante o trabalho.</p></div>
       <div class="set"><label for="cfgFds">Fins de semana livres</label><input type="checkbox" class="sw" id="cfgFds"><p>Sábado e domingo os avisos podem chegar a qualquer hora.</p></div>
       <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
@@ -482,6 +532,20 @@ details.tbl .num{text-align:right}
     <button class="btn" type="button" id="gOk" disabled style="width:100%;margin-top:8px">Começar</button>
   </div>
 </div>
+<div class="gate" id="boas" role="dialog" aria-modal="true" aria-labelledby="boasT">
+  <form class="box" id="fBoas">
+    <svg aria-hidden="true" style="width:36px;height:36px"><use href="#logo"/></svg>
+    <h2 id="boasT" style="font-size:26px;margin-top:10px">Vamos nos conhecer?</h2>
+    <p class="mut" style="margin:0 0 10px">Com isso o Torvy personaliza respostas, metas e planos para você. Tudo é opcional, só você vê, e dá para mudar ou apagar em Ajustes &gt; Seu perfil.</p>
+    <label class="campo" for="bNome">Como quer ser chamado?<input id="bNome" autocomplete="nickname"></label>
+    <label class="campo" for="bFuncao">O que você faz? <span class="mut">(profissão ou função)</span><input id="bFuncao"></label>
+    <label class="campo" for="bObj">O que mais quer organizar?
+      <select id="bObj"><option value="">Escolha</option><option>Organizar o dinheiro</option><option>Ter uma rotina e treinar</option><option>Cuidar da alimentação</option><option>Organizar os negócios</option><option>Um pouco de tudo</option></select></label>
+    <label class="campo" for="bMetaFin">Uma meta para este ano <span class="mut">(opcional)</span><input id="bMetaFin" placeholder="Ex.: juntar R$ 10 mil, perder 5 kg"></label>
+    <label class="campo" for="bRenda">Renda mensal <span class="mut">(opcional, para metas realistas)</span><input id="bRenda" inputmode="decimal" placeholder="Pode deixar em branco"></label>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1">Salvar</button><button class="btn ghost" type="button" id="bPular">Agora não</button></div>
+  </form>
+</div>
 <div class="gate lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <form class="box" id="fLock">
     <svg aria-hidden="true" style="width:44px;height:44px"><use href="#logo"/></svg>
@@ -559,6 +623,37 @@ let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=fa
 const LK='assessor-v1';
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
+/* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
+const TEMAS={padrao:{n:'Torvy'},claro:{n:'Claro',bg:'#ffffff',card:'#f7f7f5',ink:'#191919',acc:'#191919'},escuro:{n:'Escuro',bg:'#191919',card:'#232323',ink:'#ebebea',acc:'#ebebea'},
+  grafite:{n:'Grafite e azul',bg:'#2a2c30',card:'#33363b',ink:'#e6e7ea',acc:'#4c8dff'},gx:{n:'GX vermelho',bg:'#120f17',card:'#1c1722',ink:'#f1eef5',acc:'#fa1e4e'},
+  verde:{n:'Verde neon',bg:'#0e1511',card:'#16211a',ink:'#e7f3ea',acc:'#2fd16b'},roxo:{n:'Roxo',bg:'#16121f',card:'#211a2e',ink:'#efeaf7',acc:'#a970ff'},
+  oceano:{n:'Oceano',bg:'#0d1b26',card:'#142735',ink:'#e4f0f7',acc:'#22b8cf'},azul:{n:'Azul claro',bg:'#ffffff',card:'#f3f6fb',ink:'#14213d',acc:'#2563eb'},
+  areia:{n:'Areia',bg:'#faf7f2',card:'#f1ebe1',ink:'#2b2118',acc:'#a4561a'},rosa:{n:'Rosa',bg:'#fff7fa',card:'#fdebf1',ink:'#3a1424',acc:'#c2255c'}};
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+const rgbDe=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hexDe=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const misturar=(a,b,t)=>{const x=rgbDe(a),y=rgbDe(b);return hexDe(x.map((v,i)=>v+(y[i]-v)*t))};
+const luz=h=>{const [r,g,b]=rgbDe(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const contraste=(a,b)=>{const x=luz(a),y=luz(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const TEMA=()=>{const c=S.cfg||(S.cfg={});return c.tema||(c.tema={id:'padrao',modo:'auto'})};
+function coresTema(){const t=TEMA();if(t.id==='padrao')return null;const c=t.cores||TEMAS[t.id]||null;return c&&['bg','card','ink','acc'].every(k=>hexOk(c[k]))?c:null}
+function temaAplicar(){const r=document.documentElement,st=r.style,t=TEMA(),c=coresTema();
+  for(const k of ['--bg','--ink','--mut','--line','--side','--hov','--soft','--inv','--acc','--onacc','--card'])st.removeProperty(k);
+  if(!c){r.dataset.theme=t.modo==='claro'?'light':t.modo==='escuro'?'dark':'';if(!r.dataset.theme)delete r.dataset.theme;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',matchMedia('(prefers-color-scheme: dark)').matches&&t.modo!=='claro'||t.modo==='escuro'?'#191919':'#ffffff');return}
+  const esc=luz(c.bg)<.35;r.dataset.theme=esc?'dark':'light';
+  const v={'--bg':c.bg,'--ink':c.ink,'--mut':misturar(c.ink,c.bg,.42),'--line':misturar(c.ink,c.bg,esc?.84:.9),'--side':c.card,'--hov':misturar(c.ink,c.card,esc?.88:.93),'--soft':c.card,'--card':c.bg,'--inv':c.bg,'--acc':c.acc,'--onacc':contraste(c.acc,'#ffffff')>=contraste(c.acc,'#111111')?'#ffffff':'#111111'};
+  for(const k in v)st.setProperty(k,v[k]);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg)}
+function temaProblemas(c){const p=[];if(!c)return p;
+  if(contraste(c.ink,c.bg)<4.5)p.push('o texto está difícil de ler sobre o fundo');
+  if(contraste(c.ink,c.card)<4.5)p.push('o texto está difícil de ler nos cartões');
+  if(contraste(c.acc,c.bg)<3)p.push('os ícones e botões quase somem no fundo');return p}
+function temaCorrigir(c){c={...c};
+  if(contraste(c.ink,c.bg)<4.5||contraste(c.ink,c.card)<4.5)c.ink=contraste('#111111',c.bg)>contraste('#f5f5f5',c.bg)?'#111111':'#f5f5f5';
+  if(contraste(c.ink,c.card)<4.5)c.card=misturar(c.card,c.bg,.6);
+  for(let i=0;i<20&&contraste(c.acc,c.bg)<3;i++)c.acc=misturar(c.acc,luz(c.bg)<.35?'#ffffff':'#000000',.12);return c}
+temaAplicar();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',temaAplicar);
 
 let tSave=null;
 function save(keep){
@@ -713,7 +808,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil, prático e organizado. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){renderProj();renderPeso();renderRel();renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -968,7 +1063,7 @@ function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(
 <h4>10. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
 <h4>11. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar.</p>`}
 function gateUpd(){const lk=typeof precisaEntrar==='function'&&precisaEntrar(),p=!consOk(),on=!lk&&p&&document.querySelector('section[data-v].on')?.dataset.v!=='leg';
-  $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);$('#app').inert=lk||on;document.querySelector('.bb').inert=lk||on;$('#legPend').hidden=!p}
+  $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);$('#app').inert=lk||on;document.querySelector('.bb').inert=lk||on;$('#legPend').hidden=!p;if(typeof boasUpd==='function'&&!lk&&!on)try{boasUpd()}catch(e){}}
 function renderLeg(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===legTab));
   $('#legTxt').innerHTML=legHTML();
@@ -1043,7 +1138,7 @@ function avisos(){const c=CFG(),out=[];
   const t=totais();out.push(c.curto?`Saldo do mês ${brl(t.b)}.`:`Resumo: saldo do mês ${brl(t.b)}, ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto.`);
   return out}
 function renderAj(){const c=CFG();
-  for(const[k,id]of[['nome','#cfgNome'],['ini','#cfgIni'],['fim','#cfgFim']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
+  for(const[k,id]of[['ini','#cfgIni'],['fim','#cfgFim']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
   $('#cfgFds').checked=!!c.fds;$('#cfgCurto').checked=!!c.curto;
   const l=liberado();$('#cfgAgora').textContent=l?'Avisos liberados agora':'Silencioso agora';$('#cfgAgora').className='st'+(l?' late':'');
   $('#sideHor').textContent=`${c.ini} às ${c.fim}${c.fds?', fim de semana livre':''}`;
@@ -1060,7 +1155,7 @@ function renderAj(){const c=CFG();
 async function notificar(txt){try{const r=await navigator.serviceWorker?.getRegistration?.();if(r){await r.showNotification('Torvy',{body:txt,icon:'icon-192.png',tag:'assis-'+hoje()});return true}new Notification('Torvy',{body:txt});return true}catch(e){return false}}
 $('#notifBtn').onclick=async()=>{if(!('Notification' in window)){renderAj();return}try{await Notification.requestPermission()}catch(e){}renderAj()};
 $('#notifTest').onclick=async()=>{if(!('Notification' in window)||Notification.permission!=='granted'){$('#notifSt').textContent='Permita as notificações primeiro.';return}const ok=await notificar(avisos()[0]);if(!ok)$('#notifSt').textContent='Não consegui mostrar o aviso aqui.'};
-$('#cfgNome').oninput=e=>{CFG().nome=e.target.value.trim();save()};
+
 $('#cfgIni').onchange=e=>{if(e.target.value){CFG().ini=e.target.value;save()}};
 $('#cfgFim').onchange=e=>{if(e.target.value){CFG().fim=e.target.value;save()}};
 $('#cfgFds').onchange=e=>{CFG().fds=e.target.checked;save()};
@@ -1172,9 +1267,11 @@ function relFeedback(D){
     if(D.kDias){const meta=+S.metaKcal||2000,dif=Math.round(D.kMed-meta);L.push(`🍽️ Média de ${kcalNum(D.kMed)} kcal nos ${D.kDias} dia(s) com refeições registradas, ${Math.abs(dif)<50?'bem perto da meta':Math.abs(dif)+' kcal '+(dif<0?'abaixo':'acima')+' da meta'} de ${kcalNum(meta)}.${D.kDias<D.n*0.5?' Registrar mais dias deixa a média mais fiel.':''}`)}
   }
   L.push(`💪 ${D.treinos} treino(s) no período${D.treinosAnt||D.treinos?(D.treinos>D.treinosAnt?`, ${D.treinos-D.treinosAnt} a mais que nos ${D.n} dias anteriores. Bom ritmo!`:D.treinos<D.treinosAnt?`, ${D.treinosAnt-D.treinos} a menos que nos ${D.n} dias anteriores.`:', igual ao período anterior.'):'. Que tal marcar um treino na agenda?'}`);
+  const mt=+CFG().metaTreinos;if(mt){const sem=D.treinos/(D.n/7);L.push(`🎯 Média de ${sem.toLocaleString('pt-BR',{maximumFractionDigits:1})} treino(s) por semana, meta de ${mt}. ${sem>=mt?'Meta batida!':'Faltam '+Math.ceil(mt-sem)+' por semana para a meta.'}`)}
   const hs=[...D.hab].sort((a,b)=>b.pc-a.pc);if(hs.length>1)L.push(`✅ Hábito mais firme: ${hs[0].n} (${hs[0].pc}% dos dias). Pede atenção: ${hs.at(-1).n} (${hs.at(-1).pc}%).`);
   const cs=Object.entries(D.cat).sort((a,b)=>b[1]-a[1]);
   L.push(`💰 Entrou ${brl(D.ent)} e saiu ${brl(D.sai)}: saldo de ${brl(D.ent-D.sai)}.${cs[0]?` Maior gasto: ${cs[0][0]} (${brl(cs[0][1])}).`:''}`);
+  const me=+CFG().metaEcon;if(me){const b=totais().b;L.push(`🏦 Meta de guardar ${brl(me)} por mês: ${b>=me?'neste mês você já chegou lá.':'faltam '+brl(me-Math.max(0,b))+' neste mês.'}`)}
   return L}
 function renderRel(){
   const sec=$('section[data-v="rel"]');if(!sec||!sec.classList.contains('on'))return;
@@ -1248,6 +1345,66 @@ $('#fPlg').onsubmit=async e=>{e.preventDefault();const b=$('#plgOk');if(b.disabl
   b.disabled=false};
 $('#plgSync').onclick=()=>plgSincroniza(false);
 $('#plgOff').onclick=async()=>{if(!confirm('Desligar o plugin e apagar suas chaves do Pluggy? As transações já importadas continuam.'))return;try{await srvReq('/pluggy',{method:'DELETE'})}catch(e){}plgInfo={ligado:false};plgMostra()};
+/* ---------- aparência: tela ---------- */
+const COR_IDS=[['acc','#corAcc'],['ink','#corInk'],['bg','#corBg'],['card','#corCard']];
+function coresAtuais(){const c=coresTema();if(c)return c;const cs=getComputedStyle(document.documentElement),pega=v=>{const x=cs.getPropertyValue(v).trim();return hexOk(x)?x:null};
+  const esc=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  return esc?{...TEMAS.escuro}:{...TEMAS.claro}}
+function renderTema(){if(!$('#temas'))return;const t=TEMA();
+  $('#temas').innerHTML=Object.entries(TEMAS).map(([id,x])=>{const c=id==='padrao'?TEMAS.claro:x,c2=id==='padrao'?TEMAS.escuro:null;
+    return `<button type="button" class="temaBt" data-tema="${id}" aria-pressed="${t.id===id}"><span class="sws">${(c2?[c.bg,c2.bg,c.acc]:[c.bg,c.card,c.acc]).map(v=>`<i style="background:${v}"></i>`).join('')}</span><span>${esc(x.n)}</span></button>`}).join('')+
+    `<button type="button" class="temaBt" data-tema="meu" aria-pressed="${t.id==='meu'}"><span class="sws">${t.cores?['bg','card','acc'].map(k=>`<i style="background:${t.cores[k]}"></i>`).join(''):'<i></i><i></i><i></i>'}</span><span>Meu tema</span></button>`;
+  $('#temaModoSet').style.display=t.id==='padrao'?'':'none';$('#temaModo').value=t.modo||'auto';
+  const c=coresAtuais();for(const[k,id]of COR_IDS){if(document.activeElement!==$(id))$(id).value=c[k];if(document.activeElement!==$(id+'H'))$(id+'H').value=c[k]}
+  const pr=temaProblemas(coresTema());$('#temaAviso').hidden=!pr.length;$('#temaAviso').textContent=pr.length?'Atenção: '+pr.join('; ')+'.':'';$('#temaFix').hidden=!pr.length}
+let temaT=null;
+function temaMudar(novo){const c=S.cfg||(S.cfg={});c.tema=novo;temaAplicar();renderTema();clearTimeout(temaT);temaT=setTimeout(()=>save(),400)}
+$('#temas').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(!b)return;const id=b.dataset.tema,t=TEMA();
+  if(id==='meu')temaMudar({id:'meu',cores:t.cores&&t.id==='meu'?t.cores:{...coresAtuais()}});
+  else if(id==='padrao')temaMudar({id:'padrao',modo:t.modo||'auto'});else{const x=TEMAS[id];temaMudar({id,cores:{bg:x.bg,card:x.card,ink:x.ink,acc:x.acc}})}});
+$('#temaModo').onchange=e=>temaMudar({id:'padrao',modo:e.target.value});
+for(const[k,id]of COR_IDS){
+  const muda=v=>{if(!hexOk(v))return;const a=coresAtuais(),c={bg:a.bg,card:a.card,ink:a.ink,acc:a.acc,[k]:v.toLowerCase()};temaMudar({id:'meu',cores:c})};
+  $(id).addEventListener('input',e=>{$(id+'H').value=e.target.value;muda(e.target.value)});
+  $(id+'H').addEventListener('input',e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(hexOk(v)){$(id).value=v;muda(v)}});}
+$('#temaFix').onclick=()=>{const c=coresTema();if(c)temaMudar({id:'meu',cores:temaCorrigir(c)})};
+$('#temaReset').onclick=()=>temaMudar({id:'padrao',modo:'auto'});
+/* ---------- perfil, boas-vindas e preferências ---------- */
+const PERFIL=()=>S.perfil||(S.perfil={});
+const MODS=[['rel','Relatórios'],['die','Dieta'],['not','Notas'],['emp','Empresas'],['proj','Projetos']];
+const modOn=t=>(CFG().mods||{})[t]!==false;
+const PF=[['#pfFuncao','funcao'],['#pfObj','objetivo'],['#pfRotina','rotina'],['#pfAcorda','acorda'],['#pfDorme','dorme'],['#pfMetaFin','metaFin'],['#pfMetaSaude','metaSaude'],['#pfEstilo','estilo']];
+function renderPerfil(){if(!$('#perfilCard'))return;const p=PERFIL(),c=CFG();
+  if(document.activeElement!==$('#pfNome'))$('#pfNome').value=c.nome||'';
+  for(const[id,k]of PF)if(document.activeElement!==$(id))$(id).value=p[k]||'';
+  if(document.activeElement!==$('#pfRenda'))$('#pfRenda').value=p.renda?String(p.renda).replace('.',','):'';
+  if(document.activeElement!==$('#pfDiaPag'))$('#pfDiaPag').value=p.diaPag||'';
+  $('#pfSaudeSet').style.display=saudeOk()?'':'none';
+  $('#mods').innerHTML=MODS.map(([t,n])=>`<button type="button" data-mod="${t}" aria-pressed="${modOn(t)}">${n}</button>`).join('');
+  $('#prFonte').value=c.fonte||'';if(document.activeElement!==$('#prTreinos'))$('#prTreinos').value=c.metaTreinos||'';if(document.activeElement!==$('#prEcon'))$('#prEcon').value=c.metaEcon?String(c.metaEcon).replace('.',','):'';
+  document.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;if(MODS.some(m=>m[0]===t)&&b.closest('nav,.more'))b.hidden=!modOn(t)});
+  document.documentElement.style.fontSize=c.fonte==='grande'?'17px':c.fonte==='maior'?'18.5px':'';document.body.style.fontSize=c.fonte==='grande'?'17px':c.fonte==='maior'?'18.5px':'';
+  boasUpd()}
+let pfT=null;const pfSalva=()=>{clearTimeout(pfT);pfT=setTimeout(()=>{PERFIL().ok=PERFIL().ok||Date.now();save();$('#pfMsg').textContent='Salvo.';setTimeout(()=>$('#pfMsg').textContent='',1500)},500)};
+$('#pfNome').addEventListener('input',e=>{CFG().nome=e.target.value.trim().slice(0,40);pfSalva()});
+for(const[id,k]of PF)$(id).addEventListener(id==='#pfEstilo'?'change':'input',e=>{const v=e.target.value.trim().slice(0,200);if(v)PERFIL()[k]=v;else delete PERFIL()[k];pfSalva()});
+$('#pfRenda').addEventListener('input',e=>{const v=num(e.target.value);if(v>0)PERFIL().renda=Math.round(v*100)/100;else delete PERFIL().renda;pfSalva()});
+$('#pfDiaPag').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=31)PERFIL().diaPag=v;else delete PERFIL().diaPag;pfSalva()});
+$('#pfApaga').onclick=()=>{if(!confirm('Apagar todas as respostas do seu perfil? O resto dos seus dados continua.'))return;S.perfil={pulou:Date.now()};save();$('#pfMsg').textContent='Perfil apagado.'};
+$('#mods').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(!b)return;const c=CFG();c.mods={...(c.mods||{}),[b.dataset.mod]:!modOn(b.dataset.mod)};save()});
+$('#prFonte').onchange=e=>{CFG().fonte=e.target.value;save()};
+$('#prTreinos').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=14)CFG().metaTreinos=v;else delete CFG().metaTreinos;pfSalva()});
+$('#prEcon').addEventListener('input',e=>{const v=num(e.target.value);if(v>0)CFG().metaEcon=Math.round(v*100)/100;else delete CFG().metaEcon;pfSalva()});
+$('#prSairTodos').onclick=async()=>{if(!SRV()){$('#prMsg').textContent='Só funciona com o servidor ligado.';return}
+  if(!confirm('Sair de todos os aparelhos que entraram pelo link do WhatsApp? Neste aparelho você continua, se entrou com usuário e senha.'))return;
+  try{const r=await srvReq('/sair-todos',{method:'POST',body:'{}'});$('#prMsg').textContent=`Pronto: ${r?.j?.n||0} aparelho(s) desconectado(s).`;if(SRV()?.sessao)location.reload()}catch(e){$('#prMsg').textContent=e.message||'Não deu certo.'}};
+// boas-vindas: aparece uma vez, depois do aceite, para quem ainda não preencheu
+function boasUpd(){const b=$('#boas');if(!b)return;const p=PERFIL(),lk=typeof precisaEntrar==='function'&&precisaEntrar();
+  const on=!lk&&consOk()&&!S.exemplo&&!p.ok&&!p.pulou;b.classList.toggle('on',on);if(on){$('#app').inert=true;if(!$('#bNome').value)$('#bNome').value=CFG().nome||''}}
+$('#fBoas').onsubmit=e=>{e.preventDefault();const p=PERFIL(),v=id=>$(id).value.trim().slice(0,200);
+  if(v('#bNome'))CFG().nome=v('#bNome').slice(0,40);if(v('#bFuncao'))p.funcao=v('#bFuncao');if(v('#bObj'))p.objetivo=v('#bObj');if(v('#bMetaFin'))p.metaFin=v('#bMetaFin');
+  const r=num($('#bRenda').value);if(r>0)p.renda=Math.round(r*100)/100;p.ok=Date.now();$('#boas').classList.remove('on');$('#app').inert=false;save()};
+$('#bPular').onclick=()=>{PERFIL().pulou=Date.now();$('#boas').classList.remove('on');$('#app').inert=false;save()};
 render();avisoDoDia();setTimeout(plgCarrega,1200);
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */

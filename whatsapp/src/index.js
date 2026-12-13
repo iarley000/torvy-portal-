@@ -27,6 +27,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
+import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 
 const GRAPH = "https://graph.facebook.com/v24.0";
 const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
@@ -54,6 +55,8 @@ Tipos de ação e campos (preencha só os que fazem sentido):
 - criar_projeto: texto (nome), nota (andamento, se disser) | projeto_nota: projeto, texto (andamento, ideia ou decisão) | projeto_status: projeto, status (ativo, pausado ou concluído)
 - peso: valor (kg), data | meta_peso: valor (kg)
 - meta_kcal: valor | orcamento: categoria, valor | nome: texto (como chamar a pessoa) | horario_avisos: hora (início), hora_fim
+- lembrete: texto (do que lembrar, curto), hora, data (se for um dia só), repetir ("todo dia", "dias úteis", "fim de semana", "seg, qua, sex", "semanal" ou vazio para uma vez), categoria (refeicao, agua, suplemento, remedio ou outro). "Me lembra de beber água de 2 em 2 horas das 8 às 20": um lembrete para cada horário. Remédio: só lembre no horário que a pessoa disser, sem orientar dose. | apagar_lembrete: texto
+- perfil: campo (nome, funcao, objetivo, rotina, acorda, dorme, metaFin, renda, diaPag, metaSaude, estilo ou pular), texto ou valor. Use quando a pessoa contar algo do perfil. "pular" quando ela disser que não quer responder as perguntas.
 - consultar: texto (resumo, evolução, agenda, rotina, tarefas, dieta, empresas, contas, memória, notas, gastos, projetos ou "projeto <nome>")
 Pedidos de feedback ou análise da evolução (peso, dieta, treinos): use consultar "evolução" e, em "resposta", dê sugestões práticas de bem-estar para a rotina e a dieta, com base no contexto. Sem diagnóstico médico; para metas agressivas ou problemas de saúde, sugira um profissional.
 
@@ -70,11 +73,14 @@ Regras:
 - Mensagens de áudio podem ter erros de transcrição: entenda a intenção.
 - Use os nomes que já existem no contexto (empresas, contas, hábitos, projetos, tarefas) quando a pessoa se referir a eles.
 - Nunca diga que registrou algo sem colocar a ação correspondente.
+- "Me lembra de...", "me avisa às..." ou "lembrete de ..." com hora: lembrete (não é agendar). Compromisso com outra pessoa ou lugar: agendar (o app já avisa 30 minutos antes).
+- Perfil: se "perguntar_perfil" no contexto disser "sim", depois de atender o pedido termine a resposta com UMA pergunta curta e simpática, a indicada no contexto. Não repita uma pergunta que a pessoa ignorou na conversa recente. Renda é opcional: diga que pode pular. Nunca pergunte de saúde se a dieta estiver desligada. Use o perfil para personalizar respostas, metas e planos. Você não pesquisa nada sobre a pessoa fora do que ela conta.
+- Estilo de resposta no contexto: "bem curto" = uma ou duas frases; "mais detalhado" = pode explicar mais.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail e não manda mensagem sozinho: se pedirem, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -88,7 +94,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" },
+            dia: { type: "integer" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -106,7 +112,12 @@ export default {
   async scheduled(evento, env, ctx) {
     if (!env.DB) return;
     await prepararBanco(env);
-    ctx.waitUntil(sincronizarTodos(env, lerEstado, gravar));
+    ctx.waitUntil((async () => {
+      await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+      // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
+      const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
+      if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
+    })());
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -114,8 +125,36 @@ export default {
 
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env, origem) });
 
+    // ----- agenda para o calendário (link pessoal secreto) e atalho da Siri -----
+    if (url.pathname === "/agenda.ics" && req.method === "GET" && env.DB) {
+      await prepararBanco(env);
+      const k = await donoDoLink(env, "ics", url.searchParams.get("t"));
+      if (!k) return new Response("Link inválido ou trocado. Gere outro no app, em Plugins.", { status: 404 });
+      const { S } = await lerEstado(env, k);
+      return new Response(icsDe(S), { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    if (url.pathname === "/atalho" && req.method === "POST" && env.DB) {
+      await prepararBanco(env);
+      const ip = req.headers.get("CF-Connecting-IP") || "local";
+      if (await bloqueado(env, ip)) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });
+      const k = await donoDoLink(env, "atalho", url.searchParams.get("t") || req.headers.get("X-Torvy-Atalho"));
+      if (!k) { await errouSenha(env, ip); return new Response("Atalho desligado ou trocado. Gere outro link no app, em Plugins.", { status: 401 }); }
+      let texto = ""; const tipo = req.headers.get("Content-Type") || "";
+      try { texto = tipo.includes("json") ? String((await req.json())?.texto || "") : await req.text(); } catch {}
+      texto = texto.trim().slice(0, 2000);
+      if (!texto) return new Response("Não ouvi nada. Tente de novo.", { status: 400 });
+      const quem = { k, amigo: k !== "estado", chave: k.startsWith("estado:") ? k.slice(7) : "" };
+      if (quem.amigo && !quemPelaChave(env, quem.chave)) return new Response("Esse número não está mais liberado.", { status: 401 });
+      const r = await processar(env, { texto, rotulo: "🎙️ " + texto, audio: false }, quem);
+      return new Response(r.replace(/[*_]/g, ""), { headers: { "Content-Type": "text/plain; charset=utf-8", ...cors(env, origem) } });
+    }
+    if (url.pathname === "/push/chave" && req.method === "GET" && env.DB) {
+      await prepararBanco(env);
+      return json({ chave: (await chavesVapid(env)).pub }, 200, env, origem);
+    }
+
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/sair", "/pluggy", "/pluggy/sincronizar"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -133,6 +172,47 @@ export default {
       if (url.pathname === "/sair" && req.method === "POST") {
         const t = req.headers.get("X-Torvy-Sessao");
         if (t) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).run();
+        return json({ ok: true }, 200, env, origem);
+      }
+      if (url.pathname === "/sair-todos" && req.method === "POST") {
+        const chave = quem.k === "estado" ? "estado" : quem.chave;
+        const r = await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run();
+        return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
+      }
+      // Notificações push: guarda a assinatura deste aparelho
+      if (url.pathname === "/push") {
+        let corpo = {}; if (req.method !== "GET") { try { corpo = await req.json(); } catch {} }
+        const lista = await assinaturas(env, quem.k);
+        if (req.method === "GET") return json({ chave: (await chavesVapid(env)).pub, aparelhos: lista.length }, 200, env, origem);
+        if (req.method === "POST") {
+          if (!pushValido(corpo.sub)) return json({ erro: "Assinatura inválida." }, 400, env, origem);
+          const nova = { endpoint: corpo.sub.endpoint, keys: { p256dh: corpo.sub.keys.p256dh, auth: corpo.sub.keys.auth }, ts: Date.now(), nome: String(corpo.nome || "").slice(0, 60) };
+          await salvarAssinaturas(env, quem.k, [...lista.filter((x) => x.endpoint !== nova.endpoint), nova]);
+          return json({ ok: true, aparelhos: Math.min(5, lista.filter((x) => x.endpoint !== nova.endpoint).length + 1) }, 200, env, origem);
+        }
+        if (req.method === "DELETE") {
+          const resto = corpo.endpoint ? lista.filter((x) => x.endpoint !== corpo.endpoint) : [];
+          await salvarAssinaturas(env, quem.k, resto);
+          return json({ ok: true, aparelhos: resto.length }, 200, env, origem);
+        }
+      }
+      if (url.pathname === "/push/teste" && req.method === "POST") {
+        const lista = await assinaturas(env, quem.k); let ok = 0; const fica = [];
+        for (const sub of lista) { const r = await enviarPush(env, sub, { titulo: "Torvy", texto: "Notificações ligadas. ✅", tag: "teste" }, contatoVapid(env, url)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
+        if (fica.length !== lista.length) await salvarAssinaturas(env, quem.k, fica);
+        return json({ ok, aparelhos: fica.length }, 200, env, origem);
+      }
+      // Links pessoais: agenda (ICS) e atalho da Siri. Gerar de novo troca o link antigo.
+      if (url.pathname === "/links" && req.method === "POST") {
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const tipo = corpo.tipo === "atalho" ? "atalho" : "ics";
+        if (corpo.desligar) { await apagarLink(env, tipo, quem.k); return json({ ok: true }, 200, env, origem); }
+        const t = await novoLink(env, tipo, quem.k);
+        return json({ url: url.origin + (tipo === "ics" ? "/agenda.ics?t=" : "/atalho?t=") + t }, 200, env, origem);
+      }
+      // Apagar tudo (LGPD): dados, sessões, push, links e chaves do Pluggy desta pessoa
+      if (url.pathname === "/apagar-tudo" && req.method === "POST") {
+        await apagarPessoa(env, quem);
         return json({ ok: true }, 200, env, origem);
       }
       // Plugin Open Finance (Meu Pluggy), cada pessoa com as próprias chaves
@@ -259,7 +339,7 @@ async function tratarWhatsApp(corpo, env, base = "") {
         // O dono (DONO, ou o primeiro de NUMEROS_PERMITIDOS) usa os dados do app.
         // Cada amigo tem os próprios dados, separados, só pelo WhatsApp.
         const quem = quemPelaChave(env, chaveNumero(msg.from));
-        quem.base = base;
+        quem.base = base; quem.de = String(msg.from || "").replace(/\D/g, "");
         console.log("Mensagem recebida do WhatsApp:", msg.type, quem.amigo ? `(amigo, termina em ${quem.chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
         await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
@@ -301,9 +381,16 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     const link = `${(env.APP_URL || APP_PADRAO).replace(/#.*$/, "")}#convite=${t}&s=${encodeURIComponent(quem.base || "")}`;
     return enviar(de, `Toque no link para entrar no app do Torvy. Ele vale 15 minutos e funciona uma vez só, então não repasse:\n${link}`, phoneId, env);
   }
+  if (/^(calend[áa]rio|link da agenda|agenda no (celular|calend[áa]rio|google))[.!?]?$/i.test(texto) && quem.base) {
+    const t = await novoLink(env, "ics", quem.k);
+    return enviar(de, `Seu link pessoal da agenda (não repasse):\n${quem.base}/agenda.ics?t=${t}\n\niPhone: Ajustes > Calendário > Contas > Adicionar conta > Outra > Adicionar calendário assinado, e cole o link.\nGoogle Agenda (no computador): Outras agendas > + > Do URL, e cole o link.\nPedir de novo troca o link e o antigo para de funcionar.`, phoneId, env);
+  }
+  if (/^(atalho|siri|atalho da siri)[.!?]?$/i.test(texto) && quem.base) {
+    const t = await novoLink(env, "atalho", quem.k);
+    return enviar(de, `Link do seu atalho da Siri (não repasse):\n${quem.base}/atalho?t=${t}\n\nNo app Atalhos do iPhone: novo atalho > Ditar texto > Obter conteúdo do URL (cole o link, Método POST, Corpo da solicitação: Arquivo, com o Texto ditado) > Falar texto. Dê o nome "Torvy". Depois é só dizer "E aí Siri, Torvy". O passo a passo com imagens está no app, em Plugins.`, phoneId, env);
+  }
   if (quem.amigo && /^apagar meus dados[.!]?$/i.test(texto)) {
-    await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(quem.k).run();
-    await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(quem.chave).run();
+    await apagarPessoa(env, quem);
     return enviar(de, "Pronto, apaguei tudo o que você tinha mandado aqui. Se escrever de novo, começa do zero.", phoneId, env);
   }
 
@@ -339,12 +426,14 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     const novoAmigo = quem.amigo && u === 0;
     const T = torvy(S);
     S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via: "whatsapp" });
+    S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; // janela de 24 horas do WhatsApp para os lembretes
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
       r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
+      if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
     S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp" });
@@ -432,6 +521,122 @@ async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
     else if (e instanceof Anthropic.RateLimitError) aviso = "Muitas perguntas seguidas. Espera um minutinho e manda de novo.";
     else if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) aviso = "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.";
     return { acoes: [], resposta: aviso, erro: true };
+  }
+}
+
+
+// ---------------- links pessoais (ICS e atalho) ----------------
+// link:<tipo>:<hash do token> = k, e linkde:<tipo>:<k> = hash (para trocar o link)
+async function novoLink(env, tipo, k) {
+  await apagarLink(env, tipo, k);
+  const t = tokenAleatorio(), h = await sha256(t), agoraMs = Date.now();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind(`link:${tipo}:${h}`, k, agoraMs).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(`linkde:${tipo}:${k}`, h, agoraMs).run();
+  return t;
+}
+async function apagarLink(env, tipo, k) {
+  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(`linkde:${tipo}:${k}`).first();
+  if (l) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(`link:${tipo}:${l.v}`).run();
+  await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(`linkde:${tipo}:${k}`).run();
+}
+async function donoDoLink(env, tipo, t) {
+  if (!t || !/^[\w-]{20,}$/.test(t)) return null;
+  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(`link:${tipo}:${await sha256(t)}`).first();
+  return l ? l.v : null;
+}
+async function apagarPessoa(env, quem) {
+  const chave = quem.k === "estado" ? "estado" : quem.chave;
+  for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
+  await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k).run();
+  await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run();
+}
+
+// Agenda no formato do calendário (iPhone, Google, Outlook assinam este link)
+function icsDe(S) {
+  const esc = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/[;,]/g, (m) => "\\" + m).replace(/\r?\n/g, "\\n");
+  const st = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Torvy//Agenda//PT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Torvy", "X-WR-TIMEZONE:America/Sao_Paulo", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+  const lim = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+  for (const e of (S.ev || []).filter((x) => x.d >= lim)) {
+    const [h, m] = String(e.h || "09:00").split(":").map(Number), ini = e.d.replace(/-/g, "") + "T" + String(h).padStart(2, "0") + String(m || 0).padStart(2, "0") + "00";
+    const f = new Date(Date.UTC(2000, 0, 1, h, (m || 0) + 60)), fim = e.d.replace(/-/g, "") + "T" + String(f.getUTCHours()).padStart(2, "0") + String(f.getUTCMinutes()).padStart(2, "0") + "00";
+    L.push("BEGIN:VEVENT", "UID:" + e.id + "@torvy", "DTSTAMP:" + st, "DTSTART;TZID=America/Sao_Paulo:" + ini, "DTEND;TZID=America/Sao_Paulo:" + (fim > ini ? fim : ini), "SUMMARY:" + esc(e.t), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(e.t), "TRIGGER:-PT30M", "END:VALARM", "END:VEVENT");
+  }
+  const n = new Date(Date.now() - 3 * 3600000);
+  for (const c of S.contas || []) for (let i = 0; i < 3; i++) {
+    const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
+    const d = a.toISOString().slice(0, 8) + String(Math.min(c.dia, nd)).padStart(2, "0"), mk = d.slice(0, 7);
+    if (c.pagos?.[mk]) continue;
+    const dd = d.replace(/-/g, ""), prox = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
+    L.push("BEGIN:VEVENT", "UID:conta-" + c.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: " + c.n + " R$ " + Number(c.val).toFixed(2).replace(".", ",")), "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map((l) => l.length > 74 ? l.match(/.{1,74}/g).join("\r\n ") : l).join("\r\n") + "\r\n";
+}
+
+// ---------------- lembretes (Cron Trigger a cada 5 minutos) ----------------
+const contatoVapid = (env, url) => env.APP_URL || (url ? url.origin : APP_PADRAO);
+const TXT_TIPO = { refeicao: "🍽️", agua: "💧", suplemento: "💊", remedio: "💊", outro: "⏰" };
+function numeroDe(env, k, S) {
+  if (S.zapDe) return S.zapDe;
+  const permitidos = permitidosDe(env);
+  if (k === "estado") return env.DONO ? String(env.DONO).replace(/\D/g, "") : permitidos[0];
+  return permitidos.find((n) => chaveNumero(n) === k.slice(7)) || null;
+}
+// Devolve a lista do que vence agora (e marca para não repetir). "agoraMs" permite testar.
+export function vencidos(S, agoraMs = Date.now()) {
+  const n = new Date(agoraMs - 3 * 3600000), dia = n.toISOString().slice(0, 10), dow = n.getUTCDay();
+  const min = n.getUTCHours() * 60 + n.getUTCMinutes(), hm = (x) => { const [a, b] = String(x || "").split(":").map(Number); return a * 60 + (b || 0); };
+  const noPrazo = (alvo) => alvo <= min && min - alvo < 15; // tolera atraso do cron
+  const cfg = S.cfg || {}, notif = cfg.notif || {}, tipos = notif.tipos || {}, out = [];
+  if (notif.ligado === false) return out;
+  for (const x of S.lembretes || []) {
+    if (x.on === false || tipos[x.tipo || "outro"] === false) continue;
+    const hoje = x.dias?.length ? x.dias.includes(dow) : x.d === dia;
+    const marca = dia + " " + x.h;
+    if (hoje && noPrazo(hm(x.h)) && x.ult !== marca) { x.ult = marca; if (!x.dias?.length) x.on = false; out.push((TXT_TIPO[x.tipo] || "⏰") + " Lembrete: " + x.t); }
+  }
+  if (tipos.agenda !== false) for (const e of S.ev || []) {
+    if (e.d !== dia || !e.h || e.av === dia) continue;
+    if (noPrazo(hm(e.h) - 30)) { e.av = dia; out.push(`📅 Daqui a 30 minutos: ${e.t}, às ${e.h}.`); }
+  }
+  if (tipos.contas !== false && cfg.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
+    const mk = dia.slice(0, 7), nd = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate();
+    const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
+    cfg.contasAv = dia; S.cfg = cfg;
+    if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
+  }
+  // limpa lembretes de uma vez já passados há mais de 2 dias
+  const corte = new Date(agoraMs - 3 * 3600000 - 2 * 86400000).toISOString().slice(0, 10);
+  S.lembretes = (S.lembretes || []).filter((x) => x.dias?.length || x.on !== false || (x.d || dia) >= corte);
+  return out;
+}
+async function rodarLembretes(env, agoraMs = Date.now()) {
+  const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR k LIKE 'estado:%'").all();
+  for (const { k } of r.results || []) {
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const { S, u } = await lerEstado(env, k);
+      const msgs = vencidos(S, agoraMs);
+      if (!msgs.length) { break; }
+      const texto = msgs.join("\n");
+      S.chat = Array.isArray(S.chat) ? S.chat : [];
+      S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" }); S.chat = S.chat.slice(-MAX_CHAT);
+      if (!(await gravar(env, S, u, k))) continue;
+      await dispararAviso(env, k, S, texto, agoraMs);
+      break;
+    }
+  }
+}
+async function dispararAviso(env, k, S, texto, agoraMs) {
+  const notif = S.cfg?.notif || {}, canal = notif.canal || "auto";
+  const janela = S.zapUlt && agoraMs - S.zapUlt < 23.5 * 3600000 && notif.zap !== false;
+  const subs = notif.push === false ? [] : await assinaturas(env, k);
+  const usarZap = janela && (canal === "auto" || canal === "zap" || canal === "ambos");
+  const usarPush = subs.length && (canal === "push" || canal === "ambos" || (canal === "auto" && !janela));
+  if (usarZap) { const num = numeroDe(env, k, S); if (num && env.PHONE_NUMBER_ID) await enviar(destinos(num), texto, env.PHONE_NUMBER_ID, env); }
+  if (usarPush) {
+    const fica = [];
+    for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: "Torvy", texto: S.cfg?.curto ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs }, contatoVapid(env)); if (r !== "sumiu") fica.push(sub); }
+    if (fica.length !== subs.length) await salvarAssinaturas(env, k, fica);
   }
 }
 

@@ -45,8 +45,8 @@ export function estadoVazio() {
 
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
-  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso"]) if (!Array.isArray(S[k])) S[k] = [];
-  S.orc = S.orc || {}; S.cfg = S.cfg || {};
+  for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
+  S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
   const EMPS = () => S.emps, CONTAS = () => S.contas, MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
   const achaEmp = (t) => { const l = t.toLowerCase(); return EMPS().find((e) => e.n.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !/^(de|da|do)$/.test(w)).some((w) => l.includes(w)) || l.includes(e.n.toLowerCase())); };
@@ -87,7 +87,7 @@ export function torvy(S) {
     const s = t.trim(); let m;
     if (/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s) && s.split(/\s+/).length <= 3) return AJUDA;
     if (/^(resumo|saldo|como estou|status)\b/i.test(s)) return resumo();
-    if (/^(minha |meus |minhas |ver )?(agenda|compromissos|rotina|h[áa]bitos|tarefas|dieta|calorias|projetos|notas|lan[çc]amentos|extrato|gastos)( de hoje| do m[êe]s)?\??$/i.test(s)) return consultar(s);
+    if (/^(minha |meus |minhas |ver )?(agenda|compromissos|rotina|h[áa]bitos|tarefas|dieta|calorias|projetos|notas|lan[çc]amentos|extrato|gastos|lembretes|perfil)( de hoje| do m[êe]s)?\??$/i.test(s)) return consultar(s);
     if ((m = s.match(/^(?:(?:eu )?pesei|(?:meu )?peso(?: hoje| de hoje)?|estou pesando|t[ôo] pesando)\s*:?\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\.?$/i) || s.match(/^(?:estou com|t[ôo] com)\s*(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)\.?$/i))) return registrarPeso(num(m[1]));
     if (/^(minha )?(evolu[çc][ãa]o|progresso|feedback|relat[óo]rio)( da semana| do m[êe]s)?\??$/i.test(s)) return evolucao();
     if (/^(eu )?autorizo (a )?dieta|^(ligar|ativar) (a )?dieta/i.test(s)) return autorizarDieta();
@@ -114,7 +114,7 @@ export function torvy(S) {
     if ((m = s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i))) {
       const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
     }
-    if ((m = s.match(/^(agend[ae]r?|marc[ae]r?|marque|lembrete|lembra)\s*:?\s*(.*)$/i))) {
+    if ((m = s.match(/^(agend[ae]r?|marc[ae]r?|marque)\s*:?\s*(.*)$/i))) {
       const x = lerData(m[2]); if (!x.r) return "Me diga o compromisso, por exemplo: agenda sexta 10h reunião";
       // escrito de um jeito solto ("às 3 da tarde"): deixa a IA entender
       if (!deIA && ((!x.h && /\d|tarde|manh[ãa]|noite|meio.dia/i.test(x.r)) || (x.h && x.h < "07:00") || /^(um|uma|o|a)\s/i.test(x.r) || !x.d && /semana|m[êe]s|dia\s/i.test(x.r))) return null;
@@ -142,6 +142,9 @@ export function torvy(S) {
     return [
       `agora: ${h} ${pad(n.getHours())}:${pad(n.getMinutes())} (${sem[n.getDay()]}); próximos dias: ${prox7}`,
       `nome: ${S.cfg.nome || "não informado"}`,
+      `perfil (informado pela pessoa): ${perfilTexto() || "nada ainda"}; perguntar_perfil: ${perguntaPerfil()}`,
+      `estilo de resposta: ${S.perfil.estilo === "curto" ? "bem curto" : S.perfil.estilo === "detalhado" ? "mais detalhado" : "normal"}`,
+      `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
       `contas fixas: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia).join(", ") || "nenhuma"}`,
@@ -156,6 +159,49 @@ export function torvy(S) {
     ].join("\n");
   }
 
+
+  // ---------- perfil (só o que a pessoa conta; nada de busca externa) ----------
+  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo" };
+  function perfilTexto() {
+    const P = S.perfil; return Object.entries(PERFIL_CAMPOS).filter(([k]) => P[k] != null && P[k] !== "" && (k !== "metaSaude" || saudeOk()))
+      .map(([k, n]) => n + ": " + (k === "renda" ? brl(+P[k]) : P[k])).join("; ");
+  }
+  function perguntaPerfil() {
+    const P = S.perfil; if (P.pulou || (P.perg || 0) >= 8) return "não";
+    const falta = [!S.cfg.nome && "como quer ser chamado", !P.funcao && "o que faz (profissão ou função)", !P.objetivo && "o que mais quer organizar com o Torvy", !P.rotina && "como é a rotina (que horas acorda, trabalha e dorme)", !P.metaFin && "uma meta financeira", P.renda == null && !P.semRenda && "a renda mensal, se quiser contar (opcional)"].filter(Boolean);
+    return falta.length ? "sim, a próxima pergunta é: " + falta[0] : "não";
+  }
+  // ---------- lembretes ----------
+  const NOMES_DIA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  function diasDe(rep, data) {
+    rep = String(rep || "").toLowerCase();
+    if (!rep || /^(uma vez|única|unica|n[ãa]o)/.test(rep)) return [];
+    if (/di[áa]ri|todo dia|todos os dias|sempre|cada dia/.test(rep)) return [0, 1, 2, 3, 4, 5, 6];
+    if (/[úu]te|seg\w* a sex/.test(rep)) return [1, 2, 3, 4, 5];
+    if (/fim de semana|fins de semana/.test(rep)) return [0, 6];
+    const d = []; [[/dom/, 0], [/seg/, 1], [/ter/, 2], [/qua/, 3], [/qui/, 4], [/sex/, 5], [/s[áa]b/, 6]].forEach(([re, i]) => { if (re.test(rep)) d.push(i); });
+    if (d.length) return d;
+    if (/seman/.test(rep)) return [new Date((data || hoje()) + "T12:00:00").getDay()];
+    return [0, 1, 2, 3, 4, 5, 6];
+  }
+  const descDias = (x) => (x.dias?.length ? (x.dias.length === 7 ? "todo dia" : x.dias.join(",") === "1,2,3,4,5" ? "dias úteis" : x.dias.map((i) => NOMES_DIA[i]).join(", ")) : x.d ? "em " + x.d.slice(8, 10) + "/" + x.d.slice(5, 7) : "uma vez");
+  const TIPO_LEM = (c, t) => { c = String(c || "").toLowerCase(); const x = c + " " + String(t || "").toLowerCase();
+    return /rem[ée]dio|medic|comprimido|insulina|rem\b/.test(x) ? "remedio" : /suplement|creatina|whey|vitamina|[ôo]mega/.test(x) ? "suplemento" : /[áa]gua/.test(x) ? "agua" : /almo[çc]|jantar|janta|caf[ée] da manh|lanche|refei[çc]|comer/.test(x) ? "refeicao" : "outro"; };
+  function criarLembrete(a) {
+    const t = cap(a.texto).slice(0, 140), h = horaOk(a.hora); if (!t || !h) return null;
+    if (S.lembretes.length >= 40) return "Você já tem 40 lembretes. Apague alguns antes (escreva *lembretes* para ver).";
+    const dias = diasDe(a.repetir, a.data); let d = null;
+    if (!dias.length) { d = dataOk(a.data); const n = agora(); if (!a.data && h <= pad(n.getHours()) + ":" + pad(n.getMinutes())) d = ymd(addD(n, 1)); }
+    const igual = S.lembretes.find((x) => x.t.toLowerCase() === t.toLowerCase() && x.h === h && x.d === d && (x.dias || []).join() === dias.join());
+    if (igual) return `Esse lembrete já existe: ${t}, ${h}.`;
+    const tipo = TIPO_LEM(a.categoria, t);
+    S.lembretes.push({ id: uid(), t, h, d, dias, tipo, on: true, ts: Date.now() });
+    return `⏰ Lembrete criado: ${t}, ${h} ${descDias({ d, dias })}.` + (tipo === "remedio" ? " Vou só lembrar no horário que você pediu; dose e uso, sempre com o seu médico." : "");
+  }
+  function apagarLembrete(t) {
+    const l = S.lembretes.filter((x) => parecido(x.t, t)); if (!l.length) return `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`;
+    S.lembretes = S.lembretes.filter((x) => !l.includes(x)); return `Lembrete apagado: ${l.map((x) => x.t + " " + x.h).join(", ")}.`;
+  }
   // ---------- evolução (peso, dieta, treinos, finanças) ----------
   const kg = (v) => (Math.round(v * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
   const dmy = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
@@ -209,6 +255,8 @@ export function torvy(S) {
   function consultar(o) {
     o = String(o || "").toLowerCase(); const h = hoje();
     if (/peso|evolu|progresso|feedback|relat[óo]rio|desempenho/.test(o)) return evolucao();
+    if (/lembrete/.test(o)) return listar("Seus lembretes:", [...S.lembretes].sort((a, b) => a.h.localeCompare(b.h)).map((x) => `${x.h} ${x.t} (${descDias(x)})${x.on === false ? " · desligado" : ""}`), 'Nenhum lembrete. Ex.: "me lembra de beber água às 10h todo dia".');
+    if (/perfil/.test(o)) return perfilTexto() ? "Seu perfil:\n" + perfilTexto().split("; ").map((x) => "• " + x).join("\n") + "\n\nPara mudar, é só me contar. Para apagar, use Ajustes > Seu perfil no app." : "Ainda não sei nada do seu perfil. Me conte o que você faz e o que quer organizar.";
     if (/agenda|compromisso/.test(o)) return listar("Próximos compromissos:", proxEv(10).map((x) => `${quando(x.d)} ${x.h}: ${x.t}`), "Nada agendado.");
     if (/tarefa/.test(o)) return listar("Tarefas pendentes:", S.tasks.filter((x) => !x.ok).map((x) => x.t), "Nenhuma tarefa pendente. 🎉");
     if (/h[áa]bito|rotina/.test(o)) return listar("Rotina de hoje:", S.hab.map((x) => (x.done?.[h] ? "✅ " : "⬜ ") + x.n), "Nenhum hábito criado. Ex.: criar hábito beber 2 litros de água") + (S.tasks.filter((x) => !x.ok).length ? `\n\n${S.tasks.filter((x) => !x.ok).length} tarefa(s) pendente(s). Escreva *tarefas* para ver.` : "");
@@ -313,6 +361,18 @@ export function torvy(S) {
       case "peso": return registrarPeso(v, a.data);
       case "meta_peso": { if (!(v >= 25 && v <= 350)) return null; S.cfg.metaPeso = Math.round(v * 10) / 10; return `Meta de peso: ${kg(S.cfg.metaPeso)}.`; }
       case "consultar": return consultar(t);
+      case "lembrete": return criarLembrete(a);
+      case "apagar_lembrete": return t ? apagarLembrete(t) : null;
+      case "perfil": {
+        const c = String(a.campo || "").trim(); const P = S.perfil;
+        if (c === "pular") { P.pulou = Date.now(); return null; }
+        if (c === "nome") { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return null; }
+        if (c === "renda") { if (v > 0) { P.renda = Math.round(v * 100) / 100; delete P.semRenda; } else P.semRenda = true; return null; }
+        if (c === "diaPag") { const d = Math.round(v || +t); if (d >= 1 && d <= 31) P.diaPag = d; return null; }
+        if (c === "metaSaude" && !saudeOk()) return null;
+        if (!PERFIL_CAMPOS[c] || !t) return null;
+        P[c] = String(t).slice(0, 200); P.ok = P.ok || Date.now(); return null;
+      }
       default: return null;
     }
   }
