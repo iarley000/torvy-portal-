@@ -37,6 +37,11 @@ const ORDEM_REF = ["Café da manhã", "Almoço", "Lanche", "Jantar"];
 const refPelaHora = () => { const h = agora().getHours(); return h < 10 ? "Café da manhã" : h >= 11 && h < 15 ? "Almoço" : h >= 18 && h < 23 ? "Jantar" : "Lanche"; };
 const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados de saúde. Para eu registrar, responda *autorizo a dieta* (ou autorize no app em Ajustes > Privacidade e seus dados).";
 
+// Conta parcelada: parc = nº de parcelas, ini = mês da 1ª (AAAA-MM). Vale do mês ini até o da última.
+const mesIdx = (x) => { const [a, b] = String(x).split("-"); return +a * 12 + (+b - 1); };
+export const parcelaNum = (c, mk) => mesIdx(mk) - mesIdx(c.ini || mk) + 1;
+export const parcelaOk = (c, mk) => !c.parc || (parcelaNum(c, mk) >= 1 && parcelaNum(c, mk) <= c.parc);
+
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
     cfg: { nome: "", ini: "18:00", fim: "22:00", fds: true, curto: true }, emps: [], contas: [], mem: [], tx: [], ev: [], hab: [], tasks: [], meals: [], notes: [],
@@ -47,7 +52,7 @@ export function estadoVazio() {
 export function torvy(S) {
   for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
   S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
-  const EMPS = () => S.emps, CONTAS = () => S.contas, MEM = () => S.mem;
+  const EMPS = () => S.emps, CONTAS = () => S.contas.filter((c) => parcelaOk(c, ymd(agora()).slice(0, 7))), MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
   const achaEmp = (t) => { const l = t.toLowerCase(); return EMPS().find((e) => e.n.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !/^(de|da|do)$/.test(w)).some((w) => l.includes(w)) || l.includes(e.n.toLowerCase())); };
   const mesAll = () => { const t = agora(), k = t.getFullYear() + "-" + pad(t.getMonth() + 1); return S.tx.filter((x) => x.d.startsWith(k)); };
@@ -101,8 +106,8 @@ export function torvy(S) {
     }
     if ((m = s.match(/^(lembr[ea]|guarde|grave|memorize)\s+(que|:)?\s*(.+)$/i))) { const x = m[3].replace(/^\s*que\s+/i, ""); MEM().push({ id: uid(), x: x[0].toUpperCase() + x.slice(1), ts: Date.now() }); return `Guardado na memória: "${x}". Vou levar isso em conta.`; }
     if (/^(mem[óo]ria|o que voc[êe] sabe|o que vc sabe)/i.test(s)) return MEM().length ? "O que eu sei sobre você:\n" + MEM().map((x) => "• " + x.x).join("\n") : 'Ainda não guardei nada. Diga "lembre que…".';
-    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
-    if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})\b/i))) { const v = num(m[2]), d = +m[3]; if (!(v > 0) || d < 1 || d > 31) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {} }; CONTAS().push(c); return `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
+    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}${c.parc ? ` (parcela ${parcelaNum(c, ymd(agora()).slice(0, 7))} de ${c.parc})` : ""}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
+    if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i))) { const v = num(m[2]), d = +m[3], pc = +m[4] || 0; if (!(v > 0) || d < 1 || d > 31 || (pc && (pc < 2 || pc > 120))) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {}, ...(pc ? { parc: pc, ini: ymd(agora()).slice(0, 7) } : {}) }; S.contas.push(c); return pc ? `Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
     if ((m = s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i))) { const c = achaConta(m[1]); if (c) { if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter((x) => contaSt(x).k !== "ok").length} conta(s) em aberto no mês.`; } }
     if ((m = s.match(/^(gastei|paguei|comprei)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:em|no|na|de|com|pro|pra)?\s*(.*)$/i))) {
       const v = num(m[3]), desc = (m[5] || "Gasto").trim() || "Gasto"; if (!(v > 0)) return null;
@@ -147,7 +152,7 @@ export function torvy(S) {
       `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
-      `contas fixas: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia).join(", ") || "nenhuma"}`,
+      `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
       `saldo do mês ${brl(totais().b)}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
@@ -338,8 +343,9 @@ export function torvy(S) {
       case "memoria": { if (!t) return null; MEM().push({ id: uid(), x: cap(t), ts: Date.now() }); return `Guardado na memória: "${cap(t)}".`; }
       case "conta_criar": {
         const dia = Math.round(+a.dia || 0); if (!t || !(v > 0) || dia < 1 || dia > 31) return null;
-        const e = a.empresa ? empPorNome(a.empresa) : null; CONTAS().push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {} });
-        return `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
+        const pc = Math.round(+a.parcelas || 0), parc = pc >= 2 && pc <= 120 ? pc : 0;
+        const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini: ymd(agora()).slice(0, 7) } : {}) });
+        return parc ? `Conta parcelada criada: ${cap(t)}, ${parc}x de ${brl(v)}, todo dia ${dia}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
       }
       case "conta_paga": { const c = achaConta(t); if (!c) return `Não achei a conta "${t}".`; if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}).`; }
       case "meta_kcal": { if (!(v >= 800 && v <= 6000)) return null; S.metaKcal = Math.round(v); return `Meta da dieta: ${S.metaKcal} kcal por dia.`; }

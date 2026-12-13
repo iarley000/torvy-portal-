@@ -27,7 +27,7 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje, departamento, assinatura } from "./torvy.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -42,6 +42,7 @@ const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por men
 
 const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo WhatsApp e pelo app para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu.
 
+Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
 Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda no tom de quem entende do assunto.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
@@ -109,7 +110,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
+            dia: { type: "integer" }, parcelas: { type: "integer" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -812,7 +813,7 @@ function icsDe(S) {
   for (const c of S.contas || []) for (let i = 0; i < 3; i++) {
     const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
     const d = a.toISOString().slice(0, 8) + String(Math.min(c.dia, nd)).padStart(2, "0"), mk = d.slice(0, 7);
-    if (c.pagos?.[mk]) continue;
+    if (c.pagos?.[mk] || !parcelaOk(c, mk)) continue;
     const dd = d.replace(/-/g, ""), prox = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
     L.push("BEGIN:VEVENT", "UID:conta-" + c.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: " + c.n + " R$ " + Number(c.val).toFixed(2).replace(".", ",")), "END:VEVENT");
   }
@@ -848,7 +849,7 @@ export function vencidos(S, agoraMs = Date.now()) {
   }
   if (tipos.contas !== false && S.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
     const mk = dia.slice(0, 7), nd = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate();
-    const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
+    const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && parcelaOk(c, mk) && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
     S.contasAv = dia;
     if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
   }
