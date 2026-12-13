@@ -27,7 +27,7 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje } from "./torvy.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -42,6 +42,7 @@ const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por men
 
 const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo WhatsApp e pelo app para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu.
 
+Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda no tom de quem entende do assunto.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
@@ -585,13 +586,16 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
+    let dep = departamento(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
+      dep = ia.erro ? null : departamento(entrada.texto, ia.acoes);
       r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
       if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
-    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp" });
+    else r = assinatura(dep) + r;
+    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp", ...(dep ? { dep } : {}) });
     S.chat = S.chat.slice(-MAX_CHAT);
     if (await gravar(env, S, u, quem.k)) return r;
   }

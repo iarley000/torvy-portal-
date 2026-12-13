@@ -399,3 +399,36 @@ export function torvy(S) {
 
   return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
 }
+
+// ---------- equipe do Torvy: cada assunto tem um responsável (personagens fictícios) ----------
+export const EQUIPE = {
+  fin: { n: "Torvy", area: "Finanças" },
+  rot: { n: "Rafael", area: "Rotina e treino" },
+  die: { n: "Marina", area: "Dieta" },
+  ag: { n: "Bruno", area: "Agenda e projetos" },
+};
+const DEP_ACAO = { gasto: "fin", receita: "fin", criar_empresa: "fin", meta_empresa: "fin", conta_criar: "fin", conta_paga: "fin", orcamento: "fin",
+  criar_habito: "rot", habito_feito: "rot", peso: "rot", meta_peso: "rot",
+  refeicao: "die", meta_kcal: "die",
+  agendar: "ag", desmarcar: "ag", tarefa: "ag", concluir_tarefa: "ag", criar_projeto: "ag", projeto_nota: "ag", projeto_status: "ag", projeto_etapa: "ag", projeto_etapa_ok: "ag", projeto_prazo: "ag", lembrete: "ag" };
+const DEP_TEXTO = [
+  ["die", /\b(dieta|caloria|kcal|prote[ií]na|refei[cç]|comi|almocei|jantei|lanchei|caf[eé] da manh[ãa]|carboidrato|card[aá]pio|nutri)/i],
+  ["rot", /\b(treino|treinar|treinei|academia|muscula[cç]|corrida|correr|h[aá]bito|rotina|peso|exerc[ií]cio|perna|bra[cç]o|cardio)/i],
+  ["fin", /\b(gast|pagu?ei|paguei|comprei|recebi|sal[aá]rio|dinheiro|saldo|conta|boleto|pix|cart[aã]o|or[cç]amento|empresa|faturei|vendi|investi|reais|r\$)/i],
+  ["ag", /\b(agenda|reuni[aã]o|compromisso|marcar|desmarc|amanh[aã] [àa]s|tarefa|projeto|prazo|lembr)/i],
+];
+// Quem responde: pela maioria das ações; sem ações, pelo assunto do texto. null = o Torvy responde como equipe.
+export function departamento(texto, acoes = []) {
+  const n = {};
+  for (const a of acoes || []) {
+    let d = DEP_ACAO[a?.tipo];
+    if (a?.tipo === "nota") d = /dieta/i.test(a.titulo || "") ? "die" : /treino|rotina/i.test(a.titulo || "") ? "rot" : null;
+    if (d) n[d] = (n[d] || 0) + 1;
+  }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1]);
+  if (top.length && (top.length === 1 || top[0][1] > top[1][1])) return top[0][0];
+  if (top.length > 1) return null; // vários assuntos na mesma mensagem: responde o Torvy
+  for (const [d, re] of DEP_TEXTO) if (re.test(String(texto || ""))) return d;
+  return null;
+}
+export const assinatura = (d) => (d && EQUIPE[d] ? `*${EQUIPE[d].n} · ${EQUIPE[d].area}*\n` : "");
