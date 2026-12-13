@@ -122,7 +122,8 @@ Como funciona:
 - Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus e criptografados com uma chave só dele.
 - Para tirar alguém do teste sem mexer no Cloudflare: no app, **Ajustes > Segurança e convidados > Bloquear**, ou mande **bloquear 11988887777** para o Torvy no WhatsApp (**desbloquear** para liberar, **convidados** para ver a lista). O bloqueado sai de todos os aparelhos na hora; ainda pode mandar **apagar meus dados**.
 - Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
-- Cada amigo também entra no app: manda **entrar** para o Torvy no WhatsApp e toca no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
+- Para liberar um amigo, você também pode cadastrar direto no app: Ajustes > Segurança e convidados > nome, WhatsApp e e-mail > **Adicionar**, sem mexer no Cloudflare. No número de teste da Meta, ele precisa estar também na lista "Para".
+- Cada amigo também entra no app: com **usuário e senha** que você cria em Ajustes > Segurança e convidados > Criar acesso, ou mandando **entrar** para o Torvy no WhatsApp e tocando no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
 - A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
 
 ## Privacidade
@@ -152,3 +153,18 @@ Como funciona:
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
 | Cloudflare | Não, no plano grátis (o Cron a cada 5 minutos usa 288 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |
+
+## Convite por e-mail (opcional, grátis)
+
+Serve para mandar o convite e o link de "Esqueci a senha" por e-mail, saindo de convite@torvy.com.br. O Resend é grátis até 3.000 e-mails por mês (100 por dia). Não precisa de cartão.
+
+1. Entre em **resend.com** e crie a conta (pode ser com o Gmail do Torvy).
+2. Em **Domains > Add Domain**, escreva `torvy.com.br` e escolha a região **São Paulo (sa-east-1)**.
+3. O Resend mostra alguns registros (um MX e dois TXT). No **registro.br**, abra o domínio > **DNS > Editar zona** e crie cada um igual ao que o Resend mostrou (tipo, nome e valor). Salve.
+4. Volte ao Resend e clique em **Verify DNS Records**. Pode levar de alguns minutos a algumas horas.
+5. Em **API Keys > Create API Key**, dê o nome `torvy`, permissão **Sending access** e domínio `torvy.com.br`. Copie a chave (começa com `re_`). Não cole a chave em nenhum chat.
+6. No Cloudflare, abra o Worker **torvy** > **Settings > Variables and Secrets > Add**, tipo **Secret**, nome `RESEND_API_KEY`, e cole a chave. Salve.
+7. Pronto: em Ajustes > Segurança e convidados aparece **Convidar por e-mail** ao lado de cada convidado.
+
+Para mudar o remetente, crie a variável `EMAIL_DE` (tipo Text), por exemplo `Torvy <ola@torvy.com.br>`.
+
