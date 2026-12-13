@@ -124,6 +124,7 @@ export default {
   async scheduled(evento, env, ctx) {
     if (!env.DB) return;
     await prepararBanco(env);
+    env = await comConvidados(env);
     ctx.waitUntil((async () => {
       await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
       // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -132,7 +133,7 @@ export default {
     })());
   },
   async fetch(req, env, ctx) {
-    try { return await tratarPedido(req, env, ctx); }
+    try { env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
     catch (e) {
       console.error("erro no pedido", e);
       const msg = /chave de criptografia/.test(String(e?.message)) ? "Não consegui abrir os dados: a CHAVE_MESTRA no Cloudflare não é a mesma de antes. Coloque a chave antiga em CHAVE_ANTIGA (veja SEGURANCA.md). Nada foi apagado." : "Erro no servidor. Tente de novo em instantes.";
@@ -266,12 +267,14 @@ async function tratarPedido(req, env, ctx) {
       // Convidados (só o dono): ver quem está liberado e bloquear ou desbloquear sem mexer no Cloudflare
       if (url.pathname === "/convidados") {
         if (quem.amigo) return json({ erro: "Só o dono vê os convidados." }, 403, env, origem);
+        let extra = {};
         if (req.method === "POST") {
           let corpo = {}; try { corpo = await req.json(); } catch {}
-          const r = await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
+          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
           if (r.erro) return json(r, 400, env, origem);
+          extra = { aviso: r.aviso, enviado: r.enviado };
         }
-        return json({ convidados: await listaConvidados(env), email: !!env.RESEND_API_KEY }, 200, env, origem);
+        return json({ convidados: await listaConvidados(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
       }
       // Notificações push: guarda a assinatura deste aparelho
       if (url.pathname === "/push") {
@@ -407,7 +410,47 @@ async function tratarPedido(req, env, ctx) {
 // ---------------- WhatsApp ----------------
 
 function permitidosDe(env) {
-  return String(env.NUMEROS_PERMITIDOS || "").split(",").map((n) => n.replace(/\D/g, "")).filter(Boolean);
+  return [...String(env.NUMEROS_PERMITIDOS || "").split(",").map((n) => n.replace(/\D/g, "")).filter(Boolean), ...(env._conv || []).map((c) => c.num)];
+}
+// Convidados cadastrados pelo app (Ajustes > Segurança e convidados), além dos de NUMEROS_PERMITIDOS.
+// No banco: conv:<DDD+8> = {num, nome, ts} criptografado.
+async function comConvidados(env) {
+  if (!env?.DB) return env;
+  try {
+    await prepararBanco(env);
+    const { results } = await env.DB.prepare("SELECT k, v FROM dados WHERE k LIKE 'conv:%'").all();
+    const lista = [];
+    for (const r of results || []) { try { lista.push(JSON.parse(await abrir(env, "conv|" + r.k.slice(5), r.v))); } catch (e) { console.log("convidado ilegível", r.k.slice(-4)); } }
+    return { ...env, _conv: lista };
+  } catch (e) { console.log("erro ao ler convidados", e.message); return env; }
+}
+// Número do Brasil com 55 + DDD + número (10 ou 11 dígitos depois do 55)
+function numeroBR(n) {
+  let d = String(n || "").replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) d = "55" + d;
+  return /^55[1-9]{2}9?\d{8}$/.test(d) ? d : "";
+}
+async function adicionarConvidado(env, corpo, base) {
+  const num = numeroBR(corpo.num), chave = chaveNumero(num), nome = String(corpo.nome || "").trim().slice(0, 40);
+  if (!num) return { erro: "Número inválido. Use DDD + número, por exemplo (11) 98888-7777." };
+  if (!env.DONO && !String(env.NUMEROS_PERMITIDOS || "").replace(/\D/g, "")) return { erro: "Coloque primeiro o seu número em NUMEROS_PERMITIDOS (ou DONO) no Cloudflare." };
+  if (permitidosDe(env).some((n) => chaveNumero(n) === chave)) return { erro: "Esse número já está na lista." };
+  if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
+  const email = String(corpo.email || "").trim();
+  if (email && !EMAIL_OK.test(email)) return { erro: "E-mail inválido." };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, ts: Date.now() })), Date.now()).run();
+  env._conv = [...(env._conv || []), { num, nome, ts: Date.now() }];
+  if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true }; }
+  return { ok: true };
+}
+// Tira o convidado da lista e apaga tudo dele (dados, acesso, sessões, links). Só quem foi cadastrado pelo app.
+async function removerConvidado(env, num) {
+  const chave = chaveNumero(num);
+  if (!(env._conv || []).some((c) => chaveNumero(c.num) === chave)) return { erro: "Esse convidado está em NUMEROS_PERMITIDOS: tire de lá, no Cloudflare." };
+  await apagarPessoa(env, { k: "estado:" + chave, amigo: true, chave });
+  await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind("conv:" + chave, "bloq:" + chave).run();
+  env._conv = env._conv.filter((c) => chaveNumero(c.num) !== chave);
+  return { ok: true };
 }
 // Quem é, a partir da chave do número (DDD + 8 dígitos). null se o número não está mais permitido.
 function quemPelaChave(env, chave) {
@@ -943,7 +986,8 @@ async function listaConvidados(env) {
     const c = chaveNumero(n); if (c === dono) continue;
     const tem = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("estado:" + c).first();
     const a = await acessoDe(env, c), cv = await conviteEmailDe(env, c);
-    out.push({ num: c, final: c.slice(-4), bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: a?.u || "", email: a?.e ? mascararEmail(a.e) : "", convite: cv ? { email: mascararEmail(cv.email), ts: cv.ts } : null });
+    const cad = (env._conv || []).find((x) => chaveNumero(x.num) === c);
+    out.push({ num: c, final: c.slice(-4), nome: cad?.nome || "", app: !!cad, bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: a?.u || "", email: a?.e ? mascararEmail(a.e) : "", convite: cv ? { email: mascararEmail(cv.email), ts: cv.ts } : null });
   }
   return out;
 }
