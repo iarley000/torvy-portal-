@@ -179,7 +179,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -195,10 +195,13 @@ async function tratarPedido(req, env, ctx) {
       // Usuário e senha viram uma sessão: o app não guarda mais a senha no aparelho
       if (url.pathname === "/login" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
-        if (!credenciaisOk(String(corpo?.usuario || ""), String(corpo?.senha || ""), env)) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+        const usuario = String(corpo?.usuario || ""), senha = String(corpo?.senha || "");
+        let dono = credenciaisOk(usuario, senha, env), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
+        if (!chave) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+        if (chave === "bloqueado") return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem);
         const sessao = tokenAleatorio();
-        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'dono', ?)").bind("sessao:" + (await sha256(sessao)), Date.now() + 180 * 86400000).run();
-        return json({ sessao }, 200, env, origem);
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), chave, Date.now() + 180 * 86400000).run();
+        return json({ sessao, convidado: !dono }, 200, env, origem);
       }
       const quem = await quemNoApp(req, env);
       if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
@@ -211,6 +214,15 @@ async function tratarPedido(req, env, ctx) {
         const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", chaveNumero(env.DONO || permitidosDe(env)[0] || "")];
         const r = await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v IN (?, ?)").bind(...chaves).run();
         return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
+      }
+      // Usuário e senha do convidado: o dono cria para qualquer convidado; o convidado troca o próprio
+      if (url.pathname === "/acesso") {
+        if (req.method === "GET") return json(quem.amigo ? { usuario: (await acessoDe(env, quem.chave))?.u || "" } : { erro: "Use /convidados." }, quem.amigo ? 200 : 400, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const chave = quem.amigo ? quem.chave : chaveNumero(String(corpo.num || ""));
+        const r = await definirAcesso(env, chave, corpo);
+        if (r.erro) return json(r, 400, env, origem);
+        return json(quem.amigo ? { ok: true, usuario: r.usuario } : { ok: true, convidados: await listaConvidados(env) }, 200, env, origem);
       }
       // Convidados (só o dono): ver quem está liberado e bloquear ou desbloquear sem mexer no Cloudflare
       if (url.pathname === "/convidados") {
@@ -605,6 +617,7 @@ async function apagarPessoa(env, quem) {
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k).run();
   await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run();
+  if (quem.amigo) { const a = await acessoDe(env, quem.chave).catch(() => null); await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind("acesso:" + quem.chave, "login:" + (a?.u || "")).run(); }
 }
 
 // Agenda no formato do calendário (iPhone, Google, Outlook assinam este link)
@@ -886,9 +899,57 @@ async function listaConvidados(env) {
   for (const n of permitidosDe(env)) {
     const c = chaveNumero(n); if (c === dono) continue;
     const tem = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("estado:" + c).first();
-    out.push({ num: c, final: c.slice(-4), bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0 });
+    out.push({ num: c, final: c.slice(-4), bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: (await acessoDe(env, c))?.u || "" });
   }
   return out;
+}
+
+// ---------------- usuário e senha dos convidados ----------------
+// A senha nunca é guardada: só um resumo PBKDF2-SHA256 com sal próprio, e esse resumo ainda fica criptografado com a CHAVE_MESTRA.
+const ITERACOES = 50000; // o plano grátis do Cloudflare limita o tempo de processamento por pedido
+const b64 = (u8) => btoa(String.fromCharCode(...u8)), deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+async function resumoSenha(senha, sal, it) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: sal, iterations: it }, k, 256));
+}
+const normUsuario = (u) => String(u || "").trim().toLowerCase();
+async function acessoDe(env, chave) {
+  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("acesso:" + chave).first();
+  return l ? JSON.parse(await abrir(env, "acesso|" + chave, l.v)) : null;
+}
+async function definirAcesso(env, chave, corpo) {
+  const dono = chaveNumero(env.DONO || permitidosDe(env)[0] || "");
+  if (!chave || chave === dono || !quemPelaChave(env, chave)) return { erro: "Esse número não está na lista de convidados." };
+  const atual = await acessoDe(env, chave);
+  if (corpo.remover) {
+    await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind("acesso:" + chave, "login:" + (atual?.u || "")).run();
+    return { ok: true };
+  }
+  const usuario = normUsuario(corpo.usuario || atual?.u), senha = String(corpo.senha || "");
+  if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) return { erro: "Usuário com 3 a 30 letras, números, ponto, hífen ou sublinhado, sem espaço." };
+  if (usuario === normUsuario(env.USUARIO)) return { erro: "Esse usuário já está em uso." };
+  if (senha.length < 8 || senha.length > 128) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
+  const outro = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + usuario).first();
+  if (outro && outro.v !== chave) return { erro: "Esse usuário já está em uso." };
+  const sal = crypto.getRandomValues(new Uint8Array(16)), h = await resumoSenha(senha, sal, ITERACOES);
+  const v = await fechar(env, "acesso|" + chave, JSON.stringify({ u: usuario, s: b64(sal), h: b64(h), it: ITERACOES, ts: Date.now() }));
+  if (atual?.u && atual.u !== usuario) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("login:" + atual.u).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("acesso:" + chave, v, Date.now()).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("login:" + usuario, chave, Date.now()).run();
+  return { ok: true, usuario };
+}
+// Devolve a chave do convidado, "bloqueado", ou null se usuário ou senha não conferem
+async function loginConvidado(env, usuario, senha) {
+  const u = normUsuario(usuario); if (!/^[a-z0-9._-]{3,30}$/.test(u) || !senha) return null;
+  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + u).first();
+  if (!l) { await resumoSenha(senha, new Uint8Array(16), ITERACOES); return null; } // mesmo tempo com ou sem usuário
+  const a = await acessoDe(env, l.v);
+  if (!a || a.u !== u) return null;
+  const h = await resumoSenha(senha, deB64(a.s), a.it || ITERACOES);
+  if (!iguais(b64(h), a.h)) return null;
+  if (!quemPelaChave(env, l.v)) return null; // saiu da lista NUMEROS_PERMITIDOS
+  if (await convidadoBloqueado(env, l.v)) return "bloqueado";
+  return l.v;
 }
 
 const JANELA = 15 * 60 * 1000;

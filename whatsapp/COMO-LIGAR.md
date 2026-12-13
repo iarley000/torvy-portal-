@@ -122,7 +122,7 @@ Como funciona:
 - Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus e criptografados com uma chave só dele.
 - Para tirar alguém do teste sem mexer no Cloudflare: no app, **Ajustes > Segurança e convidados > Bloquear**, ou mande **bloquear 11988887777** para o Torvy no WhatsApp (**desbloquear** para liberar, **convidados** para ver a lista). O bloqueado sai de todos os aparelhos na hora; ainda pode mandar **apagar meus dados**.
 - Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
-- Cada amigo também entra no app: manda **entrar** para o Torvy no WhatsApp e toca no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
+- Cada amigo também entra no app: com **usuário e senha** que você cria em Ajustes > Segurança e convidados > Criar acesso, ou mandando **entrar** para o Torvy no WhatsApp e tocando no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
 - A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
 
 ## Privacidade

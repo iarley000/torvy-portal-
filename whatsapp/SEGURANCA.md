@@ -40,6 +40,7 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 
 - **Você (dono):** usuário e senha no app. A senha vira uma sessão de 180 dias guardada só como código embaralhado no banco; o aparelho não guarda a senha.
 - **Convidados:** o número entra em `NUMEROS_PERMITIDOS` (e na lista "Para" da Meta, no número de teste). O convidado manda **entrar** no WhatsApp e recebe um link de 15 minutos, de uso único, que vira uma sessão só dele.
+- **Usuário e senha do convidado:** em Ajustes > Segurança e convidados > **Criar acesso**, você escolhe o usuário e uma senha (ou toca em **Gerar senha**) e manda para a pessoa por mensagem. Ela entra na tela de entrada como você entra. Depois, ela mesma pode trocar a senha em Ajustes. O servidor guarda só um resumo embaralhado da senha (PBKDF2 com sal), criptografado com a `CHAVE_MESTRA`. Esqueceu a senha? Ela manda **entrar** no WhatsApp ou você cria uma nova.
 - **Bloquear um convidado:** Ajustes > Segurança e convidados > Bloquear, ou **bloquear 11988887777** no WhatsApp. Ele sai de todos os aparelhos na hora e o Torvy para de responder. Os dados dele ficam guardados até ele mandar **apagar meus dados** (isso continua funcionando, por causa da LGPD).
 - **Sair de todos:** em Ajustes, encerra todas as sessões abertas da sua conta.
 
