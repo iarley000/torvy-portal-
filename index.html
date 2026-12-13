@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="index, follow, noarchive">
+<meta name="description" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças num lugar só, também pelo WhatsApp.">
+<link rel="canonical" href="https://torvy.com.br/">
+<meta property="og:title" content="Torvy">
+<meta property="og:description" content="Treino, rotina, dieta, agenda, projetos e finanças num lugar só, também pelo WhatsApp.">
+<meta property="og:image" content="https://torvy.com.br/icon-512.png">
+<meta property="og:url" content="https://torvy.com.br/">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Torvy">
@@ -13,7 +19,7 @@
 <title>Torvy</title>
 <meta name="claude:search" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças pessoais num lugar só, também pelo WhatsApp. Preto e branco, claro e escuro.">
 <script>/* política de segurança do conteúdo: só nos endereços do Torvy (no Claude quem cuida é o próprio Claude) */
-if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https:; media-src \'self\' blob: data:; connect-src \'self\' https: http://localhost:*; worker-src \'self\'; manifest-src \'self\'; object-src \'none\'; base-uri \'none\'">')</script>
+if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' https://www.googletagmanager.com; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https:; media-src \'self\' blob: data:; connect-src \'self\' https: http://localhost:*; worker-src \'self\'; manifest-src \'self\'; object-src \'none\'; base-uri \'none\'">')</script>
 <style>
 /* VOICE direct, objective, professional: for people with no time to waste
    IDEA one place for training, routine, diet, agenda and projects; the next step always visible
@@ -273,6 +279,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .expNav{display:flex;gap:4px}.expNav .x{font-size:22px}
 #expBody{flex:1;padding:6px 0 10px}
 .skel i{display:block;height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,var(--hov) 25%,var(--line) 50%,var(--hov) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}.skel i.g{height:24px;width:60%}@keyframes skel{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
+.gaAviso{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}.gaAviso[hidden]{display:none}.gaAviso p{margin:0;flex:1 1 260px}.gaAviso div{display:flex;gap:8px}@media(min-width:761px){.gaAviso{bottom:20px}}
 .expQ{display:flex;gap:8px;margin:14px 0 8px}.expQ input{flex:1;min-height:40px;font-size:14px;border-radius:10px;padding:0 12px}.expQ .btn{min-height:40px;padding:0 14px;font-size:14px}.expQr{font-size:14px;line-height:1.5;background:var(--hov);border-radius:12px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap}.expQr.carrega{color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .expFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
@@ -620,6 +627,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="set"><label for="cfgDoc">CPF ou CNPJ <span class="mut">(opcional)</span></label><input id="cfgDoc" style="width:14em" inputmode="numeric"></div>
       <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email" placeholder="torvy.app@outlook.com"></div>
       <div class="set"><label for="cfgSaude">Usar dados de saúde</label><input type="checkbox" class="sw" id="cfgSaude"><p>Peso, refeições, calorias e lembretes de remédio são dados de saúde pela LGPD e só são guardados com a sua autorização. Desligar para de registrar; o que já existe fica até você apagar.</p></div>
+      <div class="set"><label for="cfgGA">Medir visitas (Google Analytics)</label><input type="checkbox" class="sw" id="cfgGA"><p>Opcional. Conta visitas e telas abertas, sem nome, dados do app, links de acesso ou anúncios. Ajuda a deixar o Torvy mais rápido e simples. Só funciona se você ligar.</p></div>
       <div class="set"><span>Aceite</span><span class="mut" id="consInfo" style="text-align:right"></span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="apagaDie">Apagar dados de saúde</button><button class="btn ghost" type="button" id="apagaTudo">Apagar todos os meus dados</button><button class="btn ghost" type="button" data-leg="priv">Ler a política</button></div>
       <span class="mut" id="privMsg" style="display:block;margin-top:8px"></span>
@@ -894,6 +902,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="expFoot"><span class="mut" id="expDica"></span><button type="button" class="btn ghost" id="expIr" hidden></button></div>
   </div>
 </div>
+<div id="gaAviso" class="gaAviso" role="region" aria-label="Medição de visitas" hidden><p>Podemos medir as visitas com o Google Analytics para melhorar o Torvy? Sem nome, sem dados do app e sem anúncios.</p><div><button type="button" class="btn ghost" id="gaNao">Agora não</button><button type="button" class="btn" id="gaSim">Aceitar</button></div></div>
 <div class="shv cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Buscar função" hidden>
   <div class="shBack" data-fecha></div>
   <div class="shBox" tabindex="-1">
@@ -1411,7 +1420,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
 <h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
-<h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade, pixel nem ferramentas de análise de visitas. Usa só o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar.</p>
+<h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade nem pixel. Usa o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. A medição de visitas com o Google Analytics é opcional e só liga se você aceitar no aviso ou em Ajustes &gt; Privacidade e seus dados: ela conta visitas e telas abertas (com endereço de IP tratado pelo Google, que fica nos Estados Unidos), sem nome, sem dados do app, sem os links de acesso e sem anúncios. Você pode desligar quando quiser.</p>
 <h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
 <h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
 <li>ter acesso e levar os seus dados (Ajustes &gt; Baixar backup, um arquivo aberto);</li>
@@ -1641,6 +1650,20 @@ document.addEventListener('keydown',e=>{
     const v=document.querySelector('section[data-v].on')?.dataset.v,i=ORDEM_PAG.indexOf(v);if(i<0)return;
     e.preventDefault();irPara(ORDEM_PAG[(i+(k==='ArrowRight'?1:-1)+ORDEM_PAG.length)%ORDEM_PAG.length])}
 });
+/* Google Analytics: só com aceite (LGPD). Coloque o ID de medição (G-...) em GA_ID; vazio = desligado */
+const GA_ID='';
+const gaEstado=()=>localStorage.getItem('torvy-analise');
+function gaPagina(){const v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';return{page_location:location.origin+'/'+v,page_path:'/'+v,page_title:'Torvy · '+v}}
+function gaLiga(){if(!GA_ID||window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,...gaPagina()});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);document.head.appendChild(sc);gtag('event','page_view',gaPagina())}
+function gaDesliga(){if(window.gtag)gtag('consent','update',{analytics_storage:'denied'});document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>{document.cookie=n+'=;max-age=0;path=/;domain=.'+location.hostname.replace(/^www\./,'');document.cookie=n+'=;max-age=0;path=/'})}
+function gaEscolhe(sim){localStorage.setItem('torvy-analise',sim?'sim':'nao');$('#gaAviso').hidden=true;if($('#cfgGA'))$('#cfgGA').checked=sim;sim?(gaLiga(),window.gtag&&gtag('consent','update',{analytics_storage:'granted'})):gaDesliga()}
+$('#gaSim').onclick=()=>gaEscolhe(true);$('#gaNao').onclick=()=>gaEscolhe(false);
+if($('#cfgGA')){$('#cfgGA').checked=gaEstado()==='sim';$('#cfgGA').disabled=!GA_ID;$('#cfgGA').onchange=e=>gaEscolhe(e.target.checked)}
+addEventListener('hashchange',()=>{if(window.gtag&&gaEstado()==='sim')setTimeout(()=>gtag('event','page_view',gaPagina()),50)});
+function gaTalvez(){if(!GA_ID||gaEstado())return;if(bloqueioTela()||shAberta){setTimeout(gaTalvez,3000);return}$('#gaAviso').hidden=false}
+addEventListener('load',()=>setTimeout(()=>{if(!GA_ID)return;gaEstado()==='sim'?gaLiga():gaTalvez()},1500));
 function dicaAtalho(t){let d=$('#dicaAt');if(!d){d=document.createElement('div');d.id='dicaAt';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2200)}
 function bloqueioTela(){return !$('#intro').hidden||$('#lock').classList.contains('on')||$('#gate').classList.contains('on')||$('#boas')?.classList.contains('on')}
 /* rolagem: barra some ao descer, volta ao subir; botão de voltar ao topo */
