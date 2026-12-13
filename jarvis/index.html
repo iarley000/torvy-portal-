@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://icons.duckduckgo.com; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'">
+<link rel="icon" href="../icon-192.png">
+<title>Jarvis · Torvy</title>
+<style>
+/* Jarvis: painel do dono do Torvy. Mesma marca do app: #111111 e #FFFFFF, fonte do aparelho, 700 nos títulos e números. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111111);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#ebebeb,#262626);--side:light-dark(#f6f6f6,#171717);--hov:light-dark(#efefef,#222222);--soft:light-dark(#f6f6f6,#1a1a1a);--ruim:light-dark(#c62828,#ff6b6b);--bom:light-dark(#1b7f3b,#5fd58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:800}h3{font-size:15px;font-weight:700}
+.mut{color:var(--mut)}.peq{font-size:13px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.mini{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px}
+.btn.perigo{background:transparent;color:var(--ruim);border:1px solid currentColor}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.nav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,select,textarea{font-size:16px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:40px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.logo{width:30px;height:30px;flex:none}
+/* entrada */
+.entrada{min-height:100svh;display:grid;place-items:center;padding:24px}
+.entrada form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.entrada .topo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.entrada .topo .logo{width:44px;height:44px}
+.entrada h1{font-size:30px;font-weight:800}
+.msg{min-height:1.4em;font-size:14px;color:var(--ruim)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+/* painel */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100svh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100svh}
+.marca{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;font-weight:800;font-size:19px}
+.marca small{display:block;font-weight:500;font-size:12px;color:var(--mut);letter-spacing:0}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:9px;padding:9px 10px;cursor:pointer;text-align:left;font-weight:500;color:var(--mut)}
+.nav button:hover{background:var(--hov);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.nav kbd{margin-left:auto;font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;opacity:.6}
+.nav .badge{margin-left:auto;background:var(--ruim);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+.side .rodape{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:8px}
+main{padding:24px 28px 80px;max-width:1180px;width:100%}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cab p{margin:4px 0 0}
+section[hidden]{display:none}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.num{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.num small{font-size:14px;font-weight:600;color:var(--mut)}
+.kpi .rot{font-size:13px;color:var(--mut);font-weight:600}
+.kpi .sub{font-size:12.5px;color:var(--mut);margin-top:4px}
+.barra{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;background:var(--ink)}
+.ruim{color:var(--ruim)}.bom{color:var(--bom)}
+.duas{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.chip.off{color:var(--ruim);border-color:currentColor}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.erro{border:1px solid var(--line);border-left:4px solid var(--ruim);border-radius:12px;padding:12px 14px}
+.erro .linha{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.erro p{margin:6px 0 0}
+.vazio{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.det{color:var(--mut);word-break:break-word}
+.tab{overflow:auto;max-height:68svh;border:1px solid var(--line);border-radius:12px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filtros select{width:auto}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:99px;background:var(--bom);margin-right:6px}.ponto.f{background:var(--ruim)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.conv li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.conv .grow{flex:1 1 220px}
+.av{width:34px;height:34px;border-radius:99px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;flex:none}
+/* agente */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:58svh;overflow-y:auto;padding:4px 2px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;line-height:1.5;font-size:14.5px}
+.m.eu{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.m.bot{align-self:flex-start;border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.bot.carrega{color:var(--mut)}
+.cin{display:flex;gap:8px;margin-top:10px}
+.cin textarea{min-height:44px;max-height:160px;resize:vertical}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sug button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;cursor:pointer;font-size:13px}
+/* atalhos */
+.grupo{margin-top:18px}.grupo h3{margin-bottom:8px}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.at{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;transition:border-color .15s,transform .15s}
+.at:hover{border-color:var(--ink);transform:translateY(-1px)}
+.ic{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none;overflow:hidden;font-weight:800}
+.ic img{width:22px;height:22px}
+.at b{display:block;font-size:14px}.at span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at .x{margin-left:auto;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:18px;line-height:1}
+svg.graf{width:100%;height:150px;display:block}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.aviso{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:8px;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--side) 92%,transparent);backdrop-filter:blur(12px)}
+  .marca{padding:4px 8px;font-size:16px}.marca small{display:none}
+  .nav{display:flex;gap:4px}.nav button{white-space:nowrap;padding:7px 11px;width:auto}.nav kbd{display:none}
+  .side .rodape{margin:0 0 0 auto;flex-direction:row;padding:0}
+  .side .rodape .peq{display:none}
+  main{padding:18px 14px 60px}
+  .duas{grid-template-columns:1fr}
+  .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .num{font-size:25px}
+  .m{max-width:94%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="tvM" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240"><rect x="-20" y="-20" width="240" height="240" fill="#fff"/><circle cx="162.5" cy="37" r="32" fill="#000"/></mask><symbol id="logo" viewBox="2.75 3.75 190 190"><g fill="currentColor"><g mask="url(#tvM)"><polygon points="11,14.8 118.7,14.8 74.9,58.6 11,58.6"/><polygon points="118.7,14.8 141.7,14.8 116.5,40 116.5,17"/><polygon points="157.7,14.8 162.5,14.8 162.5,58.6 113.9,58.6"/><polygon points="116.5,56 116.5,139.5 73,183 73,99.5"/></g><circle cx="162.5" cy="37" r="22"/></g></symbol></defs></svg>
+
+<!-- ENTRADA -->
+<div class="entrada" id="telaEntrada">
+  <form id="fEntrar" autocomplete="on">
+    <div class="topo"><svg class="logo"><use href="#logo"/></svg><div><h1>Jarvis</h1><div class="mut">Painel do dono do Torvy</div></div></div>
+    <div><label for="eUsuario">Usuário</label><input id="eUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div><label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required></div>
+    <div id="pinBox" hidden><label for="ePin">PIN do Jarvis</label><input id="ePin" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></div>
+    <button class="btn" id="eBtn" style="justify-content:center">Entrar</button>
+    <div class="msg" id="eMsg" role="alert"></div>
+    <details><summary>Trocar o servidor</summary><div style="margin-top:8px"><label for="eSrv">Endereço do Torvy no Cloudflare</label><input id="eSrv" type="url" inputmode="url" placeholder="https://torvy.seu-nome.workers.dev"></div></details>
+    <p class="mut peq" style="margin:6px 0 0">Mesmo usuário e senha do dono no app. A entrada vale 12 horas. Só você tem acesso: convidados não entram aqui.</p>
+  </form>
+</div>
+
+<!-- PAINEL -->
+<div class="app" id="telaApp" hidden>
+  <aside class="side">
+    <div class="marca"><svg class="logo"><use href="#logo"/></svg><div>Jarvis<small>Admin do Torvy</small></div></div>
+    <nav class="nav" aria-label="Seções">
+      <button data-s="painel">Painel<kbd>1</kbd></button>
+      <button data-s="erros">Erros<span class="badge" id="nErros" hidden></span><kbd>2</kbd></button>
+      <button data-s="logs">Logs<kbd>3</kbd></button>
+      <button data-s="convidados">Convidados<kbd>4</kbd></button>
+      <button data-s="agente">Agente<kbd>5</kbd></button>
+      <button data-s="redes">Redes<kbd>6</kbd></button>
+      <button data-s="atalhos">Atalhos<kbd>7</kbd></button>
+    </nav>
+    <div class="rodape">
+      <button class="btn ghost mini" id="bTema" title="Tema claro ou escuro">Tema</button>
+      <button class="btn ghost mini" id="bSair">Sair</button>
+      <span class="mut peq" id="sessaoInfo"></span>
+    </div>
+  </aside>
+  <main id="principal" tabindex="-1">
+
+    <section id="s-painel">
+      <div class="cab"><div><h2>Painel</h2><p class="mut">Como o Torvy está agora. Atualiza sozinho a cada minuto.</p></div><button class="btn ghost mini" id="bAtualizar">Atualizar</button></div>
+      <div class="grade" id="kpis"></div>
+      <div class="duas">
+        <div class="card"><h3>Últimos 7 dias</h3><div id="graf"></div></div>
+        <div class="card"><h3>Ligações do servidor</h3><p class="mut peq" style="margin:4px 0 10px">O que está configurado no Cloudflare. Nenhuma chave aparece aqui.</p><div class="chips" id="config"></div><div id="ultErroIA" style="margin-top:12px"></div><button class="btn ghost mini" id="bDiag" style="margin-top:10px">Testar a IA agora</button><pre id="diagOut" class="aviso" style="white-space:pre-wrap;margin:10px 0 0" hidden></pre></div>
+      </div>
+    </section>
+
+    <section id="s-erros" hidden>
+      <div class="cab"><div><h2>Erros resumidos</h2><p class="mut">Últimos 7 dias, agrupados e explicados em linguagem simples.</p></div></div>
+      <ul class="lista" id="listaErros"></ul>
+    </section>
+
+    <section id="s-logs" hidden>
+      <div class="cab"><div><h2>Logs</h2><p class="mut">Registro técnico dos últimos 30 dias. Por causa da LGPD, não guarda o que as pessoas escrevem: só quando, o quê, se deu certo e quanto demorou.</p></div></div>
+      <div class="filtros">
+        <label class="sr" for="fTipo">Área</label>
+        <select id="fTipo"><option value="">Todas as áreas</option><option value="whatsapp">Mensagens do WhatsApp</option><option value="ia">IA (Claude)</option><option value="login">Entrada no app</option><option value="entrar">Link de entrada</option><option value="jarvis">Entrada no Jarvis</option><option value="convite">Convites</option><option value="envio">Envio pelo WhatsApp</option><option value="audio">Áudio</option><option value="email">E-mail</option><option value="seguranca">Segurança</option><option value="erro">Erro do servidor</option><option value="lembrete">Lembretes</option><option value="agente">Agente do Jarvis</option><option value="redes">Instagram</option></select>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:14px"><input type="checkbox" id="fFalhas" style="width:auto;min-height:0"> Só falhas</label>
+        <button class="btn ghost mini" id="bLogs">Atualizar</button>
+      </div>
+      <div class="tab"><table><thead><tr><th>Quando</th><th>Área</th><th>Quem</th><th>Resultado</th><th>Tempo</th><th>Detalhe</th></tr></thead><tbody id="tLogs"></tbody></table></div>
+      <button class="btn ghost mini" id="bMais" style="margin-top:10px" hidden>Carregar mais</button>
+    </section>
+
+    <section id="s-convidados" hidden>
+      <div class="cab"><div><h2>Convidados</h2><p class="mut">Adicionar membro, bloquear ou remover. É o mesmo cadastro de Ajustes no app.</p></div></div>
+      <form class="card form" id="fConv">
+        <div><label for="cNome">Nome</label><input id="cNome" maxlength="40" autocomplete="off" placeholder="Ex.: Rafael"></div>
+        <div><label for="cNum">WhatsApp (DDD + número)</label><input id="cNum" inputmode="tel" autocomplete="off" placeholder="(11) 98888-7777" required></div>
+        <div><label for="cMail">E-mail (opcional)</label><input id="cMail" type="email" autocomplete="off" placeholder="pessoa@exemplo.com"></div>
+        <button class="btn" id="cBtn" style="justify-content:center">Adicionar membro</button>
+      </form>
+      <p class="mut peq" id="convNota" style="margin:8px 2px 14px"></p>
+      <ul class="lista conv" id="listaConv"></ul>
+    </section>
+
+    <section id="s-agente" hidden>
+      <div class="cab"><div><h2>Agente de suporte</h2><p class="mut">Pergunte sobre os erros e o funcionamento. Ele lê os logs (sem conteúdo de ninguém) e explica o que fazer.</p></div><button class="btn ghost mini" id="bLimpar">Nova conversa</button></div>
+      <div class="card">
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="sug" id="sug">
+          <button>Por que falhou ontem?</button><button>Está tudo funcionando agora?</button><button>Quanto da IA eu usei hoje?</button><button>Alguém tentou entrar sem senha?</button><button>Os convidados estão usando?</button>
+        </div>
+        <form class="cin" id="fAg"><label class="sr" for="agTxt">Pergunta</label><textarea id="agTxt" rows="1" placeholder="Ex.: por que o WhatsApp não respondeu às 15h?"></textarea><button class="btn" id="agBtn">Perguntar</button></form>
+        <p class="mut peq" style="margin:8px 0 0">Cada pergunta usa um pouco do crédito da IA (limite de 60 por dia). Sem crédito, ele responde com o resumo automático.</p>
+      </div>
+    </section>
+
+    <section id="s-redes" hidden>
+      <div class="cab"><div><h2>Redes</h2><p class="mut">Seguidores e alcance do Instagram @torvy.ai. TikTok por atalho.</p></div><button class="btn ghost mini" id="bRedes">Buscar de novo</button></div>
+      <div class="duas" style="margin-top:0">
+        <div class="card" id="igCard"></div>
+        <div class="card" id="ttCard"></div>
+      </div>
+    </section>
+
+    <section id="s-atalhos" hidden>
+      <div class="cab"><div><h2>Atalhos</h2><p class="mut">Links oficiais de tudo o que foi usado para criar o Torvy. Sem senhas: elas ficam no seu gerenciador de senhas.</p></div></div>
+      <div id="atalhos"></div>
+      <form class="card form" id="fAt" style="margin-top:20px">
+        <div><label for="aNome">Novo atalho</label><input id="aNome" maxlength="40" placeholder="Nome" required></div>
+        <div><label for="aUrl">Link</label><input id="aUrl" type="url" placeholder="https://..." required></div>
+        <button class="btn">Adicionar atalho</button>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
+const srv=()=>(localStorage.getItem('torvy-servidor-url')||SRV_PADRAO).replace(/\/+$/,'');
+const TZ={timeZone:'America/Sao_Paulo'};
+const hora=ts=>new Date(ts).toLocaleString('pt-BR',{...TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const quando=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return'agora';if(s<3600)return Math.round(s/60)+' min atrás';if(s<86400)return Math.round(s/3600)+' h atrás';return hora(ts)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+
+/* ---------- tema ---------- */
+const tema=localStorage.getItem('jarvis-tema');if(tema)document.documentElement.dataset.theme=tema;
+$('#bTema').onclick=()=>{const escuro=matchMedia('(prefers-color-scheme: dark)').matches,atual=document.documentElement.dataset.theme||(escuro?'dark':'light'),novo=atual==='dark'?'light':'dark';document.documentElement.dataset.theme=novo;localStorage.setItem('jarvis-tema',novo)};
+
+/* ---------- sessão ---------- */
+let S=null;try{S=JSON.parse(localStorage.getItem('jarvis-sessao')||'null')}catch(e){}
+if(S&&S.ate<Date.now())S=null;
+async function api(caminho,op={}){
+  const r=await fetch(srv()+'/jarvis/'+caminho,{...op,headers:{'Content-Type':'application/json','X-Torvy-Sessao':S?.t||'',...(op.headers||{})},body:op.body&&typeof op.body!=='string'?JSON.stringify(op.body):op.body});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&j.sair){sair(true);throw new Error('Sua entrada venceu. Entre de novo.')}
+  if(!r.ok)throw Object.assign(new Error(j.erro||'Erro '+r.status),{j});
+  return j;
+}
+function mostrar(){const dentro=!!S;$('#telaEntrada').hidden=dentro;$('#telaApp').hidden=!dentro;if(dentro){$('#sessaoInfo').textContent='Até '+new Date(S.ate).toLocaleTimeString('pt-BR',{...TZ,hour:'2-digit',minute:'2-digit'});ir(location.hash.slice(1)||'painel');carregarTudo()}else{$('#eSrv').value=srv();setTimeout(()=>$('#eUsuario').focus(),50)}}
+$('#fEntrar').onsubmit=async e=>{e.preventDefault();const b=$('#eBtn');b.disabled=true;$('#eMsg').textContent='';
+  const u=$('#eSrv').value.trim();if(u&&u!==srv()){if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(u)){$('#eMsg').textContent='O endereço do servidor precisa começar com https://';b.disabled=false;return}localStorage.setItem('torvy-servidor-url',u.replace(/\/+$/,''))}
+  try{const r=await fetch(srv()+'/jarvis/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:$('#eUsuario').value.trim(),senha:$('#eSenha').value,pin:$('#ePin').value.trim()})});
+    let j={};try{j=await r.json()}catch(x){}
+    if(!r.ok){if(j.pin){$('#pinBox').hidden=false;$('#ePin').focus()}$('#eMsg').textContent=j.erro||'Não deu para entrar ('+r.status+').';return}
+    S={t:j.sessao,ate:Date.now()+(j.horas||12)*3600000};localStorage.setItem('jarvis-sessao',JSON.stringify(S));$('#eSenha').value='';$('#ePin').value='';mostrar();
+  }catch(x){$('#eMsg').textContent='Sem conexão com o servidor. Confira a internet e o endereço em "Trocar o servidor".'}finally{b.disabled=false}};
+async function sair(venceu){if(!venceu&&S){try{await api('sair',{method:'POST'})}catch(e){}}S=null;localStorage.removeItem('jarvis-sessao');clearInterval(timer);mostrar();if(venceu)$('#eMsg').textContent='Sua entrada venceu. Entre de novo.'}
+$('#bSair').onclick=()=>sair(false);
+
+/* ---------- navegação ---------- */
+const SECOES=['painel','erros','logs','convidados','agente','redes','atalhos'];
+function ir(s){if(!SECOES.includes(s))s='painel';for(const x of SECOES)$('#s-'+x).hidden=x!==s;$$('.nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.s===s)||b.dataset.s===s&&b.setAttribute('aria-current','page'));if(location.hash.slice(1)!==s)history.replaceState(null,'','#'+s);
+  if(s==='logs'&&!logsCarregados)carregarLogs();if(s==='redes'&&!redesCarregadas)carregarRedes();if(s==='agente')setTimeout(()=>$('#agTxt').focus(),30)}
+$$('.nav button').forEach(b=>b.onclick=()=>{ir(b.dataset.s);$('#principal').focus({preventScroll:true});scrollTo(0,0)});
+addEventListener('keydown',e=>{if(!S||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;const n=+e.key;if(n>=1&&n<=7){ir(SECOES[n-1]);e.preventDefault()}if(e.key==='/'){ir('agente');e.preventDefault()}});
+
+/* ---------- painel ---------- */
+let timer=null,ultimoResumo=null;
+async function carregarTudo(){carregarResumo();carregarConvidados();montarAtalhos();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&S)carregarResumo()},60000)}
+$('#bAtualizar').onclick=()=>{carregarResumo();toast('Atualizado')};
+async function carregarResumo(){
+  try{const r=await api('resumo');ultimoResumo=r;desenharPainel(r);desenharErros(r.erros)}
+  catch(e){$('#kpis').innerHTML='<div class="vazio" style="grid-column:1/-1">'+esc(e.message)+'</div>'}
+}
+function kpi(rot,num,sub,extra=''){return`<div class="card kpi"><div class="rot">${esc(rot)}</div><div class="num">${num}</div>${sub?`<div class="sub">${sub}</div>`:''}${extra}</div>`}
+function desenharPainel(r){
+  const h=r.h24,z=x=>h[x]||{ok:0,falha:0,ms:null};
+  const wa=z('whatsapp'),ia=z('ia'),lg=z('login'),en=z('entrar'),errosH=Object.values(h).reduce((a,x)=>a+x.falha,0);
+  const pct=Math.min(100,Math.round(100*r.uso.hoje/Math.max(1,r.uso.limite)));
+  $('#kpis').innerHTML=
+    kpi('Mensagens no WhatsApp',wa.ok+wa.falha,'últimas 24 h'+(wa.falha?` · <span class="ruim">${wa.falha} com erro</span>`:''))+
+    kpi('Perguntas à IA hoje',`${r.uso.hoje}<small> / ${r.uso.limite}</small>`,pct+'% do limite diário',`<div class="barra"><i style="width:${pct}%"></i></div>`)+
+    kpi('Tempo médio da IA',ia.ms?(ia.ms/1000).toFixed(1).replace('.',',')+'<small> s</small>':'–','respostas nas últimas 24 h'+(ia.falha?` · <span class="ruim">${ia.falha} falharam</span>`:''))+
+    kpi('Erros',`<span class="${errosH?'ruim':'bom'}">${errosH}</span>`,'últimas 24 h · '+(r.erros.length?r.erros.reduce((a,x)=>a+x.n,0)+' em 7 dias':'nenhum em 7 dias'))+
+    kpi('Entradas no app',lg.ok+en.ok,'últimas 24 h'+(lg.falha+en.falha?` · <span class="ruim">${lg.falha+en.falha} tentativas erradas</span>`:''))+
+    kpi('Convidados',r.convidados.total,`${r.convidados.ativos7d} usaram em 7 dias${r.convidados.bloqueados?' · '+r.convidados.bloqueados+' bloqueados':''}`);
+  // gráfico de 7 dias
+  const d=r.dias,max=Math.max(1,...d.map(x=>Math.max(x.mensagens,x.ia,x.erros))),W=560,H=150,pad=22,bw=(W-pad)/d.length;
+  let svg=`<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mensagens, perguntas à IA e erros por dia">`;
+  d.forEach((x,i)=>{const x0=pad+i*bw+bw*.14,w=bw*.72/3,alt=v=>Math.round((H-pad-6)*v/max);
+    [[x.mensagens,'var(--ink)'],[x.ia,'var(--mut)'],[x.erros,'var(--ruim)']].forEach(([v,c],j)=>{const a=alt(v);svg+=`<rect x="${x0+j*w}" y="${H-pad-a}" width="${w-2}" height="${Math.max(a,v?2:0)}" rx="2" fill="${c}"><title>${v}</title></rect>`});
+    svg+=`<text x="${x0+bw*.36}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--mut)">${x.dia.slice(8)}/${x.dia.slice(5,7)}</text>`});
+  svg+=`<line x1="${pad}" x2="${W}" y1="${H-pad}" y2="${H-pad}" stroke="var(--line)"/></svg>`;
+  $('#graf').innerHTML=svg+'<div class="leg"><span><i style="background:var(--ink)"></i>Mensagens</span><span><i style="background:var(--mut)"></i>IA</span><span><i style="background:var(--ruim)"></i>Erros</span></div>';
+  const ruim=v=>/falta|desligad/.test(v)&&!/Email|Instagram|PIN/.test(v);
+  $('#config').innerHTML=Object.entries(r.config).map(([k,v])=>`<span class="chip${/falta/.test(v)?' off':''}">${esc(k.replace(/_/g,' '))}: ${esc(v)}</span>`).join('');
+  const u=r.ultimoErroIA;$('#ultErroIA').innerHTML=u?`<div class="peq"><b>Último erro da IA:</b> ${esc(hora(u.ts))}, código ${esc(u.cod)}<br><span class="mut">${esc(u.msg)}</span></div>`:'<div class="peq mut">Nenhum erro da IA guardado.</div>';
+  const nb=$('#nErros'),n=errosH;nb.hidden=!n;nb.textContent=n;
+}
+$('#bDiag').onclick=async()=>{const b=$('#bDiag'),o=$('#diagOut');b.disabled=true;o.hidden=false;o.textContent='Testando a IA…';try{o.textContent=(await api('diagnostico',{method:'POST'})).texto}catch(e){o.textContent=e.message}finally{b.disabled=false}};
+
+/* ---------- erros ---------- */
+function desenharErros(lista){
+  $('#listaErros').innerHTML=lista.length?lista.map(x=>`<li class="erro"><div class="linha"><b>${esc(x.area)}</b><span class="mut peq">${x.n}× · último ${esc(quando(x.ult))}${x.cod?' · código '+esc(x.cod):''}</span></div><p>${esc(x.frase)}</p><p class="peq"><b>O que fazer:</b> ${esc(x.como)}</p>${x.det?`<p class="mut peq">Detalhe técnico: ${esc(x.det)}</p>`:''}<div style="margin-top:8px"><button class="btn ghost mini" data-perg="${esc(`Me explica o erro de ${x.area} (código ${x.cod||'-'}) que aconteceu ${x.n} vezes, o último ${quando(x.ult)}. O que eu faço?`)}">Perguntar ao agente</button></div></li>`).join(''):'<li class="vazio">Nenhum erro nos últimos 7 dias. ✅</li>';
+}
+$('#listaErros').onclick=e=>{const b=e.target.closest('[data-perg]');if(b){ir('agente');perguntar(b.dataset.perg)}};
+
+/* ---------- logs ---------- */
+let logsCarregados=false,ultimoId=0;
+async function carregarLogs(mais){
+  logsCarregados=true;const q=new URLSearchParams({tipo:$('#fTipo').value,falhas:$('#fFalhas').checked?'1':'0',n:'100'});if(mais&&ultimoId)q.set('antes',ultimoId);
+  if(!mais)$('#tLogs').innerHTML='<tr><td colspan="6" class="mut">Carregando…</td></tr>';
+  try{const {logs}=await api('logs?'+q);if(!mais)$('#tLogs').innerHTML='';
+    $('#tLogs').insertAdjacentHTML('beforeend',logs.map(l=>`<tr><td style="white-space:nowrap">${esc(hora(l.ts))}</td><td>${esc(l.area)}</td><td>${esc(l.quem||'–')}</td><td style="white-space:nowrap"><span class="ponto${l.ok?'':' f'}"></span>${l.ok?'ok':'falha'+(l.cod?' '+esc(l.cod):'')}</td><td style="white-space:nowrap">${l.ms!=null?(l.ms>=1000?(l.ms/1000).toFixed(1).replace('.',',')+' s':l.ms+' ms'):'–'}</td><td class="det">${esc(l.frase?l.frase+(l.det?' · '+l.det:''):l.det||'')}</td></tr>`).join(''));
+    if(!mais&&!logs.length)$('#tLogs').innerHTML='<tr><td colspan="6" class="mut">Nada registrado ainda. Os registros começam depois de colar o Worker novo.</td></tr>';
+    if(logs.length)ultimoId=logs[logs.length-1].id;$('#bMais').hidden=logs.length<100;
+  }catch(e){$('#tLogs').innerHTML='<tr><td colspan="6" class="ruim">'+esc(e.message)+'</td></tr>'}
+}
+$('#bLogs').onclick=()=>carregarLogs();$('#fTipo').onchange=()=>carregarLogs();$('#fFalhas').onchange=()=>carregarLogs();$('#bMais').onclick=()=>carregarLogs(true);
+
+/* ---------- convidados ---------- */
+let emailLigado=false;
+async function carregarConvidados(r){
+  try{r=r||await api('convidados');emailLigado=r.email;const l=r.convidados||[];
+    $('#convNota').textContent=(emailLigado?'Com e-mail, a pessoa recebe o convite para criar usuário e senha. ':'O envio de e-mail está desligado (falta RESEND_API_KEY): a pessoa entra mandando "entrar" no WhatsApp. ')+'No número de teste da Meta, adicione também o número na lista "Para".';
+    $('#listaConv').innerHTML=l.length?l.map(c=>`<li><span class="av">${esc((c.nome||'#')[0].toUpperCase())}</span><div class="grow"><b>${esc(c.nome||'Convidado')}</b> <span class="mut">final ${esc(c.final)}</span>${c.bloqueado?' <span class="chip off">bloqueado</span>':''}<div class="mut peq">${c.ultimo?'Usou '+esc(quando(c.ultimo)):'Ainda não usou'}${c.usuario?' · usuário '+esc(c.usuario):''}${c.email?' · '+esc(c.email):''}${c.convite?' · convite enviado '+esc(quando(c.convite.ts)):''}${c.app?'':' · está em NUMEROS_PERMITIDOS'}</div></div>
+      ${emailLigado&&!c.usuario&&!c.bloqueado?`<button class="btn ghost mini" data-mail="${esc(c.num)}">Convidar por e-mail</button>`:''}
+      <button class="btn ghost mini" data-bloq="${esc(c.num)}" data-on="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>
+      ${c.app?`<button class="btn perigo mini" data-rem="${esc(c.num)}">Remover</button>`:''}</li>`).join(''):'<li class="vazio">Nenhum convidado ainda. Adicione o primeiro acima.</li>';
+  }catch(e){$('#listaConv').innerHTML='<li class="vazio ruim">'+esc(e.message)+'</li>'}
+}
+$('#fConv').onsubmit=async e=>{e.preventDefault();const b=$('#cBtn');b.disabled=true;
+  try{const r=await api('convidados',{method:'POST',body:{adicionar:{nome:$('#cNome').value.trim(),num:$('#cNum').value.trim(),email:$('#cMail').value.trim()}}});
+    $('#fConv').reset();carregarConvidados(r);toast(r.aviso||(r.enviado?'Membro adicionado e convite enviado por e-mail':'Membro adicionado'));carregarResumo()}
+  catch(x){toast(x.message)}finally{b.disabled=false}};
+$('#listaConv').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rem){if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar: apaga tudo dele';setTimeout(()=>{if(b.isConnected){b.dataset.conf='';b.textContent='Remover'}},5000);return}}
+  b.disabled=true;
+  try{let r;
+    if(b.dataset.mail){const email=prompt('E-mail do convidado:');if(!email){b.disabled=false;return}r=await api('convite-email',{method:'POST',body:{num:b.dataset.mail,email}});toast('Convite enviado')}
+    else if(b.dataset.bloq)r=await api('convidados',{method:'POST',body:{num:b.dataset.bloq,bloquear:b.dataset.on==='1'}});
+    else if(b.dataset.rem){r=await api('convidados',{method:'POST',body:{remover:b.dataset.rem}});toast('Convidado removido e dados apagados')}
+    carregarConvidados(r);carregarResumo()}catch(x){toast(x.message);b.disabled=false}};
+
+/* ---------- agente ---------- */
+let conversa=[];try{conversa=JSON.parse(sessionStorage.getItem('jarvis-chat')||'[]')}catch(e){}
+function desenharChat(){const c=$('#chat');c.innerHTML=conversa.length?conversa.map(m=>`<div class="m ${m.w==='eu'?'eu':'bot'}${m.carrega?' carrega':''}">${esc(m.x)}</div>`).join(''):'<div class="m bot">Oi, sou o Jarvis. Posso explicar os erros, dizer se está tudo funcionando e o que fazer quando algo falhar. O que você quer saber?</div>';c.scrollTop=c.scrollHeight;sessionStorage.setItem('jarvis-chat',JSON.stringify(conversa.filter(m=>!m.carrega).slice(-20)))}
+async function perguntar(t){t=String(t||'').trim();if(!t)return;const ant=conversa.filter(m=>!m.carrega).slice(-8);conversa.push({w:'eu',x:t},{w:'bot',x:'Lendo os logs…',carrega:true});desenharChat();$('#agBtn').disabled=true;
+  try{const r=await api('agente',{method:'POST',body:{pergunta:t,conversa:ant}});conversa.pop();conversa.push({w:'bot',x:r.resposta})}
+  catch(e){conversa.pop();conversa.push({w:'bot',x:'Não consegui responder: '+e.message})}finally{$('#agBtn').disabled=false;desenharChat()}}
+$('#fAg').onsubmit=e=>{e.preventDefault();const t=$('#agTxt').value;$('#agTxt').value='';perguntar(t)};
+$('#agTxt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#fAg').requestSubmit()}};
+$('#sug').onclick=e=>{if(e.target.tagName==='BUTTON')perguntar(e.target.textContent)};
+$('#bLimpar').onclick=()=>{conversa=[];desenharChat()};
+desenharChat();
+
+/* ---------- redes ---------- */
+let redesCarregadas=false;
+const fmt=n=>n==null?'–':Number(n).toLocaleString('pt-BR');
+async function carregarRedes(forcar){redesCarregadas=true;$('#igCard').innerHTML='<p class="mut">Buscando…</p>';
+  try{const r=await api('redes'+(forcar?'?forcar=1':''));const ig=r.instagram;
+    if(!ig.ligado)$('#igCard').innerHTML=`<h3>Instagram</h3><p class="mut peq">Ainda não ligado. É grátis e não precisa de aprovação da Meta para a sua própria conta.</p><ol class="peq" style="padding-left:18px;margin:8px 0"><li>A conta @torvy.ai precisa ser <b>profissional</b> (Criador ou Empresa): no Instagram, Configurações &gt; Tipo de conta.</li><li>Em developers.facebook.com, abra o app do Torvy &gt; Adicionar produto &gt; <b>Instagram</b> &gt; API com login do Instagram.</li><li>Em "Gerar tokens de acesso", adicione a conta @torvy.ai e clique em <b>Gerar token</b>.</li><li>No Cloudflare, Worker torvy &gt; Settings &gt; Variables and Secrets: crie o segredo <b>IG_TOKEN</b> e cole o token. Não cole aqui no chat.</li></ol><p class="mut peq">O token vale 60 dias e o Jarvis renova sozinho toda semana.</p>`;
+    else if(ig.erro)$('#igCard').innerHTML=`<h3>Instagram</h3><p class="ruim peq">${esc(ig.erro)}</p>`;
+    else{const m=ig.metricas||{},h=r.historico||[];let spark='';
+      if(h.length>1){const mn=Math.min(...h.map(x=>x.n)),mx=Math.max(...h.map(x=>x.n)),W=300,H=50,pts=h.map((x,i)=>`${(i*(W/(h.length-1))).toFixed(1)},${(H-4-(H-8)*(x.n-mn)/Math.max(1,mx-mn)).toFixed(1)}`).join(' ');spark=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:50px;margin-top:8px" role="img" aria-label="Seguidores por dia"><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/></svg><div class="mut peq">Seguidores nos últimos ${h.length} dias (${h[0].n} → ${h[h.length-1].n})</div>`}
+      $('#igCard').innerHTML=`<h3>Instagram @${esc(ig.usuario||'')}</h3><div class="grade" style="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))"><div><div class="num">${fmt(ig.seguidores)}</div><div class="mut peq">seguidores</div></div><div><div class="num">${fmt(ig.seguindo)}</div><div class="mut peq">seguindo</div></div><div><div class="num">${fmt(ig.posts)}</div><div class="mut peq">posts</div></div></div>${spark}
+        ${Object.keys(m).length?`<h3 style="margin-top:14px">Últimos 7 dias</h3><div class="chips" style="margin-top:6px">${[['reach','Alcance'],['views','Visualizações'],['accounts_engaged','Contas engajadas'],['total_interactions','Interações']].filter(([k])=>typeof m[k]==='number').map(([k,n])=>`<span class="chip">${n}: <b>${fmt(m[k])}</b></span>`).join('')}</div>`:'<p class="mut peq">Métricas de alcance aparecem quando a conta é profissional.</p>'}
+        <p class="mut peq" style="margin:10px 0 0">Atualizado ${esc(quando(ig.ts))}. O Jarvis busca no máximo a cada 30 minutos.</p>`}
+  }catch(e){$('#igCard').innerHTML='<p class="ruim">'+esc(e.message)+'</p>'}
+  $('#ttCard').innerHTML=`<h3>TikTok</h3><p class="mut peq">Os números do TikTok pela API exigem um app aprovado pelo TikTok (revisão de dias a semanas). Por enquanto, veja direto no TikTok Studio, que já mostra seguidores, visualizações e de onde veio cada pessoa.</p><a class="btn" href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">Abrir TikTok Studio</a><p class="mut peq" style="margin-top:10px">Quando quiser, eu preparo o pedido de aprovação do app no TikTok for Developers.</p>`;
+}
+$('#bRedes').onclick=()=>carregarRedes(true);
+
+/* ---------- atalhos ---------- */
+const REPO='https://github.com/iarley000/torvy-portal-';
+const ATALHOS=[
+  ['Site e código',[['GitHub: repositório',REPO,'github.com'],['GitHub: pull requests',REPO+'/pulls','github.com'],['GitHub Pages (domínio)',REPO+'/settings/pages','github.com'],['Torvy (o app)','https://torvy.com.br','torvy.com.br'],['Claude (projeto MEU ACESSOR)','https://claude.ai','claude.ai']]],
+  ['Servidor (Cloudflare)',[['Painel do Cloudflare','https://dash.cloudflare.com/','cloudflare.com'],['Workers e Pages','https://dash.cloudflare.com/?to=/:account/workers-and-pages','cloudflare.com'],['Banco D1','https://dash.cloudflare.com/?to=/:account/workers/d1','cloudflare.com'],['Endereço do Worker','https://torvy.iarleyassis.workers.dev','workers.dev']]],
+  ['WhatsApp e Meta',[['Meta for Developers (apps)','https://developers.facebook.com/apps/','developers.facebook.com'],['WhatsApp Manager','https://business.facebook.com/wa/manage/home/','business.facebook.com'],['Configurações do negócio','https://business.facebook.com/settings','business.facebook.com'],['Status da Meta','https://metastatus.com/','metastatus.com']]],
+  ['IA (Anthropic)',[['Console: uso','https://platform.claude.com/usage','claude.com'],['Console: crédito e cobrança','https://platform.claude.com/settings/billing','claude.com'],['Console: chaves','https://platform.claude.com/settings/keys','claude.com'],['Status da Anthropic','https://status.anthropic.com/','anthropic.com']]],
+  ['E-mail e domínio',[['Outlook do Torvy','https://outlook.live.com/mail/','outlook.live.com'],['Resend: e-mails enviados','https://resend.com/emails','resend.com'],['Resend: domínios','https://resend.com/domains','resend.com'],['registro.br (torvy.com.br)','https://registro.br/painel/','registro.br']]],
+  ['Google',[['Search Console','https://search.google.com/search-console','search.google.com'],['Analytics','https://analytics.google.com/','analytics.google.com']]],
+  ['Redes sociais',[['Instagram @torvy.ai','https://www.instagram.com/torvy.ai/','instagram.com'],['Meta Business Suite: insights','https://business.facebook.com/latest/insights','business.facebook.com'],['TikTok Studio','https://www.tiktok.com/tiktokstudio','tiktok.com']]],
+];
+const meus=()=>{try{return JSON.parse(localStorage.getItem('jarvis-atalhos')||'[]')}catch(e){return[]}};
+function tile([nome,url,dom],i){const d=dom||new URL(url).hostname;return`<a class="at" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="ic"><img src="https://icons.duckduckgo.com/ip3/${esc(d)}.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(nome[0].toUpperCase())}'))"></span><span style="min-width:0"><b>${esc(nome)}</b><span>${esc(url.replace(/^https?:\/\//,''))}</span></span>${i!=null?`<button class="x" data-i="${i}" title="Tirar atalho" aria-label="Tirar atalho ${esc(nome)}">×</button>`:''}</a>`}
+function montarAtalhos(){const m=meus();$('#atalhos').innerHTML=ATALHOS.map(([g,l])=>`<div class="grupo"><h3>${esc(g)}</h3><div class="atalhos">${l.map(x=>tile(x)).join('')}</div></div>`).join('')+(m.length?`<div class="grupo"><h3>Meus atalhos</h3><div class="atalhos">${m.map((x,i)=>tile(x,i)).join('')}</div></div>`:'')}
+$('#atalhos').onclick=e=>{const b=e.target.closest('.x');if(!b)return;e.preventDefault();const m=meus();m.splice(+b.dataset.i,1);localStorage.setItem('jarvis-atalhos',JSON.stringify(m));montarAtalhos()};
+$('#fAt').onsubmit=e=>{e.preventDefault();const u=$('#aUrl').value.trim();if(!/^https:\/\//.test(u)){toast('Use um link que comece com https://');return}const m=meus();m.push([$('#aNome').value.trim(),u]);localStorage.setItem('jarvis-atalhos',JSON.stringify(m));$('#fAt').reset();montarAtalhos();toast('Atalho adicionado')};
+
+addEventListener('hashchange',()=>{if(S)ir(location.hash.slice(1))});
+mostrar();
+</script>
+</body>
+</html>

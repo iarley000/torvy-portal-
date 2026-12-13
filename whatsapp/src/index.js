@@ -24,6 +24,8 @@
 //     RESEND_API_KEY      opcional (Secret). Liga o convite e a troca de senha por e-mail (Resend, grátis até 3.000/mês)
 //     EMAIL_DE            opcional. Remetente dos e-mails. Padrão: Torvy <convite@torvy.com.br>
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
+//     JARVIS_PIN          opcional (Secret). Segunda senha, só números, pedida ao entrar no Jarvis (painel do dono em torvy.com.br/jarvis/)
+//     IG_TOKEN            opcional (Secret). Token do Instagram (@torvy.ai) para o Jarvis mostrar seguidores e alcance. Veja COMO-LIGAR.md
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -31,6 +33,7 @@ import { torvy, estadoVazio, hoje, departamento, assinatura } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { registrar, limparLogsVelhos, resumo as resumoJarvis, listarLogs, contextoAgente, SISTEMA_AGENTE, redes, historicoSeguidores, renovarInstagram } from "./jarvis.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
@@ -129,7 +132,10 @@ export default {
     await prepararBanco(env);
     env = await comConvidados(env);
     ctx.waitUntil((async () => {
-      await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+      await rodarLembretes(env).catch((e) => { console.error("erro nos lembretes", e); return registrar(env, "lembrete", { ok: false, cod: "erro", det: e?.message }); });
+      // Uma vez por dia (3h de Brasília): apaga logs com mais de 30 dias e renova o token do Instagram
+      const hb = new Date(Date.now() - 3 * 3600000).getUTCHours(), mb = new Date(Date.now()).getUTCMinutes();
+      if (hb === 3 && mb < 5) { await limparLogsVelhos(env).catch(() => {}); await renovarInstagram(env, abrir, fechar, buscar).catch(() => {}); }
       // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
       const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
       if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
@@ -139,6 +145,7 @@ export default {
     try { env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
     catch (e) {
       console.error("erro no pedido", e);
+      await registrar(env, "erro", { ok: false, cod: "500", det: new URL(req.url).pathname + ": " + (e?.message || e) });
       const msg = /chave de criptografia/.test(String(e?.message)) ? "Não consegui abrir os dados: a CHAVE_MESTRA no Cloudflare não é a mesma de antes. Coloque a chave antiga em CHAVE_ANTIGA (veja SEGURANCA.md). Nada foi apagado." : "Erro no servidor. Tente de novo em instantes.";
       return json({ erro: msg }, 500, env, req.headers.get("Origin") || "");
     }
@@ -184,18 +191,22 @@ async function tratarPedido(req, env, ctx) {
       return json({ chave: (await chavesVapid(env)).pub }, 200, env, origem);
     }
 
+    // ----- Jarvis: painel do dono (torvy.com.br/jarvis/) -----
+    if (url.pathname.startsWith("/jarvis/")) return await rotaJarvis(req, env, url, origem);
+
     // ----- app no GitHub -----
     if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
       const ip = req.headers.get("CF-Connecting-IP") || "local";
-      if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
+      if (await bloqueado(env, ip)) { if (["/login", "/entrar", "/acesso"].includes(url.pathname)) await registrar(env, "seguranca", { ok: false, cod: "429", det: "bloqueado por 15 min em " + url.pathname }); return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem); }
       // Link "entrar" do WhatsApp: troca o convite (vale 15 minutos, uma vez) por uma sessão
       if (url.pathname === "/entrar" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
         const sessao = await usarConvite(env, String(corpo?.convite || ""));
-        if (!sessao) { await errouSenha(env, ip); return json({ erro: "Esse link venceu ou já foi usado. Mande *entrar* de novo para o Torvy no WhatsApp." }, 401, env, origem); }
+        if (!sessao) { await errouSenha(env, ip); await registrar(env, "entrar", { ok: false, cod: "401", det: "link vencido ou já usado" }); return json({ erro: "Esse link venceu ou já foi usado. Mande *entrar* de novo para o Torvy no WhatsApp." }, 401, env, origem); }
+        await registrar(env, "entrar", { det: "entrou pelo link do WhatsApp" });
         return json({ sessao }, 200, env, origem);
       }
       // Usuário e senha viram uma sessão: o app não guarda mais a senha no aparelho
@@ -203,8 +214,9 @@ async function tratarPedido(req, env, ctx) {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
         const usuario = String(corpo?.usuario || ""), senha = String(corpo?.senha || "");
         let dono = credenciaisOk(usuario, senha, env), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
-        if (!chave) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
-        if (chave === "bloqueado") return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem);
+        if (!chave) { await errouSenha(env, ip); await registrar(env, "login", { ok: false, cod: "401", det: "usuário ou senha errados" }); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+        if (chave === "bloqueado") { await registrar(env, "login", { ok: false, cod: "403", det: "convidado bloqueado tentou entrar" }); return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem); }
+        await registrar(env, "login", { quem: dono ? "dono" : "convidado …" + chave.slice(-4), det: "usuário e senha" });
         const sessao = tokenAleatorio();
         await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), chave, Date.now() + 180 * 86400000).run();
         return json({ sessao, convidado: !dono }, 200, env, origem);
@@ -264,20 +276,14 @@ async function tratarPedido(req, env, ctx) {
         if (!env.RESEND_API_KEY) return json({ erro: "O envio de e-mail ainda não está ligado (falta RESEND_API_KEY no Cloudflare)." }, 400, env, origem);
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const r = await convidarPorEmail(env, chaveNumero(String(corpo.num || "")), String(corpo.email || ""), url.origin);
+        await registrar(env, "convite", { ok: !r.erro, cod: r.erro ? String(r.st || 400) : "", det: (r.erro || "convite por e-mail enviado") + " (…" + chaveNumero(String(corpo.num || "")).slice(-4) + ", pelo app)" });
         if (r.erro) return json(r, r.st || 400, env, origem);
         return json({ ok: true, convidados: await listaConvidados(env) }, 200, env, origem);
       }
       // Convidados (só o dono): ver quem está liberado e bloquear ou desbloquear sem mexer no Cloudflare
       if (url.pathname === "/convidados") {
         if (quem.amigo) return json({ erro: "Só o dono vê os convidados." }, 403, env, origem);
-        let extra = {};
-        if (req.method === "POST") {
-          let corpo = {}; try { corpo = await req.json(); } catch {}
-          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
-          if (r.erro) return json(r, 400, env, origem);
-          extra = { aviso: r.aviso, enviado: r.enviado };
-        }
-        return json({ convidados: await listaConvidados(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
+        return await rotaConvidados(req, env, url, origem, "app");
       }
       // Notificações push: guarda a assinatura deste aparelho
       if (url.pathname === "/push") {
@@ -345,6 +351,7 @@ async function tratarPedido(req, env, ctx) {
         return json({ conflito: true, estado: atual.S, u: atual.u }, 409, env, origem);
       }
       if (url.pathname === "/pensar" && req.method === "POST") {
+        quem.via = "app";
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         const texto = String(corpo?.texto || "").slice(0, 4000);
         if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
@@ -476,6 +483,7 @@ async function tratarWhatsApp(corpo, env, base = "") {
         if (!de) {
           const n = String(msg.from || "");
           console.log(`Número não permitido, ignorado: termina em ${n.slice(-4)} (${n.length} dígitos). Confira NUMEROS_PERMITIDOS.`);
+          await registrar(env, "whatsapp", { ok: false, cod: "nao-permitido", quem: "número …" + n.slice(-4), det: `número fora da lista (${n.length} dígitos)` });
           continue;
         }
         // O dono (DONO, ou o primeiro de NUMEROS_PERMITIDOS) usa os dados do app.
@@ -485,7 +493,14 @@ async function tratarWhatsApp(corpo, env, base = "") {
         quem.base = base; quem.de = String(msg.from || "").replace(/\D/g, "");
         console.log("Mensagem recebida do WhatsApp:", msg.type, quem.amigo ? `(amigo, termina em ${quem.chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
-        await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
+        const t0 = Date.now(); quem.via = "whatsapp";
+        try {
+          await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
+          await registrar(env, "whatsapp", { quem, ms: Date.now() - t0, det: msg.type });
+        } catch (e) {
+          await registrar(env, "whatsapp", { ok: false, quem, ms: Date.now() - t0, cod: "erro", det: msg.type + ": " + (e?.message || e) });
+          throw e;
+        }
       }
     }
   }
@@ -618,9 +633,9 @@ function juntarResposta(resposta, feitas) {
 const DICA_AUDIO = "Conversa em português do Brasil com o Torvy, sobre reais, Pix, academia, treino, dieta, proteína, calorias, agenda, tarefa, projeto e rotina.";
 // Áudio vira texto com o Whisper do Cloudflare (grátis até ~200 minutos por dia)
 async function transcrever(mediaId, env) {
-  if (!mediaId || !env.AI) return "";
+  if (!mediaId || !env.AI) { await registrar(env, "audio", { ok: false, cod: env.AI ? "sem-id" : "sem-ai" }); return ""; }
   const arq = await baixarMidia(mediaId, env);
-  if (!arq || arq.bytes.byteLength > 20 * 1024 * 1024) return "";
+  if (!arq || arq.bytes.byteLength > 20 * 1024 * 1024) { await registrar(env, "audio", { ok: false, cod: arq ? "grande" : "download", det: arq ? "áudio maior que 20 MB" : "não baixou da Meta" }); return ""; }
   try {
     const audio = base64(arq.bytes);
     // A dica com palavras comuns do Torvy ajuda o Whisper a acertar nomes, valores e pontuação
@@ -628,9 +643,11 @@ async function transcrever(mediaId, env) {
       .catch(() => env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt" }));
     let t = String(r?.text || "").trim();
     if (!t && r?.segments?.length) t = r.segments.map((x) => x.text).join(" ").trim();
+    if (!t) await registrar(env, "audio", { ok: false, cod: "vazio", det: "Whisper não ouviu nada" });
     return t.replace(/[.!…]+$/, "");
   } catch (e) {
     console.error("erro ao transcrever", e);
+    await registrar(env, "audio", { ok: false, cod: "whisper", det: e?.message });
     return "";
   }
 }
@@ -667,12 +684,15 @@ const TEMPO_IA = 26000;
 
 async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
+    await registrar(env, "ia", { ok: false, quem, cod: "limite", det: "limite do convidado" });
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
   const usados = await usoHoje(env);
   if (usados >= limite(env)) {
+    await registrar(env, "ia", { ok: false, quem, cod: "limite", det: "limite diário geral" });
     return { acoes: [], resposta: `Cheguei ao limite de ${limite(env)} perguntas à IA hoje, para proteger seu crédito. Comandos simples como "gastei 20 no uber" continuam funcionando.` };
   }
+  if (!env.ANTHROPIC_API_KEY) await registrar(env, "ia", { ok: false, quem, cod: "sem-chave" });
   if (!env.ANTHROPIC_API_KEY) return { acoes: [], resposta: "A chave da IA não está no Cloudflare. Coloque ANTHROPIC_API_KEY em Settings > Variables and Secrets do Worker.", erro: true };
   const inicio = Date.now();
   const T = torvy(S);
@@ -719,6 +739,7 @@ async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false })
       const r = await client.beta.messages.create(params);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
+      await registrar(env, "ia", { quem, ms: Date.now() - inicio, det: [quem.via || (audio ? "whatsapp" : ""), imagem ? "foto" : audio ? "áudio" : "", etapa === "reserva" ? "2ª tentativa" : "", params.model].filter(Boolean).join(", ") });
       if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
       if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
       const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
@@ -732,6 +753,7 @@ async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false })
       ultimoErro = e;
       console.error("erro na IA (" + etapa + ")", codigoErro(e), e?.message);
       await guardarErroIA(env, e, etapa, params.model);
+      await registrar(env, "ia", { ok: false, quem, ms: Date.now() - inicio, cod: codigoErro(e), det: etapa + ": " + String(e?.error?.error?.message || e?.message || e) });
       if (e instanceof Anthropic.AuthenticationError) return { acoes: [], resposta: "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.", erro: true };
       if (e instanceof Anthropic.RateLimitError) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
       if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) return { acoes: [], resposta: "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.", erro: true };
@@ -980,6 +1002,7 @@ async function quemNoApp(req, env) {
 
 async function enviar(para, texto, phoneId, env) {
   const lista = typeof para === "string" ? [para] : para.lista;
+  let falha = null;
   for (let i = 0; i < lista.length; i++) {
     const r = await buscar(`${GRAPH}/${phoneId}/messages`, {
       method: "POST",
@@ -992,8 +1015,11 @@ async function enviar(para, texto, phoneId, env) {
     }
     const erro = await r.text();
     console.error(`erro ao enviar no WhatsApp para o número que termina em ${lista[i].slice(-4)} (${lista[i].length} dígitos)`, r.status, erro);
-    if (r.status !== 400) return; // token errado ou fora do ar: tentar outro número não adianta
+    let j = {}; try { j = JSON.parse(erro)?.error || {}; } catch {}
+    falha = { cod: String(j.code || r.status), det: `${j.message || "HTTP " + r.status}${j.error_data?.details ? " " + j.error_data.details : ""} (…${lista[i].slice(-4)})` };
+    if (r.status !== 400) break; // token errado ou fora do ar: tentar outro número não adianta
   }
+  if (falha) await registrar(env, "envio", { ok: false, ...falha });
 }
 
 async function marcarLidaDigitando(messageId, phoneId, env) {
@@ -1056,6 +1082,128 @@ function senhaOk(req, env) {
   let usuario = "", senha = "";
   try { usuario = decodeURIComponent(req.headers.get("X-Torvy-Usuario") || ""); senha = decodeURIComponent(req.headers.get("X-Torvy-Senha") || ""); } catch { return false; }
   return credenciaisOk(usuario, senha, env);
+}
+
+// ---------------- convidados: rota usada pelo app (Ajustes) e pelo Jarvis ----------------
+async function rotaConvidados(req, env, url, origem, via) {
+  let extra = {};
+  if (req.method === "POST") {
+    let corpo = {}; try { corpo = await req.json(); } catch {}
+    const acao = corpo.adicionar ? "adicionou" : corpo.remover ? "removeu" : corpo.bloquear === false ? "desbloqueou" : "bloqueou";
+    const num = String(corpo.adicionar?.num || corpo.remover || corpo.num || "");
+    const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
+    await registrar(env, "convite", { ok: !r.erro, cod: r.erro ? "400" : "", det: `${acao} convidado …${chaveNumero(num).slice(-4)} pelo ${via}${r.erro ? ": " + r.erro : r.enviado ? ", e-mail enviado" : ""}` });
+    if (r.erro) return json(r, 400, env, origem);
+    extra = { aviso: r.aviso, enviado: r.enviado };
+  }
+  return json({ convidados: await listaConvidados(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
+}
+
+// ---------------- Jarvis (painel do dono) ----------------
+// Entra com o mesmo usuário e senha do dono (e o JARVIS_PIN, se existir). A sessão do Jarvis é separada
+// da do app, vale 12 horas e só abre o painel: não lê nem grava os dados pessoais de ninguém.
+const HORAS_JARVIS = 12;
+function configJarvis(env) {
+  const tem = (x) => (x ? "sim" : "falta");
+  return { IA: tem(env.ANTHROPIC_API_KEY), WhatsApp_token: tem(env.WHATSAPP_TOKEN), APP_SECRET: tem(env.APP_SECRET), PHONE_NUMBER_ID: tem(env.PHONE_NUMBER_ID),
+    Criptografia: temChaveMestra(env) ? "ligada" : "desligada", Audio: env.AI ? "ligado" : "falta", Email: env.RESEND_API_KEY ? "ligado" : "desligado",
+    Instagram: env.IG_TOKEN ? "ligado" : "desligado", PIN_Jarvis: env.JARVIS_PIN ? "ligado" : "desligado", Modelo: env.MODELO || MODELO_PADRAO };
+}
+async function rotaJarvis(req, env, url, origem) {
+  if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
+  await prepararBanco(env);
+  const ip = req.headers.get("CF-Connecting-IP") || "local", rota = url.pathname.slice(8);
+  if (rota === "entrar" && req.method === "POST") {
+    if (await bloqueado(env, ip)) { await registrar(env, "seguranca", { ok: false, cod: "429", det: "bloqueado por 15 min no Jarvis" }); return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem); }
+    let corpo = {}; try { corpo = await req.json(); } catch {}
+    if (!credenciaisOk(String(corpo.usuario || ""), String(corpo.senha || ""), env)) {
+      await errouSenha(env, ip); await registrar(env, "jarvis", { ok: false, cod: "401", det: "usuário ou senha errados" });
+      return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem);
+    }
+    if (env.JARVIS_PIN) {
+      const pin = String(corpo.pin || "").trim();
+      if (!pin) return json({ erro: "Digite o PIN do Jarvis.", pin: true }, 401, env, origem);
+      if (!iguais(pin, String(env.JARVIS_PIN).trim())) { await errouSenha(env, ip); await registrar(env, "jarvis", { ok: false, cod: "pin", det: "PIN errado" }); return json({ erro: "PIN errado.", pin: true }, 401, env, origem); }
+    }
+    const sessao = tokenAleatorio();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'jarvis', ?)").bind("sessao:" + (await sha256(sessao)), Date.now() + HORAS_JARVIS * 3600000).run();
+    await registrar(env, "jarvis", { quem: "dono", det: env.JARVIS_PIN ? "senha + PIN" : "senha" });
+    return json({ sessao, horas: HORAS_JARVIS }, 200, env, origem);
+  }
+  const t = req.headers.get("X-Torvy-Sessao") || "";
+  const linha = /^[\w-]{20,100}$/.test(t) ? await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).first() : null;
+  if (!linha || linha.v !== "jarvis" || Number(linha.u) < Date.now()) return json({ erro: "Entre de novo no Jarvis.", sair: true }, 401, env, origem);
+
+  if (rota === "sair" && req.method === "POST") {
+    await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).run();
+    return json({ ok: true }, 200, env, origem);
+  }
+  if (rota === "resumo" && req.method === "GET") {
+    const e = await env.DB.prepare("SELECT v FROM dados WHERE k = 'ia:erro'").first().catch(() => null);
+    let ultimoErroIA = null; try { ultimoErroIA = e ? JSON.parse(e.v) : null; } catch {}
+    const sessoes = await env.DB.prepare("SELECT v, COUNT(*) AS n FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND u > ? GROUP BY v = 'dono', v = 'jarvis'").bind(Date.now()).all().catch(() => ({ results: [] }));
+    const conv = await listaConvidados(env);
+    return json(await resumoJarvis(env, {
+      uso: { hoje: await usoHoje(env), limite: limite(env), limiteAmigo: limiteAmigo(env) },
+      convidados: { total: conv.length, bloqueados: conv.filter((c) => c.bloqueado).length, ativos7d: conv.filter((c) => c.ultimo && Date.now() - c.ultimo < 7 * 86400000).length },
+      sessoes: (sessoes.results || []).reduce((o, r) => { o[r.v === "dono" ? "dono" : r.v === "jarvis" ? "jarvis" : "convidados"] = (o[r.v === "dono" ? "dono" : r.v === "jarvis" ? "jarvis" : "convidados"] || 0) + r.n; return o; }, {}),
+      config: configJarvis(env), ultimoErroIA: ultimoErroIA && { ts: ultimoErroIA.ts, cod: ultimoErroIA.cod, etapa: ultimoErroIA.etapa, msg: ultimoErroIA.msg },
+    }), 200, env, origem);
+  }
+  if (rota === "logs" && req.method === "GET") {
+    const q = url.searchParams;
+    return json({ logs: await listarLogs(env, { tipo: q.get("tipo") || "", falhas: q.get("falhas") === "1", antes: +q.get("antes") || 0, n: +q.get("n") || 100 }) }, 200, env, origem);
+  }
+  if (rota === "convidados") return await rotaConvidados(req, env, url, origem, "Jarvis");
+  if (rota === "convite-email" && req.method === "POST") {
+    if (!env.RESEND_API_KEY) return json({ erro: "O envio de e-mail ainda não está ligado (falta RESEND_API_KEY no Cloudflare)." }, 400, env, origem);
+    let corpo = {}; try { corpo = await req.json(); } catch {}
+    const r = await convidarPorEmail(env, chaveNumero(String(corpo.num || "")), String(corpo.email || ""), url.origin);
+    await registrar(env, "convite", { ok: !r.erro, cod: r.erro ? String(r.st || 400) : "", det: (r.erro || "convite por e-mail enviado") + " (…" + chaveNumero(String(corpo.num || "")).slice(-4) + ", pelo Jarvis)" });
+    if (r.erro) return json(r, r.st || 400, env, origem);
+    return json({ ok: true, convidados: await listaConvidados(env) }, 200, env, origem);
+  }
+  if (rota === "redes" && req.method === "GET") {
+    return json({ ...(await redes(env, abrir, buscar, url.searchParams.get("forcar") === "1")), historico: await historicoSeguidores(env) }, 200, env, origem);
+  }
+  if (rota === "diagnostico" && req.method === "POST") return json({ texto: await diagnostico(env) }, 200, env, origem);
+  if (rota === "agente" && req.method === "POST") {
+    let corpo = {}; try { corpo = await req.json(); } catch {}
+    const pergunta = String(corpo.pergunta || "").trim().slice(0, 1500);
+    if (!pergunta) return json({ erro: "Escreva a pergunta." }, 400, env, origem);
+    return json(await agenteJarvis(env, pergunta, Array.isArray(corpo.conversa) ? corpo.conversa : []), 200, env, origem);
+  }
+  return json({ erro: "Caminho inválido." }, 404, env, origem);
+}
+
+const LIMITE_AGENTE = 60; // perguntas por dia ao agente do Jarvis
+async function agenteJarvis(env, pergunta, conversa) {
+  const e = await env.DB.prepare("SELECT v FROM dados WHERE k = 'ia:erro'").first().catch(() => null);
+  let ue = ""; try { const x = JSON.parse(e.v); ue = `${new Date(x.ts - 3 * 3600000).toISOString().slice(0, 16).replace("T", " ")}, ${x.etapa}, código ${x.cod}: ${x.msg}`; } catch {}
+  const contexto = await contextoAgente(env, { config: configJarvis(env), usoHoje: await usoHoje(env), limite: limite(env), convidados: (await listaConvidados(env)).length, ultimoErroIA: ue });
+  const semIA = async (motivo) => {
+    const erros = (await resumoJarvis(env)).erros;
+    return { resposta: motivo + "\n\n" + (erros.length ? "Resumo automático dos erros dos últimos 7 dias:\n" + erros.slice(0, 8).map((x) => `- ${x.area}: ${x.n}x. ${x.frase} O que fazer: ${x.como}`).join("\n") : "Não há erros registrados nos últimos 7 dias."), semIA: true };
+  };
+  if (!env.ANTHROPIC_API_KEY) return semIA("A IA não está ligada (falta ANTHROPIC_API_KEY), então respondo só com o resumo automático.");
+  const chave = "uso:jarvis:" + hoje();
+  const usado = Number((await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(chave).first())?.v || 0);
+  if (usado >= LIMITE_AGENTE) return semIA(`Chegou ao limite de ${LIMITE_AGENTE} perguntas por dia ao agente.`);
+  const model = env.MODELO || MODELO_PADRAO, t0 = Date.now();
+  const historico = conversa.slice(-8).map((c) => ({ role: c.w === "eu" ? "user" : "assistant", content: String(c.x || "").slice(0, 1500) })).filter((c) => c.content);
+  while (historico.length && historico[0].role !== "user") historico.shift();
+  try {
+    const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: 25000, maxRetries: 0 });
+    const r = await client.messages.create({ model, max_tokens: 1500, system: SISTEMA_AGENTE, messages: [...historico, { role: "user", content: `Registros do servidor agora:\n${contexto}\n\nPergunta: ${pergunta}` }] });
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT)").bind(chave, Date.now()).run();
+    await somarUso(env).catch(() => {});
+    await registrar(env, "agente", { quem: "dono", ms: Date.now() - t0, det: model });
+    const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    return { resposta: txt || "Não consegui montar a resposta. Tenta de novo?" };
+  } catch (x) {
+    await registrar(env, "agente", { ok: false, quem: "dono", ms: Date.now() - t0, cod: codigoErro(x), det: String(x?.error?.error?.message || x?.message || x) });
+    return semIA(`A IA não respondeu agora (código ${codigoErro(x)}).`);
+  }
 }
 
 // ---------------- convidados: bloquear sem mexer no Cloudflare ----------------
@@ -1189,9 +1337,10 @@ function emailHtml(titulo, texto, botao, link, rodape) {
 async function enviarEmail(env, para, assunto, html, texto) {
   try {
     const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
-    if (!r.ok) console.log("erro ao enviar e-mail", r.status, (await r.text()).slice(0, 200));
+    if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log("erro ao enviar e-mail", r.status, t); await registrar(env, "email", { ok: false, cod: String(r.status), det: t }); }
+    else await registrar(env, "email", { det: assunto });
     return r.ok;
-  } catch (e) { console.log("erro ao enviar e-mail", e.message); return false; }
+  } catch (e) { console.log("erro ao enviar e-mail", e.message); await registrar(env, "email", { ok: false, cod: "rede", det: e.message }); return false; }
 }
 async function convidarPorEmail(env, chave, email, base) {
   email = email.trim().toLowerCase();
