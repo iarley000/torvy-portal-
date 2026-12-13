@@ -42,6 +42,10 @@ const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por men
 
 const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo WhatsApp e pelo app para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu.
 
+Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, nota, lembrete, projeto, peso): ação apagar com campo (gasto, conta, compromisso, tarefa, habito, refeicao, nota, lembrete, projeto ou peso) e texto (como o item se chama). O app pergunta antes e só apaga depois do sim; peça um item por vez. Alterar algo que já existe ("o uber foi 35, não 30", "muda o dentista para 16h"): ação editar com campo, texto (o item) e só os campos novos (valor, data, hora, dia, categoria, kcal ou titulo para o nome novo). Nunca apague para recriar.
+Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; teto de uma categoria = orcamento com a categoria. Quando perguntarem como estão as finanças, mostre saldo do mês, quanto falta do teto e uma sugestão concreta; elogie quando estiverem abaixo do ritmo e avise com calma quando passarem.
+Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Você não tem internet: para receita na internet, mande só um link de pesquisa no formato https://www.google.com/search?q=receita+<ingredientes+separados+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
+Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
 Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda no tom de quem entende do assunto.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
@@ -96,7 +100,7 @@ Perguntas diretas: responda primeiro, explique depois e só o necessário. Plano
 Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -567,8 +571,25 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
       return enviar(de, "Não consegui abrir essa imagem. Tenta mandar de novo?", phoneId, env);
     }
     entrada = { texto: midia.caption || "", imagem: { tipo, base64: base64(arq.bytes) }, rotulo: "📷 Foto" + (midia.caption ? ": " + midia.caption : "") };
+  } else if (msg.type === "document") {
+    // Arquivos: PDF vai para a IA ler; CSV, OFX e texto viram texto; Word e Excel ainda não
+    const d = msg.document || {}, nome = String(d.filename || "arquivo"), mime = String(d.mime_type || "").split(";")[0];
+    const ehPdf = mime === "application/pdf" || /\.pdf$/i.test(nome), ehTexto = /^text\//.test(mime) || /\.(csv|ofx|qfx|txt|tsv|json|xml)$/i.test(nome);
+    if (!ehPdf && !ehTexto) return enviar(de, /\.(docx?|xlsx?|pptx?|odt|ods)$/i.test(nome) ? "Ainda não consigo abrir arquivos do Word, Excel ou PowerPoint. Salve como PDF (ou a planilha como CSV) e mande de novo." : "Esse tipo de arquivo eu ainda não leio. Mande em PDF, CSV, OFX, texto, foto ou áudio.", phoneId, env);
+    const arq = await baixarMidia(d.id, env);
+    if (!arq || arq.bytes.byteLength > 15 * 1024 * 1024) return enviar(de, "Não consegui baixar esse arquivo (o limite é 15 MB). Tenta mandar de novo?", phoneId, env);
+    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Diga em uma frase o que encontrou.)`;
+    if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome };
+    else {
+      let txt = new TextDecoder("utf-8").decode(arq.bytes); if (txt.includes("\uFFFD")) txt = new TextDecoder("latin1").decode(arq.bytes);
+      entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true };
+    }
+  } else if (msg.type === "video") {
+    return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, foto ou texto.", phoneId, env);
+  } else if (msg.type === "sticker" || msg.type === "reaction") {
+    return;
   } else {
-    return enviar(de, "Por enquanto eu entendo texto, áudio e fotos. 🙂", phoneId, env);
+    return enviar(de, "Por enquanto eu entendo texto, áudio, fotos e arquivos em PDF, CSV, OFX ou texto. 🙂", phoneId, env);
   }
 
   const resposta = await processar(env, entrada, quem);
@@ -586,7 +607,7 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; // janela de 24 horas do WhatsApp para os lembretes
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
-    let r = entrada.imagem || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
+    let r = entrada.imagem || entrada.pdf || entrada.arquivo || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
     let dep = departamento(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
@@ -666,7 +687,7 @@ const MODELO_PADRAO = "claude-haiku-5-5";
 // Tempo total: o WhatsApp roda depois da resposta ao Meta e o Cloudflare dá cerca de 30 segundos para isso
 const TEMPO_IA = 26000;
 
-async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false }) {
+async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
@@ -684,6 +705,9 @@ async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false })
   const content = imagem
     ? [{ type: "image", source: { type: "base64", media_type: imagem.tipo, data: imagem.base64 } },
        { type: "text", text: pedido + "\n(A mensagem nova veio com a foto acima.)" }]
+    : pdf
+    ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
+       { type: "text", text: pedido + "\n(A mensagem nova veio com o PDF acima.)" }]
     : pedido;
 
   const model = env.MODELO || MODELO_PADRAO;

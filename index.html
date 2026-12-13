@@ -281,6 +281,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .skel i{display:block;height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,var(--hov) 25%,var(--line) 50%,var(--hov) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}.skel i.g{height:24px;width:60%}@keyframes skel{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 .gaAviso{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}.gaAviso[hidden]{display:none}.gaAviso p{margin:0;flex:1 1 260px}.gaAviso div{display:flex;gap:8px}@media(min-width:761px){.gaAviso{bottom:20px}}
 .m small .av{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);font-style:normal;font-size:10px;font-weight:700;margin-right:5px;vertical-align:-3px}
+.confDlg{z-index:80;border-color:var(--ink,#111)}.desfz{z-index:79;padding:10px 12px 10px 16px}.desfz .btn{min-height:36px}
 .expQ{display:flex;gap:8px;margin:14px 0 8px}.expQ input{flex:1;min-height:40px;font-size:14px;border-radius:10px;padding:0 12px}.expQ .btn{min-height:40px;padding:0 14px;font-size:14px}.expQr{font-size:14px;line-height:1.5;background:var(--hov);border-radius:12px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap}.expQr.carrega{color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .expFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
@@ -903,6 +904,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="expFoot"><span class="mut" id="expDica"></span><button type="button" class="btn ghost" id="expIr" hidden></button></div>
   </div>
 </div>
+<div id="confDlg" class="gaAviso confDlg" role="alertdialog" aria-modal="true" aria-labelledby="confTx" hidden><p id="confTx"></p><div><button type="button" class="btn ghost" id="confNao">Cancelar</button><button type="button" class="btn" id="confSim">Apagar</button></div></div>
+<div id="desfz" class="gaAviso desfz" role="status" hidden><p id="desfzTx"></p><div><button type="button" class="btn ghost" id="desfzBt">Desfazer</button></div></div>
 <div id="gaAviso" class="gaAviso" role="region" aria-label="Medição de visitas" hidden><p>Podemos medir as visitas com o Google Analytics para melhorar o Torvy? Sem nome, sem dados do app e sem anúncios.</p><div><button type="button" class="btn ghost" id="gaNao">Agora não</button><button type="button" class="btn" id="gaSim">Aceitar</button></div></div>
 <div class="shv cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Buscar função" hidden>
   <div class="shBack" data-fecha></div>
@@ -1378,16 +1381,27 @@ $('#meta').onchange=e=>{const v=+e.target.value;if(v>0){S.metaKcal=v;save()}};
 $('#txBusca').oninput=renderFin;$('#nBusca').oninput=renderNotes;
 $('#nNova').onclick=()=>{const n={id:uid(),t:'',b:'',u:Date.now()};S.notes.push(n);selNote=n.id;save();$('#nT').focus()};
 $('#nT').oninput=$('#nB').oninput=()=>{const n=S.notes.find(x=>x.id===selNote);if(!n)return;n.t=$('#nT').value;n.b=$('#nB').value;n.u=Date.now();save()};
-$('#nDel').onclick=()=>{S.notes=S.notes.filter(x=>x.id!==selNote);selNote=S.notes[0]?.id;save()};
+$('#nDel').onclick=()=>apagarItem('notes',selNote,()=>{const ant=selNote;selNote=S.notes[0]?.id;return()=>{selNote=ant}});
 $('#limpar').onclick=()=>{const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;save()};
-const del=(k,id)=>{S[k]=S[k].filter(x=>x.id!==id);save()};
+const del=(k,id)=>apagarItem(k,id);
+/* apagar com pergunta e "Desfazer" por alguns segundos */
+function confirma(txt,ok='Apagar'){return new Promise(res=>{const d=$('#confDlg'),volta=document.activeElement;$('#confTx').textContent=txt;$('#confSim').textContent=ok;d.hidden=false;setTimeout(()=>$('#confNao').focus(),0);
+  const fim=v=>{d.hidden=true;document.removeEventListener('keydown',tec,true);$('#confSim').onclick=$('#confNao').onclick=null;volta?.focus?.({preventScroll:true});res(v)};
+  const tec=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fim(false)}};document.addEventListener('keydown',tec,true);
+  $('#confSim').onclick=()=>fim(true);$('#confNao').onclick=()=>fim(false)})}
+let desfzT=0;
+function desfazerMostra(txt,fn){const d=$('#desfz');$('#desfzTx').textContent=txt;d.hidden=false;clearTimeout(desfzT);$('#desfzBt').onclick=()=>{clearTimeout(desfzT);d.hidden=true;fn();dicaAtalho('Desfeito.')};desfzT=setTimeout(()=>{d.hidden=true},10000)}
+const NOME_ITEM={notes:x=>`a nota "${x.t||'sem título'}"`,tx:x=>`o lançamento "${x.desc||x.cat||'sem nome'}" de ${brl(+x.val)}`,ev:x=>`o compromisso "${x.t}"`,hab:x=>`o hábito "${x.n}"`,tasks:x=>`a tarefa "${x.t}"`,meals:x=>`a refeição "${x.t||x.n||x.desc||'sem nome'}"`,contas:x=>`a conta "${x.n}" (${brl(+x.val)})`,mem:x=>`a lembrança "${String(x.x).slice(0,40)}"`,emps:x=>`a empresa "${x.n}"`};
+async function apagarItem(k,id,depois){const L=S[k]||[],i=L.findIndex(x=>x.id===id);if(i<0)return;const it=L[i],nome=(NOME_ITEM[k]||(()=>'este item'))(it);
+  if(!await confirma(`Deseja mesmo apagar ${nome}?`))return;const L2=S[k]||[],j=L2.findIndex(x=>x.id===id);if(j<0)return;L2.splice(j,1);const extra=depois?.(it);save();
+  desfazerMostra(`Apagado: ${nome.replace(/^(o|a) /,'')}.`,()=>{const L3=S[k]||(S[k]=[]);if(!L3.some(x=>x.id===id))L3.splice(Math.min(j,L3.length),0,it);extra?.();save()})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-pagar],[data-delconta],[data-delmem],[data-delemp],[data-hab],[data-tar],[data-deltx],[data-delev],[data-delhab],[data-deltar],[data-delmeal],[data-note]');if(!b)return;
   const d=b.dataset;
   if(d.pagar){const c=CONTAS().find(x=>x.id===d.pagar);if(c){pagar(c);save()}return}
-  if(d.delconta){S.contas=CONTAS().filter(x=>x.id!==d.delconta);save();return}
-  if(d.delmem){S.mem=MEM().filter(x=>x.id!==d.delmem);save();return}
-  if(d.delemp){S.emps=EMPS().filter(x=>x.id!==d.delemp);S.tx.forEach(x=>{if(x.emp===d.delemp)delete x.emp});S.tasks.forEach(x=>{if(x.emp===d.delemp)delete x.emp});save();return}
+  if(d.delconta){apagarItem('contas',d.delconta);return}
+  if(d.delmem){apagarItem('mem',d.delmem);return}
+  if(d.delemp){const id=d.delemp;apagarItem('emps',id,()=>{const tx=S.tx.filter(x=>x.emp===id),ta=S.tasks.filter(x=>x.emp===id);tx.forEach(x=>delete x.emp);ta.forEach(x=>delete x.emp);return()=>{tx.forEach(x=>x.emp=id);ta.forEach(x=>x.emp=id)}});return}
   if(d.hab){const h=S.hab.find(x=>x.id===d.hab);if(h){if(h.done[d.d])delete h.done[d.d];else h.done[d.d]=1;save()}}
   else if(d.tar){const t=S.tasks.find(x=>x.id===d.tar);if(t){t.ok=!t.ok;save()}}
   else if(d.deltx)del('tx',d.deltx);else if(d.delev)del('ev',d.delev);else if(d.delhab)del('hab',d.delhab);else if(d.deltar)del('tasks',d.deltar);else if(d.delmeal)del('meals',d.delmeal);
