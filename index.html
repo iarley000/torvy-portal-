@@ -32,7 +32,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 14px}
 .brand svg{width:28px;height:28px;flex:none}
-.brand b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.02em;cursor:pointer}
+.casa{background:none;border:0;padding:0;margin:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:8px;flex:none}.casa:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mTop{display:none}
 .brand small{display:block;color:var(--mut);font-size:12.5px;line-height:1.2}
 .grp{font-size:12.5px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
 .nav{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:6px;padding:7px 10px;min-height:36px;cursor:pointer;text-align:left;color:var(--ink);opacity:.82}
@@ -153,6 +155,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%}
  .side{display:none}
+ .mTop{display:flex;margin:-12px 0 14px}.mTop svg{width:26px;height:26px;color:var(--ink)}.mTop .lkWord{font-size:18px;color:var(--ink)}
  main{padding:28px 16px calc(96px + env(safe-area-inset-bottom,0px));overflow:visible}
  .chat.on{grid-column:1;height:calc(100svh - 64px - env(safe-area-inset-bottom,0px))}
  .bb{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
@@ -260,6 +263,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .lkPass{position:relative}.lkPass input{padding-right:84px}.lkPass .lk{position:absolute;right:10px;top:4px;height:46px;font-size:13.5px}
 .lkBtn{width:100%;min-height:48px;font-size:16px;border-radius:12px}
 .lkOu{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:6px 0 12px}.lkOu:before,.lkOu:after{content:"";flex:1;height:1px;background:var(--line)}
+.lkResp{font-size:12px;margin:10px 0 0;line-height:1.4}
 .lkFoot{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:20px;font-size:13px}
 @media(min-width:900px){.lkWrap{grid-template-columns:1.15fr 1fr;grid-template-rows:1fr}
  .lkHero{justify-content:center;padding:64px clamp(40px,7vw,110px)}.lkMark{width:56px;height:56px}.lkFrase{font-size:clamp(40px,4.6vw,64px)}
@@ -361,7 +365,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 </defs></svg>
 <div class="app" id="app">
 <nav class="side" aria-label="Páginas">
-  <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>Torvy</b><small id="sync">Salvo neste navegador</small></div></div>
+  <div class="brand"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje" title="Voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b data-casa>Torvy</b><small id="sync">Salvo neste navegador</small></div></div>
   <button class="sideAdd" type="button" data-novo aria-keyshortcuts="N"><span aria-hidden="true">+</span> Registrar <kbd>N</kbd></button>
   <button class="sideBusca" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar função <kbd class="kK">Ctrl K</kbd></button>
   <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Hoje</button>
@@ -385,6 +389,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 </nav>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <main id="conteudo" tabindex="-1"><div class="sheet">
+  <div class="mTop"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg><span class="lkWord">torvy<small>.AI</small></span></button></div>
   <section data-v="hoje" class="on">
     <div class="pic"><svg data-ic="hoje"></svg></div>
     <h2 id="saud">Boa noite</h2><p class="sub" id="hojeData"></p>
@@ -573,8 +578,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     </div>
     <div class="card" style="margin-top:14px" id="priv">
       <h3>Privacidade e seus dados</h3>
-      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Preencha antes de abrir o Torvy para outras pessoas.</p>
-      <div class="set"><label for="cfgResp">Responsável (nome completo ou razão social)</label><input id="cfgResp" style="width:14em" autocomplete="name"></div>
+      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Em branco, vale o responsável do Torvy: Iarley Assis.</p>
+      <div class="set"><label for="cfgResp">Responsável (nome completo ou razão social)</label><input id="cfgResp" style="width:14em" autocomplete="name" placeholder="Iarley Assis"></div>
       <div class="set"><label for="cfgDoc">CPF ou CNPJ <span class="mut">(opcional)</span></label><input id="cfgDoc" style="width:14em" inputmode="numeric"></div>
       <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email"></div>
       <div class="set"><label for="cfgSaude">Usar dados de saúde</label><input type="checkbox" class="sw" id="cfgSaude"><p>Peso, refeições, calorias e lembretes de remédio são dados de saúde pela LGPD e só são guardados com a sua autorização. Desligar para de registrar; o que já existe fica até você apagar.</p></div>
@@ -700,7 +705,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
-  <div class="phh"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>Torvy</b><small id="zapSt">WhatsApp · simulação</small></div><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button></div>
+  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">WhatsApp · simulação</small></div><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button></div>
   <div class="msgs" id="msgs"></div>
   <div class="chips" id="chips"></div>
   <form class="cin" id="fChat"><button type="button" class="mic" id="mic" aria-label="Falar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="cIn" placeholder="Mensagem" autocomplete="off"><button class="btn">Enviar</button></form>
@@ -750,6 +755,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <button type="button" class="btn ghost lkBtn" id="lockZap" aria-expanded="false" aria-controls="lockZapTxt">Entrar pelo WhatsApp</button>
       <p class="mut" id="lockZapTxt" hidden style="font-size:14px;margin:8px 0 0">Ainda não tem usuário e senha, ou esqueceu a senha? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder. O link vale 15 minutos e funciona uma vez.</p>
       <div class="lkFoot"><button type="button" class="lk mut" id="lockTroca">Trocar o servidor</button><button type="button" class="lk mut" id="lockIntro">Ver a introdução</button></div>
+      <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato pelo WhatsApp do Torvy</p>
     </form>
   </div>
 </div>
@@ -1273,11 +1279,13 @@ document.addEventListener('click',e=>{
 
 /* ---------- privacy, terms and consent (LGPD) ---------- */
 const LEGAL_V=3,LEGAL_DATA='13/12/2026',APP='Torvy';
+/* quem responde pelo Torvy: aparece no rodapé, nos termos e na política (Ajustes só substitui se preenchido) */
+const RESP_NOME='Iarley Assis',RESP_MAIL='',RESP_CANAL='pelo WhatsApp do Torvy';
 const consOk=()=>(S.consent?.v||0)>=LEGAL_V;
 const saudeOk=()=>!!S.consent?.saude;
 let legTab='priv';
 const F=v=>v?esc(v):'<span class="falta">[preencha em Ajustes]</span>';
-function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(c.mail);
+function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c.doc):'',EM=c.mail||RESP_MAIL,M=EM?esc(EM):esc(RESP_CANAL),ME=EM?'pelo e-mail '+esc(EM):esc(RESP_CANAL);
  if(legTab==='termos')return `<h3 style="margin-top:8px">Termos de uso</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA} · responsável: ${R}${D}</p>
 <h4>1. O que é o ${APP}</h4><p>Um app de vida pessoal que organiza treino, rotina, dieta, peso, agenda, projetos, gastos, contas, notas e lembretes, pela tela, pelo WhatsApp ou pela Siri, com ajuda de inteligência artificial. Plugins opcionais (lembretes, agenda no celular, clima, câmbio, Open Finance) só funcionam se você ligar.</p>
 <h4>2. Aceite</h4><p>Ao marcar a caixa de aceite e usar o ${APP}, você concorda com estes termos e com a Política de privacidade. Para usar, é preciso ter 18 anos ou mais.</p>
@@ -1286,14 +1294,14 @@ function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(
 <h4>5. Seus dados e seu conteúdo</h4><p>O que você registra é seu. Você autoriza o ${APP} a tratar esse conteúdo só para prestar o serviço, como descrito na Política de privacidade. Você responde pelo que registra e pode baixar um backup quando quiser.</p>
 <h4>6. Uso permitido</h4><ul><li>Não use o ${APP} para atividade ilegal.</li><li>Não tente acessar dados de outras pessoas nem burlar a segurança.</li><li>Não sobrecarregue, copie ou revenda o serviço.</li><li>Não registre dados de outras pessoas sem autorização delas.</li><li>Seus links pessoais (convite, agenda e atalho da Siri) são só seus: não repasse. Se vazar, gere outro em Plugins.</li></ul>
 <h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Meta (WhatsApp), Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio) e Pluggy (Open Finance). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro.</p>
-<h4>7. Preço, renovação e cancelamento</h4><p>Hoje o ${APP} é gratuito. Se houver plano pago:</p><ul><li>o preço, o que está incluído e a data de renovação aparecem antes da compra;</li><li>a renovação só é automática se você escolher assim, e você recebe um aviso antes de cada cobrança;</li><li>você pode cancelar quando quiser, sem multa, pelo app ou pelo e-mail ${M}, e o acesso pago segue até o fim do período já pago;</li><li>em compra online, você pode desistir em até 7 dias depois de contratar e recebe todo o valor de volta (art. 49 do Código de Defesa do Consumidor).</li></ul>
+<h4>7. Preço, renovação e cancelamento</h4><p>Hoje o ${APP} é gratuito. Se houver plano pago:</p><ul><li>o preço, o que está incluído e a data de renovação aparecem antes da compra;</li><li>a renovação só é automática se você escolher assim, e você recebe um aviso antes de cada cobrança;</li><li>você pode cancelar quando quiser, sem multa, pelo app ou ${ME}, e o acesso pago segue até o fim do período já pago;</li><li>em compra online, você pode desistir em até 7 dias depois de contratar e recebe todo o valor de volta (art. 49 do Código de Defesa do Consumidor).</li></ul>
 <h4>8. Mudanças no serviço</h4><p>O ${APP} pode passar por manutenção e ganhar ou perder funções. Mudanças importantes nestes termos são avisadas antes e pedem um novo aceite.</p>
 <h4>9. Responsabilidade</h4><p>Dentro do que a lei permite, o ${APP} não responde por perdas causadas por informação registrada errada, por falhas de terceiros (internet, operadora, WhatsApp) ou por decisões tomadas só com base nas respostas do app. Nada nestes termos limita os direitos que o Código de Defesa do Consumidor garante a você.</p>
 <h4>10. Encerramento</h4><p>Você pode parar de usar e apagar os seus dados a qualquer momento, em Ajustes. O ${APP} pode suspender o acesso de quem violar estes termos, com aviso.</p>
 <h4>11. Lei e foro</h4><p>Valem as leis do Brasil. Eventuais disputas são resolvidas no foro do seu domicílio.</p>
 <h4>12. Contato</h4><p>${M}</p>`;
  if(legTab==='faq')return `<h3 style="margin-top:8px">Dúvidas comuns</h3>
-<h4>Como cancelo?</h4><p>Hoje o ${APP} é gratuito e não tem nada para cancelar. Quando houver plano pago, o cancelamento fica em Ajustes e também pode ser pedido pelo e-mail ${M}, sem multa. O acesso segue até o fim do período já pago.</p>
+<h4>Como cancelo?</h4><p>Hoje o ${APP} é gratuito e não tem nada para cancelar. Quando houver plano pago, o cancelamento fica em Ajustes e também pode ser pedido ${ME}, sem multa. O acesso segue até o fim do período já pago.</p>
 <h4>Tenho direito a reembolso?</h4><p>Sim. Em até 7 dias depois de contratar, você desiste e recebe todo o valor de volta. Depois desse prazo, o cancelamento interrompe as próximas cobranças. Se o serviço falhar por culpa do ${APP}, escreva para o e-mail de contato.</p>
 <h4>Como baixo os meus dados?</h4><p>Em Ajustes &gt; Backup dos seus dados &gt; Baixar backup. É um arquivo aberto (JSON) com tudo o que o ${APP} guarda sobre você.</p>
 <h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links e chaves do Pluggy. Convidados também podem mandar <b>apagar meus dados</b> no WhatsApp.</p>
@@ -1304,7 +1312,7 @@ function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(
 <h4>Posso usar sem a Dieta?</h4><p>Pode. Dieta, peso e lembretes de remédio só funcionam se você autorizar o uso de dados de saúde, e dá para ligar ou desligar em Ajustes.</p>
 <h4>Falar com o responsável</h4><p>${R}${D} · ${M}</p>`;
  return `<h3 style="margin-top:8px">Política de privacidade</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA}</p>
-<h4>1. Quem responde pelos seus dados</h4><p>O ${APP} é um app de vida pessoal. O responsável pelo tratamento dos dados (o controlador, pela Lei Geral de Proteção de Dados, Lei 13.709/2018) é ${R}${D}, que também é o encarregado de dados. Para qualquer assunto sobre os seus dados, escreva para ${M}.</p>
+<h4>1. Quem responde pelos seus dados</h4><p>O ${APP} é um app de vida pessoal. O responsável pelo tratamento dos dados (o controlador, pela Lei Geral de Proteção de Dados, Lei 13.709/2018) é ${R}${D}, que também é o encarregado de dados. Para qualquer assunto sobre os seus dados, fale com o responsável ${ME}.</p>
 <h4>2. Quais dados o ${APP} guarda</h4><ul>
 <li><b>Perfil</b>, só o que você responder: como quer ser chamado, profissão, objetivo, rotina, horários, meta financeira e estilo das respostas. Renda e dia do pagamento são opcionais. O ${APP} não pesquisa nada sobre você na internet nem em outras bases.</li>
 <li><b>Finanças</b>: gastos, entradas, contas a pagar, extratos que você importar (OFX/CSV ou Meu Pluggy), metas e os números das suas empresas.</li>
@@ -1338,7 +1346,7 @@ function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(
 <li>pedir revisão de uma resposta ou registro feito pela IA (art. 20): é só corrigir no app ou escrever para o contato;</li>
 <li>saber com quem os dados são compartilhados (item 5);</li>
 <li>reclamar à Autoridade Nacional de Proteção de Dados, em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener">gov.br/anpd</a>.</li></ul>
-<p>Pedidos pelo e-mail ${M} são respondidos em até 15 dias.</p>
+<p>Pedidos feitos ${ME} são respondidos em até 15 dias.</p>
 <h4>10. Segurança</h4><p>Conexão criptografada (HTTPS); dados guardados criptografados no servidor (AES-256-GCM), com uma chave separada para cada pessoa e para cada tipo de dado, quando a chave de criptografia do servidor está ligada; entrada por sessão (a senha não fica guardada no aparelho nem no servidor: o servidor guarda só um resumo embaralhado dela, PBKDF2 com sal, também criptografado; a sessão vale 180 dias e pode ser encerrada em Ajustes, em "Sair de todos"); convidados de teste podem ser bloqueados a qualquer momento, e o bloqueio encerra as sessões deles na hora; senhas e chaves do servidor guardadas só como segredos no provedor; chaves do Pluggy e assinaturas de notificação criptografadas; links pessoais guardados só como código embaralhado e bloqueio de quem erra a senha várias vezes. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados em até 3 dias úteis (Resolução CD/ANPD nº 15/2024).</p>
 <h4>11. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
 <h4>12. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar. Versão 3 (13/12/2026): criptografia dos dados no servidor, entrada por sessão, usuário e senha para convidados, bloqueio de convidados, etapas e prazos dos projetos, fim do uso do Google Fonts. Versão 2 (13/12/2026): perfil, peso, projetos, lembretes e notificações, convidados, plugins, transferência internacional e prazos.</p>`}
@@ -1351,7 +1359,7 @@ function renderLeg(){
   for(const[k,id]of[['resp','#cfgResp'],['doc','#cfgDoc'],['mail','#cfgMail']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
   $('#cfgSaude').checked=saudeOk();
   const k=S.consent;$('#consInfo').textContent=k?.ts?`Termos e política v${k.v} aceitos em ${new Date(k.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda não aceitos';
-  $('#lfoot').innerHTML=`<span>${esc(APP)} · ${c.resp?esc(c.resp):'Responsável não informado'}${c.doc?' · '+esc(c.doc):''}${c.mail?' · '+esc(c.mail):''}</span><button type="button" data-leg="termos">Termos de uso</button><button type="button" data-leg="priv">Privacidade</button><button type="button" data-leg="faq">Cancelar e reembolso</button>`;
+  $('#lfoot').innerHTML=`<span>${esc(APP)} · Responsável: ${esc(c.resp||RESP_NOME)}${c.doc?' · '+esc(c.doc):''} · Contato: ${esc(c.mail||RESP_MAIL||RESP_CANAL)}</span><button type="button" data-leg="termos">Termos de uso</button><button type="button" data-leg="priv">Privacidade</button><button type="button" data-leg="faq">Cancelar e reembolso</button>`;
   gateUpd();
 }
 const gChk=()=>{$('#gOk').disabled=!($('#gTermos').checked&&$('#gIdade').checked)};
@@ -1430,6 +1438,7 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mais]');if(m){shAberta?.id==='more'?shFecha():shAbre('more',m);return}
   const n=e.target.closest('[data-novo]');if(n){shAbre('novo',n);return}
   if(e.target.closest('[data-cmdk]')){shAbre('cmdk');return}
+  if(e.target.closest('[data-casa]')){shFecha(true);const na=document.querySelector('section[data-v].on')?.dataset.v;if(na==='hoje'&&location.hash.slice(1)!=='zap')topo();else irPara('hoje');return}
   if(e.target.closest('[data-atalhos]')){shAbre('atalhos');return}
   const pre=e.target.closest('[data-pre]');if(pre){shFecha(true);abreChat(pre.dataset.pre);return}
   const b=e.target.closest('[data-t]');if(b){const v=b.dataset.t,atual=document.querySelector('section[data-v].on')?.dataset.v;
