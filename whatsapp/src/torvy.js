@@ -9,6 +9,7 @@ const parseD = (s) => { const [a, b, c] = s.split("-").map(Number); return new D
 const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 export const hoje = () => ymd(agora());
 export const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const uid = () => Math.random().toString(36).slice(2, 10);
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -37,6 +38,11 @@ const ORDEM_REF = ["Café da manhã", "Almoço", "Lanche", "Jantar"];
 const refPelaHora = () => { const h = agora().getHours(); return h < 10 ? "Café da manhã" : h >= 11 && h < 15 ? "Almoço" : h >= 18 && h < 23 ? "Jantar" : "Lanche"; };
 const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados de saúde. Para eu registrar, responda *autorizo a dieta* (ou autorize no app em Ajustes > Privacidade e seus dados).";
 
+// Conta parcelada: parc = nº de parcelas, ini = mês da 1ª (AAAA-MM). Vale do mês ini até o da última.
+const mesIdx = (x) => { const [a, b] = String(x).split("-"); return +a * 12 + (+b - 1); };
+export const parcelaNum = (c, mk) => mesIdx(mk) - mesIdx(c.ini || mk) + 1;
+export const parcelaOk = (c, mk) => !c.parc || (parcelaNum(c, mk) >= 1 && parcelaNum(c, mk) <= c.parc);
+
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
     cfg: { nome: "", ini: "18:00", fim: "22:00", fds: true, curto: true }, emps: [], contas: [], mem: [], tx: [], ev: [], hab: [], tasks: [], meals: [], notes: [],
@@ -47,7 +53,7 @@ export function estadoVazio() {
 export function torvy(S) {
   for (const k of ["emps", "contas", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
   S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
-  const EMPS = () => S.emps, CONTAS = () => S.contas, MEM = () => S.mem;
+  const EMPS = () => S.emps, CONTAS = () => S.contas.filter((c) => parcelaOk(c, ymd(agora()).slice(0, 7))), MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
   const achaEmp = (t) => { const l = t.toLowerCase(); return EMPS().find((e) => e.n.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !/^(de|da|do)$/.test(w)).some((w) => l.includes(w)) || l.includes(e.n.toLowerCase())); };
   const mesAll = () => { const t = agora(), k = t.getFullYear() + "-" + pad(t.getMonth() + 1); return S.tx.filter((x) => x.d.startsWith(k)); };
@@ -101,15 +107,37 @@ export function torvy(S) {
     }
     if ((m = s.match(/^(lembr[ea]|guarde|grave|memorize)\s+(que|:)?\s*(.+)$/i))) { const x = m[3].replace(/^\s*que\s+/i, ""); MEM().push({ id: uid(), x: x[0].toUpperCase() + x.slice(1), ts: Date.now() }); return `Guardado na memória: "${x}". Vou levar isso em conta.`; }
     if (/^(mem[óo]ria|o que voc[êe] sabe|o que vc sabe)/i.test(s)) return MEM().length ? "O que eu sei sobre você:\n" + MEM().map((x) => "• " + x.x).join("\n") : 'Ainda não guardei nada. Diga "lembre que…".';
-    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
-    if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})\b/i))) { const v = num(m[2]), d = +m[3]; if (!(v > 0) || d < 1 || d > 31) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {} }; CONTAS().push(c); return `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
+    // Apagar qualquer coisa: sempre pergunta antes, e "desfazer" devolve
+    if ((m = s.match(/^(?:apagar?|apague|excluir?|exclua|remover?|remova|deletar?)\s+(?:o\s+|a\s+)?[úu]ltimo\s+(?:gasto|lan[çc]amento|registro)[.!?]?$/i))) {
+      const it = S.tx[S.tx.length - 1]; return it ? pedirApagar("tx", it) : "Você ainda não tem lançamentos.";
+    }
+    if ((m = s.match(/^(?:apagar?|apague|excluir?|exclua|remover?|remova|deletar?)\s+(?:o\s+|a\s+)?(gasto|lan[çc]amento|entrada|conta|compromisso|evento|tarefa|h[áa]bito|refei[çc][ãa]o|nota|lembrete|projeto)\s+(?:d[aoe]\s+)?(.+?)[.!?]?$/i))) {
+      return pedirApagarTexto(m[1], m[2]);
+    }
+    if (S.pendApagar && /^(sim|pode|pode apagar|confirmo|isso|apaga)[.!]?$/i.test(s)) {
+      const p = S.pendApagar; delete S.pendApagar;
+      if (Date.now() - p.ts > CONFIRMA_MS) return "O pedido para apagar expirou. Peça de novo, se ainda quiser.";
+      const L = S[p.k] || [], i = L.findIndex((x) => x.id === p.id);
+      if (i < 0) return "Isso já tinha sido apagado.";
+      const [it] = L.splice(i, 1); tombar(p.k, it.id, true); S.desfazer = { k: p.k, it, i, ts: Date.now() };
+      return `Apagado: ${descItem(p.k, it)}. Se foi engano, escreva *desfazer* nos próximos 10 minutos.`;
+    }
+    if (S.pendApagar && /^(n[ãa]o|cancela|cancelar|deixa|mant[eé]m)[.!]?$/i.test(s)) { delete S.pendApagar; return "Certo, não apaguei nada."; }
+    if (/^desfazer[.!]?$/i.test(s)) {
+      const u = S.desfazer; delete S.desfazer;
+      if (!u || Date.now() - u.ts > DESFAZ_MS) return "Não tenho nada recente para desfazer.";
+      const L = S[u.k] || (S[u.k] = []); if (!L.some((x) => x.id === u.it.id)) L.splice(Math.min(u.i, L.length), 0, u.it); tombar(u.k, u.it.id, false);
+      return `Pronto, ${descItem(u.k, u.it)} voltou.`;
+    }
+    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}${c.parc ? ` (parcela ${parcelaNum(c, ymd(agora()).slice(0, 7))} de ${c.parc})` : ""}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
+    if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i))) { const v = num(m[2]), d = +m[3], pc = +m[4] || 0; if (!(v > 0) || d < 1 || d > 31 || (pc && (pc < 2 || pc > 120))) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {}, ...(pc ? { parc: pc, ini: ymd(agora()).slice(0, 7) } : {}) }; S.contas.push(c); return pc ? `Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
     if ((m = s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i))) { const c = achaConta(m[1]); if (c) { if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter((x) => contaSt(x).k !== "ok").length} conta(s) em aberto no mês.`; } }
     if ((m = s.match(/^(gastei|paguei|comprei)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:em|no|na|de|com|pro|pra)?\s*(.*)$/i))) {
       const v = num(m[3]), desc = (m[5] || "Gasto").trim() || "Gasto"; if (!(v > 0)) return null;
       const emp = achaEmp(desc); if (emp) { S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat: "Despesas", val: v, tipo: "saida", emp: emp.id }); const t = empTot(emp.id); return `Despesa anotada em ${emp.n}: − ${brl(v)}.\nLucro da empresa no mês: ${brl(t.l)}.`; }
       const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat, val: v, tipo: "saida" });
       const lim = +S.orc[cat] || 0, gasto = mesTx().filter((x) => x.tipo === "saida" && x.cat === cat).reduce((a, x) => a + x.val, 0);
-      return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim ? ` de ${brl(lim)} (${Math.round((gasto / lim) * 100)}%)` : ""}.`;
+      return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim ? ` de ${brl(lim)} (${Math.round((gasto / lim) * 100)}%)` : ""}.` + conselhoGasto(cat);
     }
     if ((m = s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i))) {
       const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
@@ -147,8 +175,9 @@ export function torvy(S) {
       `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
-      `contas fixas: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia).join(", ") || "nenhuma"}`,
-      `saldo do mês ${brl(totais().b)}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
+      `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
+      `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0)) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
+      `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
       `hábitos da rotina: ${S.hab.map((x) => x.n + (x.done?.[h] ? " (feito hoje)" : "")).join("; ") || "nenhum"}`,
@@ -247,6 +276,60 @@ export function torvy(S) {
   const cap = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) : x; };
   const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : hoje());
   const horaOk = (h) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ":" + m[2] : null; };
+  // ---------- conselho a cada gasto: teto da categoria, teto do mês, ritmo e saldo ----------
+  function conselhoGasto(cat) {
+    const n = agora(), dias = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), passou = n.getDate() / dias, falta = dias - n.getDate();
+    const T = totais(), teto = +S.cfg.teto || Object.values(S.orc || {}).reduce((a, x) => a + (+x || 0), 0);
+    const lim = +S.orc[cat] || 0, g = T.m.filter((x) => x.tipo === "saida" && x.cat === cat).reduce((a, x) => a + x.val, 0);
+    const l = [];
+    if (lim && g > lim) l.push(`⚠️ Passou o teto de ${cat} em ${brl(g - lim)}. Para fechar o mês no azul, segure ${cat} nos próximos ${falta} dias.`);
+    else if (lim && g >= lim * 0.8) l.push(`Atenção: já usou ${Math.round((g / lim) * 100)}% do teto de ${cat} e faltam ${falta} dias. Sobram ${brl(lim - g)}.`);
+    if (teto && T.s > teto) l.push(`⚠️ O total do mês (${brl(T.s)}) passou do seu teto de ${brl(teto)}.`);
+    else if (teto && T.s >= teto * 0.9) l.push(`Atenção: ${Math.round((T.s / teto) * 100)}% do teto do mês já foi.`);
+    else if (teto && T.s / teto < passou - 0.15 && n.getDate() >= 7) l.push(`Muito bem: você está gastando abaixo do ritmo do mês (${Math.round((T.s / teto) * 100)}% do teto com ${Math.round(passou * 100)}% do mês). Siga assim.`);
+    if (T.e > 0) l.push(`Saldo do mês: ${brl(T.b)}.`);
+    return l.length ? "\n" + l.join("\n") : "";
+  }
+  // ---------- apagar com confirmação ----------
+  const CONFIRMA_MS = 2 * 60000, DESFAZ_MS = 10 * 60000;
+  const AREA = { gasto: "tx", lancamento: "tx", entrada: "tx", conta: "contas", compromisso: "ev", evento: "ev", agenda: "ev", tarefa: "tasks", habito: "hab", rotina: "hab", treino: "hab", refeicao: "meals", dieta: "meals", nota: "notes", memoria: "mem", lembrete: "lembretes", projeto: "projetos", peso: "peso", empresa: "emps" };
+  const nomeItem = (k, x) => String(k === "tx" ? x.desc || x.cat : k === "peso" ? x.kg + " kg" : x.t || x.n || x.desc || x.x || "").trim();
+  function descItem(k, x) {
+    const n = nomeItem(k, x);
+    if (k === "tx") return `"${n}" de ${brl(+x.val)} (${String(x.d).split("-").reverse().join("/")})`;
+    if (k === "contas") return `a conta "${n}" (${brl(+x.val)})`;
+    if (k === "ev") return `"${n}" (${String(x.d).split("-").reverse().join("/")} às ${x.h})`;
+    if (k === "peso") return `o peso de ${n} em ${String(x.d).split("-").reverse().join("/")}`;
+    return `"${n}"`;
+  }
+  function tombar(k, id, apagou) {
+    const campo = k === "lembretes" ? "lemApag" : k === "projetos" ? "projApagados" : null; if (!campo) return;
+    const l = S[campo] || []; S[campo] = apagou ? [...l, id].slice(-100) : l.filter((x) => x !== id);
+  }
+  function pedirApagar(k, it) {
+    S.pendApagar = { k, id: it.id, ts: Date.now() };
+    return `Deseja mesmo apagar ${descItem(k, it)}? Responda *sim* em até 2 minutos para apagar, ou *não* para manter.`;
+  }
+  function pedirApagarTexto(area, texto, data) {
+    const k = AREA[norm(area).replace(/[^a-z]/g, "")] || "tx", L = S[k] || [];
+    const cand = [...L].reverse().filter((x) => (!texto || parecido(norm(nomeItem(k, x)), norm(texto))) && (!data || x.d === data));
+    if (!cand.length) return `Não achei ${texto ? `"${texto}"` : "isso"} para apagar.`;
+    return pedirApagar(k, cand[0]);
+  }
+  // Editar: muda só os campos informados
+  function editar(a) {
+    const k = AREA[norm(a.campo || "").replace(/[^a-z]/g, "")]; if (!k) return null;
+    const x = [...(S[k] || [])].reverse().find((y) => parecido(norm(nomeItem(k, y)), norm(a.texto || ""))); if (!x) return `Não achei "${a.texto}" para alterar.`;
+    const ant = descItem(k, x);
+    if (a.valor > 0) { if (k === "peso") x.kg = +a.valor; else x.val = +a.valor; }
+    if (a.data && /^\d{4}-\d{2}-\d{2}$/.test(a.data)) x.d = a.data;
+    if (a.hora && /^\d{2}:\d{2}$/.test(a.hora)) x.h = a.hora;
+    if (a.dia >= 1 && a.dia <= 31 && k === "contas") x.dia = Math.round(a.dia);
+    if (a.categoria && k === "tx") x.cat = a.categoria;
+    if (a.kcal > 0 && k === "meals") x.kcal = +a.kcal;
+    if (a.titulo) { const t = cap(String(a.titulo).slice(0, 80)); if (k === "tx") x.desc = t; else if ("n" in x) x.n = t; else x.t = t; }
+    return `Alterado: ${ant} agora é ${descItem(k, x)}.`;
+  }
   const parecido = (a, b) => { a = String(a || "").toLowerCase().trim(); b = String(b || "").toLowerCase().trim(); return !!a && !!b && (a === b || a.includes(b) || b.includes(a)); };
   const empPorNome = (n) => EMPS().find((e) => parecido(e.n, n)) || (n ? achaEmp(n) : null);
   const CATS_OK = [...CATN];
@@ -297,7 +380,7 @@ export function torvy(S) {
         const entrada = a.tipo === "receita";
         S.tx.push({ id: uid(), d, desc: cap(t) || (entrada ? "Entrada" : "Gasto"), cat: emp ? (entrada ? "Vendas" : "Despesas") : entrada ? "Outros" : catOk(a.categoria, t), val: v, tipo: entrada ? "entrada" : "saida", emp: emp?.id });
         if (emp) { const x = empTot(emp.id); return `${entrada ? "Entrada" : "Despesa"} anotada em ${emp.n}: ${entrada ? "+" : "−"} ${brl(v)}. Lucro no mês: ${brl(x.l)}.`; }
-        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${cap(t) || "Gasto"}).`;
+        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${cap(t) || "Gasto"}).` + conselhoGasto(S.tx.at(-1).cat);
       }
       case "criar_empresa": {
         if (!t) return null; if (empPorNome(t)) return `A empresa ${empPorNome(t).n} já existe.`;
@@ -312,7 +395,7 @@ export function torvy(S) {
       case "desmarcar": {
         const cand = S.ev.filter((e) => parecido(e.t, t) && (!a.data || e.d === a.data)).sort((x, y) => (x.d + x.h).localeCompare(y.d + y.h));
         if (!cand.length) return `Não achei "${t}" na agenda.`;
-        S.ev = S.ev.filter((e) => e !== cand[0]); return `Desmarquei: ${cand[0].t} (${quando(cand[0].d).toLowerCase()} às ${cand[0].h}).`;
+        return pedirApagar("ev", cand[0]);
       }
       case "tarefa": { if (!t) return null; const e = a.empresa ? empPorNome(a.empresa) : achaEmp(t); S.tasks.push({ id: uid(), t: cap(t), ok: false, emp: e?.id }); return `Tarefa criada: ${cap(t)}.`; }
       case "concluir_tarefa": { const x = S.tasks.find((k) => !k.ok && parecido(k.t, t)); if (!x) return `Não achei a tarefa "${t}".`; x.ok = true; return `Tarefa concluída: ${x.t}. ✅`; }
@@ -338,12 +421,13 @@ export function torvy(S) {
       case "memoria": { if (!t) return null; MEM().push({ id: uid(), x: cap(t), ts: Date.now() }); return `Guardado na memória: "${cap(t)}".`; }
       case "conta_criar": {
         const dia = Math.round(+a.dia || 0); if (!t || !(v > 0) || dia < 1 || dia > 31) return null;
-        const e = a.empresa ? empPorNome(a.empresa) : null; CONTAS().push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {} });
-        return `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
+        const pc = Math.round(+a.parcelas || 0), parc = pc >= 2 && pc <= 120 ? pc : 0;
+        const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini: ymd(agora()).slice(0, 7) } : {}) });
+        return parc ? `Conta parcelada criada: ${cap(t)}, ${parc}x de ${brl(v)}, todo dia ${dia}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
       }
       case "conta_paga": { const c = achaConta(t); if (!c) return `Não achei a conta "${t}".`; if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}).`; }
       case "meta_kcal": { if (!(v >= 800 && v <= 6000)) return null; S.metaKcal = Math.round(v); return `Meta da dieta: ${S.metaKcal} kcal por dia.`; }
-      case "orcamento": { const c = catOk(a.categoria, t); if (!(v > 0)) return null; S.orc[c] = v; return `Orçamento de ${c}: ${brl(v)} por mês.`; }
+      case "orcamento": { if (!(v > 0)) return null; if (/^(total|geral|teto|m[eê]s|tudo)$/i.test(norm(a.categoria || t))) { S.cfg.teto = v; return `Teto de gastos do mês: ${brl(v)}. Te aviso quando chegar perto.`; } const c = catOk(a.categoria, t); S.orc[c] = v; return `Orçamento de ${c}: ${brl(v)} por mês.`; }
       case "nome": { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return `Prazer, ${S.cfg.nome}! Vou te chamar assim.`; }
       case "horario_avisos": { const i = horaOk(a.hora), f = horaOk(a.hora_fim); if (!i && !f) return null; if (i) S.cfg.ini = i; if (f) S.cfg.fim = f; return `Avisos das ${S.cfg.ini} às ${S.cfg.fim}.`; }
       case "criar_projeto": {
@@ -378,7 +462,9 @@ export function torvy(S) {
       case "meta_peso": { if (!(v >= 25 && v <= 350)) return null; S.cfg.metaPeso = Math.round(v * 10) / 10; return `Meta de peso: ${kg(S.cfg.metaPeso)}.`; }
       case "consultar": return consultar(t);
       case "lembrete": return criarLembrete(a);
-      case "apagar_lembrete": return t ? apagarLembrete(t) : null;
+      case "apagar_lembrete": { const l = S.lembretes.find((x) => parecido(x.t, t)); return l ? pedirApagar("lembretes", l) : `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`; }
+      case "apagar": return pedirApagarTexto(a.campo || "gasto", t, a.data);
+      case "editar": return editar(a);
       case "perfil": {
         const c = String(a.campo || "").trim(); const P = S.perfil;
         if (c === "pular") { P.pulou = Date.now(); return null; }

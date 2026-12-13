@@ -27,7 +27,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     if (req.method !== "POST") return json({ erro: "Use POST." }, 405, origin);
     if (!ORIGENS.includes(origin)) return json({ erro: "Origem não permitida." }, 403, origin);
-    if (!env.SENHA || req.headers.get("X-Torvy-Senha") !== env.SENHA) return json({ erro: "Senha incorreta." }, 401, origin);
+    if (!env.SENHA || !iguais(req.headers.get("X-Torvy-Senha") || "", String(env.SENHA))) return json({ erro: "Senha incorreta." }, 401, origin);
 
     const raw = await req.text();
     if (raw.length > MAX_BYTES) return json({ erro: "Pergunta grande demais." }, 413, origin);
@@ -59,3 +59,6 @@ export default {
     return json({ text, truncado: data.stop_reason === "max_tokens" }, 200, origin);
   },
 };
+
+// Compara sem vazar pelo tempo de resposta quantas letras acertou
+function iguais(a, b) { let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
