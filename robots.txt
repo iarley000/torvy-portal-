@@ -1,2 +1,8 @@
 User-agent: *
-Disallow: /
+Allow: /$
+Allow: /index.html
+Allow: /icon-512.png
+Disallow: /portal/
+Disallow: /app/
+Disallow: /whatsapp/
+Sitemap: https://torvy.com.br/sitemap.xml

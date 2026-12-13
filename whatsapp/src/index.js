@@ -27,10 +27,12 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje } from "./torvy.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+// Toda chamada externa tem tempo máximo, para nada ficar preso esperando
+const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
 const GRAPH = "https://graph.facebook.com/v24.0";
 const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo, em fase de teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
@@ -40,6 +42,7 @@ const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por men
 
 const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo WhatsApp e pelo app para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu.
 
+Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda no tom de quem entende do assunto.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
@@ -222,7 +225,7 @@ async function tratarPedido(req, env, ctx) {
         if (r.erro) return json(r, 400, env, origem);
         await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(t.k).run();
         if (t.tipo === "convite") await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run();
-        else await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(t.chave).run(); // senha nova: sai dos outros aparelhos
+        else await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(t.chave).run(); // senha nova: sai dos outros aparelhos
         const sessao = tokenAleatorio();
         await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), t.chave, Date.now() + 180 * 86400000).run();
         return json({ sessao, convidado: true, usuario: r.usuario }, 200, env, origem);
@@ -243,7 +246,7 @@ async function tratarPedido(req, env, ctx) {
       }
       if (url.pathname === "/sair-todos" && req.method === "POST") {
         const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", chaveNumero(env.DONO || permitidosDe(env)[0] || "")];
-        const r = await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v IN (?, ?)").bind(...chaves).run();
+        const r = await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v IN (?, ?)").bind(...chaves).run();
         return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
       }
       // Usuário e senha do convidado: o dono cria para qualquer convidado; o convidado troca o próprio
@@ -418,7 +421,7 @@ async function comConvidados(env) {
   if (!env?.DB) return env;
   try {
     await prepararBanco(env);
-    const { results } = await env.DB.prepare("SELECT k, v FROM dados WHERE k LIKE 'conv:%'").all();
+    const { results } = await env.DB.prepare("SELECT k, v FROM dados WHERE (k >= 'conv:' AND k < 'conv;')").all();
     const lista = [];
     for (const r of results || []) { try { lista.push(JSON.parse(await abrir(env, "conv|" + r.k.slice(5), r.v))); } catch (e) { console.log("convidado ilegível", r.k.slice(-4)); } }
     return { ...env, _conv: lista };
@@ -529,6 +532,9 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     const t = await novoLink(env, "atalho", quem.k);
     return enviar(de, `Link do seu atalho da Siri (não repasse):\n${quem.base}/atalho?t=${t}\n\nNo app Atalhos do iPhone: novo atalho > Ditar texto > Obter conteúdo do URL (cole o link, Método POST, Corpo da solicitação: Arquivo, com o Texto ditado) > Falar texto. Dê o nome "Torvy". Depois é só dizer "E aí Siri, Torvy". O passo a passo com imagens está no app, em Plugins.`, phoneId, env);
   }
+  if (!quem.amigo && /^\/?(diagn[óo]stico|status da ia|teste da ia)[.!?]?$/i.test(texto)) {
+    return enviar(de, await diagnostico(env), phoneId, env);
+  }
   // Dono: ver e bloquear convidados pelo WhatsApp
   if (!quem.amigo && /^convidados\??$/i.test(texto)) {
     const l = await listaConvidados(env);
@@ -580,13 +586,16 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
+    let dep = departamento(entrada.texto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
+      dep = ia.erro ? null : departamento(entrada.texto, ia.acoes);
       r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
       if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
-    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp" });
+    else r = assinatura(dep) + r;
+    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp", ...(dep ? { dep } : {}) });
     S.chat = S.chat.slice(-MAX_CHAT);
     if (await gravar(env, S, u, quem.k)) return r;
   }
@@ -606,14 +615,20 @@ function juntarResposta(resposta, feitas) {
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
+const DICA_AUDIO = "Conversa em português do Brasil com o Torvy, sobre reais, Pix, academia, treino, dieta, proteína, calorias, agenda, tarefa, projeto e rotina.";
 // Áudio vira texto com o Whisper do Cloudflare (grátis até ~200 minutos por dia)
 async function transcrever(mediaId, env) {
   if (!mediaId || !env.AI) return "";
   const arq = await baixarMidia(mediaId, env);
   if (!arq || arq.bytes.byteLength > 20 * 1024 * 1024) return "";
   try {
-    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: base64(arq.bytes), language: "pt", vad_filter: true });
-    return String(r?.text || "").trim().replace(/[.!…]+$/, "");
+    const audio = base64(arq.bytes);
+    // A dica com palavras comuns do Torvy ajuda o Whisper a acertar nomes, valores e pontuação
+    let r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt", vad_filter: true, initial_prompt: DICA_AUDIO })
+      .catch(() => env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt" }));
+    let t = String(r?.text || "").trim();
+    if (!t && r?.segments?.length) t = r.segments.map((x) => x.text).join(" ").trim();
+    return t.replace(/[.!…]+$/, "");
   } catch (e) {
     console.error("erro ao transcrever", e);
     return "";
@@ -622,7 +637,35 @@ async function transcrever(mediaId, env) {
 
 // ---------------- Claude ----------------
 
-async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
+// Tira pedaços quebrados de emoji (meio caractere), que fazem a API recusar o pedido inteiro
+function limpo(t) {
+  return String(t ?? "").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
+}
+function lerJSON(txt) {
+  txt = String(txt || "").trim();
+  try { return JSON.parse(txt); } catch { /* tenta achar o objeto no meio do texto */ }
+  const m = txt.match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch { /* segue */ } }
+  return null;
+}
+function codigoErro(e) {
+  if (e?.status) return String(e.status);
+  if (/timeout|timed out|abort/i.test(String(e?.name) + " " + String(e?.message))) return "tempo";
+  if (e?.message === "resposta sem JSON") return "formato";
+  return "rede";
+}
+// Guarda o último erro da IA (sem chave nem dados da pessoa) para o comando "diagnóstico"
+async function guardarErroIA(env, e, etapa, model) {
+  try {
+    const info = { ts: Date.now(), etapa, model, cod: codigoErro(e), tipo: String(e?.error?.error?.type || e?.name || "").slice(0, 60), msg: String(e?.error?.error?.message || e?.message || e).replace(/sk-ant-[\w-]+/g, "sk-ant-…").slice(0, 240) };
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('ia:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(info), Date.now()).run();
+  } catch { /* não é essencial */ }
+}
+const MODELO_PADRAO = "claude-haiku-5-5";
+// Tempo total: o WhatsApp roda depois da resposta ao Meta e o Cloudflare dá cerca de 30 segundos para isso
+const TEMPO_IA = 26000;
+
+async function pensar(env, S, { texto, imagem, audio }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
@@ -630,18 +673,21 @@ async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
   if (usados >= limite(env)) {
     return { acoes: [], resposta: `Cheguei ao limite de ${limite(env)} perguntas à IA hoje, para proteger seu crédito. Comandos simples como "gastei 20 no uber" continuam funcionando.` };
   }
+  if (!env.ANTHROPIC_API_KEY) return { acoes: [], resposta: "A chave da IA não está no Cloudflare. Coloque ANTHROPIC_API_KEY em Settings > Variables and Secrets do Worker.", erro: true };
+  const inicio = Date.now();
   const T = torvy(S);
   const conversa = S.chat.slice(-13, -1)
     .map((c) => (c.w === "eu" ? "Usuário: " : "Torvy: ") + String(c.x).slice(0, 600)).join("\n");
-  const pedido = `Contexto: ${T.contexto()}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""`;
+  const origem = audio ? "\n(A mensagem nova veio de um ÁUDIO transcrito automaticamente: pode ter palavras trocadas ou sem pontuação. Entenda pelo sentido e trate todos os pedidos.)" : "";
+  const pedido = limpo(`Contexto: ${T.contexto()}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""${origem}`);
   const content = imagem
     ? [{ type: "image", source: { type: "base64", media_type: imagem.tipo, data: imagem.base64 } },
        { type: "text", text: pedido + "\n(A mensagem nova veio com a foto acima.)" }]
     : pedido;
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-  const model = env.MODELO || "claude-haiku-5-5";
-  const params = {
+  const model = env.MODELO || MODELO_PADRAO;
+  // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
+  const principal = {
     model,
     max_tokens: 8000,
     system: SISTEMA,
@@ -651,27 +697,73 @@ async function pensar(env, S, { texto, imagem }, quem = { amigo: false }) {
   };
   // Nos modelos que aceitam: se o modelo recusar por engano, a própria API tenta outro
   if (["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"].includes(model)) {
-    params.betas = ["server-side-fallback-2026-07-01"];
-    params.fallbacks = "default";
+    principal.betas = ["server-side-fallback-2026-07-01"];
+    principal.fallbacks = "default";
   }
+  // 2ª tentativa, se a 1ª falhar por qualquer motivo que não seja chave, crédito ou excesso de uso:
+  // modelo padrão, sem o formato fixo, pedindo o mesmo JSON no texto
+  const reserva = {
+    model: MODELO_PADRAO,
+    max_tokens: 8000,
+    system: SISTEMA + "\n\nResponda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois.",
+    output_config: { effort: "low" },
+    messages: [{ role: "user", content }],
+  };
 
-  try {
-    const r = await client.beta.messages.create(params);
-    await somarUso(env);
-    if (quem.amigo) await somarUso(env, quem);
-    if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
-    if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
-    const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-    const out = JSON.parse(txt);
-    return { acoes: Array.isArray(out.acoes) ? out.acoes : [], resposta: String(out.resposta || "").trim() };
-  } catch (e) {
-    console.error("erro na IA", e);
-    let aviso = "Tive um problema para pensar agora. Tenta de novo em um minuto?";
-    if (e instanceof Anthropic.AuthenticationError) aviso = "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.";
-    else if (e instanceof Anthropic.RateLimitError) aviso = "Muitas perguntas seguidas. Espera um minutinho e manda de novo.";
-    else if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) aviso = "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.";
-    return { acoes: [], resposta: aviso, erro: true };
+  let ultimoErro = null;
+  for (const [etapa, params] of [["principal", principal], ["reserva", reserva]]) {
+    const resta = TEMPO_IA - (Date.now() - inicio);
+    if (resta < 6000) break;
+    try {
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? Math.min(13000, resta - 9000) : resta - 500, maxRetries: 0 });
+      const r = await client.beta.messages.create(params);
+      await somarUso(env).catch(() => {});
+      if (quem.amigo) await somarUso(env, quem).catch(() => {});
+      if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
+      if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
+      const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+      const out = lerJSON(txt);
+      if (!out || typeof out !== "object") {
+        if (etapa === "reserva" && txt.trim()) return { acoes: [], resposta: txt.trim() };
+        throw new Error("resposta sem JSON");
+      }
+      return { acoes: Array.isArray(out.acoes) ? out.acoes : [], resposta: String(out.resposta || "").trim() };
+    } catch (e) {
+      ultimoErro = e;
+      console.error("erro na IA (" + etapa + ")", codigoErro(e), e?.message);
+      await guardarErroIA(env, e, etapa, params.model);
+      if (e instanceof Anthropic.AuthenticationError) return { acoes: [], resposta: "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.", erro: true };
+      if (e instanceof Anthropic.RateLimitError) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
+      if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) return { acoes: [], resposta: "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.", erro: true };
+    }
   }
+  const cod = codigoErro(ultimoErro);
+  return { acoes: [], resposta: `Tive um problema para pensar agora (código ${cod}). Tenta de novo em um minuto? Se repetir, escreva *diagnóstico* que eu mostro o motivo.`, erro: true };
+}
+
+// "diagnóstico": mostra ao dono se a IA e o áudio estão funcionando, sem mostrar chave nenhuma
+async function diagnostico(env) {
+  const linhas = [];
+  const k = String(env.ANTHROPIC_API_KEY || "");
+  linhas.push("Chave da IA: " + (!k ? "FALTA (coloque ANTHROPIC_API_KEY no Cloudflare)" : /^sk-ant-/.test(k.trim()) ? (k !== k.trim() ? "tem espaço sobrando no começo ou no fim, apague e cole de novo" : "colocada") : "não parece uma chave da Anthropic (deve começar com sk-ant-)"));
+  linhas.push("Modelo: " + (env.MODELO || MODELO_PADRAO) + (env.MODELO ? " (definido em MODELO)" : " (padrão)"));
+  linhas.push("Áudio (Workers AI): " + (env.AI ? "ligado" : "FALTA a ligação AI no Worker"));
+  const e = await env.DB.prepare("SELECT v FROM dados WHERE k = 'ia:erro'").first().catch(() => null);
+  if (e) {
+    try { const x = JSON.parse(e.v); linhas.push(`Último erro da IA: ${new Date(x.ts - 3 * 3600000).toISOString().slice(0, 16).replace("T", " ")} (Brasília), código ${x.cod}${x.tipo ? ", " + x.tipo : ""}: ${x.msg}`); } catch { /* ignora */ }
+  } else linhas.push("Último erro da IA: nenhum guardado");
+  if (k) {
+    const t0 = Date.now();
+    try {
+      const client = new Anthropic({ apiKey: k.trim(), timeout: 15000, maxRetries: 0 });
+      const r = await client.beta.messages.create({ model: env.MODELO || MODELO_PADRAO, max_tokens: 300, output_config: { effort: "low" }, messages: [{ role: "user", content: "Responda só: ok" }] });
+      linhas.push(`Teste agora: a IA respondeu em ${((Date.now() - t0) / 1000).toFixed(1)} s (${r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim().slice(0, 20) || r.stop_reason}).`);
+    } catch (x) {
+      await guardarErroIA(env, x, "diagnóstico", env.MODELO || MODELO_PADRAO);
+      linhas.push(`Teste agora: FALHOU, código ${codigoErro(x)}: ${String(x?.error?.error?.message || x?.message || x).slice(0, 200)}`);
+    }
+  }
+  return "Diagnóstico do Torvy\n\n" + linhas.map((l) => "• " + l).join("\n");
 }
 
 
@@ -698,11 +790,11 @@ async function apagarPessoa(env, quem) {
   const chave = quem.k === "estado" ? "estado" : quem.chave;
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k).run();
-  await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run();
+  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(chave).run();
   if (quem.amigo) {
     const a = await acessoDe(env, quem.chave).catch(() => null);
     await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?)").bind("acesso:" + quem.chave, "login:" + (a?.u || ""), "convmail:" + quem.chave, "esq:" + quem.chave).run();
-    await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'mailtok:%' AND v LIKE ?").bind(quem.chave + "|%").run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND v LIKE ?").bind(quem.chave + "|%").run();
   }
 }
 
@@ -766,7 +858,7 @@ export function vencidos(S, agoraMs = Date.now()) {
   return out;
 }
 async function rodarLembretes(env, agoraMs = Date.now()) {
-  const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR k LIKE 'estado:%'").all();
+  const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR (k >= 'estado:' AND k < 'estado;')").all();
   for (const { k } of r.results || []) {
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const { S, u } = await lerEstado(env, k);
@@ -823,7 +915,7 @@ async function gravar(env, S, base, k = "estado") {
 
 async function primeiraVez(env, id) {
   const agoraMs = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'visto:%' AND u < ?").bind(agoraMs - 2 * 86400000).run();
+  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'visto:' AND k < 'visto;') AND u < ?").bind(agoraMs - 2 * 86400000).run();
   const r = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO NOTHING").bind("visto:" + id, agoraMs).run();
   return r.meta.changes === 1;
 }
@@ -854,7 +946,7 @@ function tokenAleatorio() {
 // No banco fica só o "resumo" (hash) do convite e da sessão, nunca o original.
 async function criarConvite(env, chave) {
   const t = tokenAleatorio(), agoraMs = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE (k LIKE 'convite:%' OR k LIKE 'sessao:%') AND u < ?").bind(agoraMs).run();
+  await env.DB.prepare("DELETE FROM dados WHERE ((k >= 'convite:' AND k < 'convite;') OR (k >= 'sessao:' AND k < 'sessao;')) AND u < ?").bind(agoraMs).run();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("convite:" + (await sha256(t)), chave, agoraMs + 15 * 60000).run();
   return t;
 }
@@ -889,7 +981,7 @@ async function quemNoApp(req, env) {
 async function enviar(para, texto, phoneId, env) {
   const lista = typeof para === "string" ? [para] : para.lista;
   for (let i = 0; i < lista.length; i++) {
-    const r = await fetch(`${GRAPH}/${phoneId}/messages`, {
+    const r = await buscar(`${GRAPH}/${phoneId}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", to: lista[i], type: "text", text: { body: texto, preview_url: false } }),
@@ -906,7 +998,7 @@ async function enviar(para, texto, phoneId, env) {
 
 async function marcarLidaDigitando(messageId, phoneId, env) {
   try {
-    await fetch(`${GRAPH}/${phoneId}/messages`, {
+    await buscar(`${GRAPH}/${phoneId}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", status: "read", message_id: messageId, typing_indicator: { type: "text" } }),
@@ -916,9 +1008,9 @@ async function marcarLidaDigitando(messageId, phoneId, env) {
 
 async function baixarMidia(mediaId, env) {
   const auth = { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` };
-  const info = await fetch(`${GRAPH}/${mediaId}`, { headers: auth }).then((r) => r.json()).catch(() => null);
+  const info = await buscar(`${GRAPH}/${mediaId}`, { headers: auth }).then((r) => r.json()).catch(() => null);
   if (!info?.url) return null;
-  const r = await fetch(info.url, { headers: auth });
+  const r = await buscar(info.url, { headers: auth });
   if (!r.ok) return null;
   return { tipo: info.mime_type || r.headers.get("Content-Type") || "", bytes: new Uint8Array(await r.arrayBuffer()) };
 }
@@ -976,7 +1068,7 @@ async function bloquearConvidado(env, num, bloquear) {
   if (chave === dono) return { erro: "Você não pode bloquear o próprio número." };
   if (bloquear) {
     await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO NOTHING").bind("bloq:" + chave, Date.now()).run();
-    await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run(); // sai de todos os aparelhos
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(chave).run(); // sai de todos os aparelhos
   } else await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("bloq:" + chave).run();
   return { ok: true };
 }
@@ -1055,7 +1147,7 @@ async function conviteEmailDe(env, chave) {
 }
 async function criarTokenEmail(env, chave, tipo) {
   const t = tokenAleatorio(), agoraMs = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'mailtok:%' AND (u < ? OR v = ?)").bind(agoraMs, chave + "|" + tipo).run(); // só o último link vale
+  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND (u < ? OR v = ?)").bind(agoraMs, chave + "|" + tipo).run(); // só o último link vale
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("mailtok:" + (await sha256(t)), chave + "|" + tipo, agoraMs + (tipo === "senha" ? 3600000 : 48 * 3600000)).run();
   return t;
 }
@@ -1072,18 +1164,31 @@ async function lerTokenEmail(env, t) {
   return { k, chave, tipo, email, acesso };
 }
 const linkApp = (env, tipo, t, base) => `${(env.APP_URL || APP_PADRAO).replace(/#.*$/, "")}#${tipo === "senha" ? "senha" : "criar"}=${t}&s=${encodeURIComponent(base)}`;
+// Modelo único dos e-mails do Torvy: faixa escura com a marca, título, texto, botão, link reserva e rodapé da empresa
 function emailHtml(titulo, texto, botao, link, rodape) {
   const e = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111111"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;padding:32px 28px"><tr><td>
-<div style="font-size:22px;font-weight:700;letter-spacing:-.02em">torvy<span style="font-size:13px;opacity:.6">.AI</span></div>
-<h1 style="font-size:20px;margin:24px 0 8px">${e(titulo)}</h1><p style="font-size:15px;line-height:1.5;margin:0 0 24px;color:#333333">${e(texto)}</p>
-<a href="${e(link)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">${e(botao)}</a>
-<p style="font-size:12.5px;line-height:1.5;color:#666666;margin:24px 0 0">${e(rodape)}</p>
-<p style="font-size:12px;color:#999999;margin:20px 0 0">Torvy · Para quem não tem tempo para perder tempo. Responsável: Iarley Assis · torvy.app@outlook.com</p></td></tr></table></td></tr></table></body></html>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${e(titulo)}</title></head>
+<body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#111111">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e(texto).slice(0, 110)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e6e6e6">
+<tr><td style="background:#111111;padding:22px 28px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:10px"><img src="https://torvy.com.br/icon-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px"></td>
+<td style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:#ffffff">torvy<span style="font-size:13px;color:#bbbbbb">.AI</span></td></tr></table></td></tr>
+<tr><td style="padding:30px 28px 8px">
+<h1 style="font-size:21px;line-height:1.3;margin:0 0 10px;color:#111111">${e(titulo)}</h1>
+<p style="font-size:15px;line-height:1.6;margin:0 0 26px;color:#333333">${e(texto)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#111111;border-radius:12px"><a href="${e(link)}" style="display:inline-block;padding:15px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">${e(botao)}</a></td></tr></table>
+<p style="font-size:12.5px;line-height:1.6;color:#666666;margin:22px 0 0">Se o botão não abrir, copie este endereço no navegador:<br><a href="${e(link)}" style="color:#111111;word-break:break-all">${e(link)}</a></p>
+<p style="font-size:12.5px;line-height:1.6;color:#666666;margin:16px 0 0">${e(rodape)}</p>
+</td></tr>
+<tr><td style="padding:22px 28px 26px"><hr style="border:0;border-top:1px solid #eeeeee;margin:0 0 16px">
+<p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Responsável: Iarley Assis · <a href="mailto:torvy.app@outlook.com" style="color:#888888">torvy.app@outlook.com</a> · <a href="https://torvy.com.br" style="color:#888888">torvy.com.br</a> · Instagram @torvy.ai<br>Mensagem automática sobre o seu acesso. O Torvy nunca pede sua senha por e-mail. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
+</td></tr></table></td></tr></table></body></html>`;
 }
 async function enviarEmail(env, para, assunto, html, texto) {
   try {
-    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
+    const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
     if (!r.ok) console.log("erro ao enviar e-mail", r.status, (await r.text()).slice(0, 200));
     return r.ok;
   } catch (e) { console.log("erro ao enviar e-mail", e.message); return false; }

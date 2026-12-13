@@ -2,6 +2,8 @@
 // o Worker cria o próprio par de chaves VAPID na primeira vez e guarda no D1.
 // O texto vai criptografado de ponta a ponta até o aparelho (RFC 8291, aes128gcm).
 import { fechar, abrir } from "./cripto.js";
+// Toda chamada externa tem tempo máximo, para nada ficar preso esperando
+const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 const enc = new TextEncoder();
 const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const deB64u = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -54,7 +56,7 @@ export async function enviarPush(env, sub, dados, contato) {
   try {
     const corpo = await cifrarPush(sub, JSON.stringify(dados));
     const { jwt, pub } = await jwtVapid(env, sub.endpoint, contato);
-    const r = await fetch(sub.endpoint, { method: "POST", body: corpo, headers: { Authorization: `vapid t=${jwt}, k=${pub}`, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high" } });
+    const r = await buscar(sub.endpoint, { method: "POST", body: corpo, headers: { Authorization: `vapid t=${jwt}, k=${pub}`, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high" } });
     if (r.status === 404 || r.status === 410) return "sumiu";
     if (!r.ok) { console.error("push recusado", r.status, (await r.text()).slice(0, 200)); return "erro"; }
     return "ok";
