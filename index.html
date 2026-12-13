@@ -191,6 +191,7 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 /* relatórios */
 :root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
 .relTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.relTop .tabs{margin:0}
+.wids{display:flex;flex-wrap:wrap;gap:12px 28px}.wid{display:grid;gap:2px;min-width:120px}.wid b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.wid .mut{font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile .big{font-size:clamp(26px,3.4vw,32px);margin:4px 0 2px}
 .relCharts{display:grid;gap:14px;margin-top:14px}
@@ -253,6 +254,7 @@ details.tbl .num{text-align:right}
   <button class="nav" data-t="emp"><svg data-ic="emp"></svg>Empresas</button>
   <button class="nav" data-t="proj"><svg data-ic="proj"></svg>Projetos</button>
   <div class="grp">Sistema</div>
+  <button class="nav" data-t="plg"><svg data-ic="plg"></svg>Plugins</button>
   <button class="nav" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button>
   <button class="nav" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button>
   <div class="sideFoot">Avisos: <span id="sideHor">18:00 às 22:00</span></div>
@@ -262,6 +264,7 @@ details.tbl .num{text-align:right}
     <div class="pic"><svg data-ic="hoje"></svg></div>
     <h2 id="saud">Boa noite</h2><p class="sub" id="hojeData"></p>
     <div class="card resumo" id="resumoDia"></div>
+    <div class="card wids" id="hojeWid" style="margin-top:14px" hidden></div>
     <div class="card" style="margin-top:14px">
       <div class="mut" id="mesNome">Saldo do mês</div>
       <div class="big" id="saldo">R$ 0,00</div>
@@ -398,7 +401,7 @@ details.tbl .num{text-align:right}
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Aparência, perfil, preferências, notificações e seus dados.</p>
+    <h2>Ajustes</h2><p class="sub">Aparência, perfil, preferências e seus dados. Lembretes, WhatsApp e extensões ficam em Plugins.</p>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
       <p class="mut" style="margin:-4px 0 6px">Escolha um tema ou monte o seu. Muda na hora, só para você, e vale no celular e no computador.</p>
@@ -444,6 +447,80 @@ details.tbl .num{text-align:right}
       <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
       <div class="set"><span>Agora</span><span class="st" id="cfgAgora"></span></div>
     </div>
+    <div class="card" style="margin-top:14px" id="priv">
+      <h3>Privacidade e seus dados</h3>
+      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Preencha antes de abrir o Torvy para outras pessoas.</p>
+      <div class="set"><label for="cfgResp">Responsável (nome completo ou razão social)</label><input id="cfgResp" style="width:14em" autocomplete="name"></div>
+      <div class="set"><label for="cfgDoc">CPF ou CNPJ <span class="mut">(opcional)</span></label><input id="cfgDoc" style="width:14em" inputmode="numeric"></div>
+      <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email"></div>
+      <div class="set"><label for="cfgSaude">Usar dados de saúde</label><input type="checkbox" class="sw" id="cfgSaude"><p>Peso, refeições, calorias e lembretes de remédio são dados de saúde pela LGPD e só são guardados com a sua autorização. Desligar para de registrar; o que já existe fica até você apagar.</p></div>
+      <div class="set"><span>Aceite</span><span class="mut" id="consInfo" style="text-align:right"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="apagaDie">Apagar dados de saúde</button><button class="btn ghost" type="button" id="apagaTudo">Apagar todos os meus dados</button><button class="btn ghost" type="button" data-leg="priv">Ler a política</button></div>
+      <span class="mut" id="privMsg" style="display:block;margin-top:8px"></span>
+    </div>
+  <div class="card" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+    <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Backup dos seus dados</h3><span class="mut">Um arquivo com tudo: finanças, contas, empresas, agenda, rotina, dieta, notas e memória. Guarde no Google Drive ou no e-mail. Ele abre em qualquer cópia deste site, mesmo fora do Claude.</span></div>
+    <button class="btn" id="bkSave" type="button">Baixar backup</button>
+    <label class="btn ghost" for="bkFile" style="display:inline-grid;place-items:center">Restaurar backup</label><input id="bkFile" type="file" accept=".json,application/json" hidden>
+    <span class="mut" id="bkMsg" style="flex-basis:100%"></span>
+  </div>
+    <p class="foot" id="zapFoot">WhatsApp: ainda não conectado. Conecte em Plugins.</p>
+  </section>
+  <section data-v="plg">
+    <div class="pic"><svg data-ic="plg"></svg></div>
+    <h2>Plugins</h2><p class="sub">Ligue só o que quiser. Tudo é grátis e cada pessoa liga os próprios, com os próprios dados.</p>
+    <div class="card" id="lemCard">
+      <h3>Lembretes e notificações</h3>
+      <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa 30 minutos antes dos compromissos e no dia das contas. Pelo WhatsApp até 24 horas depois da sua última mensagem; fora disso, por notificação no celular.</p>
+      <div class="set"><label for="ntLig">Lembretes ligados</label><input type="checkbox" class="sw" id="ntLig"></div>
+      <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">Automático</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option><option value="ambos">Os dois</option></select><p style="grid-column:1/-1">Automático: pelo WhatsApp se você mandou mensagem nas últimas 24 horas (regra do WhatsApp); se não, notificação no celular.</p></div>
+      <div class="set"><span>O que avisar</span><span></span><div id="ntTipos" class="tabs" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div></div>
+      <div class="set"><label for="ntContas">Horário do aviso de contas</label><input id="ntContas" type="time"></div>
+      <div class="set"><span>Notificação neste aparelho<br><span class="mut" style="font-size:13.5px">No iPhone, instale o Torvy na tela de início (Compartilhar &gt; Adicionar à Tela de Início) e abra por lá. iOS 16.4 ou mais novo.</span></span><span></span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="pushOn" type="button">Ativar neste aparelho</button><button class="btn ghost" id="pushTeste" type="button">Testar</button><button class="btn ghost" id="pushOff" type="button" hidden>Desativar neste aparelho</button></span>
+        <span class="mut" id="pushSt" style="grid-column:1/-1" aria-live="polite"></span></div>
+      <h3 style="margin:16px 0 6px;font-size:14.5px">Seus lembretes</h3>
+      <div class="tabs" id="lemAtalhos" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" data-lpre="agua">💧 Água de 2 em 2 horas</button><button type="button" data-lpre="almoco">🍽️ Almoço 12h</button><button type="button" data-lpre="jantar">🍽️ Jantar 19h30</button><button type="button" data-lpre="supl">💊 Suplemento 8h</button></div>
+      <form class="add" id="fLem"><input id="lemT" placeholder="Do que lembrar" required maxlength="140"><input id="lemH" type="time" required aria-label="Horário">
+        <select id="lemR" aria-label="Repetir"><option value="todo dia">Todo dia</option><option value="dias úteis">Dias úteis</option><option value="fim de semana">Fim de semana</option><option value="">Só uma vez</option></select>
+        <select id="lemTipo" aria-label="Tipo"><option value="outro">Outro</option><option value="agua">Água</option><option value="refeicao">Refeição</option><option value="suplemento">Suplemento</option><option value="remedio">Remédio</option></select><button class="btn">Criar</button></form>
+      <p class="mut" id="lemMsg" aria-live="polite" style="margin:6px 0 0"></p>
+      <ul class="list" id="lems"></ul>
+      <p class="mut" id="lemCnt" style="margin:4px 0 0;font-size:12.5px;text-align:right"></p>
+      <p class="mut" style="margin:8px 0 0;font-size:12.5px">Remédios: o Torvy só lembra no horário que você definir. Dose e uso, sempre com o seu médico.</p>
+    </div>
+    <div class="card" style="margin-top:14px" id="zapCard">
+      <h3>WhatsApp</h3>
+      <p class="mut" style="margin:-4px 0 8px">Converse com o Torvy pelo WhatsApp, por texto, áudio ou foto. O que você registrar lá aparece aqui, e o que mudar aqui o Torvy já sabe lá. Também é o que liga os lembretes, a agenda no celular e a Siri.</p>
+      <div class="set" id="zapSet" style="border:0;padding-bottom:0"><span>Este aparelho</span><span class="pill off" id="zapPill">Desligado</span>
+        <form id="fSrv" style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:6px"><input id="srvUrl" type="url" placeholder="Endereço do Torvy no Cloudflare (https://…workers.dev)" style="flex:2 1 260px" autocomplete="off"><input id="srvUser" placeholder="Usuário" style="flex:1 1 120px" autocomplete="username" autocapitalize="none"><input id="srvSenha" type="password" placeholder="Senha" style="flex:1 1 140px" autocomplete="current-password"><button class="btn" id="srvBtn">Conectar</button><button class="btn ghost" type="button" id="srvSair">Sair deste aparelho</button></form>
+        <span class="mut" id="srvMsg" style="grid-column:1/-1"></span></div>
+      <p class="mut" style="margin:8px 0 0;font-size:13.5px">Amigos entram mandando <b>entrar</b> para o Torvy no WhatsApp e tocando no link. Cada um vê só os próprios dados.</p>
+    </div>
+    <div class="card" style="margin-top:14px" id="calCard">
+      <h3>Agenda no calendário do celular</h3>
+      <p class="mut" style="margin:-4px 0 8px">Seus compromissos e o vencimento das contas aparecem sozinhos no Calendário do iPhone, no Google Agenda ou no Outlook, e atualizam a cada hora.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="icsLink">Gerar meu link</button><button class="btn ghost" type="button" id="icsCopia" hidden>Copiar link</button></div>
+      <p class="mut" id="icsUrl" style="word-break:break-all;margin:8px 0 0"></p>
+      <details style="margin-top:6px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center">Como colocar no calendário</summary><ul style="padding-left:20px;margin:6px 0;font-size:14.5px;line-height:1.7">
+        <li><b>iPhone:</b> Ajustes &gt; Calendário &gt; Contas &gt; Adicionar Conta &gt; Outra &gt; Adicionar Calendário Assinado, e cole o link.</li>
+        <li><b>Google Agenda:</b> no computador, em calendar.google.com, Outras agendas &gt; + &gt; Do URL, e cole o link.</li>
+        <li><b>Outlook:</b> Adicionar calendário &gt; Assinar da Web.</li>
+        <li>O link é pessoal: não repasse. Gerar de novo troca o link e o antigo para de funcionar.</li></ul></details>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost" id="icsSave" type="button">Baixar arquivo da agenda</button><label class="btn ghost" for="icsFile" style="display:inline-grid;place-items:center">Trazer do calendário (.ics)</label><input id="icsFile" type="file" accept=".ics,text/calendar" hidden></div>
+      <span class="mut" id="icsMsg"></span>
+    </div>
+    <div class="card" style="margin-top:14px" id="siriCard">
+      <h3>Siri e Atalhos do iPhone</h3>
+      <p class="mut" style="margin:-4px 0 8px">"E aí Siri, Torvy" e fale: "gastei 30 no almoço", "me lembra de ligar pro banco às 10h". A Siri lê a resposta em voz alta.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="siriLink">Gerar link do atalho</button><button class="btn ghost" type="button" id="siriCopia" hidden>Copiar link</button><button class="btn ghost" type="button" id="siriOff" hidden>Desligar atalho</button></div>
+      <p class="mut" id="siriUrl" style="word-break:break-all;margin:8px 0 0"></p>
+      <details style="margin-top:6px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center">Como montar o atalho (2 minutos)</summary><ol style="padding-left:20px;margin:6px 0;font-size:14.5px;line-height:1.7">
+        <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li><li>Adicione <b>Ditar Texto</b> (idioma Português).</li>
+        <li>Adicione <b>Obter Conteúdo do URL</b>: cole o link, toque em Mostrar Mais, Método <b>POST</b>, Corpo da Solicitação <b>JSON</b>, campo <b>texto</b> = <b>Texto Ditado</b>.</li>
+        <li>Adicione <b>Falar Texto</b> com o <b>Conteúdo do URL</b>.</li><li>Dê o nome <b>Torvy</b>. Pronto: "E aí Siri, Torvy".</li></ol></details>
+    </div>
     <div class="card" id="plgCard" style="margin-top:14px">
       <h3>Plugin: Open Finance (Meu Pluggy)</h3>
       <p class="mut" style="margin:0 0 8px">Opcional e grátis, só para uso pessoal. Traz as transações dos seus bancos para Finanças, uma vez por dia ou quando você pedir. O Torvy só lê o extrato, não move dinheiro. Suas chaves ficam guardadas criptografadas no seu servidor e nunca voltam para este aparelho.</p>
@@ -465,44 +542,28 @@ details.tbl .num{text-align:right}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="plgOk">Ligar e importar</button><button class="btn ghost" type="button" id="plgSync" hidden>Sincronizar agora</button><button class="btn ghost" type="button" id="plgOff" hidden>Desligar e apagar as chaves</button></div>
       </form>
     </div>
+    <div class="card" style="margin-top:14px" id="climaCard">
+      <h3>Clima</h3>
+      <p class="mut" style="margin:-4px 0 8px">Temperatura e chance de chuva na tela Hoje. Usa o Open-Meteo, grátis e sem cadastro. Só o nome da cidade sai do aparelho.</p>
+      <div class="set"><label for="clLig">Mostrar na tela Hoje</label><input type="checkbox" class="sw" id="clLig"></div>
+      <form class="add" id="fClima"><input id="clCid" placeholder="Sua cidade" autocomplete="address-level2"><button class="btn">Buscar</button></form>
+      <p class="mut" id="clSt" aria-live="polite" style="margin:0"></p>
+    </div>
+    <div class="card" style="margin-top:14px" id="cambioCard">
+      <h3>Câmbio</h3>
+      <p class="mut" style="margin:-4px 0 8px">Dólar, euro, bitcoin e outras moedas em reais na tela Hoje. Cotação da AwesomeAPI, grátis. Escolha as moedas abaixo.</p>
+      <div class="set"><label for="cbLig">Mostrar na tela Hoje</label><input type="checkbox" class="sw" id="cbLig"></div>
+      <div id="cbMoedas" class="tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
     <div class="card" style="margin-top:14px">
-      <h3>Notificações do iPhone</h3>
-      <p class="mut" style="margin:-4px 0 10px">Funcionam com o Torvy instalado na tela de início (iPhone com iOS 16.4 ou mais novo). O iPhone pede a sua permissão uma vez.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="notifBtn" type="button">Permitir notificações</button><button class="btn ghost" id="notifTest" type="button">Testar aviso</button><span class="mut" id="notifSt"></span></div>
-      <div class="prev" id="notifPrev"></div>
+      <h3>Extrato do banco e planilhas</h3>
+      <p class="mut" style="margin:-4px 0 8px">Importe o extrato (OFX ou CSV) de qualquer banco, com categoria automática, e exporte relatórios para o Excel ou o Google Planilhas.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" data-t="fin">Importar extrato em Finanças</button><button class="btn ghost" type="button" data-t="rel">Exportar planilha em Relatórios</button></div>
     </div>
-    <div class="card" style="margin-top:14px" id="plug">
-      <h3>Integrações</h3>
-      <p class="mut" style="margin:-4px 0 10px">Ligue o Torvy aos apps que você já usa. Tudo é gratuito, e cada pessoa liga os próprios apps com os próprios dados.</p>
-      <div class="set"><span><b>Calendário do iPhone e Google Agenda</b><br><span class="mut">Leve seus compromissos e o vencimento das contas para o calendário do celular, ou traga de lá para o Torvy.</span></span><span class="pill">Pronto</span>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="icsSave" type="button">Mandar para o calendário</button><label class="btn ghost" for="icsFile" style="display:inline-grid;place-items:center">Trazer do calendário</label><input id="icsFile" type="file" accept=".ics,text/calendar" hidden></span>
-        <span class="mut" id="icsMsg" style="grid-column:1/-1"></span></div>
-      <div class="set"><span><b>Agenda sempre atualizada</b><br><span class="mut">O Calendário do iPhone assina a agenda do Torvy e atualiza sozinho. Quando o WhatsApp estiver ligado, mande "calendário" para o Torvy e toque no seu link pessoal.</span></span><span class="pill off">Com o servidor</span></div>
-      <div class="set"><span><b>Siri e Atalhos do iPhone</b><br><span class="mut">"E aí Siri, Torvy: gastei 30 no almoço". Automações da rotina: chegou na academia, marca o treino; saiu do trabalho, recebe o resumo. Cada pessoa usa o próprio link, que o Torvy manda no WhatsApp.</span></span><span class="pill off">Com o servidor</span></div>
-      <div class="set"><span><b>Saúde do iPhone</b><br><span class="mut">Passos e treinos entram na Rotina por um atalho diário.</span></span><span class="pill off">Com o servidor</span></div>
-      <div class="set"><span><b>Bancos</b><br><span class="mut">Importe o extrato (OFX ou CSV) em Finanças. Conexão direta com o banco fica para quando houver clientes.</span></span><span class="pill">Pronto</span></div>
-      <div class="set" id="zapSet"><span><b>WhatsApp</b><br><span class="mut">Converse com o Torvy pelo WhatsApp, por texto, áudio ou foto. O que você registrar lá aparece aqui, e o que mudar aqui o Torvy já sabe lá.</span></span><span class="pill off" id="zapPill">Desligado</span>
-        <form id="fSrv" style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:6px"><input id="srvUrl" type="url" placeholder="Endereço do Torvy no Cloudflare (https://…workers.dev)" style="flex:2 1 260px" autocomplete="off"><input id="srvUser" placeholder="Usuário" style="flex:1 1 120px" autocomplete="username" autocapitalize="none"><input id="srvSenha" type="password" placeholder="Senha" style="flex:1 1 140px" autocomplete="current-password"><button class="btn" id="srvBtn">Conectar</button><button class="btn ghost" type="button" id="srvSair">Sair deste aparelho</button></form>
-        <span class="mut" id="srvMsg" style="grid-column:1/-1"></span></div>
+    <div class="card" style="margin-top:14px">
+      <h3>O que não dá para ligar pelo navegador</h3>
+      <p class="mut" style="margin:-4px 0 0">Apple Saúde e Health Connect (passos e treinos) e a sincronização nos dois sentidos com o Google Agenda e o Google Tasks precisam de um app instalado pela loja. Ficam para a versão de loja. Até lá, use o link da agenda acima.</p>
     </div>
-    <div class="card" style="margin-top:14px" id="priv">
-      <h3>Privacidade e seus dados</h3>
-      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Preencha antes de abrir o Torvy para outras pessoas.</p>
-      <div class="set"><label for="cfgResp">Responsável (nome completo ou razão social)</label><input id="cfgResp" style="width:14em" autocomplete="name"></div>
-      <div class="set"><label for="cfgDoc">CPF ou CNPJ <span class="mut">(opcional)</span></label><input id="cfgDoc" style="width:14em" inputmode="numeric"></div>
-      <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email"></div>
-      <div class="set"><label for="cfgSaude">Usar dados de dieta</label><input type="checkbox" class="sw" id="cfgSaude"><p>Refeições e calorias são dados de saúde pela LGPD e só são guardadas com a sua autorização. Desligar para de registrar; o que já existe fica até você apagar.</p></div>
-      <div class="set"><span>Aceite</span><span class="mut" id="consInfo" style="text-align:right"></span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="apagaDie">Apagar dados de dieta</button><button class="btn ghost" type="button" id="apagaTudo">Apagar todos os meus dados</button><button class="btn ghost" type="button" data-leg="priv">Ler a política</button></div>
-      <span class="mut" id="privMsg" style="display:block;margin-top:8px"></span>
-    </div>
-  <div class="card" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-    <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Backup dos seus dados</h3><span class="mut">Um arquivo com tudo: finanças, contas, empresas, agenda, rotina, dieta, notas e memória. Guarde no Google Drive ou no e-mail. Ele abre em qualquer cópia deste site, mesmo fora do Claude.</span></div>
-    <button class="btn" id="bkSave" type="button">Baixar backup</button>
-    <label class="btn ghost" for="bkFile" style="display:inline-grid;place-items:center">Restaurar backup</label><input id="bkFile" type="file" accept=".json,application/json" hidden>
-    <span class="mut" id="bkMsg" style="flex-basis:100%"></span>
-  </div>
-    <p class="foot" id="zapFoot">WhatsApp: ainda não conectado. Conecte em Integrações, acima.</p>
   </section>
   <section data-v="leg">
     <div class="pic"><svg data-ic="leg"></svg></div>
@@ -525,10 +586,10 @@ details.tbl .num{text-align:right}
   <div class="box">
     <svg aria-hidden="true" style="width:36px;height:36px"><use href="#logo"/></svg>
     <h2 id="gateT" style="font-size:26px;margin-top:10px">Antes de começar</h2>
-    <p class="mut" style="margin:0 0 8px">O Torvy guarda os seus gastos, contas, agenda e notas para organizar o seu dia. Só você vê esses dados, e dá para baixar ou apagar tudo quando quiser, em Ajustes.</p>
+    <p class="mut" style="margin:0 0 8px">O Torvy guarda os seus gastos, contas, agenda, notas e lembretes para organizar o seu dia, e usa inteligência artificial (Anthropic, nos EUA) para entender os pedidos. Só você vê esses dados, e dá para baixar ou apagar tudo quando quiser, em Ajustes.</p>
     <label><input type="checkbox" id="gTermos"><span>Li e aceito os <button type="button" class="lk" data-leg="termos">Termos de uso</button> e a <button type="button" class="lk" data-leg="priv">Política de privacidade</button>.</span></label>
     <label><input type="checkbox" id="gIdade"><span>Tenho 18 anos ou mais.</span></label>
-    <label><input type="checkbox" id="gSaude"><span>Autorizo o Torvy a guardar refeições e calorias (dados de saúde) para usar a Dieta. <span class="mut">Opcional. Dá para mudar depois em Ajustes.</span></span></label>
+    <label><input type="checkbox" id="gSaude"><span>Autorizo o Torvy a guardar peso, refeições, calorias e lembretes de remédio (dados de saúde), inclusive quando a IA interpretar essas mensagens. <span class="mut">Opcional. Dá para mudar depois em Ajustes.</span></span></label>
     <button class="btn" type="button" id="gOk" disabled style="width:100%;margin-top:8px">Começar</button>
   </div>
 </div>
@@ -575,6 +636,7 @@ details.tbl .num{text-align:right}
   <button class="nav" data-t="not"><svg data-ic="not"></svg>Notas e memória</button>
   <button class="nav" data-t="emp"><svg data-ic="emp"></svg>Empresas</button>
   <button class="nav" data-t="proj"><svg data-ic="proj"></svg>Projetos</button>
+  <button class="nav" data-t="plg"><svg data-ic="plg"></svg>Plugins</button>
   <button class="nav" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button>
   <button class="nav" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button>
 </div>
@@ -808,7 +870,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil, prático e organizado. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -1001,19 +1063,20 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- privacy, terms and consent (LGPD) ---------- */
-const LEGAL_V=1,LEGAL_DATA='12/12/2026',APP='Torvy';
+const LEGAL_V=2,LEGAL_DATA='13/12/2026',APP='Torvy';
 const consOk=()=>(S.consent?.v||0)>=LEGAL_V;
 const saudeOk=()=>!!S.consent?.saude;
 let legTab='priv';
 const F=v=>v?esc(v):'<span class="falta">[preencha em Ajustes]</span>';
 function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(c.mail);
  if(legTab==='termos')return `<h3 style="margin-top:8px">Termos de uso</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA} · responsável: ${R}${D}</p>
-<h4>1. O que é o ${APP}</h4><p>Um organizador pessoal que registra gastos, contas, agenda, rotina, dieta e notas, pela tela ou por mensagem.</p>
+<h4>1. O que é o ${APP}</h4><p>Um assessor pessoal que organiza gastos, contas, agenda, rotina, dieta, peso, projetos, notas e lembretes, pela tela, pelo WhatsApp ou pela Siri, com ajuda de inteligência artificial. Plugins opcionais (lembretes, agenda no celular, clima, câmbio, Open Finance) só funcionam se você ligar.</p>
 <h4>2. Aceite</h4><p>Ao marcar a caixa de aceite e usar o ${APP}, você concorda com estes termos e com a Política de privacidade. Para usar, é preciso ter 18 anos ou mais.</p>
 <h4>3. O ${APP} não é consultoria</h4><p>Os números e as respostas servem para você se organizar. Não são consultoria financeira, contábil, jurídica, médica ou nutricional. Para decisões importantes, procure um profissional habilitado.</p>
-<h4>4. Respostas automáticas podem errar</h4><p>O ${APP} entende as mensagens com regras próprias e, quando não entende, com inteligência artificial. Confira valores, datas e lembretes importantes. Os avisos dependem do celular, da internet e do WhatsApp: não use o ${APP} como único lembrete de algo crítico, como remédio ou prazo legal.</p>
+<h4>4. Respostas automáticas podem errar</h4><p>O ${APP} entende as mensagens com regras próprias e com inteligência artificial, que também pode montar planos (treino, dieta, finanças) e registrar o que você pediu. Confira valores, datas, planos e lembretes importantes. Planos de treino e dieta são sugestões gerais, não prescrição. Os avisos dependem do celular, da internet, do WhatsApp e dos serviços de notificação: não use o ${APP} como único lembrete de algo crítico, como remédio ou prazo legal. O ${APP} só lembra do remédio no horário que você definir; dose e uso são sempre com o seu médico.</p>
 <h4>5. Seus dados e seu conteúdo</h4><p>O que você registra é seu. Você autoriza o ${APP} a tratar esse conteúdo só para prestar o serviço, como descrito na Política de privacidade. Você responde pelo que registra e pode baixar um backup quando quiser.</p>
-<h4>6. Uso permitido</h4><ul><li>Não use o ${APP} para atividade ilegal.</li><li>Não tente acessar dados de outras pessoas nem burlar a segurança.</li><li>Não sobrecarregue, copie ou revenda o serviço.</li><li>Não registre dados de outras pessoas sem autorização delas.</li></ul>
+<h4>6. Uso permitido</h4><ul><li>Não use o ${APP} para atividade ilegal.</li><li>Não tente acessar dados de outras pessoas nem burlar a segurança.</li><li>Não sobrecarregue, copie ou revenda o serviço.</li><li>Não registre dados de outras pessoas sem autorização delas.</li><li>Seus links pessoais (convite, agenda e atalho da Siri) são só seus: não repasse. Se vazar, gere outro em Plugins.</li></ul>
+<h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Meta (WhatsApp), Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio) e Pluggy (Open Finance). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro.</p>
 <h4>7. Preço, renovação e cancelamento</h4><p>Hoje o ${APP} é gratuito. Se houver plano pago:</p><ul><li>o preço, o que está incluído e a data de renovação aparecem antes da compra;</li><li>a renovação só é automática se você escolher assim, e você recebe um aviso antes de cada cobrança;</li><li>você pode cancelar quando quiser, sem multa, pelo app ou pelo e-mail ${M}, e o acesso pago segue até o fim do período já pago;</li><li>em compra online, você pode desistir em até 7 dias depois de contratar e recebe todo o valor de volta (art. 49 do Código de Defesa do Consumidor).</li></ul>
 <h4>8. Mudanças no serviço</h4><p>O ${APP} pode passar por manutenção e ganhar ou perder funções. Mudanças importantes nestes termos são avisadas antes e pedem um novo aceite.</p>
 <h4>9. Responsabilidade</h4><p>Dentro do que a lei permite, o ${APP} não responde por perdas causadas por informação registrada errada, por falhas de terceiros (internet, operadora, WhatsApp) ou por decisões tomadas só com base nas respostas do app. Nada nestes termos limita os direitos que o Código de Defesa do Consumidor garante a você.</p>
@@ -1024,44 +1087,53 @@ function legHTML(){const c=S.cfg||{},R=F(c.resp),D=c.doc?', '+esc(c.doc):'',M=F(
 <h4>Como cancelo?</h4><p>Hoje o ${APP} é gratuito e não tem nada para cancelar. Quando houver plano pago, o cancelamento fica em Ajustes e também pode ser pedido pelo e-mail ${M}, sem multa. O acesso segue até o fim do período já pago.</p>
 <h4>Tenho direito a reembolso?</h4><p>Sim. Em até 7 dias depois de contratar, você desiste e recebe todo o valor de volta. Depois desse prazo, o cancelamento interrompe as próximas cobranças. Se o serviço falhar por culpa do ${APP}, escreva para o e-mail de contato.</p>
 <h4>Como baixo os meus dados?</h4><p>Em Ajustes &gt; Backup dos seus dados &gt; Baixar backup. É um arquivo aberto (JSON) com tudo o que o ${APP} guarda sobre você.</p>
-<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho e da sua conta na hora.</p>
+<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links e chaves do Pluggy. Convidados também podem mandar <b>apagar meus dados</b> no WhatsApp.</p>
+<h4>Como paro os lembretes e as notificações?</h4><p>Em Plugins &gt; Lembretes: desligue tudo, um tipo (água, remédios, contas…) ou um lembrete. Para parar só neste aparelho, toque em Desativar neste aparelho.</p>
+<h4>O ${APP} pesquisa sobre mim?</h4><p>Não. O perfil é só o que você responde, e tudo é opcional e editável em Ajustes &gt; Seu perfil.</p>
 <h4>O ${APP} vende ou usa os meus dados para anúncios?</h4><p>Não. Não há venda, publicidade nem rastreamento.</p>
-<h4>Quem vê os meus dados?</h4><p>Só você. Na sua conta, os dados ficam numa área privada que nem o responsável pelo ${APP} consegue abrir. A inteligência artificial recebe só o texto das mensagens que o ${APP} não entendeu sozinha, para interpretar o pedido.</p>
-<h4>Posso usar sem a Dieta?</h4><p>Pode. A Dieta só funciona se você autorizar o uso de dados de saúde, e dá para ligar ou desligar em Ajustes.</p>
+<h4>Quem vê os meus dados?</h4><p>Você. Com o WhatsApp ligado, os dados ficam também no servidor do ${APP}, numa área só sua; o responsável só abre para manter o serviço ou a seu pedido. A inteligência artificial (Anthropic, nos EUA) recebe a mensagem e um resumo do contexto para responder, e não usa para treinar modelos.</p>
+<h4>Posso usar sem a Dieta?</h4><p>Pode. Dieta, peso e lembretes de remédio só funcionam se você autorizar o uso de dados de saúde, e dá para ligar ou desligar em Ajustes.</p>
 <h4>Falar com o responsável</h4><p>${R}${D} · ${M}</p>`;
  return `<h3 style="margin-top:8px">Política de privacidade</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA}</p>
-<h4>1. Quem responde pelos seus dados</h4><p>O ${APP} é um app de organização pessoal. O responsável pelo tratamento dos dados (o controlador, pela Lei Geral de Proteção de Dados, Lei 13.709/2018) é ${R}${D}. Para qualquer assunto sobre os seus dados, escreva para ${M}. Esse e-mail também é o canal do encarregado de dados.</p>
+<h4>1. Quem responde pelos seus dados</h4><p>O ${APP} é um assessor pessoal. O responsável pelo tratamento dos dados (o controlador, pela Lei Geral de Proteção de Dados, Lei 13.709/2018) é ${R}${D}, que também é o encarregado de dados. Para qualquer assunto sobre os seus dados, escreva para ${M}.</p>
 <h4>2. Quais dados o ${APP} guarda</h4><ul>
-<li>O nome pelo qual você quer ser chamado e as suas preferências de avisos.</li>
-<li>Finanças: gastos, entradas, contas a pagar, extratos que você importar e os números das suas empresas.</li>
-<li>Agenda, hábitos, tarefas, notas e o que você pede para o ${APP} lembrar.</li>
-<li>Dieta: refeições, calorias e proteína. São dados de saúde, que a lei chama de dados sensíveis, e só são guardados com a sua autorização específica.</li>
-<li>As mensagens trocadas com o ${APP}. Quando você fala, a voz vira texto e o app guarda só o texto.</li>
-<li>Quando o WhatsApp estiver ligado: o seu número de telefone e as mensagens enviadas para o ${APP}.</li></ul>
+<li><b>Perfil</b>, só o que você responder: como quer ser chamado, profissão, objetivo, rotina, horários, meta financeira e estilo das respostas. Renda e dia do pagamento são opcionais. O ${APP} não pesquisa nada sobre você na internet nem em outras bases.</li>
+<li><b>Finanças</b>: gastos, entradas, contas a pagar, extratos que você importar (OFX/CSV ou Meu Pluggy), metas e os números das suas empresas.</li>
+<li><b>Organização</b>: agenda, hábitos, tarefas, projetos, notas, o que você pede para o ${APP} lembrar e os lembretes que você criar.</li>
+<li><b>Saúde</b> (dados sensíveis), só com a sua autorização específica: refeições, calorias, proteína, peso, meta de saúde e lembretes de remédio.</li>
+<li><b>Mensagens</b> trocadas com o ${APP} (as 200 mais recentes). Quando você manda áudio, a voz vira texto e o ${APP} guarda só o texto. Fotos são lidas para registrar o pedido e não ficam guardadas.</li>
+<li><b>WhatsApp</b>, quando ligado: seu número de telefone e a hora da sua última mensagem (para respeitar a janela de 24 horas do WhatsApp).</li>
+<li><b>Aparelhos</b>: o endereço de notificação de até 5 aparelhos em que você ativou as notificações, e as entradas pelo link do WhatsApp (guardadas só como código embaralhado, valem 180 dias).</li>
+<li><b>Plugins</b>, quando você liga: a cidade do clima (com coordenadas aproximadas), as moedas do câmbio e, no Meu Pluggy, suas chaves, guardadas criptografadas.</li></ul>
 <p>O ${APP} não pede CPF, senha de banco nem dados de cartão.</p>
-<h4>3. Para que os dados são usados</h4><ul><li>Mostrar os seus números, lembrar contas e compromissos e responder às suas mensagens.</li><li>Mandar avisos no horário que você escolheu.</li><li>Nada é vendido, nada é usado para anúncios e não é feito perfil de marketing.</li></ul>
-<h4>4. Base legal</h4><ul><li>Execução do serviço que você pediu (art. 7º, V), para os dados em geral.</li><li>Consentimento específico e destacado (art. 11, I), para os dados de saúde da Dieta.</li><li>Cumprimento de obrigação legal (art. 7º, II), quando a lei exigir guardar algum registro, como os de pagamento.</li></ul>
+<h4>3. Para que os dados são usados</h4><ul><li>Mostrar os seus números, relatórios e gráficos, responder às suas mensagens e registrar o que você pede.</li><li>Personalizar respostas, metas e planos com base no seu perfil.</li><li>Mandar os lembretes e avisos que você ligou, no horário e pelo canal que você escolheu.</li><li>Nada é vendido, nada é usado para anúncios e não é feito perfil de marketing.</li></ul>
+<h4>4. Base legal</h4><ul><li>Execução do serviço que você pediu (art. 7º, V), para os dados em geral, inclusive perfil, finanças, lembretes e plugins.</li><li>Consentimento específico e destacado (art. 11, I), para os dados de saúde. Você retira quando quiser.</li><li>Cumprimento de obrigação legal (art. 7º, II), quando a lei exigir guardar algum registro.</li></ul>
 <h4>5. Onde os dados ficam e quem mais tem acesso</h4><ul>
-<li>Neste aparelho, no armazenamento do navegador.</li>
-<li>Na sua conta, numa área privada: só você lê. Nem o responsável pelo ${APP} tem acesso.</li>
-<li>Inteligência artificial: quando o ${APP} não entende uma mensagem pelas próprias regras, o texto da mensagem e um resumo do contexto (a data, os fatos que você pediu para lembrar, os nomes das contas e empresas e o saldo do mês) vão para um modelo de IA da Anthropic (Claude), só para interpretar o pedido.</li>
-<li>WhatsApp, quando ligado: as mensagens passam pela Meta (WhatsApp Business) e pelo servidor do ${APP} (Cloudflare, com o banco de dados D1). Esses fornecedores podem guardar dados fora do Brasil e seguem as próprias regras de proteção de dados.</li>
-<li>A fonte do texto vem do Google Fonts, que recebe o endereço de internet (IP) do aparelho.</li>
+<li><b>Neste aparelho</b>, no armazenamento do navegador.</li>
+<li><b>No servidor do ${APP}</b> (Cloudflare Workers, com o banco D1), quando o WhatsApp ou o servidor estiver ligado. Cada pessoa tem a própria área: um convidado não vê os dados de outro. O responsável administra o servidor e só abre dados de alguém para manter o serviço funcionando ou a seu pedido.</li>
+<li><b>Inteligência artificial (Anthropic, Claude, nos EUA)</b>: recebe o texto ou a foto que você mandou e um resumo do contexto (data, perfil, fatos da memória, nomes de contas, empresas, projetos e lembretes, saldo do mês e, se a Dieta estiver autorizada, as calorias do dia), só para entender o pedido e responder. A Anthropic não usa esses dados para treinar modelos pela API.</li>
+<li><b>Voz</b>: o áudio do WhatsApp vira texto na própria Cloudflare (Workers AI).</li>
+<li><b>WhatsApp (Meta)</b>: as mensagens passam pela Meta, que segue as regras dela.</li>
+<li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
+<li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
+<li><b>Meu Pluggy</b>, se você ligar: o servidor usa as suas chaves para ler o extrato na Pluggy, uma vez por dia ou quando você pedir.</li>
+<li>A fonte do texto vem do Google Fonts, que recebe o IP do aparelho.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
-<h4>6. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade, pixel nem ferramentas de análise de visitas. Usa só o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. Se isso mudar, esta política é atualizada e você é perguntado antes.</p>
-<h4>7. Por quanto tempo</h4><p>Enquanto você usar o ${APP}. Você pode apagar tudo a qualquer momento em Ajustes &gt; Privacidade e seus dados. Os dados saem deste aparelho e da sua conta na hora. Backups que você baixou ficam com você.</p>
-<h4>8. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode:</p><ul>
-<li>confirmar que os seus dados são tratados e ter acesso a eles (Ajustes &gt; Baixar backup);</li>
-<li>corrigir dados, editando direto no app;</li>
-<li>apagar os dados (Ajustes &gt; Apagar todos os meus dados);</li>
-<li>levar os dados para outro serviço (o backup é um arquivo aberto);</li>
-<li>retirar a autorização da Dieta a qualquer momento (Ajustes);</li>
+<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
+<h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade, pixel nem ferramentas de análise de visitas. Usa só o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar.</p>
+<h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
+<h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
+<li>ter acesso e levar os seus dados (Ajustes &gt; Baixar backup, um arquivo aberto);</li>
+<li>corrigir, editando direto no app ou em Ajustes &gt; Seu perfil;</li>
+<li>apagar tudo (Ajustes &gt; Apagar todos os meus dados), o que apaga também no servidor: dados, aparelhos de notificação, links e chaves do Pluggy. No WhatsApp, convidados podem mandar <b>apagar meus dados</b>;</li>
+<li>retirar consentimentos e desligar o que quiser: dados de saúde (Ajustes), perfil (Apagar meu perfil), lembretes, notificações, links e plugins (Plugins), e sair de todos os aparelhos (Ajustes);</li>
+<li>pedir revisão de uma resposta ou registro feito pela IA (art. 20): é só corrigir no app ou escrever para o contato;</li>
 <li>saber com quem os dados são compartilhados (item 5);</li>
 <li>reclamar à Autoridade Nacional de Proteção de Dados, em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener">gov.br/anpd</a>.</li></ul>
 <p>Pedidos pelo e-mail ${M} são respondidos em até 15 dias.</p>
-<h4>9. Segurança</h4><p>Conexão criptografada (HTTPS), área privada por pessoa na conta e chaves do servidor guardadas só no provedor de hospedagem. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados.</p>
-<h4>10. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
-<h4>11. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar.</p>`}
+<h4>10. Segurança</h4><p>Conexão criptografada (HTTPS), área separada por pessoa, senhas e chaves do servidor guardadas só como segredos no provedor, chaves do Pluggy criptografadas (AES-GCM), links pessoais guardados só como código embaralhado e bloqueio de quem erra a senha várias vezes. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados em até 3 dias úteis (Resolução CD/ANPD nº 15/2024).</p>
+<h4>11. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
+<h4>12. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar. Versão 2 (13/12/2026): perfil, peso, projetos, lembretes e notificações, convidados, plugins, transferência internacional e prazos.</p>`}
 function gateUpd(){const lk=typeof precisaEntrar==='function'&&precisaEntrar(),p=!consOk(),on=!lk&&p&&document.querySelector('section[data-v].on')?.dataset.v!=='leg';
   $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);$('#app').inert=lk||on;document.querySelector('.bb').inert=lk||on;$('#legPend').hidden=!p;if(typeof boasUpd==='function'&&!lk&&!on)try{boasUpd()}catch(e){}}
 function renderLeg(){
@@ -1088,11 +1160,18 @@ $('#dieAut').onclick=()=>setSaude(true);
 function dois(btn,txt,fn){if(btn.dataset.conf){delete btn.dataset.conf;btn.textContent=btn.dataset.orig;fn();return}
   btn.dataset.orig=btn.textContent;btn.dataset.conf='1';btn.textContent=txt;
   setTimeout(()=>{if(btn.dataset.conf){delete btn.dataset.conf;btn.textContent=btn.dataset.orig}},6000)}
-$('#apagaDie').onclick=e=>dois(e.currentTarget,'Confirmar: apagar refeições',()=>{const n=S.meals.length;S.meals=[];save();$('#privMsg').textContent=`${n} refeição(ões) apagada(s).`});
-$('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sempre',()=>{
+$('#apagaDie').onclick=e=>dois(e.currentTarget,'Confirmar: apagar dados de saúde',()=>{const n=S.meals.length,np=(S.peso||[]).length,rm=(S.lembretes||[]).filter(x=>x.tipo==='remedio');
+  S.meals=[];S.pesoApag=[...(S.pesoApag||[]),...(S.peso||[]).map(x=>x.d+'|'+x.ts)].slice(-100);S.peso=[];if(S.perfil)delete S.perfil.metaSaude;
+  S.lembretes=(S.lembretes||[]).filter(x=>x.tipo!=='remedio');S.lemApag=[...(S.lemApag||[]),...rm.map(x=>x.id)].slice(-100);
+  save();$('#privMsg').textContent=`Apagados: ${n} refeição(ões), ${np} peso(s) e ${rm.length} lembrete(s) de remédio.`});
+$('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sempre',async()=>{
+  if(SRV()){$('#privMsg').textContent='Apagando no servidor…';try{await srvReq('/apagar-tudo',{method:'POST',body:'{}'})}catch(err){$('#privMsg').textContent='Não consegui apagar no servidor: '+(err.message||err)+'. Nada foi apagado; tente de novo.';return}
+    for(const k of ['ics','atalho'])localStorage.removeItem('torvy-link-'+k);
+    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
+    srvBase=0;srvSujo=true;srvMarca()}
   const c=S.cfg||{};clearTimeout(tSave);try{localStorage.removeItem('assessor-voz')}catch(_){}
   S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true,resp:c.resp,doc:c.doc,mail:c.mail},emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:S.chat[0]?[S.chat[0]]:[]};
-  selNote=null;location.hash='hoje';show('hoje');save();$('#privMsg').textContent='Tudo apagado.'});
+  selNote=null;location.hash='hoje';show('hoje');save();$('#privMsg').textContent=SRV()?'Tudo apagado, aqui e no servidor (dados, notificações, links e chaves do Pluggy).':'Tudo apagado.'});
 
 /* ---------- navigation (hash routing) ---------- */
 const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -1105,11 +1184,12 @@ const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
  not:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
  zap:'<path d="M4 5h16v11H10l-6 4z"/>',
  rel:'<path d="M3 21h18"/><path d="M6 17v-5M11 17V6M16 17v-8M21 17v-3"/>',
+ plg:'<path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z"/>',
  aj:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  leg:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
-const VIEWS=['hoje','rel','fin','emp','proj','ag','rot','die','not','zap','aj','leg'];
+const VIEWS=['hoje','rel','fin','emp','proj','ag','rot','die','not','zap','plg','aj','leg'];
 const wide=matchMedia('(min-width:1241px)');
 function show(v){if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'&&wide.matches)v='hoje';
@@ -1118,7 +1198,7 @@ function show(v){if(!VIEWS.includes(v))v='hoje';
   const z=location.hash.slice(1)==='zap'&&!wide.matches;
   $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   $('#more').classList.remove('on');
-  if(z)renderChat();else document.querySelector('main').scrollTop=0;if(v==='rel')setTimeout(renderRel);if(v==='aj')setTimeout(plgCarrega);gateUpd();}
+  if(z)renderChat();else document.querySelector('main').scrollTop=0;if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mais]');if(m){$('#more').classList.toggle('on');return}
   const b=e.target.closest('[data-t]');if(b){location.hash=b.dataset.t;show(b.dataset.t);return}
@@ -1142,9 +1222,6 @@ function renderAj(){const c=CFG();
   $('#cfgFds').checked=!!c.fds;$('#cfgCurto').checked=!!c.curto;
   const l=liberado();$('#cfgAgora').textContent=l?'Avisos liberados agora':'Silencioso agora';$('#cfgAgora').className='st'+(l?' late':'');
   $('#sideHor').textContent=`${c.ini} às ${c.fim}${c.fds?', fim de semana livre':''}`;
-  $('#notifPrev').innerHTML=avisos().slice(0,3).map(a=>`<div><b>Torvy</b>${esc(a)}</div>`).join('');
-  const p=('Notification' in window)?Notification.permission:'indisponivel';
-  $('#notifSt').textContent=p==='granted'?'Notificações permitidas.':p==='denied'?'Bloqueadas. Libere em Ajustes do iPhone > Notificações > Torvy.':p==='indisponivel'?'Este navegador não mostra notificações aqui. Instale o Torvy na tela de início.':'';
   const n=new Date(),hr=n.getHours(),nm=c.nome?', '+c.nome:'';
   $('#saud').textContent=(hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite')+nm;
   $('#hojeData').textContent=DIAS[n.getDay()]+', '+n.getDate()+' de '+MESES[n.getMonth()]+(l?'':' · modo discreto ativo');
@@ -1153,8 +1230,6 @@ function renderAj(){const c=CFG();
   $('#resumoDia').innerHTML='<h3 style="margin-bottom:6px">Resumo do dia</h3>'+lin('Saldo do mês',brl(t.b))+lin('Contas',ab.length?`${ab.length} em aberto, ${brl(ab.reduce((a,x)=>a+ +x.val,0))}`:'tudo pago')+lin('Próximo',ev.length?`${quando(ev[0].d).toLowerCase()} ${ev[0].h}, ${ev[0].t}`:'nada agendado')+lin('Rotina',`${hb} de ${S.hab.length} hábitos · ${S.tasks.filter(x=>!x.ok).length} tarefa(s)`)+(saudeOk()?lin('Dieta',`${k} de ${S.metaKcal} kcal`):'')+'<p class="mut" style="margin:8px 0 0">É isso que o Torvy manda no WhatsApp no fim do dia.</p>';
 }
 async function notificar(txt){try{const r=await navigator.serviceWorker?.getRegistration?.();if(r){await r.showNotification('Torvy',{body:txt,icon:'icon-192.png',tag:'assis-'+hoje()});return true}new Notification('Torvy',{body:txt});return true}catch(e){return false}}
-$('#notifBtn').onclick=async()=>{if(!('Notification' in window)){renderAj();return}try{await Notification.requestPermission()}catch(e){}renderAj()};
-$('#notifTest').onclick=async()=>{if(!('Notification' in window)||Notification.permission!=='granted'){$('#notifSt').textContent='Permita as notificações primeiro.';return}const ok=await notificar(avisos()[0]);if(!ok)$('#notifSt').textContent='Não consegui mostrar o aviso aqui.'};
 
 $('#cfgIni').onchange=e=>{if(e.target.value){CFG().ini=e.target.value;save()}};
 $('#cfgFim').onchange=e=>{if(e.target.value){CFG().fim=e.target.value;save()}};
@@ -1405,7 +1480,112 @@ $('#fBoas').onsubmit=e=>{e.preventDefault();const p=PERFIL(),v=id=>$(id).value.t
   if(v('#bNome'))CFG().nome=v('#bNome').slice(0,40);if(v('#bFuncao'))p.funcao=v('#bFuncao');if(v('#bObj'))p.objetivo=v('#bObj');if(v('#bMetaFin'))p.metaFin=v('#bMetaFin');
   const r=num($('#bRenda').value);if(r>0)p.renda=Math.round(r*100)/100;p.ok=Date.now();$('#boas').classList.remove('on');$('#app').inert=false;save()};
 $('#bPular').onclick=()=>{PERFIL().pulou=Date.now();$('#boas').classList.remove('on');$('#app').inert=false;save()};
-render();avisoDoDia();setTimeout(plgCarrega,1200);
+/* ---------- Plugins: lembretes, notificações push, links pessoais, clima e câmbio ---------- */
+const NOTIF=()=>{const c=CFG();return c.notif||(c.notif={ligado:true,canal:'auto',tipos:{},horaContas:'09:00'})};
+const TIPOS_NT=[['agua','💧 Água'],['refeicao','🍽️ Refeições'],['suplemento','💊 Suplementos'],['remedio','💊 Remédios'],['outro','⏰ Outros pedidos'],['agenda','📅 Compromissos'],['contas','💳 Contas']];
+const ICO_LEM={agua:'💧',refeicao:'🍽️',suplemento:'💊',remedio:'💊',outro:'⏰'};
+const LEM=()=>S.lembretes||(S.lembretes=[]);
+const DSEM_C=['dom','seg','ter','qua','qui','sex','sáb'];
+const diasRep=r=>!r?[]:/todo/.test(r)?[0,1,2,3,4,5,6]:/úteis/.test(r)?[1,2,3,4,5]:/fim/.test(r)?[0,6]:[];
+function descDiasL(x){const d=x.dias||[];if(!d.length)return x.d?quando(x.d).toLowerCase():'uma vez';if(d.length===7)return 'todo dia';if(d.join()==='1,2,3,4,5')return 'dias úteis';if(d.join()==='0,6')return 'fim de semana';return d.map(i=>DSEM_C[i]).join(', ')}
+const tipoLem=t=>{t=t.toLowerCase();return /rem[ée]dio|medic|comprimido|insulina/.test(t)?'remedio':/suplement|creatina|whey|vitamina|[ôo]mega/.test(t)?'suplemento':/[áa]gua/.test(t)?'agua':/almo[çc]|jantar|janta|caf[ée] da manh|lanche|refei[çc]|comer/.test(t)?'refeicao':'outro'};
+const agoraHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+function addLembrete(t,h,rep,tipo){t=t.trim();if(!t||!/^\d{2}:\d{2}$/.test(h))return 'Preencha o texto e o horário.';
+  if(LEM().length>=40)return 'Você já tem 40 lembretes. Apague alguns antes.';
+  const dias=diasRep(rep),d=dias.length?null:(h>agoraHM()?hoje():ymd(addD(new Date(),1)));t=t[0].toUpperCase()+t.slice(1,140);
+  if(LEM().some(x=>x.t.toLowerCase()===t.toLowerCase()&&x.h===h&&(x.dias||[]).join()===dias.join()&&(dias.length||x.d===d)))return `Já existe: ${t}, ${h}.`;
+  const tp=tipo&&tipo!=='outro'?tipo:tipoLem(t);if(tp==='remedio'&&!saudeOk())return 'Lembrete de remédio é dado de saúde: autorize em Ajustes > Privacidade ("Usar dados de saúde") e tente de novo.';
+  LEM().push({id:uid(),t,h,d,dias,tipo:tp,on:true,ts:Date.now()});return ''}
+const grupoLem=x=>[x.t,x.tipo,(x.dias||[]).join(),x.d||''].join('|');
+function renderLem(){if(!$('#lemCard'))return;const n=NOTIF();
+  $('#ntLig').checked=n.ligado!==false;$('#ntCanal').value=n.canal||'auto';if(document.activeElement!==$('#ntContas'))$('#ntContas').value=n.horaContas||'09:00';
+  $('#ntTipos').innerHTML=TIPOS_NT.map(([k,l])=>`<button type="button" data-ntt="${k}" aria-pressed="${(n.tipos||{})[k]!==false}">${l}</button>`).join('');
+  const g=new Map();for(const x of [...LEM()].sort((a,b)=>a.h.localeCompare(b.h))){const k=grupoLem(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)}
+  $('#lems').innerHTML=g.size?[...g.entries()].map(([k,l])=>{const x=l[0],on=l.some(y=>y.on!==false);
+    return `<li class="${on?'':'done'}"><span class="time">${esc(l.length>2?l[0].h+'…':l.map(y=>y.h).join(', '))}</span><span class="grow">${ICO_LEM[x.tipo]||'⏰'} ${esc(x.t)}<br><span class="mut">${esc(descDiasL(x))}${l.length>2?' · '+l.length+' horários: '+esc(l.map(y=>y.h).join(', ')):''}${on?'':' · desligado'}</span></span><input type="checkbox" class="sw" data-lemon="${esc(k)}" ${on?'checked':''} aria-label="Ligar ${esc(x.t)}"><button class="x" type="button" data-lemdel="${esc(k)}" aria-label="Apagar ${esc(x.t)}">×</button></li>`}).join(''):'<li class="empty">Nenhum lembrete. Use os atalhos acima, o formulário, ou peça no chat: "me lembra de tomar o remédio às 22h todo dia".</li>';
+  $('#lemCnt').textContent=LEM().length?`${LEM().length} de 40`:''}
+$('#ntLig').onchange=e=>{NOTIF().ligado=e.target.checked;save()};
+$('#ntCanal').onchange=e=>{NOTIF().canal=e.target.value;save()};
+$('#ntContas').onchange=e=>{if(e.target.value){NOTIF().horaContas=e.target.value;save()}};
+$('#ntTipos').addEventListener('click',e=>{const b=e.target.closest('[data-ntt]');if(!b)return;const n=NOTIF();n.tipos={...(n.tipos||{}),[b.dataset.ntt]:(n.tipos||{})[b.dataset.ntt]===false};save()});
+$('#fLem').onsubmit=e=>{e.preventDefault();const r=addLembrete($('#lemT').value,$('#lemH').value,$('#lemR').value,$('#lemTipo').value);$('#lemMsg').textContent=r||'Lembrete criado.';if(!r){$('#lemT').value='';save()}};
+const PRESETS={agua:[['Beber água',['08:00','10:00','12:00','14:00','16:00','18:00','20:00'],'agua']],almoco:[['Hora do almoço',['12:00'],'refeicao']],jantar:[['Hora do jantar',['19:30'],'refeicao']],supl:[['Tomar o suplemento',['08:00'],'suplemento']]};
+$('#lemAtalhos').addEventListener('click',e=>{const b=e.target.closest('[data-lpre]');if(!b)return;let ok=0,msg='';
+  for(const[t,hs,tp]of PRESETS[b.dataset.lpre]||[])for(const h of hs){const r=addLembrete(t,h,'todo dia',tp);if(!r)ok++;else msg=r}
+  $('#lemMsg').textContent=ok?`Criado: ${ok} lembrete(s) todo dia. Mude o texto ou o horário apagando e criando de novo.`:msg;if(ok)save()});
+$('#lems').addEventListener('change',e=>{const k=e.target.dataset?.lemon;if(k==null)return;for(const x of LEM())if(grupoLem(x)===k){x.on=e.target.checked;if(x.on&&!x.dias?.length&&x.d<hoje())x.d=x.h>agoraHM()?hoje():ymd(addD(new Date(),1))}save()});
+$('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemdel]')?.dataset.lemdel;if(k==null)return;const fora=LEM().filter(x=>grupoLem(x)===k);
+  S.lembretes=LEM().filter(x=>grupoLem(x)!==k);S.lemApag=[...(S.lemApag||[]),...fora.map(x=>x.id)].slice(-100);save()});
+
+/* notificações push neste aparelho */
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let swReg=null;
+async function swPronto(){if(!('serviceWorker' in navigator)||!isSecureContext||window.claude)return null;try{swReg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return swReg}catch(e){return null}}
+const nomeAparelho=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Navegador'};
+async function pushEstado(){const st=$('#pushSt');if(!st)return;
+  const sem=m=>{st.textContent=m;$('#pushOn').hidden=false;$('#pushOff').hidden=true;$('#pushTeste').hidden=true};
+  if(!SRV())return sem('Conecte o WhatsApp primeiro (cartão WhatsApp, abaixo). Os avisos saem do seu Torvy no Cloudflare.');
+  if(!('PushManager' in window)||!('serviceWorker' in navigator))return sem(/iPhone|iPad/.test(navigator.userAgent)?'No iPhone, instale o Torvy na tela de início e abra por lá para ativar.':'Este navegador não recebe notificações.');
+  const reg=await swPronto();if(!reg)return sem('Este navegador não recebe notificações aqui.');
+  const sub=await reg.pushManager.getSubscription().catch(()=>null);
+  if(Notification.permission==='denied')return sem('Notificações bloqueadas. Libere nos ajustes do aparelho (Notificações > Torvy) e tente de novo.');
+  $('#pushOn').hidden=!!sub;$('#pushOff').hidden=!sub;$('#pushTeste').hidden=!sub;
+  let ap='';try{const r=await srvReq('/push');ap=r?.j?.aparelhos?` ${r.j.aparelhos} aparelho(s) recebendo.`:''}catch(e){}
+  st.textContent=sub?'Ativo neste aparelho.'+ap:'Desativado neste aparelho.'+ap}
+$('#pushOn').onclick=async()=>{const st=$('#pushSt');if(!SRV()){pushEstado();return}
+  const reg=await swPronto();if(!reg||!('PushManager' in window)){pushEstado();return}
+  st.textContent='Pedindo permissão…';let p='default';try{p=await Notification.requestPermission()}catch(e){}
+  if(p!=='granted'){st.textContent='Sem permissão, as notificações não chegam. Você pode tentar de novo.';return}
+  try{const r=await srvReq('/push');const chave=r?.j?.chave;if(!chave)throw new Error('O servidor não respondeu.');
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(chave)});
+    await srvReq('/push',{method:'POST',body:JSON.stringify({sub:sub.toJSON(),nome:nomeAparelho()})});
+    const n=NOTIF();if(n.push===false){n.push=true;save()}
+    st.textContent='Ativado. Toque em Testar para ver chegar.';setTimeout(pushEstado,800)}catch(e){st.textContent='Não deu para ativar: '+(e.message||e)}};
+$('#pushTeste').onclick=async()=>{const st=$('#pushSt');st.textContent='Enviando…';try{const r=await srvReq('/push/teste',{method:'POST',body:'{}'});st.textContent=r?.j?.ok?`Enviado para ${r.j.ok} aparelho(s). Deve chegar em segundos.`:'Nenhum aparelho recebeu. Desative e ative de novo.'}catch(e){st.textContent=e.message||'Não deu certo.'}};
+$('#pushOff').onclick=async()=>{const st=$('#pushSt');try{const reg=await swPronto();const sub=await reg?.pushManager.getSubscription();if(sub){await srvReq('/push',{method:'DELETE',body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}st.textContent='Desativado neste aparelho.'}catch(e){st.textContent=e.message||'Não deu certo.'}pushEstado()};
+
+/* links pessoais: agenda assinada (ICS) e atalho da Siri. O link fica só neste aparelho. */
+const LINKK=t=>'torvy-link-'+t;
+function linkMostra(){const i=localStorage.getItem(LINKK('ics')),a=localStorage.getItem(LINKK('atalho'));
+  $('#icsUrl').textContent=i||'';$('#icsCopia').hidden=!i;$('#icsLink').textContent=i?'Gerar outro link':'Gerar meu link';
+  $('#siriUrl').textContent=a||'';$('#siriCopia').hidden=!a;$('#siriOff').hidden=!a;$('#siriLink').textContent=a?'Gerar outro link':'Gerar link do atalho'}
+async function linkGera(tipo,el){if(!SRV()){el.textContent='Conecte o WhatsApp primeiro (cartão WhatsApp, nesta página).';return}
+  if(localStorage.getItem(LINKK(tipo))&&!confirm('Gerar outro link? O antigo para de funcionar e você precisa trocar no '+(tipo==='ics'?'calendário':'atalho')+'.'))return;
+  el.textContent='Gerando…';try{const r=await srvReq('/links',{method:'POST',body:JSON.stringify({tipo})});if(!r?.j?.url)throw new Error('O servidor não respondeu.');localStorage.setItem(LINKK(tipo),r.j.url);linkMostra()}catch(e){el.textContent=e.message||'Não deu certo.'}}
+async function copiar(txt,el){try{await navigator.clipboard.writeText(txt);el.textContent='Copiado!'}catch(e){el.textContent='Selecione o link acima e copie.'}setTimeout(linkMostra,1800)}
+$('#icsLink').onclick=()=>linkGera('ics',$('#icsUrl'));
+$('#siriLink').onclick=()=>linkGera('atalho',$('#siriUrl'));
+$('#icsCopia').onclick=e=>copiar(localStorage.getItem(LINKK('ics'))||'',e.currentTarget);
+$('#siriCopia').onclick=e=>copiar(localStorage.getItem(LINKK('atalho'))||'',e.currentTarget);
+$('#siriOff').onclick=async()=>{if(!confirm('Desligar o atalho? O link para de funcionar.'))return;try{await srvReq('/links',{method:'POST',body:JSON.stringify({tipo:'atalho',desligar:true})});localStorage.removeItem(LINKK('atalho'));linkMostra()}catch(e){$('#siriUrl').textContent=e.message||'Não deu certo.'}};
+
+/* clima (Open-Meteo) e câmbio (AwesomeAPI): grátis, sem cadastro, buscados direto deste aparelho */
+const MOEDAS=[['USD','Dólar'],['EUR','Euro'],['GBP','Libra'],['ARS','Peso argentino'],['BTC','Bitcoin']];
+const WMO=c=>c===0?['☀️','céu limpo']:c<=2?['🌤️','poucas nuvens']:c===3?['☁️','nublado']:c<=48?['🌫️','neblina']:c<=57?['🌦️','garoa']:c<=67?['🌧️','chuva']:c<=77?['🌨️','neve']:c<=82?['🌧️','pancadas de chuva']:['⛈️','tempestade'];
+let climaD=null,climaT=0,cambioD=null,cambioT=0;
+async function climaBusca(){const c=CFG().clima;if(!c?.on||!c.lat)return;if(climaD&&Date.now()-climaT<30*60000&&climaD.k===c.lat+','+c.lon)return;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`);const j=await r.json();
+    climaD={k:c.lat+','+c.lon,t:Math.round(j.current.temperature_2m),w:j.current.weather_code,max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),chuva:j.daily.precipitation_probability_max[0],chuvaAm:j.daily.precipitation_probability_max[1]};climaT=Date.now()}catch(e){climaD=null}renderWid()}
+async function cambioBusca(){const c=CFG().cambio;if(!c?.on)return;const m=(c.m||['USD','EUR']).filter(x=>MOEDAS.some(y=>y[0]===x));if(!m.length)return;if(cambioD&&Date.now()-cambioT<15*60000&&cambioD.k===m.join())return;
+  try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/'+m.map(x=>x+'-BRL').join(','));const j=await r.json();cambioD={k:m.join(),l:m.map(x=>({m:x,v:+j[x+'BRL']?.bid,p:+j[x+'BRL']?.pctChange})).filter(x=>x.v>0)};cambioT=Date.now()}catch(e){cambioD=null}renderWid()}
+function renderWid(){const c=CFG(),w=$('#hojeWid');if(!w)return;const p=[];
+  if(c.clima?.on&&climaD){const[i,d]=WMO(climaD.w);p.push(`<div class="wid"><span class="mut">${esc(c.clima.nome)}</span><b>${i} ${climaD.t}°</b><span class="mut">${d}, ${climaD.min}° a ${climaD.max}° · chuva ${climaD.chuva??0}%${(climaD.chuvaAm??0)>=60?' · amanhã '+climaD.chuvaAm+'%, leve guarda-chuva':''}</span></div>`)}
+  if(c.cambio?.on&&cambioD?.l.length)p.push(...cambioD.l.map(x=>`<div class="wid"><span class="mut">${esc((MOEDAS.find(y=>y[0]===x.m)||[,x.m])[1])}</span><b>${x.m==='BTC'?brl(x.v).replace(/,\d+$/,''):brl(x.v)}</b><span class="mut">${x.p>0?'▲':x.p<0?'▼':''} ${Math.abs(x.p||0).toFixed(2).replace('.',',')}% hoje</span></div>`));
+  w.innerHTML=p.join('');w.hidden=!p.length}
+function renderPlg(){if(!$('#climaCard'))return;const c=CFG();
+  $('#clLig').checked=!!c.clima?.on;$('#clSt').textContent=c.clima?.nome?'Cidade: '+c.clima.nome+(c.clima.on?'':' (desligado)'):'Busque sua cidade para ligar.';
+  $('#cbLig').checked=!!c.cambio?.on;const m=c.cambio?.m||['USD','EUR'];
+  $('#cbMoedas').innerHTML=MOEDAS.map(([k,n])=>`<button type="button" data-moeda="${k}" aria-pressed="${m.includes(k)}">${n}</button>`).join('');
+  renderLem();linkMostra();renderWid()}
+$('#fClima').onsubmit=async e=>{e.preventDefault();const q=$('#clCid').value.trim();if(!q)return;$('#clSt').textContent='Buscando…';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name='+encodeURIComponent(q));const j=await r.json();const g=j.results?.[0];
+    if(!g){$('#clSt').textContent='Não achei essa cidade. Tente só o nome, sem estado.';return}
+    CFG().clima={on:true,lat:Math.round(g.latitude*100)/100,lon:Math.round(g.longitude*100)/100,nome:g.name+(g.admin1?' – '+g.admin1:'')};$('#clCid').value='';climaD=null;save();climaBusca()}catch(e){$('#clSt').textContent='Sem internet agora. Tente de novo.'}};
+$('#clLig').onchange=e=>{const c=CFG();if(!c.clima?.lat){e.target.checked=false;$('#clCid').focus();return}c.clima.on=e.target.checked;save();climaBusca()};
+$('#cbLig').onchange=e=>{const c=CFG();c.cambio={m:['USD','EUR'],...(c.cambio||{}),on:e.target.checked};save();cambioD=null;cambioBusca()};
+$('#cbMoedas').addEventListener('click',e=>{const b=e.target.closest('[data-moeda]');if(!b)return;const c=CFG(),cb=c.cambio||(c.cambio={on:true,m:['USD','EUR']});const m=new Set(cb.m||[]);m.has(b.dataset.moeda)?m.delete(b.dataset.moeda):m.add(b.dataset.moeda);cb.m=[...m];cambioD=null;save();cambioBusca()});
+setInterval(()=>{if(!document.hidden){climaBusca();cambioBusca()}},15*60000);
+render();avisoDoDia();setTimeout(plgCarrega,1200);setTimeout(()=>{climaBusca();cambioBusca();swPronto()},600);
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
 const LKS='torvy-servidor';
@@ -1434,6 +1614,11 @@ function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv));
   const pa=new Set([...(srv.pesoApag||[]),...(loc.pesoApag||[])]),pd=new Map();
   for(const x of [...(out.peso||[]),...(loc.peso||[])]){if(pa.has(x.d+'|'+x.ts))continue;const y=pd.get(x.d);if(!y||(x.ts||0)>(y.ts||0))pd.set(x.d,x)}
   out.peso=[...pd.values()];if(pa.size)out.pesoApag=[...pa].slice(-100);
+  const la=new Set([...(srv.lemApag||[]),...(loc.lemApag||[])]),lm=new Map((srv.lembretes||[]).map(x=>[x.id,x]));
+  for(const x of loc.lembretes||[]){const y=lm.get(x.id);if(!y){lm.set(x.id,x);continue}const z={...y,...x};if((y.ult||'')>(x.ult||'')){z.ult=y.ult;z.on=y.on}lm.set(x.id,z)}
+  out.lembretes=[...lm.values()].filter(x=>!la.has(x.id));if(la.size)out.lemApag=[...la].slice(-100);
+  const sev=new Map((srv.ev||[]).map(e=>[e.id,e.av]));for(const e of out.ev||[]){const v=sev.get(e.id);if(v&&(!e.av||v>e.av))e.av=v}
+  if(srv.contasAv&&(!loc.contasAv||srv.contasAv>loc.contasAv))out.contasAv=srv.contasAv;
   out.exemplo=false;return out}
 function srvMudou(){if(!SRV())return;srvSujo=true;srvMarca();clearTimeout(srvT);srvT=setTimeout(srvSync,2500)}
 function trocaEstado(v){S=v;S.exemplo=false;if(!S.notes?.some(n=>n.id===selNote))selNote=S.notes?.[0]?.id;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}render()}
@@ -1466,7 +1651,7 @@ async function pensarSrv(t){if(!SRV())return null;try{const r=await srvReq('/pen
 function renderZap(){const s=SRV(),on=!!s&&srvOk;
   $('#zapSt').textContent=s?(on?'WhatsApp · conectado':'WhatsApp · sem conexão'):'WhatsApp · simulação';
   $('#zapPill').textContent=on?'Conectado':s?'Sem conexão':'Desligado';$('#zapPill').classList.toggle('off',!on);
-  $('#zapFoot').textContent=s?(on?'WhatsApp conectado. Seus dados ficam guardados também no seu Torvy do Cloudflare.':'WhatsApp: sem conexão agora ('+srvErro+'). Seus dados estão salvos neste aparelho e vão quando a conexão voltar.'):'WhatsApp: ainda não conectado. Conecte em Integrações, acima.';
+  $('#zapFoot').textContent=s?(on?'WhatsApp conectado. Seus dados ficam guardados também no seu Torvy do Cloudflare.':'WhatsApp: sem conexão agora ('+srvErro+'). Seus dados estão salvos neste aparelho e vão quando a conexão voltar.'):'WhatsApp: ainda não conectado. Conecte em Plugins.';
   $('#srvSair').hidden=!s;$('#srvBtn').hidden=!!s;for(const id of ['#srvUrl','#srvUser','#srvSenha'])$(id).hidden=!!s;if(s&&document.activeElement!==$('#srvUrl'))$('#srvUrl').value=s.url;gateUpd()}
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}

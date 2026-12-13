@@ -195,12 +195,13 @@ export function torvy(S) {
     const igual = S.lembretes.find((x) => x.t.toLowerCase() === t.toLowerCase() && x.h === h && x.d === d && (x.dias || []).join() === dias.join());
     if (igual) return `Esse lembrete já existe: ${t}, ${h}.`;
     const tipo = TIPO_LEM(a.categoria, t);
+    if (tipo === "remedio" && !saudeOk()) return 'Lembrete de remédio é dado de saúde pela LGPD, então preciso da sua autorização antes. Responda *autorizo a dieta* (vale para dieta, peso e remédios) ou ligue em Ajustes > Privacidade.';
     S.lembretes.push({ id: uid(), t, h, d, dias, tipo, on: true, ts: Date.now() });
     return `⏰ Lembrete criado: ${t}, ${h} ${descDias({ d, dias })}.` + (tipo === "remedio" ? " Vou só lembrar no horário que você pediu; dose e uso, sempre com o seu médico." : "");
   }
   function apagarLembrete(t) {
     const l = S.lembretes.filter((x) => parecido(x.t, t)); if (!l.length) return `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`;
-    S.lembretes = S.lembretes.filter((x) => !l.includes(x)); return `Lembrete apagado: ${l.map((x) => x.t + " " + x.h).join(", ")}.`;
+    S.lembretes = S.lembretes.filter((x) => !l.includes(x)); S.lemApag = [...(S.lemApag || []), ...l.map((x) => x.id)].slice(-100); return `Lembrete apagado: ${l.map((x) => x.t + " " + x.h).join(", ")}.`;
   }
   // ---------- evolução (peso, dieta, treinos, finanças) ----------
   const kg = (v) => (Math.round(v * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
@@ -255,7 +256,8 @@ export function torvy(S) {
   function consultar(o) {
     o = String(o || "").toLowerCase(); const h = hoje();
     if (/peso|evolu|progresso|feedback|relat[óo]rio|desempenho/.test(o)) return evolucao();
-    if (/lembrete/.test(o)) return listar("Seus lembretes:", [...S.lembretes].sort((a, b) => a.h.localeCompare(b.h)).map((x) => `${x.h} ${x.t} (${descDias(x)})${x.on === false ? " · desligado" : ""}`), 'Nenhum lembrete. Ex.: "me lembra de beber água às 10h todo dia".');
+    if (/lembrete/.test(o)) { const g = new Map(); for (const x of [...S.lembretes].sort((a, b) => a.h.localeCompare(b.h))) { const k = [x.t, descDias(x), x.on === false].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+      return listar("Seus lembretes:", [...g.values()].map((l) => `${l.map((x) => x.h).join(", ")} ${l[0].t} (${descDias(l[0])})${l[0].on === false ? " · desligado" : ""}`), 'Nenhum lembrete. Ex.: "me lembra de beber água às 10h todo dia".'); }
     if (/perfil/.test(o)) return perfilTexto() ? "Seu perfil:\n" + perfilTexto().split("; ").map((x) => "• " + x).join("\n") + "\n\nPara mudar, é só me contar. Para apagar, use Ajustes > Seu perfil no app." : "Ainda não sei nada do seu perfil. Me conte o que você faz e o que quer organizar.";
     if (/agenda|compromisso/.test(o)) return listar("Próximos compromissos:", proxEv(10).map((x) => `${quando(x.d)} ${x.h}: ${x.t}`), "Nada agendado.");
     if (/tarefa/.test(o)) return listar("Tarefas pendentes:", S.tasks.filter((x) => !x.ok).map((x) => x.t), "Nenhuma tarefa pendente. 🎉");

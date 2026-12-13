@@ -57,7 +57,9 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
    | `NUMEROS_PERMITIDOS` | o seu celular só com números: 55 + DDD + número, ex.: `5564999998888` |
    | `MODELO` | `claude-haiku-5-5` (opcional, já é o padrão) |
 
-7. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
+7. **Lembretes (Cron Trigger):** no Worker `torvy` > **Configurações > Gatilhos (Triggers) > Eventos Cron > Adicionar**, escolha **Personalizado** e cole `*/5 * * * *` (a cada 5 minutos). É o que manda os lembretes, o aviso 30 minutos antes dos compromissos, o aviso das contas e, por volta das 6h, a importação do Meu Pluggy. Grátis.
+   As chaves das notificações no celular (VAPID) o Torvy cria sozinho no banco: não precisa de variável nova.
+8. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
 
 ## 4. Ligar o WhatsApp ao robô
 
@@ -78,6 +80,13 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
 - **App:** abra https://iarley000.github.io/torvy-portal-/ (ou **https://torvy.com.br**, depois da parte 6), coloque o endereço do Worker (só na primeira vez), o usuário e a senha.
   No celular, use **Compartilhar > Adicionar à Tela de Início** para virar um ícone.
   O que você manda no WhatsApp aparece no app, e o que muda no app o Torvy já sabe no WhatsApp.
+- **Plugins (no app, menu Plugins):**
+  - **Lembretes:** "me lembra de beber água às 10h todo dia", "me lembra de comprar água às 18h", ou os atalhos (água de 2 em 2 horas, almoço, jantar, suplemento). Lembrete de remédio só com **autorizo a dieta** (é dado de saúde). Escreva **lembretes** para ver a lista.
+  - **Notificação no celular:** no iPhone, abra o Torvy pelo ícone da tela de início (iOS 16.4 ou mais novo), vá em Plugins e toque em **Ativar neste aparelho**, depois em **Testar**. Pelo WhatsApp os avisos só chegam até 24 horas depois da sua última mensagem (regra do WhatsApp); fora disso vão por notificação.
+  - **Agenda no calendário do celular:** Plugins > **Gerar meu link** (ou mande **calendário** no WhatsApp) e assine no Calendário do iPhone ou no Google Agenda.
+  - **Siri:** Plugins > **Gerar link do atalho** (ou mande **atalho**) e siga os 5 passos que aparecem.
+  - **Clima e câmbio:** ligue em Plugins; aparecem na tela Hoje.
+  - **Open Finance (Meu Pluggy):** opcional, uso pessoal; o passo a passo está no próprio cartão.
 
 ## 6. Domínio torvy.com.br (opcional, R$ 40 por ano)
 
@@ -120,7 +129,8 @@ Como funciona:
 - O robô só responde ao seu número (`NUMEROS_PERMITIDOS`). Mensagens de outros números são ignoradas.
 - O app pede para não aparecer no Google (noindex).
 - O **código** fica público no GitHub, como uma receita. Os **dados** (gastos, agenda, notas) e as **chaves** ficam só no seu Cloudflare e no seu aparelho.
-- **Sair deste aparelho** (em Ajustes) apaga a cópia local. Os dados continuam no seu Torvy.
+- **Sair deste aparelho** (em Plugins > WhatsApp) apaga a cópia local. Os dados continuam no seu Torvy. **Sair de todos** (em Ajustes) desconecta todos os aparelhos que entraram pelo link.
+- **Apagar todos os meus dados** (em Ajustes) apaga também no servidor: dados, notificações, links e chaves do Pluggy.
 
 ## Se algo não funcionar
 
@@ -128,6 +138,7 @@ Como funciona:
 - **"A chave da IA está errada":** confira `ANTHROPIC_API_KEY`.
 - **Parou no dia seguinte:** o token temporário venceu. Faça a parte 4.2.
 - **O app diz "Usuário ou senha incorretos":** confira `USUARIO` e `SENHA_APP` no Cloudflare.
+- **Lembrete não chegou:** confira o Cron Trigger (parte 3.7) e, em Plugins, se o tipo está ligado. Notificação no iPhone só com o app aberto pelo ícone da tela de início.
 - **Ver gasto da IA:** mande "uso" no WhatsApp, ou veja em console.anthropic.com.
 
 ## O que pode gerar custo (e como está travado)
@@ -136,5 +147,5 @@ Como funciona:
 |---|---|---|
 | Anthropic | Só o que você comprou | Recarga automática desligada; trava de 1.000 perguntas por dia (`LIMITE_DIARIO`), só contra erro em repetição |
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
-| Cloudflare | Não, no plano grátis | Se passar do limite, para naquele dia |
+| Cloudflare | Não, no plano grátis (o Cron a cada 5 minutos usa 288 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |

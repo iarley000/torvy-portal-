@@ -11,3 +11,6 @@ binding = "AI"
 binding = "DB"
 database_name = "torvy"
 database_id = "cole-aqui-o-id-do-banco"
+
+[triggers]
+crons = ["*/5 * * * *"]

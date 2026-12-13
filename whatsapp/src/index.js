@@ -599,10 +599,10 @@ export function vencidos(S, agoraMs = Date.now()) {
     if (e.d !== dia || !e.h || e.av === dia) continue;
     if (noPrazo(hm(e.h) - 30)) { e.av = dia; out.push(`📅 Daqui a 30 minutos: ${e.t}, às ${e.h}.`); }
   }
-  if (tipos.contas !== false && cfg.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
+  if (tipos.contas !== false && S.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
     const mk = dia.slice(0, 7), nd = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate();
     const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
-    cfg.contasAv = dia; S.cfg = cfg;
+    S.contasAv = dia;
     if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
   }
   // limpa lembretes de uma vez já passados há mais de 2 dias
