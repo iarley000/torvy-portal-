@@ -580,10 +580,10 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     </div>
     <div class="card" style="margin-top:14px" id="priv">
       <h3>Privacidade e seus dados</h3>
-      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Em branco, vale o responsável do Torvy: Iarley Assis.</p>
+      <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Em branco, vale o responsável do Torvy: Iarley Assis, torvy.app@outlook.com.</p>
       <div class="set"><label for="cfgResp">Responsável (nome completo ou razão social)</label><input id="cfgResp" style="width:14em" autocomplete="name" placeholder="Iarley Assis"></div>
       <div class="set"><label for="cfgDoc">CPF ou CNPJ <span class="mut">(opcional)</span></label><input id="cfgDoc" style="width:14em" inputmode="numeric"></div>
-      <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email"></div>
+      <div class="set"><label for="cfgMail">E-mail de contato e privacidade</label><input id="cfgMail" type="email" style="width:14em" autocomplete="email" placeholder="torvy.app@outlook.com"></div>
       <div class="set"><label for="cfgSaude">Usar dados de saúde</label><input type="checkbox" class="sw" id="cfgSaude"><p>Peso, refeições, calorias e lembretes de remédio são dados de saúde pela LGPD e só são guardados com a sua autorização. Desligar para de registrar; o que já existe fica até você apagar.</p></div>
       <div class="set"><span>Aceite</span><span class="mut" id="consInfo" style="text-align:right"></span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="apagaDie">Apagar dados de saúde</button><button class="btn ghost" type="button" id="apagaTudo">Apagar todos os meus dados</button><button class="btn ghost" type="button" data-leg="priv">Ler a política</button></div>
@@ -758,7 +758,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <button type="button" class="btn ghost lkBtn" id="lockZap" aria-expanded="false" aria-controls="lockZapTxt">Entrar pelo WhatsApp</button>
       <p class="mut" id="lockZapTxt" hidden style="font-size:14px;margin:8px 0 0">Ainda não tem usuário e senha, ou esqueceu a senha? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder. O link vale 15 minutos e funciona uma vez.</p>
       <div class="lkFoot"><button type="button" class="lk mut" id="lockTroca">Trocar o servidor</button><button type="button" class="lk mut" id="lockIntro">Ver a introdução</button></div>
-      <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato pelo WhatsApp do Torvy</p>
+      <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato: <a href="mailto:torvy.app@outlook.com">torvy.app@outlook.com</a></p>
     </form>
     <form class="lkSheet" id="fCriar" novalidate hidden>
       <h2 id="criarT">Criar seu acesso</h2>
@@ -1297,7 +1297,7 @@ document.addEventListener('click',e=>{
 /* ---------- privacy, terms and consent (LGPD) ---------- */
 const LEGAL_V=3,LEGAL_DATA='13/12/2026',APP='Torvy';
 /* quem responde pelo Torvy: aparece no rodapé, nos termos e na política (Ajustes só substitui se preenchido) */
-const RESP_NOME='Iarley Assis',RESP_MAIL='',RESP_CANAL='pelo WhatsApp do Torvy';
+const RESP_NOME='Iarley Assis',RESP_MAIL='torvy.app@outlook.com',RESP_CANAL='pelo WhatsApp do Torvy';
 const consOk=()=>(S.consent?.v||0)>=LEGAL_V;
 const saudeOk=()=>!!S.consent?.saude;
 let legTab='priv';

@@ -1035,7 +1035,7 @@ function emailHtml(titulo, texto, botao, link, rodape) {
 <h1 style="font-size:20px;margin:24px 0 8px">${e(titulo)}</h1><p style="font-size:15px;line-height:1.5;margin:0 0 24px;color:#333333">${e(texto)}</p>
 <a href="${e(link)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">${e(botao)}</a>
 <p style="font-size:12.5px;line-height:1.5;color:#666666;margin:24px 0 0">${e(rodape)}</p>
-<p style="font-size:12px;color:#999999;margin:20px 0 0">Torvy · Para quem não tem tempo para perder tempo. Responsável: Iarley Assis.</p></td></tr></table></td></tr></table></body></html>`;
+<p style="font-size:12px;color:#999999;margin:20px 0 0">Torvy · Para quem não tem tempo para perder tempo. Responsável: Iarley Assis · torvy.app@outlook.com</p></td></tr></table></td></tr></table></body></html>`;
 }
 async function enviarEmail(env, para, assunto, html, texto) {
   try {
