@@ -339,7 +339,14 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
  section[data-v].on{animation:secIn .32s cubic-bezier(.2,.8,.2,1)}
  @media(max-width:760px){.bb{animation:bbIn .6s cubic-bezier(.2,.8,.2,1) .15s both}}
  .card{transition:border-color .2s,box-shadow .2s}
+ /* efeito magnético: com mouse o botão puxa de leve para o cursor; no teclado o item focado ganha destaque */
+ :is(.btn,.nav,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]){transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .15s,opacity .15s}
+ :is(.btn,.nav,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]).magOn{transition:translate .12s ease-out,scale .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .15s,opacity .15s}
+ :is(.btn,.sideAdd,.sideBusca,.casa,.inNext,[data-tab]):active{scale:.96}
+ :is(.btn,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]):focus-visible{scale:1.04;box-shadow:0 0 0 5px color-mix(in srgb,var(--ink) 13%,transparent);animation:magFoco .34s cubic-bezier(.2,.8,.2,1)}
+ .nav:focus-visible{translate:4px 0;background:var(--hov);opacity:1;box-shadow:inset 3px 0 0 var(--ink)}
 }
+@keyframes magFoco{0%{scale:1}55%{scale:1.07}100%{scale:1.04}}
 @keyframes secIn{from{opacity:0;transform:translateY(10px)}}@keyframes bbIn{from{transform:translateY(120%);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.toTop,.shv,.intro,.skip{display:none!important}}
@@ -1438,6 +1445,14 @@ function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   shFecha(true);
   if(z)renderChat();else{document.querySelector('main').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0)}document.querySelector('.bb')?.classList.remove('esconde');if(v==='aj')setTimeout(segCarrega,50);if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
+/* ---------- efeito magnético (só com mouse; desliga com "reduzir movimento") ---------- */
+(()=>{const fino=matchMedia('(hover:hover) and (pointer:fine)'),calmo=matchMedia('(prefers-reduced-motion: reduce)'),SEL='.btn,.nav,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]';let at=null,raf=0;
+  const solta=()=>{cancelAnimationFrame(raf);if(at){at.style.translate='';at.classList.remove('magOn');at=null}};
+  document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!fino.matches||calmo.matches)return;const el=e.target.closest?.(SEL);if(el!==at)solta();if(!el||el.disabled)return;at=el;el.classList.add('magOn');
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(at!==el)return;const r=el.getBoundingClientRect(),largo=r.width>220,mx=largo?3:Math.min(6,r.width*.1),my=Math.min(largo?2:4,r.height*.12),f=largo?.03:.25,
+      dx=Math.max(-mx,Math.min(mx,(e.clientX-r.left-r.width/2)*f)),dy=Math.max(-my,Math.min(my,(e.clientY-r.top-r.height/2)*f*1.3));el.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'})},{passive:true});
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget)solta()});addEventListener('blur',solta);document.addEventListener('scroll',solta,{passive:true,capture:true});document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')solta()});
+})();
 /* ---------- menu, folhas, registrar, busca, atalhos e rolagem ---------- */
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 document.querySelectorAll('.kK').forEach(k=>k.textContent=MAC?'⌘ K':'Ctrl K');
