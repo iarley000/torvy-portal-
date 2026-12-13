@@ -152,3 +152,18 @@ Como funciona:
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
 | Cloudflare | Não, no plano grátis (o Cron a cada 5 minutos usa 288 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |
+
+## Convite por e-mail (opcional, grátis)
+
+Serve para mandar o convite e o link de "Esqueci a senha" por e-mail, saindo de convite@torvy.com.br. O Resend é grátis até 3.000 e-mails por mês (100 por dia). Não precisa de cartão.
+
+1. Entre em **resend.com** e crie a conta (pode ser com o Gmail do Torvy).
+2. Em **Domains > Add Domain**, escreva `torvy.com.br` e escolha a região **São Paulo (sa-east-1)**.
+3. O Resend mostra alguns registros (um MX e dois TXT). No **registro.br**, abra o domínio > **DNS > Editar zona** e crie cada um igual ao que o Resend mostrou (tipo, nome e valor). Salve.
+4. Volte ao Resend e clique em **Verify DNS Records**. Pode levar de alguns minutos a algumas horas.
+5. Em **API Keys > Create API Key**, dê o nome `torvy`, permissão **Sending access** e domínio `torvy.com.br`. Copie a chave (começa com `re_`). Não cole a chave em nenhum chat.
+6. No Cloudflare, abra o Worker **torvy** > **Settings > Variables and Secrets > Add**, tipo **Secret**, nome `RESEND_API_KEY`, e cole a chave. Salve.
+7. Pronto: em Ajustes > Segurança e convidados aparece **Convidar por e-mail** ao lado de cada convidado.
+
+Para mudar o remetente, crie a variável `EMAIL_DE` (tipo Text), por exemplo `Torvy <ola@torvy.com.br>`.
+

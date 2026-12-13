@@ -260,6 +260,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .lkSheet{background:light-dark(#fff,#1a1a1a);color:var(--ink);border-radius:26px 26px 0 0;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .lkSheet h2{font-size:26px;margin:0 0 4px}.lkDica{margin:0 0 18px;font-size:14.5px}
 .lkSheet label{font-size:13.5px;color:var(--mut);margin-top:2px}.lkSheet input{width:100%;margin:4px 0 12px;min-height:46px;font-size:16px}
+.lkSheet[hidden]{display:none!important}
+.lkEsq{display:block;margin:6px 0 4px auto;font-size:13.5px}
 .lkPass{position:relative}.lkPass input{padding-right:84px}.lkPass .lk{position:absolute;right:10px;top:4px;height:46px;font-size:13.5px}
 .lkBtn{width:100%;min-height:48px;font-size:16px;border-radius:12px}
 .lkOu{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:6px 0 12px}.lkOu:before,.lkOu:after{content:"";flex:1;height:1px;background:var(--line)}
@@ -749,6 +751,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div id="lockSrvBox" hidden><label for="lockUrl">Endereço do servidor</label><input id="lockUrl" type="url" placeholder="https://torvy.seu-nome.workers.dev" autocomplete="url" inputmode="url"></div>
       <label for="lockUser">Usuário</label><input id="lockUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       <label for="lockPass">Senha</label><div class="lkPass"><input id="lockPass" type="password" autocomplete="current-password" required><button type="button" class="lk" id="lockVer" aria-pressed="false">Mostrar</button></div>
+      <button type="button" class="lk mut lkEsq" id="lockEsq">Esqueci a senha</button>
       <button class="btn lkBtn">Entrar</button>
       <p class="mut" id="lockMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
       <div class="lkOu"><span>ou</span></div>
@@ -756,6 +759,17 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut" id="lockZapTxt" hidden style="font-size:14px;margin:8px 0 0">Ainda não tem usuário e senha, ou esqueceu a senha? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder. O link vale 15 minutos e funciona uma vez.</p>
       <div class="lkFoot"><button type="button" class="lk mut" id="lockTroca">Trocar o servidor</button><button type="button" class="lk mut" id="lockIntro">Ver a introdução</button></div>
       <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato pelo WhatsApp do Torvy</p>
+    </form>
+    <form class="lkSheet" id="fCriar" novalidate hidden>
+      <h2 id="criarT">Criar seu acesso</h2>
+      <p class="mut lkDica" id="criarDica">Confirmando o seu e-mail…</p>
+      <div id="criarUserBox"><label for="criarUser">Escolha um usuário</label><input id="criarUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: joao" required></div>
+      <label for="criarPass">Crie uma senha <span class="mut">(8 ou mais)</span></label><div class="lkPass"><input id="criarPass" type="password" autocomplete="new-password" required><button type="button" class="lk" id="criarVer" aria-pressed="false">Mostrar</button></div>
+      <label for="criarPass2">Repita a senha</label><div><input id="criarPass2" type="password" autocomplete="new-password" required style="width:100%"></div>
+      <button class="btn lkBtn" id="criarBtn">Criar e entrar</button>
+      <p class="mut" id="criarMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
+      <div class="lkFoot"><button type="button" class="lk mut" id="criarVoltar">Já tenho acesso</button></div>
+      <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Seu e-mail serve só para entrar e recuperar a senha.</p>
     </form>
   </div>
 </div>
@@ -837,6 +851,9 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 // Convite do WhatsApp (#convite=...&s=...): lê e tira do endereço antes de tudo
 function lerConvite(){const m=location.hash.match(/^#convite=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
 const CONVITE=lerConvite();
+// Link do e-mail (#criar=... convite, #senha=... senha nova): lê e tira do endereço
+function lerLinkEmail(){const m=location.hash.match(/^#(criar|senha)=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{tipo:m[1],t:m[2],s:decodeURIComponent(m[3])}}
+let LINKMAIL=lerLinkEmail();
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1334,8 +1351,9 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
 <li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
 <li><b>Meu Pluggy</b>, se você ligar: o servidor usa as suas chaves para ler o extrato na Pluggy, uma vez por dia ou quando você pedir.</li>
+<li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
-<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
+<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
 <h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade, pixel nem ferramentas de análise de visitas. Usa só o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar.</p>
 <h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
 <h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
@@ -1347,9 +1365,9 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li>saber com quem os dados são compartilhados (item 5);</li>
 <li>reclamar à Autoridade Nacional de Proteção de Dados, em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener">gov.br/anpd</a>.</li></ul>
 <p>Pedidos feitos ${ME} são respondidos em até 15 dias.</p>
-<h4>10. Segurança</h4><p>Conexão criptografada (HTTPS); dados guardados criptografados no servidor (AES-256-GCM), com uma chave separada para cada pessoa e para cada tipo de dado, quando a chave de criptografia do servidor está ligada; entrada por sessão (a senha não fica guardada no aparelho nem no servidor: o servidor guarda só um resumo embaralhado dela, PBKDF2 com sal, também criptografado; a sessão vale 180 dias e pode ser encerrada em Ajustes, em "Sair de todos"); convidados de teste podem ser bloqueados a qualquer momento, e o bloqueio encerra as sessões deles na hora; senhas e chaves do servidor guardadas só como segredos no provedor; chaves do Pluggy e assinaturas de notificação criptografadas; links pessoais guardados só como código embaralhado e bloqueio de quem erra a senha várias vezes. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados em até 3 dias úteis (Resolução CD/ANPD nº 15/2024).</p>
+<h4>10. Segurança</h4><p>Conexão criptografada (HTTPS); dados guardados criptografados no servidor (AES-256-GCM), com uma chave separada para cada pessoa e para cada tipo de dado, quando a chave de criptografia do servidor está ligada; entrada por sessão (a senha não fica guardada no aparelho nem no servidor: o servidor guarda só um resumo embaralhado dela, PBKDF2 com sal, também criptografado; a sessão vale 180 dias e pode ser encerrada em Ajustes, em "Sair de todos"); convite por e-mail com link de uso único (48 horas; senha nova, 1 hora), em que a própria pessoa confirma o e-mail e cria a senha; convidados de teste podem ser bloqueados a qualquer momento, e o bloqueio encerra as sessões deles na hora; senhas e chaves do servidor guardadas só como segredos no provedor; chaves do Pluggy e assinaturas de notificação criptografadas; links pessoais guardados só como código embaralhado e bloqueio de quem erra a senha várias vezes. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados em até 3 dias úteis (Resolução CD/ANPD nº 15/2024).</p>
 <h4>11. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
-<h4>12. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar. Versão 3 (13/12/2026): criptografia dos dados no servidor, entrada por sessão, usuário e senha para convidados, bloqueio de convidados, etapas e prazos dos projetos, fim do uso do Google Fonts. Versão 2 (13/12/2026): perfil, peso, projetos, lembretes e notificações, convidados, plugins, transferência internacional e prazos.</p>`}
+<h4>12. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar. Versão 3 (13/12/2026): criptografia dos dados no servidor, entrada por sessão, usuário e senha para convidados, convite e senha nova por e-mail, bloqueio de convidados, etapas e prazos dos projetos, fim do uso do Google Fonts. Versão 2 (13/12/2026): perfil, peso, projetos, lembretes e notificações, convidados, plugins, transferência internacional e prazos.</p>`}
 function gateUpd(){const lk=typeof precisaEntrar==='function'&&precisaEntrar(),p=!consOk(),on=!lk&&p&&document.querySelector('section[data-v].on')?.dataset.v!=='leg',io=!!$('#intro')&&!$('#intro').hidden;
   $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);$('#app').inert=lk||on||io;document.querySelector('.bb').inert=lk||on||io;$('#lock').inert=io;$('#gate').inert=io;document.querySelector('.bb').hidden=lk;$('#legPend').hidden=!p;if(typeof boasUpd==='function'&&!lk&&!on)try{boasUpd()}catch(e){}}
 function renderLeg(){
@@ -1878,7 +1896,7 @@ const LKS='torvy-servidor';
 const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
 let srvInfo={};
 function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
-function precisaEntrar(){return !window.claude&&!SRV()}
+function precisaEntrar(){return !window.claude&&(!SRV()||!!LINKMAIL)}
 let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStorage.getItem('torvy-servidor-sujo')==='1',srvT=null,srvRodando=false,srvOk=false,srvErro='';
 const srvMarca=()=>{try{localStorage.setItem('torvy-servidor-base',String(srvBase));localStorage.setItem('torvy-servidor-sujo',srvSujo?'1':'0')}catch(e){}};
 async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
@@ -1950,17 +1968,24 @@ async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;car
   $('#segInfo').textContent=(s.sessao?'Você entrou com uma sessão segura: a senha não fica guardada neste aparelho. ':'')+(srvInfo.cripto?'Dados criptografados no servidor (AES-256), com uma chave separada para cada pessoa.':'');
   $('#meuAcesso').hidden=srvInfo.dono!==false;
   if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
-  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
-function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">Número com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span><button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button></li>`).join(''):'<li class="empty">Nenhum convidado. Para liberar alguém, coloque o número em NUMEROS_PERMITIDOS no Cloudflare.</li>'}
+  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;convEmail=!!r.j.email;convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
+let convEmail=false;
+function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">Número com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button></li>`).join(''):'<li class="empty">Nenhum convidado. Para liberar alguém, coloque o número em NUMEROS_PERMITIDOS no Cloudflare.</li>'}
 const gerarSenha=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{4})(?!$)/g,'$1-')};
 $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-acform]');if(!f)return;e.preventDefault();const num=f.dataset.acform,usuario=f.querySelector('[name=u]').value.trim(),senha=f.querySelector('[name=s]').value;
   if(f.dataset.rem!=='1'&&senha.length<8){$('#convMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify(f.dataset.rem==='1'?{num,remover:true}:{num,usuario,senha})});
     if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=f.dataset.rem==='1'?'Acesso removido. A pessoa ainda pode entrar pelo link do WhatsApp.':'Pronto. Mande para a pessoa, por mensagem: usuário "'+usuario.toLowerCase()+'" e senha "'+senha+'". A senha não aparece de novo; ela pode trocar depois em Ajustes.'}
     else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}});
+$('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-mailform]');if(!f)return;e.preventDefault();const email=f.querySelector('[name=e]').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('#convMsg').textContent='Digite um e-mail válido.';return}
+  const bt=f.querySelector('button');bt.disabled=true;$('#convMsg').textContent='Enviando…';
+  try{const r=await srvReq('/convite-email',{method:'POST',body:JSON.stringify({num:f.dataset.mailform,email})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent='Convite enviado para '+email+'. A pessoa abre o link, confirma o e-mail e cria a própria senha. O link vale 48 horas.'}else{bt.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){bt.disabled=false;$('#convMsg').textContent=err.message}});
+$('#convList').addEventListener('click',e=>{const cm=e.target.closest('[data-convmail]');if(!cm)return;const li=cm.closest('li'),ja=li.querySelector('[data-mailform]');if(ja){ja.remove();return}li.querySelector('[data-acform]')?.remove();
+  li.insertAdjacentHTML('beforeend',`<form data-mailform="${esc(cm.dataset.convmail)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="e" type="email" placeholder="E-mail da pessoa" autocomplete="off" style="flex:1 1 200px" aria-label="E-mail do convidado"><button class="btn">Enviar convite</button></form>`);li.querySelector('[name=e]').focus()});
 $('#convList').addEventListener('click',e=>{const rm=e.target.closest('[data-acrem]');if(rm){const f=rm.closest('form');f.dataset.rem='1';f.requestSubmit();return}
   const g=e.target.closest('[data-gerar]');if(g){const i=g.closest('form').querySelector('[name=s]');i.value=gerarSenha();i.type='text';return}
-  const b=e.target.closest('[data-acesso]');if(!b)return;const li=b.closest('li');const ja=li.querySelector('form');if(ja){ja.remove();return}
+  const b=e.target.closest('[data-acesso]');if(!b)return;const li=b.closest('li');const ja=li.querySelector('[data-acform]');if(ja){ja.remove();return}li.querySelector('[data-mailform]')?.remove();
   li.insertAdjacentHTML('beforeend',`<form data-acform="${esc(b.dataset.acesso)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="u" placeholder="Usuário (ex.: joao)" value="${esc(b.dataset.usr)}" autocapitalize="none" spellcheck="false" style="flex:1 1 130px" aria-label="Usuário do convidado"><input name="s" type="password" placeholder="Senha (8 ou mais)" autocomplete="new-password" style="flex:1 1 150px" aria-label="Senha do convidado"><button type="button" class="btn ghost" data-gerar>Gerar senha</button><button class="btn">Salvar</button>${b.dataset.usr?'<button type="button" class="btn ghost" data-acrem>Remover acesso</button>':''}</form>`);li.querySelector('[name=u]').focus()});
 $('#fMeuAc').onsubmit=async e=>{e.preventDefault();const usuario=$('#maUser').value.trim(),senha=$('#maSenha').value;if(senha.length<8){$('#maMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#maSenha').focus();return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify({usuario,senha})});if(r?.j?.ok){$('#maSenha').value='';$('#maMsg').textContent='Salvo. Da próxima vez, entre com o usuário "'+r.j.usuario+'" e essa senha.';localStorage.setItem('torvy-conta',r.j.usuario);segCarrega()}else $('#maMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#maMsg').textContent=err.message}};
@@ -2004,7 +2029,35 @@ async function entrarConvite(c){
     const x=await srvConectar(c.s,'','',j.sessao);$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}
   }catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}}
 if(CONVITE)entrarConvite(CONVITE);
-addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c)});
+// Convite por e-mail e senha nova: a pessoa confirma o e-mail abrindo o link e cria a senha
+async function abrirLinkEmail(){const c=LINKMAIL;if(!c)return;$('#fLock').hidden=true;$('#fCriar').hidden=false;gateUpd();
+  const senha=c.tipo==='senha';$('#criarT').textContent=senha?'Criar uma senha nova':'Criar seu acesso';$('#criarBtn').textContent=senha?'Salvar e entrar':'Criar e entrar';$('#criarUserBox').hidden=senha;
+  if(!urlOk(c.s)){$('#criarDica').textContent='Link inválido.';$('#criarBtn').disabled=true;return}
+  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/convite-email/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
+    if(!r.ok){$('#criarDica').textContent=j.erro||'Esse link venceu ou já foi usado.';$('#criarBtn').disabled=true;return}
+    $('#criarDica').textContent=senha?'Usuário "'+j.usuario+'". Escolha uma senha nova; ela vale em todos os aparelhos.':'E-mail '+j.email+' confirmado. Agora escolha como quer entrar no Torvy.';
+    (senha?$('#criarPass'):$('#criarUser')).focus()}catch(e){$('#criarDica').textContent='Sem internet agora. Tente de novo.'}}
+function fecharLinkEmail(){LINKMAIL=null;$('#fCriar').hidden=true;$('#fLock').hidden=false;$('#criarBtn').disabled=false;for(const id of ['#criarPass','#criarPass2'])$(id).value='';gateUpd()}
+$('#criarVoltar').onclick=fecharLinkEmail;
+$('#criarVer').onclick=()=>{const v=$('#criarPass').type==='password';for(const id of ['#criarPass','#criarPass2'])$(id).type=v?'text':'password';$('#criarVer').textContent=v?'Esconder':'Mostrar';$('#criarVer').setAttribute('aria-pressed',v)};
+$('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return;const u=$('#criarUser').value.trim(),p=$('#criarPass').value;
+  if(c.tipo!=='senha'&&!/^[a-zA-Z0-9._-]{3,30}$/.test(u)){$('#criarMsg').textContent='Usuário com 3 a 30 letras ou números, sem espaço.';$('#criarUser').focus();return}
+  if(p.length<8){$('#criarMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#criarPass').focus();return}
+  if(p!==$('#criarPass2').value){$('#criarMsg').textContent='As duas senhas não estão iguais.';$('#criarPass2').focus();return}
+  const bt=$('#criarBtn');bt.disabled=true;$('#criarMsg').textContent='Salvando…';
+  try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p})});const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.sessao){bt.disabled=false;$('#criarMsg').textContent=j.erro||'Não deu certo.';return}
+    const conta=String(j.usuario||u).toLowerCase(),antes=localStorage.getItem('torvy-conta');
+    if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    localStorage.setItem('torvy-conta',conta);LINKMAIL=null;
+    const x=await srvConectar(url,'','',j.sessao);$('#criarMsg').textContent=x.ok?'':x.erro;fecharLinkEmail();if(x.ok){location.hash='hoje';show('hoje')}
+  }catch(err){bt.disabled=false;$('#criarMsg').textContent='Sem internet ou endereço errado.'}};
+$('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
+  if(!u){$('#lockMsg').textContent='Digite o seu usuário acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
+  $('#lockMsg').textContent='Enviando…';try{const r=await fetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
+    $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Mande "entrar" para o Torvy no WhatsApp para entrar pelo link, ou peça uma senha nova ao dono do Torvy.'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
+if(LINKMAIL)abrirLinkEmail();
+addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c);const m=lerLinkEmail();if(m){LINKMAIL=m;abrirLinkEmail()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});
 setInterval(()=>{if(!document.hidden)srvSync()},15000);
 renderZap();srvSync();
