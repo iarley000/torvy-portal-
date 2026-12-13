@@ -1,0 +1,54 @@
+# Segurança do Torvy: chaves, criptografia e convidados
+
+Guia curto para o dono do Torvy. Nada aqui custa dinheiro.
+
+## As chaves e para que serve cada uma
+
+Todas ficam só no Cloudflare (Worker `torvy` > Configurações > Variáveis e segredos), como **Segredo**. Nunca cole nenhuma delas em chat, e-mail ou no GitHub.
+
+| Segredo | Para que serve | Se vazar |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | a IA (Claude Haiku) | Apague em console.anthropic.com e crie outra |
+| `WHATSAPP_TOKEN` | mandar mensagens pelo WhatsApp | Gere outro na Meta |
+| `APP_SECRET` | confere que as mensagens vêm mesmo da Meta | Redefina na Meta (Configurações do app > Básico) |
+| `VERIFY_TOKEN` | liga o webhook da Meta | Troque aqui e na Meta |
+| `USUARIO` e `SENHA_APP` | entrar no app como dono | Troque a senha e use **Sair de todos** em Ajustes |
+| `CHAVE_MESTRA` | criptografa os dados de cada pessoa no banco | Veja "Trocar a chave" abaixo |
+
+## Ligar a criptografia (2 minutos)
+
+1. Abra no navegador `https://torvy.SEU-NOME.workers.dev/gerar-chave` (o seu endereço do Worker + `/gerar-chave`).
+2. Copie a linha comprida que aparece. Cada vez que você abre, sai uma diferente; use uma só.
+3. **Guarde uma cópia** num lugar seguro e fora do computador (por exemplo, no gerenciador de senhas do celular). Sem ela, os dados criptografados não abrem mais.
+4. No Cloudflare, crie o segredo `CHAVE_MESTRA` com essa linha e clique em **Implantar**.
+5. Pronto. A partir da próxima gravação, os dados de cada pessoa ficam criptografados (AES-256-GCM), cada um com uma chave derivada só para ele. Os dados antigos continuam abrindo e vão sendo criptografados conforme são salvos.
+
+No app, em **Ajustes > Segurança e convidados**, o aviso amarelo some quando a criptografia está ligada.
+
+## Trocar a chave (se ela vazar ou por rotina)
+
+1. Copie o valor atual de `CHAVE_MESTRA` para um segredo novo chamado `CHAVE_ANTIGA`.
+2. Gere uma chave nova em `/gerar-chave` e coloque em `CHAVE_MESTRA`. Implante.
+3. Use o Torvy normalmente por uns dias (ou peça para cada convidado mandar uma mensagem): cada gravação regrava com a chave nova.
+4. Depois, apague `CHAVE_ANTIGA`.
+
+As notificações do celular usam uma chave própria. Se ela não abrir com a chave nova, o Torvy cria outra e cada aparelho precisa ativar as notificações de novo em Plugins.
+
+Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e espera a chave certa voltar.
+
+## Como entram as pessoas
+
+- **Você (dono):** usuário e senha no app. A senha vira uma sessão de 180 dias guardada só como código embaralhado no banco; o aparelho não guarda a senha.
+- **Convidados:** o número entra em `NUMEROS_PERMITIDOS` (e na lista "Para" da Meta, no número de teste). O convidado manda **entrar** no WhatsApp e recebe um link de 15 minutos, de uso único, que vira uma sessão só dele.
+- **Bloquear um convidado:** Ajustes > Segurança e convidados > Bloquear, ou **bloquear 11988887777** no WhatsApp. Ele sai de todos os aparelhos na hora e o Torvy para de responder. Os dados dele ficam guardados até ele mandar **apagar meus dados** (isso continua funcionando, por causa da LGPD).
+- **Sair de todos:** em Ajustes, encerra todas as sessões abertas da sua conta.
+
+## Proteções que já estão ligadas
+
+- Conexão sempre por HTTPS. O servidor responde com cabeçalhos de segurança (dados nunca ficam em cache e as respostas não podem ser abertas dentro de outro site).
+- Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos.
+- Mensagens do WhatsApp só são aceitas com a assinatura da Meta (`APP_SECRET`).
+- O robô ignora números fora de `NUMEROS_PERMITIDOS`.
+- Cada pessoa tem a própria área no banco; um convidado não vê os dados de outro nem a lista de convidados.
+- Links da agenda e da Siri ficam guardados só como código embaralhado e podem ser trocados a qualquer hora.
+- O app tem política de conteúdo (CSP): só roda o próprio código e não carrega fontes ou scripts de fora.

@@ -48,6 +48,7 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
    | `VERIFY_TOKEN` | uma palavra que você inventa, ex.: `torvy-verifica-2026` |
    | `USUARIO` | o usuário para entrar no app, ex.: `iarley` |
    | `SENHA_APP` | a senha para entrar no app. Use uma senha longa, com 12 letras ou mais |
+   | `CHAVE_MESTRA` | a chave que criptografa os seus dados no banco. Abra `https://SEU-WORKER.workers.dev/gerar-chave`, copie a linha e cole aqui. **Guarde uma cópia** (sem ela os dados não abrem). Detalhes em [SEGURANCA.md](SEGURANCA.md) |
 
    E o tipo **Texto** para:
 
@@ -118,14 +119,16 @@ O número de teste da Meta aceita 5 pessoas, contando com você.
 3. O amigo salva o número de teste nos contatos e manda "oi".
 
 Como funciona:
-- Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus.
+- Cada amigo tem os próprios gastos, agenda, rotina, dieta, notas e projetos, separados dos seus e criptografados com uma chave só dele.
+- Para tirar alguém do teste sem mexer no Cloudflare: no app, **Ajustes > Segurança e convidados > Bloquear**, ou mande **bloquear 11988887777** para o Torvy no WhatsApp (**desbloquear** para liberar, **convidados** para ver a lista). O bloqueado sai de todos os aparelhos na hora; ainda pode mandar **apagar meus dados**.
 - Na primeira mensagem, o Torvy avisa que os dados ficam na sua conta, só para o teste. O amigo pode escrever **apagar meus dados** quando quiser.
 - Cada amigo também entra no app: manda **entrar** para o Torvy no WhatsApp e toca no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
 - A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
 
 ## Privacidade
 
-- O app só abre com usuário e senha. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.
+- O app só abre com usuário e senha. A senha vira uma **sessão** de 180 dias e não fica guardada no aparelho. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.
+- Com a `CHAVE_MESTRA`, os dados ficam **criptografados no banco** (AES-256). Sem ela, o app avisa em Ajustes.
 - O robô só responde ao seu número (`NUMEROS_PERMITIDOS`). Mensagens de outros números são ignoradas.
 - O app pede para não aparecer no Google (noindex).
 - O **código** fica público no GitHub, como uma receita. Os **dados** (gastos, agenda, notas) e as **chaves** ficam só no seu Cloudflare e no seu aparelho.

@@ -154,7 +154,7 @@ export function torvy(S) {
       `hábitos da rotina: ${S.hab.map((x) => x.n + (x.done?.[h] ? " (feito hoje)" : "")).join("; ") || "nenhum"}`,
       `dieta: ${saudeOk() ? "ligada; hoje " + kcalHoje().k + " de " + S.metaKcal + " kcal" : "desligada (falta autorizar dados de saúde)"}`,
       `notas: ${S.notes.slice(-8).map((x) => x.t).join("; ") || "nenhuma"}`,
-      `projetos: ${S.projetos.map((x) => x.n + " (" + x.st + ")").join("; ") || "nenhum"}`,
+      `projetos: ${S.projetos.map((x) => { const et = Array.isArray(x.etapas) ? x.etapas : [], pr = et.find((e) => !e.ok); return x.n + " (" + x.st + (et.length ? ", " + et.filter((e) => e.ok).length + "/" + et.length + " etapas" : "") + (pr ? ", próximo: " + pr.t : "") + (x.prazo ? ", prazo " + x.prazo : "") + ")"; }).join("; ") || "nenhum"}`,
       `peso: ${[...S.peso].sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((x) => x.d + " " + x.kg + "kg").join(", ") || "sem registros"}${S.cfg.metaPeso ? "; meta " + S.cfg.metaPeso + "kg" : ""}; treinos nos últimos 7 dias: ${treinosEm(7)}`,
     ].join("\n");
   }
@@ -268,7 +268,10 @@ export function torvy(S) {
     if (/mem[óo]ria/.test(o)) return interpretar("memória");
     if (/projeto/.test(o)) {
       const nome = o.replace(/projetos?/g, "").trim(), pj = nome ? S.projetos.find((x) => parecido(x.n, nome)) : null;
-      if (pj) return `Projeto ${pj.n} (${pj.st})\n` + (pj.notas.length ? pj.notas.slice(-10).map((x) => `• ${x.d.slice(8, 10)}/${x.d.slice(5, 7)}: ${x.x}`).join("\n") : "Sem anotações ainda.");
+      if (pj) { const et = Array.isArray(pj.etapas) ? pj.etapas : [], feitas = et.filter((x) => x.ok).length, prox = et.find((x) => !x.ok);
+        return `Projeto ${pj.n} (${pj.st}${et.length ? `, ${feitas} de ${et.length} etapas` : ""}${pj.prazo ? ", prazo " + pj.prazo.split("-").reverse().join("/") : ""})\n` +
+          (prox ? `Próximo passo: ${prox.t}\n` : "") + (et.length ? et.slice(-15).map((x) => `${x.ok ? "✅" : "⬜"} ${x.t}`).join("\n") + "\n" : "") +
+          (pj.notas.length ? "Anotações:\n" + pj.notas.slice(-8).map((x) => `• ${x.d.slice(8, 10)}/${x.d.slice(5, 7)}: ${x.x}`).join("\n") : "Sem anotações ainda."); }
       return listar("Seus projetos:", S.projetos.map((x) => `${x.n} (${x.st}${x.notas.length ? ", " + x.notas.length + " anotação(ões)" : ""})`), "Nenhum projeto ainda. Ex.: novo projeto app de receitas");
     }
     if (/nota/.test(o)) return listar("Suas notas:", S.notes.slice(-10).map((x) => x.t), "Nenhuma nota ainda.");
@@ -354,6 +357,17 @@ export function torvy(S) {
         const nome = a.projeto || ""; let pj = S.projetos.find((x) => parecido(x.n, nome));
         if (!pj) { if (!nome) return "De qual projeto? Ex.: no projeto X, terminei a tela de login"; pj = { id: uid(), n: cap(nome), st: "ativo", ini: hoje(), notas: [] }; S.projetos.push(pj); }
         if (!t) return null; pj.notas.push({ d: hoje(), x: cap(t), ts: Date.now() }); return `Anotado no projeto ${pj.n}: ${cap(t)}`;
+      }
+      case "projeto_etapa": case "projeto_etapa_ok": case "projeto_prazo": {
+        const nome = a.projeto || ""; let pj = S.projetos.find((x) => parecido(x.n, nome));
+        if (!pj) { if (!nome || a.tipo !== "projeto_etapa") return nome ? `Não achei o projeto "${nome}".` : "De qual projeto?"; pj = { id: uid(), n: cap(nome), st: "ativo", ini: hoje(), notas: [] }; S.projetos.push(pj); }
+        pj.etapas = Array.isArray(pj.etapas) ? pj.etapas : [];
+        if (a.tipo === "projeto_prazo") { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(a.data || ""))) return null; pj.prazo = a.data; return `Prazo de ${pj.n}: ${a.data.split("-").reverse().join("/")}.`; }
+        if (!t) return null;
+        if (a.tipo === "projeto_etapa") { if (pj.etapas.some((e) => !e.ok && parecido(e.t, t))) return null; pj.etapas.push({ id: uid(), t: cap(t).slice(0, 200), ok: false, ts: Date.now() }); pj.etapas = pj.etapas.slice(-60); return `Etapa em ${pj.n}: ${cap(t)}`; }
+        const e = pj.etapas.find((x) => !x.ok && parecido(x.t, t)); if (!e) return `Não achei a etapa "${t}" em ${pj.n}.`;
+        e.ok = true; e.feito = Date.now(); const prox = pj.etapas.find((x) => !x.ok);
+        return `Etapa concluída em ${pj.n}: ${e.t} ✅${prox ? ` Próxima: ${prox.t}.` : " Todas as etapas feitas."}`;
       }
       case "projeto_status": {
         const pj = S.projetos.find((x) => parecido(x.n, a.projeto || t)); if (!pj) return `Não achei o projeto "${a.projeto || t}".`;
