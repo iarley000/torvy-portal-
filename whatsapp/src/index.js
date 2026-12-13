@@ -194,7 +194,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -256,6 +256,17 @@ async function tratarPedido(req, env, ctx) {
       const quem = await quemNoApp(req, env);
       if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela apareceu em outro país ou aparelho. Entre de novo com usuário e senha." }, 401, env, origem);
       if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
+      // Áudio gravado no app: o Whisper da Cloudflare transforma em texto (o áudio não fica guardado)
+      if (url.pathname === "/ouvir" && req.method === "POST") {
+        if (!(await ritmoOk(env, "ouvir:" + quem.k, 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
+        if (!env.AI) return json({ erro: "A transcrição de áudio não está ligada no servidor (falta a ligação AI no Worker)." }, 400, env, origem);
+        const bruto = await req.text();
+        if (bruto.length > 4_500_000) return json({ erro: "Áudio longo demais. Grave até 1 minuto." }, 413, env, origem);
+        let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        const audio = String(corpo?.audio || "");
+        if (!/^[A-Za-z0-9+/=]{100,}$/.test(audio)) return json({ erro: "Áudio inválido." }, 400, env, origem);
+        return json({ texto: await transcreverBase64(audio, env) }, 200, env, origem);
+      }
       if (url.pathname === "/alertas" && req.method === "GET") {
         if (quem.amigo) return json({ erro: "Só o dono vê os alertas." }, 403, env, origem);
         return json({ alertas: await alertasRecentes(env) }, 200, env, origem);
@@ -673,8 +684,11 @@ async function transcrever(mediaId, env) {
   if (!mediaId || !env.AI) return "";
   const arq = await baixarMidia(mediaId, env);
   if (!arq || arq.bytes.byteLength > 20 * 1024 * 1024) return "";
+  return transcreverBase64(base64(arq.bytes), env);
+}
+async function transcreverBase64(audio, env) {
+  if (!audio || !env.AI) return "";
   try {
-    const audio = base64(arq.bytes);
     // A dica com palavras comuns do Torvy ajuda o Whisper a acertar nomes, valores e pontuação
     let r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt", vad_filter: true, initial_prompt: DICA_AUDIO })
       .catch(() => env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt" }));
