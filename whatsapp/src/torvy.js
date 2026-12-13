@@ -176,6 +176,7 @@ export function torvy(S) {
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
+      `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0)) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
       `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,

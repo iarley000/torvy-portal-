@@ -47,7 +47,11 @@ Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; t
 Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Você não tem internet: para receita na internet, mande só um link de pesquisa no formato https://www.google.com/search?q=receita+<ingredientes+separados+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
-Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda no tom de quem entende do assunto.
+Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Cada um segue o próprio procedimento:
+- Torvy (finanças): 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
+- Rafael (rotina e treino): antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Rotina: horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Dor forte ou lesão: oriente procurar um profissional.
+- Marina (dieta): antes de montar dieta, confirme o que faltar entre: objetivo, peso/altura se quiser informar, restrições e alergias, o que tem em casa, quantas refeições faz e o orçamento. Monte refeições simples com comida brasileira do dia a dia, quantidades em medidas caseiras (colher, concha, unidade), proteína em todas as refeições principais e meta de calorias quando houver. Elogie quando a pessoa estiver dentro da meta; quando sair, sem julgamento, sugira o ajuste da próxima refeição. Receitas: ingredientes, modo de preparo em passos curtos e o link de busca no Google. Nada de dieta muito restritiva, jejum prolongado ou suplemento com dose; condição de saúde, gestação ou remédio: recomende nutricionista ou médico.
+- Bruno (agenda e projetos): confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
@@ -167,7 +171,7 @@ async function tratarPedido(req, env, ctx) {
     }
     if (url.pathname === "/atalho" && req.method === "POST" && env.DB) {
       await prepararBanco(env);
-      const ip = req.headers.get("CF-Connecting-IP") || "local";
+      const ip = await ipDe(req);
       if (await bloqueado(env, ip)) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });
       const k = await donoDoLink(env, "atalho", url.searchParams.get("t") || req.headers.get("X-Torvy-Atalho"));
       if (!k) { await errouSenha(env, ip); return new Response("Atalho desligado ou trocado. Gere outro link no app, em Plugins.", { status: 401 }); }
@@ -190,11 +194,11 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
-      const ip = req.headers.get("CF-Connecting-IP") || "local";
+      const ip = await ipDe(req);
       if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
       // Link "entrar" do WhatsApp: troca o convite (vale 15 minutos, uma vez) por uma sessão
       if (url.pathname === "/entrar" && req.method === "POST") {
@@ -206,12 +210,19 @@ async function tratarPedido(req, env, ctx) {
       // Usuário e senha viram uma sessão: o app não guarda mais a senha no aparelho
       if (url.pathname === "/login" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
-        const usuario = String(corpo?.usuario || ""), senha = String(corpo?.senha || "");
+        const usuario = String(corpo?.usuario || "").slice(0, 60), senha = String(corpo?.senha || "").slice(0, 200);
+        const ku = "u:" + (await sha256(normUsuario(usuario))).slice(0, 24);
+        if (await bloqueado(env, ku, 10)) return json({ erro: "Muitas tentativas erradas nesse usuário. Espere 15 minutos." }, 429, env, origem);
         let dono = credenciaisOk(usuario, senha, env), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
-        if (!chave) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+        if (!chave) {
+          await errouSenha(env, ip);
+          if ((await errouSenha(env, ku)) === 10) await alertar(env, "usuario:" + ku, `Alguém errou a senha 10 vezes em 15 minutos no usuário "${normUsuario(usuario).slice(0, 30)}". Bloqueei esse usuário por 15 minutos. Se não foi você, nada a fazer: a senha não foi descoberta.`);
+          return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem);
+        }
         if (chave === "bloqueado") return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem);
         const sessao = tokenAleatorio();
-        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), chave, Date.now() + 180 * 86400000).run();
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), chave + "|" + paisDe(req) + "|" + aparelhoDe(req), Date.now() + 180 * 86400000).run();
+        if (dono) await avisoEntrada(env, req);
         return json({ sessao, convidado: !dono }, 200, env, origem);
       }
       // E-mail: abrir o link do convite (ou da senha nova), criar a senha e já entrar
@@ -230,9 +241,9 @@ async function tratarPedido(req, env, ctx) {
         if (r.erro) return json(r, 400, env, origem);
         await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(t.k).run();
         if (t.tipo === "convite") await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run();
-        else await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(t.chave).run(); // senha nova: sai dos outros aparelhos
+        else await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(t.chave, t.chave + "|%").run(); // senha nova: sai dos outros aparelhos
         const sessao = tokenAleatorio();
-        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), t.chave, Date.now() + 180 * 86400000).run();
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), t.chave + "|" + paisDe(req) + "|" + aparelhoDe(req), Date.now() + 180 * 86400000).run();
         return json({ sessao, convidado: true, usuario: r.usuario }, 200, env, origem);
       }
       // Esqueci a senha: responde sempre igual, para não revelar quem tem conta
@@ -243,7 +254,12 @@ async function tratarPedido(req, env, ctx) {
         return json({ ok: true, email: !!env.RESEND_API_KEY }, 200, env, origem);
       }
       const quem = await quemNoApp(req, env);
+      if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela apareceu em outro país ou aparelho. Entre de novo com usuário e senha." }, 401, env, origem);
       if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
+      if (url.pathname === "/alertas" && req.method === "GET") {
+        if (quem.amigo) return json({ erro: "Só o dono vê os alertas." }, 403, env, origem);
+        return json({ alertas: await alertasRecentes(env) }, 200, env, origem);
+      }
       if (url.pathname === "/sair" && req.method === "POST") {
         const t = req.headers.get("X-Torvy-Sessao");
         if (t) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).run();
@@ -251,7 +267,7 @@ async function tratarPedido(req, env, ctx) {
       }
       if (url.pathname === "/sair-todos" && req.method === "POST") {
         const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", chaveNumero(env.DONO || permitidosDe(env)[0] || "")];
-        const r = await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v IN (?, ?)").bind(...chaves).run();
+        const r = await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v IN (?, ?) OR v LIKE ? OR v LIKE ?)").bind(...chaves, chaves[0] + "|%", chaves[1] + "|%").run();
         return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
       }
       // Usuário e senha do convidado: o dono cria para qualquer convidado; o convidado troca o próprio
@@ -350,6 +366,7 @@ async function tratarPedido(req, env, ctx) {
         return json({ conflito: true, estado: atual.S, u: atual.u }, 409, env, origem);
       }
       if (url.pathname === "/pensar" && req.method === "POST") {
+        if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         const texto = String(corpo?.texto || "").slice(0, 4000);
         if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
@@ -515,6 +532,7 @@ function destinos(de) {
 }
 
 async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", amigo: false }) {
+  if (env.DB && !(await ritmoOk(env, "zap:" + quem.k, 30))) return; // mais de 30 mensagens por minuto: segura (protege o crédito da IA)
   await marcarLidaDigitando(msg.id, phoneId, env);
   const texto = msg.type === "text" ? (msg.text?.body || "").trim() : "";
 
@@ -536,6 +554,10 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
   if (/^(atalho|siri|atalho da siri)[.!?]?$/i.test(texto) && quem.base) {
     const t = await novoLink(env, "atalho", quem.k);
     return enviar(de, `Link do seu atalho da Siri (não repasse):\n${quem.base}/atalho?t=${t}\n\nNo app Atalhos do iPhone: novo atalho > Ditar texto > Obter conteúdo do URL (cole o link, Método POST, Corpo da solicitação: Arquivo, com o Texto ditado) > Falar texto. Dê o nome "Torvy". Depois é só dizer "E aí Siri, Torvy". O passo a passo com imagens está no app, em Plugins.`, phoneId, env);
+  }
+  if (!quem.amigo && /^\/?(alertas|alertas de seguran[çc]a|seguran[çc]a)[.!?]?$/i.test(texto)) {
+    const l = await alertasRecentes(env, 8);
+    return enviar(de, l.length ? "🔒 *Últimos alertas de segurança*\n" + l.map((a) => "- " + new Date(a.ts - 3 * 3600000).toISOString().slice(5, 16).replace("T", " ") + ": " + a.texto).join("\n") : "🔒 Nenhum alerta de segurança. Tudo tranquilo.", phoneId, env);
   }
   if (!quem.amigo && /^\/?(diagn[óo]stico|status da ia|teste da ia)[.!?]?$/i.test(texto)) {
     return enviar(de, await diagnostico(env), phoneId, env);
@@ -815,7 +837,7 @@ async function apagarPessoa(env, quem) {
   const chave = quem.k === "estado" ? "estado" : quem.chave;
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k).run();
-  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(chave).run();
+  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(chave, chave + "|%").run();
   if (quem.amigo) {
     const a = await acessoDe(env, quem.chave).catch(() => null);
     await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?)").bind("acesso:" + quem.chave, "login:" + (a?.u || ""), "convmail:" + quem.chave, "esq:" + quem.chave).run();
@@ -991,14 +1013,24 @@ async function quemNoApp(req, env) {
   const t = req.headers.get("X-Torvy-Sessao");
   if (t) {
     if (!/^[\w-]{20,100}$/.test(t)) return null;
-    const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).first();
+    const ks = "sessao:" + (await sha256(t));
+    const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(ks).first();
     if (!linha || Number(linha.u) < Date.now()) return null;
+    // A entrada fica presa ao país e ao tipo de aparelho em que começou. Se aparecer em outro, é token copiado: encerra e avisa o dono.
+    const [chaveS, paisS = "", apS = ""] = String(linha.v).split("|"), pais = paisDe(req), ap = aparelhoDe(req);
+    if ((paisS && pais && paisS !== pais) || (apS && ap && apS !== ap) || pais === "T1") {
+      await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(ks).run();
+      await alertar(env, "sessao:" + chaveS, `Entrada encerrada por segurança: a sessão de ${chaveS === "dono" ? "você (dono)" : "convidado final " + chaveS.slice(-4)} apareceu em ${pais === "T1" ? "rede Tor" : (pais || "?") + " / " + (ap || "?")}, mas começou em ${paisS || "?"} / ${apS || "?"}. Se não foi você, troque a senha.`);
+      return { suspeito: true };
+    }
+    if (!paisS && !apS && (pais || ap)) await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(chaveS + "|" + pais + "|" + ap, ks).run();
+    linha.v = chaveS;
     if (linha.v === "dono") return { k: "estado", amigo: false, chave: chaveNumero(env.DONO || permitidosDe(env)[0] || "") };
     const q = quemPelaChave(env, linha.v);
     if (q?.amigo && (await convidadoBloqueado(env, q.chave))) return null;
     return q;
   }
-  return senhaOk(req, env) ? { k: "estado", amigo: false } : null;
+  return null; // usuário e senha não andam mais em todo pedido: só no /login, que devolve uma sessão
 }
 
 // ---------------- envio e mídia do WhatsApp ----------------
@@ -1077,7 +1109,7 @@ function credenciaisOk(usuario, senha, env) {
 }
 
 // Versões antigas do app mandam usuário e senha em todo pedido; continuam funcionando
-function senhaOk(req, env) {
+function _senhaAntiga(req, env) { // não usado: mantido só como referência do formato antigo
   let usuario = "", senha = "";
   try { usuario = decodeURIComponent(req.headers.get("X-Torvy-Usuario") || ""); senha = decodeURIComponent(req.headers.get("X-Torvy-Senha") || ""); } catch { return false; }
   return credenciaisOk(usuario, senha, env);
@@ -1093,7 +1125,7 @@ async function bloquearConvidado(env, num, bloquear) {
   if (chave === dono) return { erro: "Você não pode bloquear o próprio número." };
   if (bloquear) {
     await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO NOTHING").bind("bloq:" + chave, Date.now()).run();
-    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND v = ?").bind(chave).run(); // sai de todos os aparelhos
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(chave, chave + "|%").run(); // sai de todos os aparelhos
   } else await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("bloq:" + chave).run();
   return { ok: true };
 }
@@ -1248,15 +1280,65 @@ async function pedirSenhaNova(env, usuario, base) {
 }
 
 const JANELA = 15 * 60 * 1000;
-async function bloqueado(env, ip) {
-  const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("falha:" + ip).first();
-  return !!linha && Number(linha.v) >= 8 && Date.now() - Number(linha.u) < JANELA;
+// O endereço IP nunca é guardado: só um resumo dele (LGPD)
+async function ipDe(req) { return "ip:" + (await sha256("torvy-ip|" + (req.headers.get("CF-Connecting-IP") || "local"))).slice(0, 24); }
+const paisDe = (req) => String(req.headers.get("CF-IPCountry") || "").slice(0, 2).toUpperCase().replace("XX", "");
+// Tipo de aparelho em grupos largos, para não derrubar ninguém por atualização do navegador
+function aparelhoDe(req) {
+  const ua = req.headers.get("User-Agent") || "";
+  return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua) ? "apple" : /Android|Linux|CrOS/.test(ua) ? "android" : /Windows/.test(ua) ? "windows" : ua ? "outro" : "";
 }
-async function errouSenha(env, ip) {
+async function bloqueado(env, alvo, max = 8) {
+  const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("falha:" + alvo).first();
+  return !!linha && Number(linha.v) >= max && Date.now() - Number(linha.u) < JANELA;
+}
+async function errouSenha(env, alvo) {
   const agoraMs = Date.now();
-  await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
+  const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
       v = CASE WHEN u < ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END,
-      u = CASE WHEN u < ? THEN excluded.u ELSE u END`).bind("falha:" + ip, agoraMs, agoraMs - JANELA, agoraMs - JANELA).run();
+      u = CASE WHEN u < ? THEN excluded.u ELSE u END RETURNING v`).bind("falha:" + alvo, agoraMs, agoraMs - JANELA, agoraMs - JANELA).first().catch(() => null);
+  const n = Number(r?.v || 0);
+  if (n === 8 && alvo.startsWith("ip:")) await alertar(env, alvo, "Um mesmo endereço errou senha ou link 8 vezes em 15 minutos. Bloqueei esse endereço por 15 minutos.");
+  return n;
+}
+// Ritmo: conta pedidos por minuto; acima do limite recusa e avisa o dono uma vez
+async function ritmoOk(env, alvo, max) {
+  const min = Math.floor(Date.now() / 60000), k = "ritmo:" + alvo;
+  const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
+      v = CASE WHEN u <> ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END, u = excluded.u RETURNING v`).bind(k, min, min).first().catch(() => null);
+  const n = Number(r?.v || 0);
+  if (n === max + 1) await alertar(env, "ritmo:" + alvo, `Volume fora do normal: mais de ${max} pedidos por minuto em ${alvo.replace(/estado:\d+(\d{4})$/, "convidado final $1").replace(/:estado$/, " (dono)")}. Segurei os pedidos por 1 minuto.`);
+  return n <= max;
+}
+// Alerta de segurança: guarda (criptografado) para o dono ver em Ajustes e manda no WhatsApp dele. No máximo 1 por assunto por hora.
+async function alertar(env, assunto, texto) {
+  try {
+    const agoraMs = Date.now(), ka = "alertou:" + (await sha256(assunto)).slice(0, 24);
+    const ja = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind(ka).first();
+    if (ja && agoraMs - Number(ja.u) < 3600000) return;
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind(ka, agoraMs).run();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("alerta:" + agoraMs + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "alerta", texto), agoraMs).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'alerta:' AND k < 'alerta;') AND u < ?").bind(agoraMs - 90 * 86400000).run();
+    console.log("ALERTA DE SEGURANÇA:", texto);
+    const dono = env.DONO || permitidosDe(env)[0];
+    if (dono && env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID) await enviar(dono, "🔒 *Alerta de segurança do Torvy*\n" + texto, env.PHONE_NUMBER_ID, env).catch(() => {});
+  } catch (e) { console.error("erro ao alertar", e); }
+}
+async function alertasRecentes(env, n = 20) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'alerta:' AND k < 'alerta;') ORDER BY k DESC LIMIT ?").bind(n).all();
+  const out = [];
+  for (const l of r.results || []) out.push({ ts: Number(l.u), texto: await abrir(env, "alerta", l.v).catch(() => "(não deu para abrir)") });
+  return out;
+}
+// Entrada do dono em país ou aparelho novo: avisa (invisível para quem já usa sempre do mesmo jeito)
+async function avisoEntrada(env, req) {
+  const par = (paisDe(req) || "?") + "/" + (aparelhoDe(req) || "?"); if (par === "?/?") return;
+  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = 'aparelhos:dono'").first();
+  const vistos = l ? JSON.parse(await abrir(env, "aparelhos", l.v).catch(() => "[]")) : [];
+  if (vistos.includes(par)) return;
+  vistos.push(par);
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('aparelhos:dono', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(await fechar(env, "aparelhos", JSON.stringify(vistos.slice(-20))), Date.now()).run();
+  if (vistos.length > 1) await alertar(env, "entrada:" + par, `Nova entrada na sua conta de dono pelo país/aparelho ${par}. Se não foi você, use "Sair de todos os aparelhos" em Ajustes e troque a SENHA_APP no Cloudflare.`);
 }
 
 async function assinaturaValida(bruto, cabecalho, segredo) {
@@ -1273,7 +1355,7 @@ function cors(env, origem) {
   return {
     "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
     "Access-Control-Allow-Methods": "GET, PUT, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Usuario, X-Torvy-Senha, X-Torvy-Sessao",
+    "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Sessao",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };

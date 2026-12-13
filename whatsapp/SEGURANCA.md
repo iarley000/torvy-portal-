@@ -55,3 +55,14 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 - Cada pessoa tem a própria área no banco; um convidado não vê os dados de outro nem a lista de convidados.
 - Links da agenda e da Siri ficam guardados só como código embaralhado e podem ser trocados a qualquer hora.
 - O app tem política de conteúdo (CSP): só roda o próprio código e não carrega fontes ou scripts de fora.
+
+## Vigilância automática (desde dezembro de 2026)
+
+O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
+
+- **Entrada presa ao lugar:** cada entrada no app fica ligada ao país e ao tipo de aparelho (Apple, Android, Windows) em que começou. Se o mesmo token aparecer em outro país, em outro tipo de aparelho ou pela rede Tor, a entrada é encerrada na hora e você recebe um alerta. A pessoa só precisa entrar de novo com usuário e senha.
+- **Senha errada:** 8 erros do mesmo endereço em 15 minutos bloqueiam o endereço; 10 erros no mesmo usuário (de qualquer endereço) travam esse usuário por 15 minutos. Os dois avisam você.
+- **Volume fora do normal:** mais de 20 perguntas por minuto à IA pelo app, ou mais de 30 mensagens por minuto no WhatsApp, são seguradas por 1 minuto e avisam você. Isso protege o crédito da IA.
+- **Entrada nova do dono:** quando você entra de um país ou tipo de aparelho novo, o Torvy avisa.
+- **Onde ver:** no app, em Ajustes > Segurança > Alertas de segurança; no WhatsApp, escreva **alertas**. O aviso no WhatsApp só chega se você falou com o Torvy nas últimas 24 horas (regra da Meta); no app ele sempre fica guardado (criptografado, por 90 dias).
+- **Privacidade:** o endereço IP nunca é guardado, só um resumo que não dá para reverter. Usuário e senha não andam mais em todo pedido: só no login, que devolve uma sessão.
