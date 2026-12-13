@@ -27,15 +27,18 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
+import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 
 const GRAPH = "https://graph.facebook.com/v24.0";
-const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
+const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo, em fase de teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
 const APP_PADRAO = "https://iarley000.github.io/torvy-portal-/";
 const MAX_CHAT = 200;          // mensagens guardadas no histórico
 const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por mensagem
 
-const SISTEMA = `Você é o Torvy, assessor pessoal brasileiro, direto, gentil e discreto. Você conversa com uma pessoa pelo WhatsApp e pelo app Torvy, onde ela organiza finanças, contas, empresas, projetos, agenda, rotina (hábitos e tarefas), dieta, notas e memória.
+const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo WhatsApp e pelo app para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu.
+
+Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
 - "acoes": a lista do que deve ser registrado, alterado ou consultado no app (pode ser vazia, ou ter várias ações se a mensagem pedir várias coisas);
@@ -77,7 +80,14 @@ Regras:
 - Perfil: se "perguntar_perfil" no contexto disser "sim", depois de atender o pedido termine a resposta com UMA pergunta curta e simpática, a indicada no contexto. Não repita uma pergunta que a pessoa ignorou na conversa recente. Renda é opcional: diga que pode pular. Nunca pergunte de saúde se a dieta estiver desligada. Use o perfil para personalizar respostas, metas e planos. Você não pesquisa nada sobre a pessoa fora do que ela conta.
 - Estilo de resposta no contexto: "bem curto" = uma ou duas frases; "mais detalhado" = pode explicar mais.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional.`;
+Padrão de resposta (siga sempre, nesta ordem, e corte o que não tiver):
+1. Confirmação em uma linha, começando pelo resultado (ex.: "Feito: treino de perna às 18h amanhã." ou "Registrado: almoço, 650 kcal.").
+2. O que importa agora, em até 3 itens curtos com "-" (números do dia, o que falta, um alerta real). Só se acrescentar algo.
+3. *Próximo passo:* uma ação concreta e pequena que a pessoa pode fazer hoje. Só quando fizer sentido; nunca em conversa casual.
+Quando houver ações gravadas, o app já confirma cada uma: então a resposta tem no máximo a linha 1 e, se ajudar, o próximo passo.
+Perguntas diretas: responda primeiro, explique depois e só o necessário. Planos (treino, dieta, rotina, projeto): título em *negrito*, blocos curtos por dia ou por etapa, e o próximo passo no fim.
+
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
   "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "criar_projeto", "projeto_nota", "projeto_status", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil"];
@@ -120,6 +130,17 @@ export default {
     })());
   },
   async fetch(req, env, ctx) {
+    try { return await tratarPedido(req, env, ctx); }
+    catch (e) {
+      console.error("erro no pedido", e);
+      const msg = /chave de criptografia/.test(String(e?.message)) ? "Não consegui abrir os dados: a CHAVE_MESTRA no Cloudflare não é a mesma de antes. Coloque a chave antiga em CHAVE_ANTIGA (veja SEGURANCA.md). Nada foi apagado." : "Erro no servidor. Tente de novo em instantes.";
+      return json({ erro: msg }, 500, env, req.headers.get("Origin") || "");
+    }
+  },
+};
+
+async function tratarPedido(req, env, ctx) {
+  {
     const url = new URL(req.url);
     const origem = req.headers.get("Origin") || "";
 
@@ -148,13 +169,17 @@ export default {
       const r = await processar(env, { texto, rotulo: "🎙️ " + texto, audio: false }, quem);
       return new Response(r.replace(/[*_]/g, ""), { headers: { "Content-Type": "text/plain; charset=utf-8", ...cors(env, origem) } });
     }
+    // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
+    if (url.pathname === "/gerar-chave" && req.method === "GET") {
+      return new Response("Copie a linha abaixo e cole como segredo CHAVE_MESTRA no Cloudflare. Guarde uma cópia num lugar seguro: sem ela, os dados criptografados não abrem.\n\n" + tokenAleatorio() + tokenAleatorio().slice(0, 12) + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
+    }
     if (url.pathname === "/push/chave" && req.method === "GET" && env.DB) {
       await prepararBanco(env);
       return json({ chave: (await chavesVapid(env)).pub }, 200, env, origem);
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -167,6 +192,14 @@ export default {
         if (!sessao) { await errouSenha(env, ip); return json({ erro: "Esse link venceu ou já foi usado. Mande *entrar* de novo para o Torvy no WhatsApp." }, 401, env, origem); }
         return json({ sessao }, 200, env, origem);
       }
+      // Usuário e senha viram uma sessão: o app não guarda mais a senha no aparelho
+      if (url.pathname === "/login" && req.method === "POST") {
+        let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
+        if (!credenciaisOk(String(corpo?.usuario || ""), String(corpo?.senha || ""), env)) { await errouSenha(env, ip); return json({ erro: "Usuário ou senha incorretos." }, 401, env, origem); }
+        const sessao = tokenAleatorio();
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'dono', ?)").bind("sessao:" + (await sha256(sessao)), Date.now() + 180 * 86400000).run();
+        return json({ sessao }, 200, env, origem);
+      }
       const quem = await quemNoApp(req, env);
       if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
       if (url.pathname === "/sair" && req.method === "POST") {
@@ -175,9 +208,19 @@ export default {
         return json({ ok: true }, 200, env, origem);
       }
       if (url.pathname === "/sair-todos" && req.method === "POST") {
-        const chave = quem.k === "estado" ? "estado" : quem.chave;
-        const r = await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run();
+        const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", chaveNumero(env.DONO || permitidosDe(env)[0] || "")];
+        const r = await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v IN (?, ?)").bind(...chaves).run();
         return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
+      }
+      // Convidados (só o dono): ver quem está liberado e bloquear ou desbloquear sem mexer no Cloudflare
+      if (url.pathname === "/convidados") {
+        if (quem.amigo) return json({ erro: "Só o dono vê os convidados." }, 403, env, origem);
+        if (req.method === "POST") {
+          let corpo = {}; try { corpo = await req.json(); } catch {}
+          const r = await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
+          if (r.erro) return json(r, 400, env, origem);
+        }
+        return json({ convidados: await listaConvidados(env) }, 200, env, origem);
       }
       // Notificações push: guarda a assinatura deste aparelho
       if (url.pathname === "/push") {
@@ -232,7 +275,7 @@ export default {
       }
       if (url.pathname === "/estado" && req.method === "GET") {
         const { S, u } = await lerEstado(env, quem.k);
-        return json({ estado: u ? S : null, u }, 200, env, origem);
+        return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo }, 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "PUT") {
         const bruto = await req.text();
@@ -305,8 +348,8 @@ export default {
     // Responde OK na hora (senão a Meta reenvia) e trabalha em segundo plano
     ctx.waitUntil(tratarWhatsApp(corpo, env, url.origin).catch((e) => console.error("erro geral", e)));
     return new Response("ok", { status: 200 });
-  },
-};
+  }
+}
 
 // ---------------- WhatsApp ----------------
 
@@ -339,6 +382,7 @@ async function tratarWhatsApp(corpo, env, base = "") {
         // O dono (DONO, ou o primeiro de NUMEROS_PERMITIDOS) usa os dados do app.
         // Cada amigo tem os próprios dados, separados, só pelo WhatsApp.
         const quem = quemPelaChave(env, chaveNumero(msg.from));
+        if (quem.amigo && !/^apagar meus dados[.!]?$/i.test(String(msg.text?.body || "").trim()) && (await convidadoBloqueado(env, quem.chave))) { console.log(`Convidado bloqueado, ignorado: termina em ${quem.chave.slice(-4)}`); continue; }
         quem.base = base; quem.de = String(msg.from || "").replace(/\D/g, "");
         console.log("Mensagem recebida do WhatsApp:", msg.type, quem.amigo ? `(amigo, termina em ${quem.chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
@@ -388,6 +432,16 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
   if (/^(atalho|siri|atalho da siri)[.!?]?$/i.test(texto) && quem.base) {
     const t = await novoLink(env, "atalho", quem.k);
     return enviar(de, `Link do seu atalho da Siri (não repasse):\n${quem.base}/atalho?t=${t}\n\nNo app Atalhos do iPhone: novo atalho > Ditar texto > Obter conteúdo do URL (cole o link, Método POST, Corpo da solicitação: Arquivo, com o Texto ditado) > Falar texto. Dê o nome "Torvy". Depois é só dizer "E aí Siri, Torvy". O passo a passo com imagens está no app, em Plugins.`, phoneId, env);
+  }
+  // Dono: ver e bloquear convidados pelo WhatsApp
+  if (!quem.amigo && /^convidados\??$/i.test(texto)) {
+    const l = await listaConvidados(env);
+    return enviar(de, l.length ? "Convidados:\n" + l.map((c) => `• final ${c.final}: ${c.bloqueado ? "bloqueado" : "liberado"}${c.ultimo ? ", último uso " + new Date(c.ultimo - 3 * 3600000).toISOString().slice(0, 10).split("-").reverse().join("/") : ", ainda não usou"}`).join("\n") + '\n\nPara bloquear: *bloquear* e o número. Para liberar: *desbloquear* e o número.' : "Você ainda não tem convidados. Para liberar alguém, coloque o número em NUMEROS_PERMITIDOS no Cloudflare.", phoneId, env);
+  }
+  const mb = !quem.amigo && texto.match(/^(des)?bloquear\s+([\d\s()+-]{8,20})$/i);
+  if (mb) {
+    const r = await bloquearConvidado(env, mb[2], !mb[1]);
+    return enviar(de, r.erro || (mb[1] ? "Convidado liberado de novo." : "Convidado bloqueado. Ele saiu de todos os aparelhos e o Torvy não responde mais a ele. Os dados dele ficam guardados até ele pedir para apagar ou você desbloquear."), phoneId, env);
   }
   if (quem.amigo && /^apagar meus dados[.!]?$/i.test(texto)) {
     await apagarPessoa(env, quem);
@@ -652,14 +706,14 @@ async function prepararBanco(env) {
 async function lerEstado(env, k = "estado") {
   const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(k).first();
   if (!linha) return { S: estadoVazio(), u: 0 };
-  return { S: JSON.parse(linha.v), u: Number(linha.u) };
+  return { S: JSON.parse(await abrir(env, "estado|" + k, linha.v)), u: Number(linha.u) };
 }
 
 // Grava só se ninguém gravou depois da versão "base". Devolve a nova versão, ou 0 se houve conflito.
 async function gravar(env, S, base, k = "estado") {
   const u = Math.max(Date.now(), base + 1);
   S.u = u;
-  const v = JSON.stringify(S);
+  const v = await fechar(env, "estado|" + k, JSON.stringify(S));
   const r = base === 0
     ? await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, v, u).run()
     : await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ? AND u = ?").bind(v, u, k, base).run();
@@ -721,7 +775,10 @@ async function quemNoApp(req, env) {
     if (!/^[\w-]{20,100}$/.test(t)) return null;
     const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).first();
     if (!linha || Number(linha.u) < Date.now()) return null;
-    return quemPelaChave(env, linha.v);
+    if (linha.v === "dono") return { k: "estado", amigo: false, chave: chaveNumero(env.DONO || permitidosDe(env)[0] || "") };
+    const q = quemPelaChave(env, linha.v);
+    if (q?.amigo && (await convidadoBloqueado(env, q.chave))) return null;
+    return q;
   }
   return senhaOk(req, env) ? { k: "estado", amigo: false } : null;
 }
@@ -786,21 +843,50 @@ function partir(texto) {
 
 // ---------------- segurança ----------------
 
+// Compara sem revelar pelo tempo de resposta onde está a diferença
 function iguais(a, b) {
   a = String(a || ""); b = String(b || "");
-  if (!a || a.length !== b.length) return false;
-  let dif = 0;
-  for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  if (!a || !b) return false;
+  let dif = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) dif |= (a.charCodeAt(i % a.length) ^ b.charCodeAt(i % b.length)) | (i >= a.length || i >= b.length ? 1 : 0);
   return dif === 0;
 }
+function credenciaisOk(usuario, senha, env) {
+  if (!env.SENHA_APP || !env.USUARIO) return false;
+  const u = iguais(usuario.trim().toLowerCase(), String(env.USUARIO).trim().toLowerCase());
+  const p = iguais(senha, env.SENHA_APP);
+  return u && p;
+}
 
+// Versões antigas do app mandam usuário e senha em todo pedido; continuam funcionando
 function senhaOk(req, env) {
-  if (!env.SENHA_APP || !env.USUARIO) return false; // sem usuário e senha configurados, ninguém entra
-  const usuario = decodeURIComponent(req.headers.get("X-Torvy-Usuario") || "").trim().toLowerCase();
-  const senha = decodeURIComponent(req.headers.get("X-Torvy-Senha") || "");
-  const usuarioOk = iguais(usuario, String(env.USUARIO).trim().toLowerCase());
-  const senhaCerta = iguais(senha, env.SENHA_APP);
-  return usuarioOk && senhaCerta;
+  let usuario = "", senha = "";
+  try { usuario = decodeURIComponent(req.headers.get("X-Torvy-Usuario") || ""); senha = decodeURIComponent(req.headers.get("X-Torvy-Senha") || ""); } catch { return false; }
+  return credenciaisOk(usuario, senha, env);
+}
+
+// ---------------- convidados: bloquear sem mexer no Cloudflare ----------------
+async function convidadoBloqueado(env, chave) {
+  return !!(await env.DB.prepare("SELECT 1 AS x FROM dados WHERE k = ?").bind("bloq:" + chave).first());
+}
+async function bloquearConvidado(env, num, bloquear) {
+  const chave = chaveNumero(num), dono = chaveNumero(env.DONO || permitidosDe(env)[0] || "");
+  if (!chave || chave.length < 10) return { erro: "Número inválido." };
+  if (chave === dono) return { erro: "Você não pode bloquear o próprio número." };
+  if (bloquear) {
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO NOTHING").bind("bloq:" + chave, Date.now()).run();
+    await env.DB.prepare("DELETE FROM dados WHERE k LIKE 'sessao:%' AND v = ?").bind(chave).run(); // sai de todos os aparelhos
+  } else await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("bloq:" + chave).run();
+  return { ok: true };
+}
+async function listaConvidados(env) {
+  const dono = chaveNumero(env.DONO || permitidosDe(env)[0] || ""), out = [];
+  for (const n of permitidosDe(env)) {
+    const c = chaveNumero(n); if (c === dono) continue;
+    const tem = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("estado:" + c).first();
+    out.push({ num: c, final: c.slice(-4), bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0 });
+  }
+  return out;
 }
 
 const JANELA = 15 * 60 * 1000;
@@ -835,6 +921,7 @@ function cors(env, origem) {
   };
 }
 
+const SEG = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000" };
 function json(obj, status, env, origem) {
-  return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors(env, origem) } });
+  return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...SEG, ...cors(env, origem) } });
 }

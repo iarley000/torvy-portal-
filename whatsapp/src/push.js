@@ -1,6 +1,7 @@
 // Notificações push (Web Push com VAPID), sem biblioteca e sem chave para configurar:
 // o Worker cria o próprio par de chaves VAPID na primeira vez e guarda no D1.
 // O texto vai criptografado de ponta a ponta até o aparelho (RFC 8291, aes128gcm).
+import { fechar, abrir } from "./cripto.js";
 const enc = new TextEncoder();
 const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const deB64u = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -10,10 +11,13 @@ let cacheVapid = null;
 export async function chavesVapid(env) {
   if (cacheVapid) return cacheVapid;
   const l = await env.DB.prepare("SELECT v FROM dados WHERE k = 'vapid'").first();
-  if (l) { const v = JSON.parse(l.v); cacheVapid = { pub: v.pub, priv: await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) }; return cacheVapid; }
+  if (l) {
+    try { const v = JSON.parse(await abrir(env, "vapid", l.v)); cacheVapid = { pub: v.pub, priv: await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) }; return cacheVapid; }
+    catch (e) { console.error("chave VAPID ilegível (a chave mudou?); criando outra. Ative as notificações de novo nos aparelhos.", e.message); await env.DB.prepare("DELETE FROM dados WHERE k = 'vapid'").run(); }
+  }
   const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const pub = b64u(await crypto.subtle.exportKey("raw", par.publicKey)), jwk = await crypto.subtle.exportKey("jwk", par.privateKey);
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('vapid', ?, ?) ON CONFLICT(k) DO NOTHING").bind(JSON.stringify({ pub, jwk }), Date.now()).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('vapid', ?, ?) ON CONFLICT(k) DO NOTHING").bind(await fechar(env, "vapid", JSON.stringify({ pub, jwk }), true), Date.now()).run();
   cacheVapid = null; return chavesVapid(env);
 }
 
@@ -60,11 +64,11 @@ export async function enviarPush(env, sub, dados, contato) {
 // Assinaturas por pessoa: push:<k> = [{endpoint, keys, ts, nome}]
 export async function assinaturas(env, k) {
   const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("push:" + k).first();
-  try { return l ? JSON.parse(l.v) : []; } catch { return []; }
+  try { return l ? JSON.parse(await abrir(env, "push|" + k, l.v)) : []; } catch { return []; }
 }
 export async function salvarAssinaturas(env, k, lista) {
   if (!lista.length) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("push:" + k).run(); return; }
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("push:" + k, JSON.stringify(lista.slice(-5)), Date.now()).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("push:" + k, await fechar(env, "push|" + k, JSON.stringify(lista.slice(-5))), Date.now()).run();
 }
 export function assinaturaValida(s) {
   return s && typeof s.endpoint === "string" && /^https:\/\//.test(s.endpoint) && s.endpoint.length < 1000 && s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string" && s.keys.p256dh.length < 200 && s.keys.auth.length < 60;

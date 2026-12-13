@@ -1,27 +1,14 @@
 // Plugin opcional "Open Finance (Meu Pluggy)", só para uso pessoal.
 // Cada pessoa usa a PRÓPRIA conta Meu Pluggy e o próprio Client ID / Client Secret.
-// As chaves ficam no banco D1, criptografadas (AES-GCM) com uma chave tirada do APP_SECRET;
+// As chaves ficam no banco D1, criptografadas (AES-256-GCM, chave própria de cada pessoa tirada da CHAVE_MESTRA, ou do APP_SECRET se ela faltar);
 // nunca voltam para o app. O Torvy só lê contas e transações; não move dinheiro.
 import { guessCat } from "./torvy.js";
+import { fechar, abrir } from "./cripto.js";
 
 const API = "https://api.pluggy.ai";
-const enc = new TextEncoder(), dec = new TextDecoder();
-const b64 = (u8) => btoa(String.fromCharCode(...u8));
-const deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-async function chave(env) {
-  const bruto = await crypto.subtle.digest("SHA-256", enc.encode(String(env.APP_SECRET || env.SENHA_APP || "") + "|torvy-pluggy"));
-  return crypto.subtle.importKey("raw", bruto, "AES-GCM", false, ["encrypt", "decrypt"]);
-}
-async function cifrar(env, obj) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await chave(env), enc.encode(JSON.stringify(obj))));
-  return b64(iv) + "." + b64(c);
-}
-async function decifrar(env, s) {
-  const [iv, c] = String(s).split(".");
-  return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, await chave(env), deB64(c))));
-}
+async function cifrar(env, obj, k) { return fechar(env, "pluggy|" + k, JSON.stringify(obj), true); }
+async function decifrar(env, s, k) { return JSON.parse(await abrir(env, "pluggy|" + k, s, true)); }
 
 async function chamar(caminho, apiKey, init = {}) {
   const r = await fetch(API + caminho, { ...init, headers: { "Content-Type": "application/json", ...(apiKey ? { "X-API-KEY": apiKey } : {}), ...(init.headers || {}) } });
@@ -37,7 +24,7 @@ const linhaDe = (env, k) => env.DB.prepare("SELECT v, u FROM dados WHERE k = ?")
 export async function statusPluggy(env, k) {
   const l = await linhaDe(env, k);
   if (!l) return { ligado: false };
-  const c = await decifrar(env, l.v).catch(() => null);
+  const c = await decifrar(env, l.v, k).catch(() => null);
   return { ligado: !!c, ultima: c?.ultima || 0, contas: c?.contas || 0, importadas: c?.importadas || 0, erro: c?.erro || "" };
 }
 
@@ -50,7 +37,7 @@ export async function salvarPluggy(env, k, corpo) {
   try { apiKey = await entrarPluggy(c); } catch { return { erro: "O Pluggy recusou o Client ID ou o Client Secret. Confira e cole de novo." }; }
   try { for (const id of ids) await chamar("/accounts?itemId=" + encodeURIComponent(id), apiKey); }
   catch { return { erro: "Não encontrei esse Item ID no Pluggy. Copie de novo em Connected Items." }; }
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("pluggy:" + k, await cifrar(env, c), Date.now()).run();
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("pluggy:" + k, await cifrar(env, c, k), Date.now()).run();
   return { ok: true };
 }
 
@@ -66,7 +53,7 @@ const ymdBR = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 10);
 // Busca transações novas e junta no estado (sem repetir). ler/gravar vêm do index.js.
 export async function sincronizarPluggy(env, k, ler, gravar) {
   const l = await linhaDe(env, k); if (!l) return { erro: "Plugin não ligado." };
-  const c = await decifrar(env, l.v);
+  const c = await decifrar(env, l.v, k);
   const desde = ymdBR((c.ultima ? c.ultima - 5 * 86400000 : Date.now() - 60 * 86400000));
   const novas = []; let contas = 0;
   try {
@@ -89,7 +76,7 @@ export async function sincronizarPluggy(env, k, ler, gravar) {
     }
   } catch (e) {
     c.erro = e.status === 401 || e.status === 403 ? "O Pluggy recusou as chaves. Cole de novo no plugin." : "O Pluggy não respondeu agora.";
-    await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(await cifrar(env, c), "pluggy:" + k).run();
+    await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(await cifrar(env, c, k), "pluggy:" + k).run();
     return { erro: c.erro };
   }
   let importadas = 0;
@@ -101,7 +88,7 @@ export async function sincronizarPluggy(env, k, ler, gravar) {
     if (!importadas || (await gravar(env, S, u, k))) break;
   }
   c.ultima = Date.now(); c.contas = contas; c.importadas = (c.importadas || 0) + importadas; c.erro = "";
-  await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ?").bind(await cifrar(env, c), Date.now(), "pluggy:" + k).run();
+  await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ?").bind(await cifrar(env, c, k), Date.now(), "pluggy:" + k).run();
   return { ok: true, importadas, contas };
 }
 
