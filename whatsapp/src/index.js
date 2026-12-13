@@ -26,6 +26,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje } from "./torvy.js";
+import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 
 const GRAPH = "https://graph.facebook.com/v24.0";
 const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente pessoal em teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
@@ -101,6 +102,12 @@ const FORMATO = {
 };
 
 export default {
+  // Cron Trigger opcional (Cloudflare > Worker > Settings > Triggers): busca o extrato do Meu Pluggy de quem ligou o plugin
+  async scheduled(evento, env, ctx) {
+    if (!env.DB) return;
+    await prepararBanco(env);
+    ctx.waitUntil(sincronizarTodos(env, lerEstado, gravar));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const origem = req.headers.get("Origin") || "";
@@ -108,7 +115,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env, origem) });
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/sair"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/sair", "/pluggy", "/pluggy/sincronizar"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -127,6 +134,21 @@ export default {
         const t = req.headers.get("X-Torvy-Sessao");
         if (t) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("sessao:" + (await sha256(t))).run();
         return json({ ok: true }, 200, env, origem);
+      }
+      // Plugin Open Finance (Meu Pluggy), cada pessoa com as próprias chaves
+      if (url.pathname === "/pluggy") {
+        if (req.method === "GET") return json(await statusPluggy(env, quem.k), 200, env, origem);
+        if (req.method === "DELETE") return json(await apagarPluggy(env, quem.k), 200, env, origem);
+        if (req.method === "POST") {
+          let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
+          const r = await salvarPluggy(env, quem.k, corpo);
+          if (r.erro) return json(r, 400, env, origem);
+          return json({ ...(await sincronizarPluggy(env, quem.k, lerEstado, gravar)), ligado: true }, 200, env, origem);
+        }
+      }
+      if (url.pathname === "/pluggy/sincronizar" && req.method === "POST") {
+        const r = await sincronizarPluggy(env, quem.k, lerEstado, gravar);
+        return json(r, r.erro ? 400 : 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "GET") {
         const { S, u } = await lerEstado(env, quem.k);
@@ -601,7 +623,7 @@ function cors(env, origem) {
   const permitidas = String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
   return {
     "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
-    "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, PUT, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Torvy-Usuario, X-Torvy-Senha, X-Torvy-Sessao",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",

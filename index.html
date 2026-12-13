@@ -394,6 +394,27 @@ details.tbl .num{text-align:right}
       <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
       <div class="set"><span>Agora</span><span class="st" id="cfgAgora"></span></div>
     </div>
+    <div class="card" id="plgCard" style="margin-top:14px">
+      <h3>Plugin: Open Finance (Meu Pluggy)</h3>
+      <p class="mut" style="margin:0 0 8px">Opcional e grátis, só para uso pessoal. Traz as transações dos seus bancos para Finanças, uma vez por dia ou quando você pedir. O Torvy só lê o extrato, não move dinheiro. Suas chaves ficam guardadas criptografadas no seu servidor e nunca voltam para este aparelho.</p>
+      <p id="plgSt" class="mut" aria-live="polite" style="margin:0 0 8px"></p>
+      <details id="plgPasso"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:500">Passo a passo (uns 10 minutos)</summary>
+        <ol style="padding-left:20px;margin:6px 0 10px;font-size:14.5px;line-height:1.7">
+          <li>Abra <a href="https://meu.pluggy.ai" target="_blank" rel="noopener">meu.pluggy.ai</a>, crie sua conta e conecte seus bancos (até 5).</li>
+          <li>Abra <a href="https://dashboard.pluggy.ai" target="_blank" rel="noopener">dashboard.pluggy.ai</a> e entre com o mesmo e-mail.</li>
+          <li>Vá em <b>Applications</b>, crie uma aplicação e copie o <b>Client ID</b> e o <b>Client Secret</b>. O Secret só aparece uma vez.</li>
+          <li>Na aplicação, abra <b>Demo</b>, clique em <b>Connect Account</b> e escolha <b>MeuPluggy</b> (não o banco). Autorize cada banco.</li>
+          <li>Em <b>Connected Items</b>, copie o <b>Item ID</b>. Se tiver mais de um, cole todos separados por vírgula.</li>
+          <li>Cole os três abaixo e toque em <b>Ligar e importar</b>.</li>
+        </ol>
+        <p class="mut" style="margin:0 0 10px">A autorização vale 1 ano. Depois, repita o passo 4. Para clientes pagantes no futuro, o Meu Pluggy não serve: aí é preciso o plano para empresas do Pluggy.</p></details>
+      <form id="fPlg" style="display:grid;gap:8px">
+        <input id="plgId" placeholder="Client ID" autocomplete="off" spellcheck="false">
+        <input id="plgSec" type="password" placeholder="Client Secret" autocomplete="off">
+        <input id="plgItem" placeholder="Item ID (um ou mais, separados por vírgula)" autocomplete="off" spellcheck="false">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="plgOk">Ligar e importar</button><button class="btn ghost" type="button" id="plgSync" hidden>Sincronizar agora</button><button class="btn ghost" type="button" id="plgOff" hidden>Desligar e apagar as chaves</button></div>
+      </form>
+    </div>
     <div class="card" style="margin-top:14px">
       <h3>Notificações do iPhone</h3>
       <p class="mut" style="margin:-4px 0 10px">Funcionam com o Torvy instalado na tela de início (iPhone com iOS 16.4 ou mais novo). O iPhone pede a sua permissão uma vez.</p>
@@ -1002,7 +1023,7 @@ function show(v){if(!VIEWS.includes(v))v='hoje';
   const z=location.hash.slice(1)==='zap'&&!wide.matches;
   $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   $('#more').classList.remove('on');
-  if(z)renderChat();else document.querySelector('main').scrollTop=0;if(v==='rel')setTimeout(renderRel);gateUpd();}
+  if(z)renderChat();else document.querySelector('main').scrollTop=0;if(v==='rel')setTimeout(renderRel);if(v==='aj')setTimeout(plgCarrega);gateUpd();}
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mais]');if(m){$('#more').classList.toggle('on');return}
   const b=e.target.closest('[data-t]');if(b){location.hash=b.dataset.t;show(b.dataset.t);return}
@@ -1207,7 +1228,27 @@ $('#fPeso').onsubmit=e=>{e.preventDefault();const v=num($('#pesoKg').value);cons
 $('#metaPeso').onchange=e=>{const v=num(e.target.value);if(e.target.value.trim()===''){delete CFG().metaPeso;save();return}if(v>=25&&v<=350){CFG().metaPeso=Math.round(v*10)/10;save()}else e.target.value=''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-delpeso]');if(!b)return;const d=b.dataset.delpeso,x=PESO().find(p=>p.d===d);if(!x)return;
   S.pesoApag=[...(S.pesoApag||[]),x.d+'|'+x.ts].slice(-100);S.peso=PESO().filter(p=>p!==x);save()});
-render();avisoDoDia();
+/* ---------- plugin Meu Pluggy ---------- */
+let plgInfo=null;
+function plgMostra(){const st=$('#plgSt');if(!st)return;
+  if(!SRV()){st.textContent='Para usar, entre no Torvy com o seu servidor (WhatsApp ligado).';$('#fPlg').style.display='none';return}
+  $('#fPlg').style.display='grid';const on=!!plgInfo?.ligado;
+  ['#plgId','#plgSec','#plgItem','#plgOk'].forEach(s=>$(s).hidden=on);$('#plgSync').hidden=!on;$('#plgOff').hidden=!on;
+  st.textContent=on?`Ligado. ${plgInfo.contas||0} conta(s) · ${plgInfo.importadas||0} transação(ões) importadas${plgInfo.ultima?' · última busca '+new Date(plgInfo.ultima).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}.${plgInfo.erro?' Atenção: '+plgInfo.erro:''}`:'Desligado.'}
+async function plgCarrega(){if(!SRV()){plgMostra();return}try{const r=await srvReq('/pluggy');plgInfo=r?.j||null}catch(e){}plgMostra();
+  if(plgInfo?.ligado&&Date.now()-(plgInfo.ultima||0)>6*3600000)plgSincroniza(true)}
+async function plgSincroniza(quieto){if(!quieto)$('#plgSt').textContent='Buscando transações…';
+  try{const r=await srvReq('/pluggy/sincronizar',{method:'POST',body:'{}'});if(r?.j?.importadas)srvSync();
+    if(!quieto)$('#plgSt').textContent=r?.j?.erro||`Pronto: ${r?.j?.importadas||0} transação(ões) nova(s).`}catch(e){if(!quieto)$('#plgSt').textContent=e.message||'Não consegui buscar agora.'}
+  const r=await srvReq('/pluggy').catch(()=>null);plgInfo=r?.j||plgInfo;if(quieto)plgMostra();else setTimeout(plgMostra,2500)}
+$('#fPlg').onsubmit=async e=>{e.preventDefault();const b=$('#plgOk');if(b.disabled)return;b.disabled=true;$('#plgSt').textContent='Conferindo com o Pluggy e importando…';
+  try{const r=await srvReq('/pluggy',{method:'POST',body:JSON.stringify({clientId:$('#plgId').value,clientSecret:$('#plgSec').value,itemId:$('#plgItem').value})});
+    if(r?.j?.ligado){['#plgId','#plgSec','#plgItem'].forEach(s=>$(s).value='');$('#plgPasso').open=false;plgInfo={ligado:true,...r.j};plgMostra();if(r.j.importadas)srvSync();$('#plgSt').textContent=`Ligado! ${r.j.importadas||0} transação(ões) importadas de ${r.j.contas||0} conta(s).`;setTimeout(plgCarrega,2500)}
+    else $('#plgSt').textContent=r?.j?.erro||'Não deu certo. Confira os dados.'}catch(err){$('#plgSt').textContent=err.message||'Não deu certo.'}
+  b.disabled=false};
+$('#plgSync').onclick=()=>plgSincroniza(false);
+$('#plgOff').onclick=async()=>{if(!confirm('Desligar o plugin e apagar suas chaves do Pluggy? As transações já importadas continuam.'))return;try{await srvReq('/pluggy',{method:'DELETE'})}catch(e){}plgInfo={ligado:false};plgMostra()};
+render();avisoDoDia();setTimeout(plgCarrega,1200);
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
 const LKS='torvy-servidor';

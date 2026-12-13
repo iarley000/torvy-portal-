@@ -14,7 +14,7 @@ const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i };
 const CATN = [...Object.keys(CATS), "Outros"];
-const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
+export const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
 const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
 const DSEM = { domingo: 0, segunda: 1, "terça": 2, terca: 2, quarta: 3, quinta: 4, sexta: 5, "sábado": 6, sabado: 6 };
 
