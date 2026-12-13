@@ -532,7 +532,13 @@ function destinos(de) {
 }
 
 async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", amigo: false }) {
-  if (env.DB && !(await ritmoOk(env, "zap:" + quem.k, 30))) return; // mais de 30 mensagens por minuto: segura (protege o crédito da IA)
+  // Mais de 40 mensagens por minuto (ou LIMITE_MINUTO): segura o excesso por 1 minuto, avisa a pessoa uma vez e o dono (protege o crédito da IA)
+  const maxMin = Number(env.LIMITE_MINUTO) || 40;
+  const nMin = env.DB ? await ritmo(env, "zap:" + quem.k, maxMin) : 0;
+  if (nMin > maxMin) {
+    if (nMin === maxMin + 1) await enviar(de, "Recebi muitas mensagens em seguida. Espera 1 minutinho e me manda de novo o que ficou faltando, que eu respondo tudo.", phoneId, env);
+    return;
+  }
   await marcarLidaDigitando(msg.id, phoneId, env);
   const texto = msg.type === "text" ? (msg.text?.body || "").trim() : "";
 
@@ -600,11 +606,12 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     if (!ehPdf && !ehTexto) return enviar(de, /\.(docx?|xlsx?|pptx?|odt|ods)$/i.test(nome) ? "Ainda não consigo abrir arquivos do Word, Excel ou PowerPoint. Salve como PDF (ou a planilha como CSV) e mande de novo." : "Esse tipo de arquivo eu ainda não leio. Mande em PDF, CSV, OFX, texto, foto ou áudio.", phoneId, env);
     const arq = await baixarMidia(d.id, env);
     if (!arq || arq.bytes.byteLength > 15 * 1024 * 1024) return enviar(de, "Não consegui baixar esse arquivo (o limite é 15 MB). Tenta mandar de novo?", phoneId, env);
-    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Diga em uma frase o que encontrou.)`;
-    if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome };
+    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra do mês vira gasto; compra parcelada (ex.: "PARC 02/10" ou "02/10") vira gasto da parcela deste mês e as parcelas que faltam viram conta_criar com parcelas = total menos a atual, valor da parcela e dia do vencimento da fatura, para aparecer nos próximos meses. Diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
+    const assunto = (d.caption || "") + " " + nome; // quem responde é decidido pelo que a pessoa escreveu e pelo nome do arquivo, não pela instrução acima
+    if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome, assunto };
     else {
       let txt = new TextDecoder("utf-8").decode(arq.bytes); if (txt.includes("\uFFFD")) txt = new TextDecoder("latin1").decode(arq.bytes);
-      entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true };
+      entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true, assunto };
     }
   } else if (msg.type === "video") {
     return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, foto ou texto.", phoneId, env);
@@ -630,10 +637,11 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.pdf || entrada.arquivo || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
-    let dep = departamento(entrada.texto);
+    const assunto = entrada.assunto ?? entrada.texto;
+    let dep = departamento(assunto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
-      dep = ia.erro ? null : departamento(entrada.texto, ia.acoes);
+      dep = ia.erro ? null : departamento(assunto, ia.acoes);
       r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
       if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
@@ -785,6 +793,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     }
   }
   const cod = codigoErro(ultimoErro);
+  if (pdf && (cod === "tempo" || cod === "formato")) return { acoes: [], resposta: "Esse PDF é grande e não deu tempo de ler tudo de uma vez. Para extrato e fatura, o jeito mais rápido é pelo app: Finanças > Importar extrato do banco > Escolher arquivo (lê na hora e já coloca as parcelas nos próximos meses). Ou me mande só a página com as compras.", erro: true };
   return { acoes: [], resposta: `Tive um problema para pensar agora (código ${cod}). Tenta de novo em um minuto? Se repetir, escreva *diagnóstico* que eu mostro o motivo.`, erro: true };
 }
 
@@ -1302,13 +1311,14 @@ async function errouSenha(env, alvo) {
   return n;
 }
 // Ritmo: conta pedidos por minuto; acima do limite recusa e avisa o dono uma vez
-async function ritmoOk(env, alvo, max) {
+async function ritmoOk(env, alvo, max) { return (await ritmo(env, alvo, max)) <= max; }
+async function ritmo(env, alvo, max) {
   const min = Math.floor(Date.now() / 60000), k = "ritmo:" + alvo;
   const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
       v = CASE WHEN u <> ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END, u = excluded.u RETURNING v`).bind(k, min, min).first().catch(() => null);
   const n = Number(r?.v || 0);
   if (n === max + 1) await alertar(env, "ritmo:" + alvo, `Volume fora do normal: mais de ${max} pedidos por minuto em ${alvo.replace(/estado:\d+(\d{4})$/, "convidado final $1").replace(/:estado$/, " (dono)")}. Segurei os pedidos por 1 minuto.`);
-  return n <= max;
+  return n;
 }
 // Alerta de segurança: guarda (criptografado) para o dono ver em Ajustes e manda no WhatsApp dele. No máximo 1 por assunto por hora.
 async function alertar(env, assunto, texto) {

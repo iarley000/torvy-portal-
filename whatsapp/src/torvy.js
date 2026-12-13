@@ -313,7 +313,17 @@ export function torvy(S) {
   function pedirApagarTexto(area, texto, data) {
     const k = AREA[norm(area).replace(/[^a-z]/g, "")] || "tx", L = S[k] || [];
     const cand = [...L].reverse().filter((x) => (!texto || parecido(norm(nomeItem(k, x)), norm(texto))) && (!data || x.d === data));
-    if (!cand.length) return `Não achei ${texto ? `"${texto}"` : "isso"} para apagar.`;
+    if (!cand.length && texto) { // não achou na área pedida: procura nas outras antes de desistir
+      for (const k2 of [...new Set(Object.values(AREA))]) {
+        if (k2 === k) continue;
+        const x = [...(S[k2] || [])].reverse().find((y) => parecido(norm(nomeItem(k2, y)), norm(texto)) && (!data || y.d === data));
+        if (x) return pedirApagar(k2, x);
+      }
+    }
+    if (!cand.length) {
+      const ult = [...L].reverse().slice(0, 3).map((x) => nomeItem(k, x)).filter(Boolean);
+      return `Não achei ${texto ? `"${texto}"` : "isso"} no Torvy, então nada foi apagado.` + (ult.length ? ` Os últimos que tenho aqui são: ${ult.join(", ")}.` : "");
+    }
     return pedirApagar(k, cand[0]);
   }
   // Editar: muda só os campos informados
@@ -497,17 +507,18 @@ const DEP_ACAO = { gasto: "fin", receita: "fin", criar_empresa: "fin", meta_empr
   criar_habito: "rot", habito_feito: "rot", peso: "rot", meta_peso: "rot",
   refeicao: "die", meta_kcal: "die",
   agendar: "ag", desmarcar: "ag", tarefa: "ag", concluir_tarefa: "ag", criar_projeto: "ag", projeto_nota: "ag", projeto_status: "ag", projeto_etapa: "ag", projeto_etapa_ok: "ag", projeto_prazo: "ag", lembrete: "ag" };
+const DEP_AREA = { gasto: "fin", lancamento: "fin", entrada: "fin", conta: "fin", contas: "fin", treino: "rot", habito: "rot", rotina: "rot", peso: "rot", refeicao: "die", dieta: "die", compromisso: "ag", agenda: "ag", tarefa: "ag", projeto: "ag", lembrete: "ag" };
 const DEP_TEXTO = [
-  ["die", /\b(dieta|caloria|kcal|prote[ií]na|refei[cç]|comi|almocei|jantei|lanchei|caf[eé] da manh[ãa]|carboidrato|card[aá]pio|nutri)/i],
+  ["fin", /\b(gast|pagu?ei|paguei|comprei|recebi|sal[aá]rio|dinheiro|saldo|(?<!(?:me|te|nos) )contas?\b|boleto|pix|cart[aã]o|or[cç]amento|empresa|faturei|vendi|investi|reais|r\$|extrato|fatura|parcela|banco|nubank|ita[uú]|bradesco|santander|inter\b|c6|picpay|mercado ?pago|ofx)/i],
   ["rot", /\b(treino|treinar|treinei|academia|muscula[cç]|corrida|correr|h[aá]bito|rotina|peso|exerc[ií]cio|perna|bra[cç]o|cardio)/i],
-  ["fin", /\b(gast|pagu?ei|paguei|comprei|recebi|sal[aá]rio|dinheiro|saldo|conta|boleto|pix|cart[aã]o|or[cç]amento|empresa|faturei|vendi|investi|reais|r\$)/i],
+  ["die", /\b(dieta|caloria|kcal|prote[ií]na|refei[cç]|comi\b|almocei|jantei|lanchei|caf[eé] da manh[ãa]|carboidrato|card[aá]pio|nutri)/i],
   ["ag", /\b(agenda|reuni[aã]o|compromisso|marcar|desmarc|amanh[aã] [àa]s|tarefa|projeto|prazo|lembr)/i],
 ];
 // Quem responde: pela maioria das ações; sem ações, pelo assunto do texto. null = o Torvy responde como equipe.
 export function departamento(texto, acoes = []) {
   const n = {};
   for (const a of acoes || []) {
-    let d = DEP_ACAO[a?.tipo];
+    let d = DEP_ACAO[a?.tipo] || DEP_AREA[String(a?.categoria || a?.campo || "").toLowerCase()] || null;
     if (a?.tipo === "nota") d = /dieta/i.test(a.titulo || "") ? "die" : /treino|rotina/i.test(a.titulo || "") ? "rot" : null;
     if (d) n[d] = (n[d] || 0) + 1;
   }
