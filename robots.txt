@@ -1,8 +1,13 @@
-User-agent: *
+# Torvy em fase de teste: o site não aparece em buscas.
+# Google e Bing podem abrir só a página inicial para ler o aviso "noindex" e tirar o site da lista.
+# Todo o resto, e todos os outros robôs, não entram.
+User-agent: Googlebot
 Allow: /$
-Allow: /index.html
-Allow: /icon-512.png
-Disallow: /portal/
-Disallow: /app/
-Disallow: /whatsapp/
-Sitemap: https://torvy.com.br/sitemap.xml
+Disallow: /
+
+User-agent: Bingbot
+Allow: /$
+Disallow: /
+
+User-agent: *
+Disallow: /

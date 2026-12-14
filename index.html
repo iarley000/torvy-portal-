@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="index, follow, noarchive">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="description" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças num lugar só, também pelo WhatsApp.">
 <link rel="canonical" href="https://torvy.com.br/">
 <meta property="og:title" content="Torvy">
@@ -625,7 +625,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div id="apBox" hidden><h4 style="margin:10px 0 4px">Aparelhos</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="apInfo">O primeiro aparelho em que você entrou é o principal. Aparelho novo só entra com o código que chega no seu e-mail e no WhatsApp, ou com a sua aprovação aqui, no principal.</p><ul class="list" id="apPed" aria-live="polite"></ul><ul class="list" id="apList"></ul><span class="mut" id="apMsg" aria-live="polite"></span></div>
       <details id="segAlertas" hidden style="margin:6px 0 10px"><summary><b>Alertas de segurança</b> <span class="mut" id="segAlN"></span></summary><p class="mut" style="font-size:14px;margin:6px 0">O Torvy vigia sozinho: muitas senhas erradas, entrada de outro país ou aparelho, volume fora do normal. Quando acontece, ele bloqueia na hora e avisa você aqui e no WhatsApp (escreva <b>alertas</b> lá para ver a lista).</p><ul class="list" id="segAlList"></ul></details>
       <div id="meuAcesso" hidden><h4 style="margin:10px 0 4px">Seu usuário e senha</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="meuAcInfo">Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.</p><form class="add" id="fMeuAc" style="flex-wrap:wrap"><input id="maUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false" style="flex:1 1 140px"><input id="maSenha" type="password" placeholder="Senha nova (8 ou mais)" autocomplete="new-password" style="flex:1 1 160px"><button class="btn">Salvar</button></form><span class="mut" id="maMsg" aria-live="polite"></span></div>
-      <div id="convBox" hidden><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="WhatsApp com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="WhatsApp do convidado com DDD"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
+      <div id="convBox" hidden><div id="pacBox" hidden><h4 style="margin:10px 0 4px">Pedidos de acesso</h4><p class="mut" style="margin:0 0 6px;font-size:14px">Pessoas que acharam o site, confirmaram o e-mail e pediram para testar. Aprovar vira convidado e manda o convite por e-mail. Recusar apaga os dados na hora.</p><ul class="list" id="pacList"></ul><span class="mut" id="pacMsg" aria-live="polite"></span></div><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="WhatsApp com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="WhatsApp do convidado com DDD"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
       <p class="mut" style="margin:0 0 6px;font-size:14px" id="cnDica"><span id="cnDica1">Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. </span>Enquanto o Torvy usa o número de teste da Meta, coloque o número também na lista "Para" do painel da Meta (até 5 pessoas), para o WhatsApp responder a ela. Bloquear tira a pessoa de todos os aparelhos na hora e o Torvy para de responder a ela. Os dados dela ficam guardados, criptografados e separados, até ela pedir para apagar.</p><ul class="list" id="convList"></ul><span class="mut" id="convMsg" aria-live="polite"></span></div>
     </div>
     <div class="card" id="perfilCard" style="margin-top:14px">
@@ -847,6 +847,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="lkOu"><span>ou</span></div>
       <button type="button" class="btn ghost lkBtn" id="lockZap" aria-expanded="false" aria-controls="lockZapTxt">Entrar pelo WhatsApp</button>
       <p class="mut" id="lockZapTxt" hidden style="font-size:14px;margin:8px 0 0">Ainda não tem usuário e senha, ou esqueceu a senha? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder. O link vale 15 minutos e funciona uma vez.</p>
+      <p class="mut" style="font-size:14px;margin:14px 0 0">Ainda não tem convite? <button type="button" class="lk" id="lockPedir">Pedir acesso</button></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="lockTroca">Trocar o servidor</button><button type="button" class="lk mut" id="lockIntro">Ver a introdução</button></div>
       <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato: <a href="mailto:torvy.app@outlook.com">torvy.app@outlook.com</a></p>
     </form>
@@ -860,6 +861,20 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut" id="criarMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="criarVoltar">Já tenho acesso</button></div>
       <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Seu e-mail serve só para entrar e recuperar a senha.</p>
+    </form>
+    <form class="lkSheet" id="fPedir" novalidate hidden>
+      <h2>Pedir acesso</h2>
+      <p class="mut lkDica">O Torvy está em fase de teste e só entra quem tem convite. Deixe seus dados: você confirma o e-mail e o responsável analisa o pedido e fala com você.</p>
+      <label for="pdNome">Seu nome</label><input id="pdNome" autocomplete="name" maxlength="60" required>
+      <label for="pdMail">E-mail</label><input id="pdMail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
+      <label for="pdNum">WhatsApp com DDD</label><input id="pdNum" inputmode="tel" autocomplete="tel" placeholder="(11) 98888-7777" maxlength="20" required>
+      <label for="pdMsg">Por que quer testar? <span class="mut">(opcional)</span></label><input id="pdMsg" maxlength="300">
+      <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="pdSite">Site</label><input id="pdSite" tabindex="-1" autocomplete="off"></div>
+      <label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px"><input type="checkbox" id="pdAceite" style="width:auto;min-height:0;margin:3px 0 0"><span>Concordo que o Torvy use meu nome, e-mail e WhatsApp só para analisar este pedido. Se não for aprovado, tudo é apagado em até 30 dias.</span></label>
+      <button class="btn lkBtn" id="pdBtn">Enviar pedido</button>
+      <p class="mut" id="pdMsgL" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
+      <div class="lkFoot"><button type="button" class="lk mut" id="pdVoltar">Voltar</button></div>
+      <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato: <a href="mailto:torvy.app@outlook.com">torvy.app@outlook.com</a></p>
     </form>
     <form class="lkSheet" id="fAparelho" novalidate hidden>
       <h2 id="apT">Confirme este aparelho</h2>
@@ -2513,7 +2528,7 @@ async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;car
   $('#meuAcesso').hidden=srvInfo.dono!==false;apCarrega();
   if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
   srvReq('/alertas').then(r=>{if(r?.st!==200)return;const l=r.j.alertas||[];$('#segAlertas').hidden=false;$('#segAlN').textContent=l.length?'('+l.length+')':'· nenhum, tudo tranquilo';$('#segAlList').innerHTML=l.map(a=>`<li><span class="time">${new Date(a.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span class="grow">${esc(a.texto)}</span></li>`).join('')}).catch(()=>{});
-  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha, ou peça para a pessoa mandar entrar no WhatsApp. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
+  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha, ou peça para a pessoa mandar entrar no WhatsApp. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
 let convEmail=false;
 function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> · ':''}WhatsApp com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):'<li class="empty">Nenhum convidado ainda. Adicione acima com o nome e o WhatsApp.</li>'}
 const gerarSenha=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{4})(?!$)/g,'$1-')};
@@ -2611,9 +2626,36 @@ $('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lock
   if(!u){$('#lockMsg').textContent='Digite o seu usuário acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
   $('#lockMsg').textContent='Enviando…';try{const r=await fetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
     $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Mande "entrar" para o Torvy no WhatsApp para entrar pelo link, ou peça uma senha nova ao dono do Torvy.'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
+// Pedir acesso (quem achou o site sem convite) e confirmação do e-mail pelo link #acesso=...
+function lerAcesso(){const m=location.hash.match(/^#acesso=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
+function abrirPedir(){$('#fLock').hidden=true;$('#fPedir').hidden=false;$('#pdMsgL').textContent='';gateUpd();$('#pdNome').focus()}
+function fecharPedir(){$('#fPedir').hidden=true;$('#fLock').hidden=false;gateUpd()}
+$('#lockPedir').onclick=abrirPedir;$('#pdVoltar').onclick=fecharPedir;
+$('#fPedir').onsubmit=async e=>{e.preventDefault();const nome=$('#pdNome').value.trim(),email=$('#pdMail').value.trim(),num=$('#pdNum').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
+  if(nome.length<2){$('#pdMsgL').textContent='Escreva o seu nome.';$('#pdNome').focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){$('#pdMsgL').textContent='E-mail inválido.';$('#pdMail').focus();return}
+  if(num.replace(/\D/g,'').length<10){$('#pdMsgL').textContent='Digite o WhatsApp com DDD.';$('#pdNum').focus();return}
+  if(!$('#pdAceite').checked){$('#pdMsgL').textContent='Marque que concorda com o uso desses dados.';$('#pdAceite').focus();return}
+  if(!urlOk(url)){$('#pdMsgL').textContent='Endereço do servidor inválido.';return}
+  const bt=$('#pdBtn');bt.disabled=true;$('#pdMsgL').textContent='Enviando…';
+  try{const r=await fetch(url+'/pedir-acesso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,num,msg:$('#pdMsg').value.trim(),site:$('#pdSite').value,aceite:true})});const j=await r.json().catch(()=>({}));bt.disabled=false;
+    if(!r.ok){$('#pdMsgL').textContent=j.erro||'Não deu certo. Tente mais tarde.';return}
+    for(const id of ['#pdNome','#pdMail','#pdNum','#pdMsg'])$(id).value='';$('#pdAceite').checked=false;
+    $('#pdMsgL').textContent='Pronto! Mandamos um link para o seu e-mail. Abra para confirmar (veja também o spam). Depois, o responsável analisa e fala com você.'}catch(err){bt.disabled=false;$('#pdMsgL').textContent='Sem internet agora. Tente de novo.'}};
+async function confirmarAcesso(c){if(!c||!urlOk(c.s))return;$('#lockMsg').textContent='Confirmando o seu e-mail…';
+  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/pedir-acesso/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
+    $('#lockMsg').textContent=r.ok?'E-mail confirmado. Seu pedido foi para o responsável pelo Torvy, que vai falar com você.':(j.erro||'Não deu para confirmar.')}catch(e){$('#lockMsg').textContent='Sem internet agora. Abra o link de novo.'}}
+confirmarAcesso(lerAcesso());
+addEventListener('hashchange',()=>{const a=lerAcesso();if(a)confirmarAcesso(a)});
+// Ajustes > Segurança > Pedidos de acesso (só o dono)
+async function pacCarrega(){try{const r=await srvReq('/pedidos-acesso');if(r?.st!==200){$('#pacBox').hidden=true;return}const l=r.j.pedidos||[];$('#pacBox').hidden=!l.length;
+  $('#pacList').innerHTML=l.map(p=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(p.nome)}</b> · ${esc(p.email)} · WhatsApp ${esc(p.num.replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'))}<br><span class="mut">Pediu em ${esc(new Date(p.ts).toLocaleDateString('pt-BR'))}${p.msg?' · "'+esc(p.msg)+'"':''}</span></span><button class="btn" type="button" data-pacok="${esc(p.id)}">Aprovar</button><button class="btn ghost" type="button" data-pacnao="${esc(p.id)}" data-nome="${esc(p.nome)}">Recusar</button></li>`).join('')}catch(e){$('#pacBox').hidden=true}}
+$('#pacBox').addEventListener('click',async e=>{const b=e.target.closest('[data-pacok],[data-pacnao]');if(!b)return;const acao=b.dataset.pacok?'aprovar':'recusar',id=b.dataset.pacok||b.dataset.pacnao;
+  if(acao==='recusar'&&!confirm('Recusar o pedido de '+b.dataset.nome+'? Os dados dele são apagados na hora.'))return;
+  b.disabled=true;try{const r=await srvReq('/pedidos-acesso',{method:'POST',body:JSON.stringify({acao,id})});$('#pacMsg').textContent=r?.j?.erro||(acao==='aprovar'?(r.j.aviso||(r.j.enviado?'Aprovado. O convite foi para o e-mail da pessoa.':'Aprovado. A pessoa já está na lista de convidados.')):'Recusado e apagado.');segCarrega()}catch(err){b.disabled=false;$('#pacMsg').textContent=err.message}});
 // Aparelho novo: código de 6 números (e-mail e WhatsApp) ou aprovação no aparelho principal
 let APED=null,apT=null;
-function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fAparelho').hidden=false;gateUpd();
+function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fPedir').hidden=true;$('#fAparelho').hidden=false;gateUpd();
   $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos.':'Aprove a entrada no seu aparelho principal.');
   $('#apCod').value='';$('#apMsgL').textContent='';$('#apCod').focus();clearInterval(apT);apT=setInterval(apSituacao,4000)}
 function fecharAparelho(){APED=null;clearInterval(apT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
