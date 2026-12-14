@@ -50,6 +50,7 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 
 ## Proteções que já estão ligadas
 
+- **Só pelo site oficial:** o servidor só aceita entrada e dados vindos de torvy.com.br e do GitHub Pages do Torvy (ou dos endereços que você puser na variável `ORIGEM`). Outro site, robô ou programa é recusado antes de olhar usuário e senha, mesmo com a senha certa, e cada recusa conta como tentativa errada (8 bloqueiam o endereço por 15 minutos e avisam você). Isso barra sites falsos e robôs comuns; quem forja o endereço ainda esbarra na senha, na trava de 3 erros e na confirmação de aparelho novo.
 - Conexão sempre por HTTPS. O servidor responde com cabeçalhos de segurança (dados nunca ficam em cache e as respostas não podem ser abertas dentro de outro site).
 - Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos. E 3 senhas erradas seguidas no mesmo usuário travam a conta até criar uma senha nova (veja "Travas de acesso").
 - Mensagens do WhatsApp só são aceitas com a assinatura da Meta (`APP_SECRET`).

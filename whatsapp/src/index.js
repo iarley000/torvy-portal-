@@ -213,6 +213,12 @@ async function tratarPedido(req, env, ctx) {
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
       const ip = await ipDe(req);
       if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
+      // Só entra pelo site oficial (torvy.com.br, GitHub Pages ou o que estiver em ORIGEM). Outro site, robô ou
+      // programa sem o endereço do Torvy é recusado antes de olhar usuário e senha, e conta como tentativa errada (8 seguidas bloqueiam o endereço e avisam o dono).
+      if (!origemPermitida(env, origem)) {
+        await errouSenha(env, ip);
+        return json({ erro: "O Torvy só abre pelo site oficial: torvy.com.br." }, 403, env, origem);
+      }
       // Link "entrar" do WhatsApp: troca o convite (vale 15 minutos, uma vez) por uma sessão
       if (url.pathname === "/entrar" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
@@ -1534,8 +1540,10 @@ async function assinaturaValida(bruto, cabecalho, segredo) {
 }
 
 const ORIGENS_PADRAO = "https://torvy.com.br,https://www.torvy.com.br,https://iarley000.github.io";
+const origensDe = (env) => String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+export const origemPermitida = (env, origem) => !!origem && origensDe(env).includes(origem);
 function cors(env, origem) {
-  const permitidas = String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+  const permitidas = origensDe(env);
   return {
     "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
     "Access-Control-Allow-Methods": "GET, PUT, POST, DELETE, OPTIONS",
