@@ -18,13 +18,19 @@ const CATN = [...Object.keys(CATS), "Outros"];
 export const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
 const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
 // Cartões: só apelido e bandeira (nunca número, validade ou código). Saldo = valor do mês − gastos do ciclo.
-export const BANDEIRAS = ["Visa", "Mastercard", "Elo", "Hipercard", "American Express", "Pluxee", "Alelo", "VR", "Ticket", "Flash", "Caju", "Swile"];
-const BENEFICIOS = ["Pluxee", "Alelo", "VR", "Ticket", "Flash", "Caju", "Swile"];
-// jeitos de falar cada bandeira (inclui o que o áudio costuma transcrever: "Plus" para Pluxee)
-const APELIDO_BAND = { Visa: ["visa"], Mastercard: ["mastercard", "master"], Elo: ["elo"], Hipercard: ["hipercard", "hiper"], "American Express": ["amex", "american express"], Pluxee: ["pluxee", "plus", "sodexo"], Alelo: ["alelo"], VR: ["vr"], Ticket: ["ticket"], Flash: ["flash"], Caju: ["caju"], Swile: ["swile"] };
+// Bandeiras que operam no Brasil: crédito/débito e benefícios (alimentação/refeição)
+export const BANDEIRAS_CREDITO = ["Visa", "Mastercard", "Elo", "American Express", "Hipercard", "Hiper", "Diners Club", "Discover", "JCB", "Cabal", "UnionPay", "Banescard", "Sorocred", "Credsystem", "Aura"];
+export const BENEFICIOS = ["Pluxee", "Alelo", "VR", "Ticket", "Flash", "Caju", "Swile", "Ben", "iFood Benefícios", "Mercado Pago Benefícios", "Up Brasil", "Verocard", "Valecard", "Green Card"];
+export const BANDEIRAS = [...BANDEIRAS_CREDITO, ...BENEFICIOS];
+// jeitos de falar cada bandeira (inclui o que o áudio costuma transcrever para Pluxee: "Pluxe", "Plux", "Plus")
+const APELIDO_BAND = { Visa: ["visa"], Mastercard: ["mastercard", "master"], Elo: ["elo"], "American Express": ["amex", "american express"], Hipercard: ["hipercard", "hiper card"], Hiper: ["hiper"], "Diners Club": ["diners"], Discover: ["discover"], JCB: ["jcb"], Cabal: ["cabal"], UnionPay: ["unionpay", "union pay"], Banescard: ["banescard"], Sorocred: ["sorocred"], Credsystem: ["credsystem"], Aura: ["aura"],
+  Pluxee: ["pluxee", "pluxe", "plux", "plus", "sodexo"], Alelo: ["alelo"], VR: ["vr"], Ticket: ["ticket"], Flash: ["flash"], Caju: ["caju"], Swile: ["swile"], Ben: ["ben"], "iFood Benefícios": ["ifood"], "Mercado Pago Benefícios": ["mercado pago"], "Up Brasil": ["up brasil"], Verocard: ["verocard"], Valecard: ["valecard"], "Green Card": ["greencard", "green card"] };
+// nomes que só podem ser de cartão (valem mesmo sem a palavra "cartão")
+const ALIAS_FORTE = new Set(["pluxee", "pluxe", "plux", "plus", "sodexo", "alelo", "mastercard", "hipercard", "swile", "verocard", "valecard", "banescard", "sorocred", "credsystem"]);
+const PALAVRAS_BAND = new Set(Object.values(APELIDO_BAND).flat().flatMap((a) => a.split(" ")));
 const VAZIAS_CARTAO = /^(cartao|cartoes|de|da|do|no|na|com|o|a|meu|minha|pelo|pela|bandeira|credito|debito|alimentacao|refeicao|beneficio|vale)$/;
 export const palavrasCartao = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w && !VAZIAS_CARTAO.test(w));
-export const bandeiraDe = (t) => { const w = palavrasCartao(t).join(" "); return BANDEIRAS.find((b) => APELIDO_BAND[b].filter((a) => a !== "plus" && a !== "master" && a !== "hiper").some((a) => (" " + w + " ").includes(" " + a + " "))) || ""; };
+export const bandeiraDe = (t) => { const w = palavrasCartao(t).join(" "); return BANDEIRAS.find((b) => APELIDO_BAND[b].filter((a) => !["plus", "master", "mercado pago", "ben"].includes(a)).some((a) => (" " + w + " ").includes(" " + a + " "))) || ""; };
 export const tipoCartaoDe = (t, band) => { const x = String(t || "").toLowerCase(); return /aliment|refei|vale|benef/.test(x) || BENEFICIOS.includes(band) ? "beneficio" : /d[eé]bito/.test(x) ? "debito" : /cr[eé]dito/.test(x) ? "credito" : ""; };
 const temNumeroCartao = (t) => /\d{4}/.test(String(t || "").replace(/[\s.-]/g, ""));
 
@@ -38,7 +44,7 @@ export const AJUDA = [
   "Oi! Sou o Torvy. 👋 Pode escrever ou mandar áudio do seu jeito. Exemplos:",
   "",
   "💰 *Finanças*: gastei 32 no almoço · recebi 650 freela · conta luz 180 dia 10 · paguei a luz",
-  "💳 *Cartões*: cartão Plus de alimentação 300 por mês · gastei 20 no cartão Plus · cartões",
+  "💳 *Cartões*: cartão Pluxee de alimentação 300 por mês · gastei 20 no cartão Pluxee · cartões",
   "🏢 *Empresas*: criar empresa Loja X · vendi 197 na Loja X · Loja X teve lucro de 2 mil",
   "📅 *Agenda*: marca treino de perna hoje às 15h · desmarca o dentista",
   "✅ *Rotina*: criar hábito beber água · fiz academia · tarefa pagar boleto · concluí o boleto",
@@ -340,20 +346,23 @@ export function torvy(S) {
     if (s.resta < 0) return `⚠️ ${c.n}: passou ${brl(-s.resta)} do valor${s.lim ? ` de ${brl(s.lim)}` : ""}. ${renova(c, s)}.`;
     return `Saldo do ${c.n}: ${brl(s.resta)}${s.lim ? ` de ${brl(s.lim)}` : ""}${s.lim && s.resta <= s.lim * 0.2 ? " (está acabando)" : ""}. ${renova(c, s)}.`;
   }
-  // acha o cartão citado no texto. Sem a palavra "cartão", só vale o apelido inteiro (ex.: "almoço no plus")
+  // acha o cartão citado no texto. Sem a palavra "cartão", só vale o apelido inteiro (ex.: "almoço no pluxee")
   function cartaoNoTexto(t) {
     const comCartao = /\bcart(?:[aã]o|ao)\b/i.test(t), tw = new Set(palavrasCartao(t));
     if (!S.cartoes.length) return comCartao ? { falta: true, resto: tirarCartao(t), nome: palavrasCartao(t).slice(0, 3).join(" ") } : null;
     const pts = S.cartoes.map((c) => {
-      const nw = palavrasCartao(c.n), nome = nw.length > 0 && nw.every((w) => tw.has(w));
+      const nw = palavrasCartao(c.n), fraco = !comCartao && !ALIAS_FORTE.has(nw.join(" ")) && BANDEIRAS.some((b) => APELIDO_BAND[b].includes(nw.join(" "))); // "no elo da praça" não é o cartão Elo
+      const nome = !fraco && nw.length > 0 && nw.every((w) => tw.has(w));
       const band = (APELIDO_BAND[c.band] || []).some((a) => a.split(" ").every((w) => tw.has(w)));
-      return { c, p: (nome ? 10 + nw.length : 0) + (band && (comCartao || nome) ? 1 : 0) };
+      const forte = !comCartao && !nome && (APELIDO_BAND[c.band] || []).some((a) => ALIAS_FORTE.has(a) && tw.has(a)); // "almoço no pluxee" sem dizer "cartão"
+      const parte = !nome && comCartao && nw.some((w) => tw.has(w) && !PALAVRAS_BAND.has(w)); // "cartão Nubank" acha "Nubank Mastercard"
+      return { c, p: (nome ? 10 + nw.length : parte ? 5 : 0) + (band && (comCartao || nome || forte) ? 1 : 0) };
     }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p);
     if (!pts.length) return comCartao ? { falta: true, resto: tirarCartao(t), nome: palavrasCartao(t).slice(0, 3).join(" ") } : null;
     if (pts.length > 1 && pts[0].p === pts[1].p) return { ambiguo: pts.filter((x) => x.p === pts[0].p).map((x) => x.c) };
     return { c: pts[0].c, resto: tirarCartao(t, pts[0].c) };
   }
-  // tira "no cartão Plus" / "com o BB Visa" da descrição e deixa o resto ("mercado")
+  // tira "no cartão Pluxee" / "com o BB Visa" da descrição e deixa o resto ("mercado")
   function tirarCartao(t, c) {
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const toks = c ? [...new Set([...palavrasCartao(c.n), ...(APELIDO_BAND[c.band] || []).flatMap((a) => a.split(" "))])].map(esc) : [];
@@ -372,13 +381,15 @@ export function torvy(S) {
   }
   function gastoSemCartao(v, desc, nome) {
     const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: cap(desc), cat, val: v, tipo: "saida" });
-    return `Anotado: − ${brl(v)} em ${cat}. Não achei ${nome ? `o cartão "${nome}"` : "esse cartão"} nos seus cartões, então não abati de nenhum.` + (S.cartoes.length ? ` Seus cartões: ${S.cartoes.map((c) => c.n).join(", ")}.` : ` Para abater, cadastre: cartão ${nome || "Plus"} 300 por mês`);
+    return `Anotado: − ${brl(v)} em ${cat}. Não achei ${nome ? `o cartão "${nome}"` : "esse cartão"} nos seus cartões, então não abati de nenhum.` + (S.cartoes.length ? ` Seus cartões: ${S.cartoes.map((c) => c.n).join(", ")}.` : ` Para abater, cadastre: cartão ${nome || "Pluxee"} 300 por mês`);
   }
   function criarCartao(a) {
     let bruto = String(a.texto || "").trim();
-    if (temNumeroCartao(bruto)) return "Por segurança, não guardo número de cartão. Use só um apelido, como Plus, Mastercard ou BB Visa.";
-    const band = BANDEIRAS.find((b) => norm(b) === norm(a.bandeira)) || bandeiraDe(bruto), tipo = ["beneficio", "credito", "debito"].includes(a.categoria) ? a.categoria : tipoCartaoDe(bruto + " " + (a.categoria || ""), band) || a.dica || "";
-    const n = cap(bruto.replace(/^(?:de|do|da)\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio)\s+/i, "").replace(/\s+(?:de|do|da)\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio)$/i, "").replace(/^(?:da\s+)?bandeira\s+/i, "").replace(/\s+(?:da\s+)?bandeira\s+/i, " ").trim()).slice(0, 40);
+    if (temNumeroCartao(bruto)) return "Por segurança, não guardo número de cartão. Use só a bandeira ou um apelido, como Pluxee, Mastercard ou BB Visa.";
+    let band = BANDEIRAS.find((b) => norm(b) === norm(a.bandeira)) || bandeiraDe(bruto), tipo = ["beneficio", "credito", "debito"].includes(a.categoria) ? a.categoria : tipoCartaoDe(bruto + " " + (a.categoria || ""), band) || a.dica || "";
+    let n = cap(bruto.replace(/^(?:de|do|da)\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio)\s+/i, "").replace(/\s+(?:de|do|da)\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio)$/i, "").replace(/^(?:da\s+)?bandeira\s+/i, "").replace(/\s+(?:da\s+)?bandeira\s+/i, " ").trim()).slice(0, 40);
+    const so = BANDEIRAS.find((b) => APELIDO_BAND[b].includes(palavrasCartao(n).join(" ")));
+    if (so) { n = so; if (!band) band = so; if (!tipo) tipo = BENEFICIOS.includes(so) ? "beneficio" : ""; } // "cartão plus" = Pluxee; só a bandeira vira o nome certo
     if (!n || /\b(dia|fecha|vence|renova|vira)$/i.test(n) || /^(fecha|vence|renova|vira)\b/i.test(n)) return null; const v = +a.valor || 0, dia = Math.round(+a.dia || 0);
     const ja = S.cartoes.find((c) => norm(c.n) === norm(n));
     if (ja) { if (v > 0) ja.lim = v; if (dia >= 1 && dia <= 31) ja.dia = dia; if (band) ja.band = band; if (tipo) ja.tipo = tipo; return `Cartão ${ja.n} atualizado.\n` + linhaCartao(ja); }
@@ -394,7 +405,7 @@ export function torvy(S) {
   function verCartoes(nome) {
     nome = String(nome || "").trim();
     if (nome) { const c = achaCartao(nome); if (c?.ambiguo) return c.ambiguo.map(linhaCartao).join("\n"); if (c) { const s = saldoCartao(c), l = S.tx.filter((x) => x.cartao === c.id && x.d >= s.ini && x.d < s.prox).slice(-5).reverse(); return linhaCartao(c) + (l.length ? "\nÚltimos gastos:\n" + l.map((x) => `• ${x.d.slice(8, 10)}/${x.d.slice(5, 7)} ${x.desc} ${brl(+x.val)}`).join("\n") : ""); } }
-    return S.cartoes.length ? "💳 Seus cartões:\n" + S.cartoes.map((c) => "• " + linhaCartao(c)).join("\n") : 'Nenhum cartão cadastrado. Ex.: cartão Plus de alimentação 300 por mês (só o apelido, nunca o número).';
+    return S.cartoes.length ? "💳 Seus cartões:\n" + S.cartoes.map((c) => "• " + linhaCartao(c)).join("\n") : 'Nenhum cartão cadastrado. Ex.: cartão Pluxee de alimentação 300 por mês (só o apelido, nunca o número).';
   }
   // ---------- apagar com confirmação ----------
   const CONFIRMA_MS = 2 * 60000, DESFAZ_MS = 10 * 60000;
