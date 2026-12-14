@@ -24,6 +24,7 @@
 //     RESEND_API_KEY      opcional (Secret). Liga o convite e a troca de senha por e-mail (Resend, grátis até 3.000/mês)
 //     EMAIL_DE            opcional. Remetente dos e-mails. Padrão: Torvy <convite@torvy.com.br>
 //     EMAIL_DONO          opcional. Seu e-mail: recebe o link de senha nova e o código de aparelho novo da conta de dono
+//                         e também o relatório mensal de gastos (todo dia 2, às 20h), junto com o e-mail alternativo de Ajustes
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
@@ -31,7 +32,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
-import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { rodarRelatorios, relatorioTeste } from "./relatorio.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
@@ -141,11 +143,14 @@ export default {
   async scheduled(evento, env, ctx) {
     if (!env.DB) return;
     await prepararBanco(env);
-    env = await comConvidados(env);
-    // Batimento: o app e o "diagnóstico" mostram se o agendador está rodando e de quanto em quanto tempo
-    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch(() => {});
+    // Batimento primeiro: o app, o /saude e o "diagnóstico" mostram se o agendador está rodando
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch((e) => console.error("batimento do agendador", e));
+    try { env = await comConvidados(env); }
+    catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
     ctx.waitUntil((async () => {
       await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+      // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
+      await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
       // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
       const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
       if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
@@ -200,6 +205,14 @@ async function tratarPedido(req, env, ctx) {
       if (!corpo) return new Response("Link do evento inválido.", { status: 400, headers: SEG });
       return new Response(corpo, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="torvy.ics"', "Cache-Control": "no-store", ...SEG } });
     }
+    // Saúde (público, sem dado de ninguém): diz se o agendador dos lembretes está rodando. Abra no navegador para conferir.
+    if (url.pathname === "/saude" && req.method === "GET") {
+      let c = null, e = null;
+      if (env.DB) { await prepararBanco(env); c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
+      const min = c ? Math.round((Date.now() - Number(c.u)) / 60000) : -1;
+      const txt = "Torvy no ar (versão com lembretes).\n\nAgendador dos lembretes: " + (!env.DB ? "SEM BANCO (falta a ligação DB no Worker)" : min < 0 ? "NUNCA RODOU. Confira em Cloudflare > Workers > torvy > Configurações > Gatilhos > Eventos Cron se aparece * * * * *." : min > 12 ? `PARADO: última volta há ${min} minutos. Confira o Evento Cron no Cloudflare.` : `RODANDO. Última volta há ${min < 1 ? "menos de 1 minuto" : min + " min"}.`) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
+      return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
+    }
     // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
     if (url.pathname === "/gerar-chave" && req.method === "GET") {
       return new Response("Copie a linha abaixo e cole como segredo CHAVE_MESTRA no Cloudflare. Guarde uma cópia num lugar seguro: sem ela, os dados criptografados não abrem.\n\n" + tokenAleatorio() + tokenAleatorio().slice(0, 12) + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
@@ -210,7 +223,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -406,16 +419,20 @@ async function tratarPedido(req, env, ctx) {
         if (req.method === "POST") {
           if (!pushValido(corpo.sub)) return json({ erro: "Assinatura inválida." }, 400, env, origem);
           const nova = { endpoint: corpo.sub.endpoint, keys: { p256dh: corpo.sub.keys.p256dh, auth: corpo.sub.keys.auth }, ts: Date.now(), nome: String(corpo.nome || "").slice(0, 60) };
-          await salvarAssinaturas(env, quem.k, [...lista.filter((x) => x.endpoint !== nova.endpoint), nova]);
-          return json({ ok: true, aparelhos: Math.min(5, lista.filter((x) => x.endpoint !== nova.endpoint).length + 1) }, 200, env, origem);
+          const fim = await mudarAssinaturas(env, quem.k, (l) => [...l.filter((x) => x.endpoint !== nova.endpoint), nova]);
+          return json({ ok: true, aparelhos: fim.length }, 200, env, origem);
         }
         if (req.method === "DELETE") {
-          const resto = corpo.endpoint ? lista.filter((x) => x.endpoint !== corpo.endpoint) : [];
-          await salvarAssinaturas(env, quem.k, resto);
+          const resto = await mudarAssinaturas(env, quem.k, (l) => corpo.endpoint ? l.filter((x) => x.endpoint !== corpo.endpoint) : []);
           return json({ ok: true, aparelhos: resto.length }, 200, env, origem);
         }
       }
       // Teste: manda agora por todos os canais ligados (WhatsApp e notificação) e diz o que chegou em cada um
+      if (url.pathname === "/relatorio/teste" && req.method === "POST") {
+        const { S } = await lerEstado(env, quem.k);
+        const r = await relatorioTeste(env, quem.k, S, { enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") });
+        return json(r, r.st || (r.erro ? 400 : 200), env, origem);
+      }
       if (url.pathname === "/push/teste" && req.method === "POST") {
         const { S } = await lerEstado(env, quem.k);
         const r = await dispararAviso(env, quem.k, S, "⏰ Teste do Torvy: se você está vendo isto, os avisos chegam aqui. ✅", Date.now(), true);
@@ -1100,7 +1117,9 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
     else {
       const fica = []; let ok = 0;
       for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs, urgente: true }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
-      if (fica.length !== subs.length) await salvarAssinaturas(env, k, fica);
+      // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
+      const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
+      if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));
       res.push = ok ? `ok (${ok} aparelho${ok > 1 ? "s" : ""})` : "erro";
     }
   }

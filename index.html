@@ -658,6 +658,13 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
       <div class="set"><span>Agora</span><span class="st" id="cfgAgora"></span></div>
     </div>
+    <div class="card" style="margin-top:14px" id="relMesCard">
+      <h3>Relatório mensal por e-mail</h3>
+      <p class="mut" style="margin:-4px 0 8px">Todo dia 2, às 20h: quanto você gastou no mês anterior, por categoria e por cartão, quanto economizou e a comparação com o mês de antes.</p>
+      <div class="set"><label for="rmOn">Receber o relatório</label><input type="checkbox" class="sw" id="rmOn"></div>
+      <div class="set"><label for="rmMail">E-mail alternativo para notificações</label><input id="rmMail" type="email" style="width:14em" autocomplete="email" placeholder="voce@exemplo.com" maxlength="254"><p>Opcional. O relatório vai para o e-mail da sua conta e também para este.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button class="btn ghost" type="button" id="rmTeste">Enviar relatório de teste agora</button><span class="mut" id="rmMsg" aria-live="polite"></span></div>
+    </div>
     <div class="card" style="margin-top:14px" id="priv">
       <h3>Privacidade e seus dados</h3>
       <p class="mut" style="margin:-4px 0 6px">Quem responde pelos dados aparece na política, nos termos e no rodapé. Em branco, vale o responsável do Torvy: Iarley Assis, torvy.app@outlook.com.</p>
@@ -1203,6 +1210,9 @@ function renderCartoes(){const el=$('#cartoes');if(!el)return;const L=CARTOES();
   el.innerHTML=L.length?L.map(c=>{const s=saldoCartao(c),pc=s.lim?Math.max(0,Math.min(100,(s.lim-Math.max(s.resta,0))/s.lim*100)):0,tipoN={beneficio:'Alimentação',credito:'Crédito',debito:'Débito'}[c.tipo]||'Cartão';
     return `<li class="cartao"><span class="grow"><b>${esc(c.n)}</b> ${c.band&&cNorm(c.band)!==cNorm(c.n)?`<span class="bandChip">${esc(c.band)}</span> `:''}<span class="mut">${tipoN}</span><br><span class="mut">${esc(renovaTx(c,s))}${s.n?` · ${s.n} gasto(s) neste ciclo`:''}</span>${s.lim?`<span class="track" style="display:block;margin-top:6px"><span class="${s.resta<0?'over':''}" style="width:${pc}%"></span></span>`:''}</span><span class="num" style="text-align:right">${s.tem?`<b>${brl(s.resta)}</b>${s.lim?`<br><span class="mut">de ${brl(s.lim)}</span>`:''}`:`${brl(s.gasto)}<br><span class="mut">gasto</span>`}</span><button class="x" data-delcartao="${esc(c.id)}" aria-label="Apagar cartão ${esc(c.n)}">×</button></li>`}).join(''):'<li class="empty">Escolha a bandeira (Mastercard, Visa, Elo, Pluxee, Alelo, VR…) e o valor. O apelido é opcional. Cada gasto no cartão abate do saldo.</li>';
   const sel=$('#txCartao');if(sel){const v=sel.value;sel.innerHTML='<option value="">Sem cartão</option>'+L.map(c=>`<option value="${esc(c.id)}">💳 ${esc(c.n)}</option>`).join('');sel.value=L.some(c=>c.id===v)?v:'';sel.hidden=!L.length}}
+/* relatório mensal por e-mail (o servidor manda todo dia 2 às 20h; aqui só liga/desliga, e-mail alternativo e teste) */
+const EMAIL_RE=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+function renderRelMes(){const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
 function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
 function renderContas(){
   const l=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia);
@@ -1324,7 +1334,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -1529,6 +1539,18 @@ $('#fCartao').onsubmit=e=>{e.preventDefault();const b=$('#caB').value==='outra'?
   if(CARTOES().some(c=>cNorm(c.n)===cNorm(n))&&!ap){$('#caMsg').textContent=`Você já tem um cartão ${n}. Escreva um apelido para diferenciar (ex.: Nubank) ou apague o antigo.`;$('#caN').focus();return}
   const r=criarCartao({texto:n,valor:v,dia:d,bandeira:b,categoria:$('#caT').value});$('#caMsg').textContent=r?r.split('\n')[0]:'Escolha outro apelido.';
   if(r&&!/^Por segurança/.test(r)){['#caN','#caV','#caD'].forEach(x=>$(x).value='');$('#caB').value='';save()}};
+$('#rmOn').onchange=()=>{S.cfg=S.cfg||{};S.cfg.relMensal=$('#rmOn').checked;$('#rmMsg').textContent=S.cfg.relMensal?'Relatório ligado.':'Relatório desligado. Você não recebe mais o e-mail do mês.';save()};
+$('#rmMail').onchange=()=>{const v=$('#rmMail').value.trim().toLowerCase();S.cfg=S.cfg||{};
+  if(v&&!EMAIL_RE.test(v)){$('#rmMsg').textContent='Esse e-mail parece errado. Confira e tente de novo.';return}
+  if(v)S.cfg.emailAlt=v;else delete S.cfg.emailAlt;$('#rmMsg').textContent=v?'E-mail alternativo salvo.':'E-mail alternativo removido.';save()};
+$('#rmTeste').onclick=async()=>{const b=$('#rmTeste'),m=$('#rmMsg');
+  if(!SRV()){m.textContent='O envio por e-mail funciona com o app conectado ao servidor (entre pelo link do WhatsApp ou com usuário e senha).';return}
+  $('#rmMail').dispatchEvent(new Event('change'));if(/parece errado/.test(m.textContent))return;
+  b.disabled=true;m.textContent='Enviando…';
+  try{clearTimeout(tSave);try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
+    const r=await srvReq('/relatorio/teste',{method:'POST',body:'{}'});m.textContent=r?.j?.ok?`Pronto: o relatório de teste foi para ${r.j.para.join(' e ')}. Confira também a caixa de spam.`:(r?.j?.erro||'Não deu certo. Tente de novo.')}
+  catch(err){m.textContent=err.message||'Não deu certo. Tente de novo.'}
+  b.disabled=false};
 $('#fConta').onsubmit=e=>{e.preventDefault();const v=num($('#cV').value),d=+$('#cD').value;if(!(v>0)){$('#cV').focus();return}if(!(d>=1&&d<=31)){$('#cD').focus();return}const pc=Math.round(+$('#cP').value||0);if($('#cP').value&&!(pc>=2&&pc<=120)){$('#cP').focus();return}(S.contas||(S.contas=[])).push({id:uid(),n:$('#cN').value.trim(),val:v,dia:d,emp:$('#cE').value||undefined,pagos:{},...(pc?{parc:pc,ini:ymd(new Date()).slice(0,7)}:{})});['#cN','#cV','#cD','#cP'].forEach(s=>$(s).value='');save()};
 $('#fMem').onsubmit=e=>{e.preventDefault();MEM().push({id:uid(),x:$('#memX').value.trim(),ts:Date.now()});$('#memX').value='';save()};
 $('#bkSave').onclick=async()=>{
@@ -1661,7 +1683,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
 <li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
 <li><b>Meu Pluggy</b>, se você ligar: o servidor usa as suas chaves para ler o extrato na Pluggy, uma vez por dia ou quando você pedir.</li>
-<li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha.</li>
+<li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha. Relatório mensal: todo dia 2, o Resend recebe o resumo dos seus gastos do mês para entregar no e-mail da sua conta e no e-mail alternativo que você puser em Ajustes; dá para desligar lá a qualquer momento.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
 <h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
 <h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade nem pixel. Usa o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. A medição de visitas com o Google Analytics é opcional e só liga se você aceitar no aviso ou em Ajustes &gt; Privacidade e seus dados: ela conta visitas e telas abertas (com endereço de IP tratado pelo Google, que fica nos Estados Unidos), sem nome, sem dados do app, sem os links de acesso e sem anúncios. Você pode desligar quando quiser.</p>
@@ -2306,17 +2328,19 @@ let swReg=null;
 /* estado dos avisos: agendador do servidor, canais prontos e último aviso */
 let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}catch(e){}
 const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
-async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avMostra()}}catch(e){}}
-function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avSt)return out;
+async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
+const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
+function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
   const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
   if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
   const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
   if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
-  const b=$('#ntStatus');if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=[parado?`<span>❌ <b>Agendador do servidor ${avSt.cron?'parado':'desligado'}.</b> Sem ele nenhum lembrete sai. No Cloudflare: Workers &gt; torvy &gt; Configurações &gt; Gatilhos &gt; Eventos Cron &gt; Adicionar &gt; Personalizado: <code>* * * * *</code> &gt; Salvar.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
-      `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'nenhum aparelho ativado (use o botão abaixo)'}.</span>`,
+  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    b.innerHTML=[parado?`<span>❌ <b>O servidor ainda não deu sinal do agendador${avSt.cron?' há '+Math.round((avSt.agora-avSt.cron)/60000)+' min':''}.</b> Sem ele nenhum lembrete sai. Se você já criou o Evento Cron <code>* * * * *</code> no Cloudflare, cole o código novo do Torvy no Worker e clique em Implantar; em até 2 minutos isto fica verde.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
+      `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
   avFaixa()}

@@ -23,7 +23,16 @@ export async function chavesVapid(env) {
   cacheVapid = null; return chavesVapid(env);
 }
 
+// Contato do VAPID ("sub"): a Apple recusa (BadJwtToken) o que não for "mailto:..." ou "https://site" sem caminho.
+// Antes, sem APP_URL, os lembretes do agendador saíam com "https://.../torvy-portal-/" e o iPhone podia recusar.
+export function contatoValido(c) {
+  c = String(c || "").trim();
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return c;
+  try { const u = new URL(c); if (u.protocol === "https:" && !/^(localhost|127\.|.*\.local$)/.test(u.hostname)) return u.origin; } catch { /* inválido */ }
+  return "mailto:torvy.app@outlook.com";
+}
 async function jwtVapid(env, endpoint, contato) {
+  contato = contatoValido(env.VAPID_CONTATO || contato);
   const { pub, priv } = await chavesVapid(env);
   const cab = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
   const corpo = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: contato })));
@@ -67,6 +76,25 @@ export async function enviarPush(env, sub, dados, contato) {
 export async function assinaturas(env, k) {
   const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("push:" + k).first();
   try { return l ? JSON.parse(await abrir(env, "push|" + k, l.v)) : []; } catch { return []; }
+}
+// Muda a lista de aparelhos sem perder nada quando dois aparelhos ativam ao mesmo tempo:
+// grava só se ninguém gravou no meio (versão u) e tenta de novo se gravou. Devolve a lista final.
+export async function mudarAssinaturas(env, k, fn) {
+  const chave = "push:" + k;
+  for (let i = 0; i < 8; i++) {
+    const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(chave).first();
+    let atual = []; try { atual = l ? JSON.parse(await abrir(env, "push|" + k, l.v)) : []; } catch { atual = []; }
+    const nova = fn(atual).slice(-5);
+    if (JSON.stringify(nova) === JSON.stringify(atual)) return nova;
+    const u = Math.max(Date.now(), (l ? Number(l.u) : 0) + 1);
+    let r;
+    if (!l) r = nova.length ? await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(chave, await fechar(env, "push|" + k, JSON.stringify(nova)), u).run() : { meta: { changes: 1 } };
+    else if (!nova.length) r = await env.DB.prepare("DELETE FROM dados WHERE k = ? AND u = ?").bind(chave, l.u).run();
+    else r = await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ? AND u = ?").bind(await fechar(env, "push|" + k, JSON.stringify(nova)), u, chave, l.u).run();
+    if (r.meta.changes === 1) return nova;
+    await new Promise((ok) => setTimeout(ok, 5 + Math.random() * 30));
+  }
+  throw new Error("não deu para gravar os aparelhos das notificações agora");
 }
 export async function salvarAssinaturas(env, k, lista) {
   if (!lista.length) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("push:" + k).run(); return; }
