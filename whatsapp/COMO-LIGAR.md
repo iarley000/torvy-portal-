@@ -58,7 +58,7 @@ Nenhuma chave ou senha vai para o GitHub. Elas ficam só no Cloudflare.
    | `NUMEROS_PERMITIDOS` | o seu celular só com números: 55 + DDD + número, ex.: `5564999998888` |
    | `MODELO` | `claude-haiku-5-5` (opcional, já é o padrão) |
 
-7. **Lembretes (Cron Trigger):** no Worker `torvy` > **Configurações > Gatilhos (Triggers) > Eventos Cron > Adicionar**, escolha **Personalizado** e cole `*/5 * * * *` (a cada 5 minutos). É o que manda os lembretes, o aviso 30 minutos antes dos compromissos, o aviso das contas e, por volta das 6h, a importação do Meu Pluggy. Grátis.
+7. **Lembretes (Cron Trigger):** no Worker `torvy` > **Configurações > Gatilhos (Triggers) > Eventos Cron > Adicionar**, escolha **Personalizado** e cole `* * * * *` (a cada minuto). É o que manda os lembretes, o aviso antes e na hora dos compromissos, o aviso das contas e, por volta das 6h, a importação do Meu Pluggy. Grátis. **Sem ele nenhum lembrete sai.** Se já tinha `*/5 * * * *`, troque (com 5 minutos o aviso pode atrasar até 5 minutos). Para conferir: no app, Plugins > Lembretes mostra "Agendador do servidor rodando"; no WhatsApp, mande *diagnóstico*.
    As chaves das notificações no celular (VAPID) o Torvy cria sozinho no banco: não precisa de variável nova.
 8. Copie o endereço do Worker, algo como `https://torvy.SEU-NOME.workers.dev`. Abra no navegador: deve aparecer "Torvy no ar."
 
@@ -142,7 +142,7 @@ Como funciona:
 - **"A chave da IA está errada":** confira `ANTHROPIC_API_KEY`.
 - **Parou no dia seguinte:** o token temporário venceu. Faça a parte 4.2.
 - **O app diz "Usuário ou senha incorretos":** confira `USUARIO` e `SENHA_APP` no Cloudflare.
-- **Lembrete não chegou:** confira o Cron Trigger (parte 3.7) e, em Plugins, se o tipo está ligado. Notificação no iPhone só com o app aberto pelo ícone da tela de início.
+- **Lembrete não chegou:** abra Plugins > Lembretes no app: ali aparece se o agendador está rodando, quais canais estão prontos e o que aconteceu no último aviso. Use **Testar agora** e **Testar em 2 minutos**. Notificação no iPhone só com o app aberto pelo ícone da tela de início (iOS 16.4 ou mais novo); dentro do app do Claude não há notificação. Pelo WhatsApp, só até 24 horas depois da sua última mensagem para o Torvy (veja "Lembrete pelo WhatsApp fora das 24 horas", abaixo).
 - **Ver gasto da IA:** mande "uso" no WhatsApp, ou veja em console.anthropic.com.
 
 ## O que pode gerar custo (e como está travado)
@@ -151,8 +151,16 @@ Como funciona:
 |---|---|---|
 | Anthropic | Só o que você comprou | Recarga automática desligada; trava de 1.000 perguntas por dia (`LIMITE_DIARIO`), só contra erro em repetição |
 | Meta | Até R$ 0,34 por mensagem de assistente de IA, no Brasil | Sem cartão cadastrado, não cobra |
-| Cloudflare | Não, no plano grátis (o Cron a cada 5 minutos usa 288 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
+| Cloudflare | Não, no plano grátis (o Cron a cada minuto usa 1.440 das 100 mil execuções por dia) | Se passar do limite, para naquele dia |
 | GitHub Pages | Não | — |
+
+## Lembrete pelo WhatsApp fora das 24 horas (opcional, pago pela Meta)
+
+Regra do WhatsApp: o Torvy só pode mandar mensagem livre até 24 horas depois da sua última mensagem. Fora disso, o lembrete chega pela notificação do celular (grátis). Se quiser que o WhatsApp avise sempre:
+
+1. No WhatsApp Manager da Meta, em **Modelos de mensagem > Criar modelo**, categoria **Utilidade**, idioma **Português (BR)**, nome `lembrete_torvy`, corpo: `Lembrete do Torvy: {{1}}` (exemplo do {{1}}: `beber água`). Envie e espere aprovar (minutos a horas).
+2. No Worker `torvy`, adicione a variável de texto `TEMPLATE_LEMBRETE` = `lembrete_torvy` (e `TEMPLATE_IDIOMA` = `pt_BR`, se o idioma for outro, troque).
+3. Custo: a Meta cobra por modelo de utilidade entregue fora da janela, R$ 0,035 por mensagem no Brasil (tabela de 01/10/2026), e pede forma de pagamento. Dentro das 24 horas continua grátis. Sem a variável, nada é cobrado.
 
 ## Convite por e-mail (opcional, grátis)
 
