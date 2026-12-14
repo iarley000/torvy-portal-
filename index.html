@@ -304,7 +304,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 @media(min-width:761px){.expv .shBox{width:min(960px,100%);max-height:calc(100svh - 48px);padding:18px 26px 20px}}
 @media(max-width:760px){.expv .shBox{min-height:94svh}}
 #convList li{gap:8px}#convList li>.grow{flex:1 1 100%;min-width:0}#convList li>.btn{min-height:40px;padding:8px 14px}
-.lkEsq{display:block;margin:6px 0 4px auto;font-size:13.5px}
+.lkEsq{display:block;margin:6px 0 4px auto;font-size:13.5px}.lkEsq.alerta{color:var(--ink);font-weight:700;text-decoration:underline}
 .lkPass{position:relative}.lkPass input{padding-right:84px}.lkPass .lk{position:absolute;right:10px;top:4px;height:46px;font-size:13.5px}
 .lkBtn{width:100%;min-height:48px;font-size:16px;border-radius:12px}
 .lkOu{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:6px 0 12px}.lkOu:before,.lkOu:after{content:"";flex:1;height:1px;background:var(--line)}
@@ -616,6 +616,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <h3>Segurança e convidados</h3>
       <div class="aviso" id="segCripto" hidden>Os dados no servidor ainda não estão criptografados. Para ligar, crie a CHAVE_MESTRA no Cloudflare (passo a passo no guia SEGURANCA.md, leva 2 minutos).</div>
       <p class="mut" id="segInfo" style="margin:4px 0 8px"></p>
+      <div id="apBox" hidden><h4 style="margin:10px 0 4px">Aparelhos</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="apInfo">O primeiro aparelho em que você entrou é o principal. Aparelho novo só entra com o código que chega no seu e-mail e no WhatsApp, ou com a sua aprovação aqui, no principal.</p><ul class="list" id="apPed" aria-live="polite"></ul><ul class="list" id="apList"></ul><span class="mut" id="apMsg" aria-live="polite"></span></div>
       <details id="segAlertas" hidden style="margin:6px 0 10px"><summary><b>Alertas de segurança</b> <span class="mut" id="segAlN"></span></summary><p class="mut" style="font-size:14px;margin:6px 0">O Torvy vigia sozinho: muitas senhas erradas, entrada de outro país ou aparelho, volume fora do normal. Quando acontece, ele bloqueia na hora e avisa você aqui e no WhatsApp (escreva <b>alertas</b> lá para ver a lista).</p><ul class="list" id="segAlList"></ul></details>
       <div id="meuAcesso" hidden><h4 style="margin:10px 0 4px">Seu usuário e senha</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="meuAcInfo">Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.</p><form class="add" id="fMeuAc" style="flex-wrap:wrap"><input id="maUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false" style="flex:1 1 140px"><input id="maSenha" type="password" placeholder="Senha nova (8 ou mais)" autocomplete="new-password" style="flex:1 1 160px"><button class="btn">Salvar</button></form><span class="mut" id="maMsg" aria-live="polite"></span></div>
       <div id="convBox" hidden><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="WhatsApp com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="WhatsApp do convidado com DDD"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
@@ -846,6 +847,16 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut" id="criarMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="criarVoltar">Já tenho acesso</button></div>
       <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Seu e-mail serve só para entrar e recuperar a senha.</p>
+    </form>
+    <form class="lkSheet" id="fAparelho" novalidate hidden>
+      <h2 id="apT">Confirme este aparelho</h2>
+      <p class="mut lkDica" id="apDica">Por segurança, um aparelho novo precisa de confirmação.</p>
+      <label for="apCod">Código de 6 números</label><input id="apCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required style="letter-spacing:.3em;font-size:20px">
+      <button class="btn lkBtn" id="apBtn">Confirmar</button>
+      <p class="mut" id="apMsgL" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
+      <p class="mut" id="apEspera" style="font-size:14px;margin:6px 0 0">Ou aprove no seu aparelho principal: Ajustes &gt; Segurança &gt; Aparelhos. Esta tela entra sozinha quando você aprovar.</p>
+      <div class="lkFoot"><button type="button" class="lk mut" id="apVoltar">Voltar</button></div>
+      <p class="lkResp mut">A chave deste aparelho fica só nele. Se não foi você que tentou entrar, crie uma senha nova.</p>
     </form>
   </div>
 </div>
@@ -2308,6 +2319,9 @@ render();avisoDoDia();setTimeout(plgCarrega,1200);setTimeout(()=>{climaBusca();c
 
 /* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
 const LKS='torvy-servidor';
+// Chave deste aparelho: 256 bits aleatórios criados aqui e guardados só aqui. O servidor guarda só um resumo dela
+// e cada sessão fica presa a ela: uma sessão copiada para outro aparelho não abre.
+const APAR=(()=>{let v='';try{v=localStorage.getItem('torvy-aparelho')||''}catch(e){}if(!/^[\w-]{43,}$/.test(v)){const b=crypto.getRandomValues(new Uint8Array(32));v=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{localStorage.setItem('torvy-aparelho',v)}catch(e){}}return v})();
 const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
 let srvInfo={};
 function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
@@ -2315,7 +2329,7 @@ function precisaEntrar(){return !window.claude&&(!SRV()||!!LINKMAIL)}
 let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStorage.getItem('torvy-servidor-sujo')==='1',srvT=null,srvRodando=false,srvOk=false,srvErro='';
 const srvMarca=()=>{try{localStorage.setItem('torvy-servidor-base',String(srvBase));localStorage.setItem('torvy-servidor-sujo',srvSujo?'1':'0')}catch(e){}};
 async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
-  const cred=s.sessao?{'X-Torvy-Sessao':s.sessao}:{'X-Torvy-Usuario':encodeURIComponent(s.usuario),'X-Torvy-Senha':encodeURIComponent(s.senha)};
+  const cred=s.sessao?{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}:{'X-Torvy-Usuario':encodeURIComponent(s.usuario),'X-Torvy-Senha':encodeURIComponent(s.senha)};
   const r=await fetch(s.url.replace(/\/+$/,'')+path,{...opt,headers:{'Content-Type':'application/json',...cred}});
   let j=null;try{j=await r.json()}catch(e){}
   if(r.status===401||r.status===429)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
@@ -2362,15 +2376,15 @@ async function srvSync(){
   srvMarca();srvRodando=false;renderZap();
 }
 // Usuário e senha viram uma sessão no servidor (o aparelho não guarda a senha). Servidor antigo, sem /login: usa a senha como antes.
-async function pedirSessao(url,usuario,senha){try{const r=await fetch(url+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:String(usuario).trim(),senha})});
-  const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(j?.erro)return{erro:j.erro};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
+async function pedirSessao(url,usuario,senha){try{const r=await fetch(url+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:String(usuario).trim(),senha,aparelho:APAR})});
+  const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
+// outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
+function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
+  if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+  localStorage.setItem('torvy-conta',conta)}
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
-  if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro};if(x.sessao){sessao=x.sessao;
-    // outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
-    const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
-    if(!window.claude&&((antes&&antes!==conta)||(x.convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
-    localStorage.setItem('torvy-conta',conta)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
+  if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
   try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono};
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
       trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
@@ -2381,7 +2395,7 @@ async function srvConectar(url,usuario,senha,sessao){
 async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;card.hidden=!s;if(!s)return;
   $('#segCripto').hidden=srvInfo.cripto!==false;
   $('#segInfo').textContent=(s.sessao?'Você entrou com uma sessão segura: a senha não fica guardada neste aparelho. ':'')+(srvInfo.cripto?'Dados criptografados no servidor (AES-256), com uma chave separada para cada pessoa.':'');
-  $('#meuAcesso').hidden=srvInfo.dono!==false;
+  $('#meuAcesso').hidden=srvInfo.dono!==false;apCarrega();
   if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
   srvReq('/alertas').then(r=>{if(r?.st!==200)return;const l=r.j.alertas||[];$('#segAlertas').hidden=false;$('#segAlN').textContent=l.length?'('+l.length+')':'· nenhum, tudo tranquilo';$('#segAlList').innerHTML=l.map(a=>`<li><span class="time">${new Date(a.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span class="grow">${esc(a.texto)}</span></li>`).join('')}).catch(()=>{});
   try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha, ou peça para a pessoa mandar entrar no WhatsApp. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
@@ -2425,8 +2439,8 @@ function renderZap(){const s=SRV(),on=!!s&&srvOk;
   $('#srvSair').hidden=!s;$('#srvBtn').hidden=!!s;for(const id of ['#srvUrl','#srvUser','#srvSenha'])$(id).hidden=!!s;if(s&&document.activeElement!==$('#srvUrl'))$('#srvUrl').value=s.url;gateUpd()}
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
-  $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro};
-$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
+  $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
+$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
   if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
@@ -2439,7 +2453,8 @@ $('#fLock').onsubmit=async e=>{e.preventDefault();const u=$('#lockUrl').value.tr
   if(!$('#lockUser').value.trim()){$('#lockMsg').textContent='Digite o usuário.';$('#lockUser').focus();return}
   if(!$('#lockPass').value){$('#lockMsg').textContent='Digite a senha.';$('#lockPass').focus();return}
   const bt=e.target.querySelector('.lkBtn');bt.disabled=true;$('#lockMsg').textContent='Entrando…';const r=await srvConectar(u,$('#lockUser').value,$('#lockPass').value);bt.disabled=false;
-  $('#lockPass').value='';$('#lockMsg').textContent=r.ok?'':r.erro;if(r.ok){location.hash='hoje';show('hoje')}else $('#lockPass').focus()};
+  $('#lockPass').value='';$('#lockMsg').textContent=r.ok||r.verificar?'':r.erro;$('#lockEsq').classList.toggle('alerta',!!r.travada);
+  if(r.ok){location.hash='hoje';show('hoje')}else if(r.verificar)abrirAparelho(r.verificar);else if(r.travada)$('#lockEsq').focus();else $('#lockPass').focus()};
 lockPrep();
 // Quem entrou com a versão antiga (senha guardada no aparelho) passa a usar sessão, sem precisar digitar de novo
 setTimeout(async()=>{const s=SRV();if(!s||s.sessao||!s.senha)return;const x=await pedirSessao(s.url.replace(/\/+$/,''),s.usuario,s.senha);if(x.sessao){localStorage.setItem(LKS,JSON.stringify({url:s.url,sessao:x.sessao}));srvSync()}},3000);
@@ -2447,7 +2462,7 @@ setTimeout(async()=>{const s=SRV();if(!s||s.sessao||!s.senha)return;const x=awai
 async function entrarConvite(c){
   if(!urlOk(c.s)){$('#lockMsg').textContent='Link de convite inválido.';return}
   $('#lockMsg').textContent='Entrando com o link do WhatsApp…';
-  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t})});
+  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
     localStorage.setItem('torvy-conta','convite');
     if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
@@ -2460,7 +2475,7 @@ async function abrirLinkEmail(){const c=LINKMAIL;if(!c)return;$('#fLock').hidden
   if(!urlOk(c.s)){$('#criarDica').textContent='Link inválido.';$('#criarBtn').disabled=true;return}
   try{const r=await fetch(c.s.replace(/\/+$/,'')+'/convite-email/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
     if(!r.ok){$('#criarDica').textContent=j.erro||'Esse link venceu ou já foi usado.';$('#criarBtn').disabled=true;return}
-    $('#criarDica').textContent=senha?'Usuário "'+j.usuario+'". Escolha uma senha nova; ela vale em todos os aparelhos.':'E-mail '+j.email+' confirmado. Agora escolha como quer entrar no Torvy.';
+    $('#criarDica').textContent=senha?'Usuário "'+j.usuario+'". Escolha uma senha nova. A conta destrava, os outros aparelhos saem e este passa a ser o principal.':'E-mail '+j.email+' confirmado. Agora escolha como quer entrar no Torvy.';
     (senha?$('#criarPass'):$('#criarUser')).focus()}catch(e){$('#criarDica').textContent='Sem internet agora. Tente de novo.'}}
 function fecharLinkEmail(){LINKMAIL=null;$('#fCriar').hidden=true;$('#fLock').hidden=false;$('#criarBtn').disabled=false;for(const id of ['#criarPass','#criarPass2'])$(id).value='';gateUpd()}
 $('#criarVoltar').onclick=fecharLinkEmail;
@@ -2470,7 +2485,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
   if(p.length<8){$('#criarMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#criarPass').focus();return}
   if(p!==$('#criarPass2').value){$('#criarMsg').textContent='As duas senhas não estão iguais.';$('#criarPass2').focus();return}
   const bt=$('#criarBtn');bt.disabled=true;$('#criarMsg').textContent='Salvando…';
-  try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p})});const j=await r.json().catch(()=>({}));
+  try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p,aparelho:APAR})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.sessao){bt.disabled=false;$('#criarMsg').textContent=j.erro||'Não deu certo.';return}
     const conta=String(j.usuario||u).toLowerCase(),antes=localStorage.getItem('torvy-conta');
     if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
@@ -2481,6 +2496,34 @@ $('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lock
   if(!u){$('#lockMsg').textContent='Digite o seu usuário acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
   $('#lockMsg').textContent='Enviando…';try{const r=await fetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
     $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Mande "entrar" para o Torvy no WhatsApp para entrar pelo link, ou peça uma senha nova ao dono do Torvy.'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
+// Aparelho novo: código de 6 números (e-mail e WhatsApp) ou aprovação no aparelho principal
+let APED=null,apT=null;
+function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fAparelho').hidden=false;gateUpd();
+  $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos.':'Aprove a entrada no seu aparelho principal.');
+  $('#apCod').value='';$('#apMsgL').textContent='';$('#apCod').focus();clearInterval(apT);apT=setInterval(apSituacao,4000)}
+function fecharAparelho(){APED=null;clearInterval(apT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
+async function apEntrou(j){const v=APED;clearInterval(apT);contaNoAparelho(v.usuario,j.convidado);APED=null;
+  const x=await srvConectar(v.url,'','',j.sessao);$('#fAparelho').hidden=true;$('#fLock').hidden=false;$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}}
+async function apSituacao(){const v=APED;if(!v||document.hidden)return;try{const r=await fetch(v.url+'/aparelho/situacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR})});const j=await r.json().catch(()=>({}));
+  if(APED!==v)return;if(r.ok&&j.sessao)return apEntrou(j);if(!r.ok){clearInterval(apT);$('#apMsgL').textContent=j.erro||'Esse pedido venceu. Volte e entre de novo.'}}catch(e){}}
+$('#apVoltar').onclick=fecharAparelho;
+$('#apCod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
+$('#fAparelho').onsubmit=async e=>{e.preventDefault();const v=APED;if(!v)return;const c=$('#apCod').value;if(c.length!==6){$('#apMsgL').textContent='Digite os 6 números.';$('#apCod').focus();return}
+  const bt=$('#apBtn');bt.disabled=true;$('#apMsgL').textContent='Conferindo…';
+  try{const r=await fetch(v.url+'/aparelho/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR,codigo:c})});const j=await r.json().catch(()=>({}));bt.disabled=false;
+    if(r.ok&&j.sessao)return apEntrou(j);$('#apMsgL').textContent=j.erro||'Não deu certo.';$('#apCod').select();if(r.status===401||r.status===403)clearInterval(apT)}catch(err){bt.disabled=false;$('#apMsgL').textContent='Sem internet agora. Tente de novo.'}};
+// Ajustes > Segurança > Aparelhos
+const paisNome=p=>p==='BR'?'Brasil':p||'';
+async function apCarrega(){try{const r=await srvReq('/aparelhos');if(r?.st!==200){$('#apBox').hidden=true;return}const j=r.j;$('#apBox').hidden=false;
+  $('#apPed').innerHTML=j.pedidos.map(p=>`<li style="flex-wrap:wrap"><span class="grow"><b>Aparelho novo quer entrar:</b> ${esc(p.nome)}${p.pais?' · '+esc(paisNome(p.pais)):''} <span class="mut">às ${esc(new Date(p.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</span><br><span class="mut">Só aprove se foi você, agora.</span></span><button class="btn" type="button" data-apok="${esc(p.id)}">Aprovar</button><button class="btn ghost" type="button" data-apnao="${esc(p.id)}">Recusar</button></li>`).join('');
+  $('#apList').innerHTML=j.aparelhos.map(a=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(a.nome)}</b>${a.principal?' <span class="tag">principal</span>':''}${a.este?' <span class="tag">este aparelho</span>':''}<br><span class="mut">${a.pais?esc(paisNome(a.pais))+' · ':''}liberado em ${esc(new Date(a.ts).toLocaleDateString('pt-BR'))}${a.ult&&a.ult!==a.ts?' · última entrada '+esc(new Date(a.ult).toLocaleDateString('pt-BR')):''}</span></span>${j.souPrincipal&&!a.principal?`<button class="btn ghost" type="button" data-apprin="${esc(a.id)}">Tornar principal</button><button class="btn ghost" type="button" data-aprem="${esc(a.id)}" data-nome="${esc(a.nome)}">Remover</button>`:''}</li>`).join('')||'<li class="empty">Nenhum aparelho ainda. Saia e entre de novo para registrar este.</li>';
+  $('#apInfo').textContent=j.souPrincipal?'Este é o aparelho principal. Aparelho novo só entra com o código que chega no seu e-mail e no WhatsApp, ou com a sua aprovação aqui.':'O aparelho principal aprova aparelhos novos, remove e troca o principal. Aparelho novo também entra com o código que chega no seu e-mail e no WhatsApp.'}catch(e){$('#apBox').hidden=true}}
+$('#apBox').addEventListener('click',async e=>{const b=e.target.closest('[data-apok],[data-apnao],[data-apprin],[data-aprem]');if(!b)return;
+  const acao=b.dataset.apok?'aprovar':b.dataset.apnao?'recusar':b.dataset.apprin?'principal':'remover',id=b.dataset.apok||b.dataset.apnao||b.dataset.apprin||b.dataset.aprem;
+  if(acao==='remover'&&!confirm('Remover '+b.dataset.nome+'? Ele sai na hora e, para voltar, precisa de código ou da sua aprovação.'))return;
+  if(acao==='principal'&&!confirm('Passar o posto de principal para este aparelho? Só o principal aprova aparelhos novos.'))return;
+  b.disabled=true;try{const r=await srvReq('/aparelhos',{method:'POST',body:JSON.stringify({acao,id})});$('#apMsg').textContent=r?.j?.erro||({aprovar:'Aprovado. O outro aparelho entra sozinho em alguns segundos.',recusar:'Recusado.',principal:'Pronto: o principal agora é outro aparelho.',remover:'Removido.'})[acao];apCarrega()}catch(err){b.disabled=false;$('#apMsg').textContent=err.message}});
+setInterval(()=>{if(!document.hidden&&document.querySelector('section[data-v="aj"].on')&&!$('#apBox').hidden)apCarrega()},10000);
 if(LINKMAIL)abrirLinkEmail();
 addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c);const m=lerLinkEmail();if(m){LINKMAIL=m;abrirLinkEmail()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});
