@@ -50,9 +50,9 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 
 ## Proteções que já estão ligadas
 
-- **Só pelo site oficial:** o servidor só aceita entrada e dados vindos de torvy.com.br e do GitHub Pages do Torvy (ou dos endereços que você puser na variável `ORIGEM`). Outro site, robô ou programa é recusado antes de olhar usuário e senha, mesmo com a senha certa, e cada recusa conta como tentativa errada (8 bloqueiam o endereço por 15 minutos e avisam você). Isso barra sites falsos e robôs comuns; quem forja o endereço ainda esbarra na senha, na trava de 3 erros e na confirmação de aparelho novo.
+- **Só pelo site oficial:** o servidor só aceita entrada e dados vindos de torvy.com.br e do GitHub Pages do Torvy (ou dos endereços que você puser na variável `ORIGEM`). Outro site, robô ou programa é recusado antes de olhar usuário e senha, mesmo com a senha certa, e cada recusa conta como tentativa errada (20 bloqueiam novas entradas desse endereço por 15 minutos e avisam você). Isso barra sites falsos e robôs comuns; quem forja o endereço ainda esbarra na senha, na trava de 3 erros e na confirmação de aparelho novo.
 - Conexão sempre por HTTPS. O servidor responde com cabeçalhos de segurança (dados nunca ficam em cache e as respostas não podem ser abertas dentro de outro site).
-- Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos. E 3 senhas erradas seguidas no mesmo usuário travam a conta até criar uma senha nova (veja "Travas de acesso").
+- Um mesmo endereço de internet que erra senha ou link 20 vezes em 15 minutos não consegue fazer novas entradas por 15 minutos. Quem já está conectado continua usando normalmente, mesmo dividindo a internet (4G e Wi-Fi público costumam dividir o mesmo endereço entre muita gente). E 3 senhas erradas seguidas no mesmo usuário travam a conta até criar uma senha nova (veja "Travas de acesso").
 - Mensagens do WhatsApp só são aceitas com a assinatura da Meta (`APP_SECRET`).
 - O robô ignora números fora de `NUMEROS_PERMITIDOS`.
 - Cada pessoa tem a própria área no banco; um convidado não vê os dados de outro nem a lista de convidados.
@@ -63,8 +63,8 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 
 O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
 
-- **Entrada presa ao lugar:** cada entrada no app fica ligada ao país e ao tipo de aparelho (Apple, Android, Windows) em que começou. Se o mesmo token aparecer em outro país, em outro tipo de aparelho ou pela rede Tor, a entrada é encerrada na hora e você recebe um alerta. A pessoa só precisa entrar de novo com usuário e senha.
-- **Senha errada:** 8 erros do mesmo endereço em 15 minutos bloqueiam o endereço. No mesmo usuário, veja "Travas de acesso" abaixo.
+- **Entrada presa ao aparelho, nunca à rede:** cada entrada no app fica ligada ao aparelho em que começou (tipo de aparelho e a chave secreta dele). Trocar de Wi-Fi, 4G, cidade ou país não derruba ninguém. Se a mesma entrada aparecer em outro aparelho, ela é encerrada na hora e você recebe um alerta.
+- **Senha errada:** 20 erros do mesmo endereço em 15 minutos bloqueiam novas entradas desse endereço (quem já entrou continua). No mesmo usuário, veja "Travas de acesso" abaixo.
 - **Volume fora do normal:** mais de 20 perguntas por minuto à IA pelo app, ou mais de 30 mensagens por minuto no WhatsApp, são seguradas por 1 minuto e avisam você. Isso protege o crédito da IA.
 - **Entrada nova do dono:** quando você entra de um país ou tipo de aparelho novo, o Torvy avisa.
 - **Onde ver:** no app, em Ajustes > Segurança > Alertas de segurança; no WhatsApp, escreva **alertas**. O aviso no WhatsApp só chega se você falou com o Torvy nas últimas 24 horas (regra da Meta); no app ele sempre fica guardado (criptografado, por 90 dias).
@@ -88,7 +88,7 @@ O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
 - Cada aparelho cria no próprio navegador uma chave aleatória de 256 bits, que fica só nele. O servidor guarda só um resumo dela (SHA-256) e cada sessão fica presa a essa chave: uma sessão copiada para outro aparelho não abre e gera alerta.
 - O primeiro aparelho em que você entra é o **principal**. Se você já estava conectado no celular, ele vira o principal assim que você abrir o app atualizado. Por isso, abra primeiro no celular.
 - Num aparelho novo (por exemplo, o computador), usuário e senha certos não bastam. Aparece a tela **Confirme este aparelho**, e a entrada é liberada de um destes jeitos:
-  - **Código de 6 números**, que chega no e-mail confirmado e no WhatsApp da pessoa. Vale 10 minutos; 5 erros cancelam o pedido e avisam você.
+  - **Código de 6 números**, que chega no e-mail confirmado e no WhatsApp da pessoa. Vale 10 minutos; 5 erros cancelam o pedido e avisam você. Se não chegar (o WhatsApp só entrega se a pessoa falou com o Torvy nas últimas 24 horas), a pessoa manda **código** para o Torvy no WhatsApp e recebe um novo na hora.
   - **Aprovação no principal:** em Ajustes > Segurança > Aparelhos aparece "Aparelho novo quer entrar", com **Aprovar** e **Recusar**. Se as notificações estiverem ligadas, o principal também recebe um aviso. O aparelho novo entra sozinho poucos segundos depois.
 - Em Ajustes > Segurança > Aparelhos, o principal vê todos os aparelhos, pode **Remover** um (ele sai na hora) e pode **Tornar principal** outro.
 - Entrar pelo link do WhatsApp (**entrar**) também libera o aparelho, porque o link chega no número da própria pessoa.
