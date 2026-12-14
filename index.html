@@ -79,6 +79,8 @@ h3{font-size:15.5px;margin:0 0 10px;font-weight:600}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+li.lconta .grow{min-width:0;overflow-wrap:anywhere}li.lconta .quebra{display:none}
+@media(max-width:600px){li.lconta{flex-wrap:wrap;row-gap:6px}li.lconta .grow{flex:1 1 0}li.lconta .num{white-space:nowrap}li.lconta .quebra{display:block;flex-basis:100%;height:0}li.lconta .st{margin-left:auto}}
 ul.list li:last-child{border-bottom:0}
 .grow{flex:1}
 .time{font-weight:600;font-size:17px;width:3.3em;flex:none;font-variant-numeric:tabular-nums}
@@ -1218,7 +1220,7 @@ function renderCartoes(){const el=$('#cartoes');if(!el)return;const L=CARTOES();
 /* relatório mensal por e-mail (o servidor manda todo dia 2 às 20h; aqui só liga/desliga, e-mail alternativo e teste) */
 const EMAIL_RE=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 function renderRelMes(){const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
-function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
+function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li class="lconta"><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
 function renderContas(){
   const l=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia);
   const pend=l.filter(c=>contaSt(c).k!=='ok'),tot=pend.reduce((a,c)=>a+ +c.val,0),late=pend.filter(c=>contaSt(c).k==='late');
@@ -2313,7 +2315,7 @@ $('#ntAntes').onchange=e=>{NOTIF().antes=+e.target.value;save()};
 $('#lemTeste').onclick=()=>{const d=new Date(Date.now()+2*60000),h=pad(d.getHours())+':'+pad(d.getMinutes());
   if(h<agoraHM()){$('#lemMsg').textContent='Perto da meia-noite: tente de novo em alguns minutos.';return}
   LEM().push({id:uid(),t:'Teste do Torvy',h,d:hoje(),dias:[],tipo:'outro',on:true,ts:Date.now()});save();
-  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avSt.cron&&avSt.agora-avSt.cron>12*60000?' (o agendador está parado: veja o aviso acima)':''}.`};
+  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avFresco()&&!avAuto()?'. Atenção: os avisos automáticos estão desligados (veja o aviso acima), então com o app fechado ele NÃO chega':''}.`};
 $('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemcal]')?.dataset.lemcal;if(k==null)return;const l=LEM().filter(x=>grupoLem(x)===k);if(!l.length)return;
   poeNoCalendario(l.map(x=>({t:x.t,h:x.h,d:x.d||hoje(),dias:x.dias||[],min:15,ant:0})),e.target.closest('button'))});
 $('#ntContas').onchange=e=>{if(e.target.value){NOTIF().horaContas=e.target.value;save()}};
@@ -2335,19 +2337,22 @@ let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}ca
 const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
 async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
 const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
+/* "automático" = Cron do Cloudflare ou reserva vivos: só eles mandam aviso com o app fechado (a carona só roda com o app aberto ou mensagem) */
+const avAuto=()=>avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
 function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
-  const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
-  if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
+  if(!avAuto())out.push('Os avisos automáticos estão desligados no servidor: com o app fechado nenhum lembrete sai sozinho.');
   const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
   if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
-  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=[parado?`<span>❌ <b>O agendador ${avSt.cron?'parou há '+Math.round((avSt.agora-avSt.cron)/60000)+' min':'nunca rodou'}.</b> Sem ele nenhum lembrete sai. No Cloudflare: Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Cron triggers. Se estiver "No cron triggers configured", toque em Add, escolha Custom e cole <code>* * * * *</code>. Ou ligue o agendador reserva, logo abaixo.</span>`:`<span>✅ Agendador rodando (última volta ${hh(avSt.cron)}${avSt.fonte==='reserva'?', pela reserva cron-job.org':''}).</span>`,
+  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avAuto(),u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const cfOk=avSt.cf&&avSt.agora-avSt.cf<5*60000;
+    b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). Ligue um dos dois: <b>1)</b> no Cloudflare, Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Add &gt; Custom, cole <code>* * * * *</code> e salve (pode levar 15 min); <b>2)</b> o agendador reserva, logo abaixo (grátis, 2 minutos).</span>`:`<span>✅ Avisos automáticos ligados (${cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}, última volta ${hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
       `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
+  const tb=$('#tickBox');if(tb&&avSt&&avFresco()&&!avAuto()&&!tb.dataset.aberto){tb.open=true;tb.dataset.aberto=1}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
   f.hidden=false;f.className='avFaixa ruim';f.innerHTML='⚠️ <b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}

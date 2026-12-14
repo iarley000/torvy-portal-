@@ -145,7 +145,7 @@ export default {
     await rodarAgendador(env, evento, "cloudflare");
   },
   async fetch(req, env, ctx) {
-    try { env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
+    try { agendadorDeCarona(env, ctx); env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
     catch (e) {
       console.error("erro no pedido", e);
       const msg = /chave de criptografia/.test(String(e?.message)) ? "Não consegui abrir os dados: a CHAVE_MESTRA no Cloudflare não é a mesma de antes. Coloque a chave antiga em CHAVE_ANTIGA (veja SEGURANCA.md). Nada foi apagado." : "Erro no servidor. Tente de novo em instantes.";
@@ -155,10 +155,16 @@ export default {
 };
 
 // O agendador: chamado pelo Cron do Cloudflare e, de reserva, por um serviço externo (cron-job.org) pelo link /tick
-async function rodarAgendador(env, evento, fonte) {
+// minimoMs > 0: só roda se ninguém rodou nesse intervalo (a vez é pega no banco de uma vez só, então duas chamadas juntas
+// não mandam o mesmo aviso duas vezes). O Cron do Cloudflare passa 0 e sempre roda.
+async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   await prepararBanco(env);
   // Batimento primeiro: o app, o /saude e o "diagnóstico" mostram se o agendador está rodando e quem chamou
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(fonte, Date.now()).run().catch((e) => console.error("batimento do agendador", e));
+  const agora = Date.now();
+  // Batimento de cada fonte em separado: mostra se o Cron do Cloudflare e a reserva estão vivos mesmo quando outra fonte rodou antes
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("cron:" + fonte, fonte, agora).run().catch(() => {});
+  const r = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u WHERE dados.u <= ?").bind(fonte, agora, agora - minimoMs).run().catch((e) => { console.error("batimento do agendador", e); return null; });
+  if (minimoMs > 0 && !(r?.meta?.changes > 0)) return false;
   try { env = await comConvidados(env); }
   catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
@@ -167,6 +173,19 @@ async function rodarAgendador(env, evento, fonte) {
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
   const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
   if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar).catch((e) => console.error("erro no Pluggy", e));
+  return true;
+}
+
+// Agendador "de carona": qualquer visita ao servidor (app aberto, WhatsApp, calendário assinado, cron-job.org) roda os
+// lembretes se ninguém rodou no último minuto. Não depende do Cron do Cloudflare: se ele sumir, os avisos continuam
+// saindo enquanto houver movimento. Roda depois da resposta (waitUntil), então o app não fica mais lento.
+let caronaTentada = 0;
+function agendadorDeCarona(env, ctx) {
+  if (!env.DB || !ctx?.waitUntil) return;
+  const agora = Date.now();
+  if (agora - caronaTentada < 20000) return; // no mesmo isolado, no máximo uma olhada a cada 20 s
+  caronaTentada = agora;
+  ctx.waitUntil(rodarAgendador(env, { cron: "carona" }, "carona", 60000).catch((e) => console.error("agendador de carona", e)));
 }
 
 async function tratarPedido(req, env, ctx) {
@@ -215,17 +234,14 @@ async function tratarPedido(req, env, ctx) {
       const ip = await ipDe(req);
       if (await bloqueado(env, ip)) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });
       if ((await donoDoLink(env, "tick", url.searchParams.get("t"))) !== "estado") { await errouSenha(env, ip); return new Response("Link do agendador inválido ou trocado. Gere outro no app, em Plugins > Lembretes.", { status: 401 }); }
-      const c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null);
-      if (c && Date.now() - Number(c.u) < 45000) return new Response("ok (o agendador já rodou agora há pouco)\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-      await rodarAgendador(env, { cron: "externo" }, "reserva");
-      return new Response("ok\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      const rodou = await rodarAgendador(env, { cron: "externo" }, "reserva", 45000);
+      return new Response(rodou ? "ok\n" : "ok (o agendador já rodou agora há pouco)\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
     }
     // Saúde (público, sem dado de ninguém): diz se o agendador dos lembretes está rodando. Abra no navegador para conferir.
     if (url.pathname === "/saude" && req.method === "GET") {
-      let c = null, e = null;
-      if (env.DB) { await prepararBanco(env); c = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:ult'").first().catch(() => null); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
-      const min = c ? Math.round((Date.now() - Number(c.u)) / 60000) : -1;
-      const txt = "Torvy no ar (versão com lembretes).\n\nAgendador dos lembretes: " + (!env.DB ? "SEM BANCO (falta a ligação DB no Worker)" : min < 0 ? "NUNCA RODOU. No Cloudflare: Workers > torvy > Settings (Configurações) > Trigger events > Cron triggers. Se estiver escrito \"No cron triggers configured\", toque em Add, escolha Custom e cole * * * * * (ou use o agendador reserva do app, em Plugins > Lembretes)." : min > 12 ? `PARADO: última volta há ${min} minutos. Confira o Evento Cron no Cloudflare.` : `RODANDO. Última volta há ${min < 1 ? "menos de 1 minuto" : min + " min"}${c.v === "reserva" ? ", chamada pelo agendador reserva (cron-job.org)" : c.v ? ", chamada pelo Cron do Cloudflare" : ""}.`) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
+      let b = null, e = null;
+      if (env.DB) { await prepararBanco(env); b = await batimentos(env); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
+      const txt = "Torvy no ar (versão com lembretes).\n\n" + (!b ? "Agendador dos lembretes: SEM BANCO (falta a ligação DB no Worker)" : textoAgendador(b, Date.now()).join("\n")) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
       return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
     }
     // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
@@ -947,8 +963,8 @@ async function diagnostico(env) {
   linhas.push("Modelo: " + (env.MODELO || MODELO_PADRAO) + (env.MODELO ? " (definido em MODELO)" : " (padrão)"));
   linhas.push("Áudio (Workers AI): " + (env.AI ? "ligado" : "FALTA a ligação AI no Worker"));
   try {
-    const { S } = await lerEstado(env, "estado"), st = await statusAvisos(env, "estado", S), atraso = st.cron ? Math.round((Date.now() - st.cron) / 60000) : -1;
-    linhas.push("Agendador dos lembretes (Cron): " + (atraso < 0 ? "NUNCA RODOU. Cloudflare > Workers > torvy > Configurações > Gatilhos > Eventos Cron > Adicionar: * * * * *" : atraso > 12 ? `parado há ${atraso} min (confira o Evento Cron no Cloudflare)` : `rodando (última volta às ${hBr(st.cron)})`));
+    const { S } = await lerEstado(env, "estado"), st = await statusAvisos(env, "estado", S);
+    linhas.push(...textoAgendador(await batimentos(env), Date.now()).filter(Boolean));
     linhas.push("Último aviso: " + (st.ultimo ? `${hBr(st.ultimo.ts)}, WhatsApp ${st.ultimo.zap}, notificação ${st.ultimo.push}` : "nenhum ainda") + (st.modelo ? " · modelo fora das 24 h: ligado" : ""));
   } catch (e) { linhas.push("Agendador: não deu para ler (" + String(e?.message || e).slice(0, 80) + ")"); }
   const e = await env.DB.prepare("SELECT v FROM dados WHERE k = 'ia:erro'").first().catch(() => null);
@@ -1152,9 +1168,30 @@ function enviarModelo(para, texto, env) {
 // Estado do agendador e do último aviso, para o app e o "diagnóstico"
 async function statusAvisos(env, k, S) {
   const c = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:ult'").first().catch(() => null);
+  const b = await batimentos(env);
   const a = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("aviso:" + k).first().catch(() => null);
   let ult = null; try { ult = a ? JSON.parse(a.v) : null; } catch { /* ignora */ }
-  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" ? "reserva" : c ? "cloudflare" : "", agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
+  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" || c?.v === "carona" ? c.v : c ? "cloudflare" : "", cf: b.cloudflare, res: b.reserva, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
+}
+// Os avisos só saem sozinhos (app fechado) se o Cron do Cloudflare ou a reserva estiverem vivos
+const VIVO_MS = 5 * 60000;
+function textoAgendador(b, agora) {
+  const ha = (t) => { const m = Math.round((agora - t) / 60000); return m < 1 ? "menos de 1 minuto" : m + " min"; };
+  const cf = b.cloudflare && agora - b.cloudflare < VIVO_MS, res = b.reserva && agora - b.reserva < VIVO_MS;
+  return [
+    cf || res ? "AVISOS AUTOMÁTICOS: OK. Os lembretes saem sozinhos, mesmo com o app fechado." : "AVISOS AUTOMÁTICOS: DESLIGADOS. Com o app fechado nenhum lembrete sai sozinho (só o botão Testar funciona). Ligue o Cron do Cloudflare (abaixo) ou o agendador reserva do app (Plugins > Lembretes).",
+    "",
+    "Cron do Cloudflare: " + (cf ? "RODANDO, última volta há " + ha(b.cloudflare) : (b.cloudflare ? "PARADO, última volta há " + ha(b.cloudflare) + "." : "NUNCA RODOU.") + " No Cloudflare: Workers > torvy > Settings (Configurações) > Trigger events > Cron triggers. Se estiver escrito \"No cron triggers configured\", toque em Add, escolha Custom, cole * * * * * e salve. Em até 15 minutos aparece aqui como RODANDO."),
+    "Agendador reserva (cron-job.org): " + (res ? "RODANDO, última chamada há " + ha(b.reserva) : b.reserva ? "parado, última chamada há " + ha(b.reserva) : "não ligado (opcional)"),
+    "Carona (app aberto ou mensagem no WhatsApp): " + (b.carona ? "última volta há " + ha(b.carona) : "ainda não rodou"),
+  ];
+}
+// Última volta de cada fonte do agendador (0 = nunca)
+async function batimentos(env) {
+  const r = await env.DB.prepare("SELECT k, u FROM dados WHERE k IN ('cron:cloudflare', 'cron:reserva', 'cron:carona')").all().catch(() => ({ results: [] }));
+  const o = { cloudflare: 0, reserva: 0, carona: 0 };
+  for (const x of r.results || []) o[x.k.slice(5)] = Number(x.u);
+  return o;
 }
 const hBr = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(11, 16);
 
