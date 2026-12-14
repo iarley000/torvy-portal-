@@ -18,6 +18,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Torvy</title>
 <meta name="claude:search" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças pessoais num lugar só, também pelo WhatsApp. Preto e branco, claro e escuro.">
+<script>/* endereço sem cadeado (http) vai para o com cadeado (https): o servidor só aceita o site seguro */if(location.protocol==='http:'&&/(^|\.)torvy\.com\.br$/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
 <script>/* política de segurança do conteúdo: só nos endereços do Torvy (no Claude quem cuida é o próprio Claude) */
 if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' https://www.googletagmanager.com; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https:; media-src \'self\' blob: data:; connect-src \'self\' https: http://localhost:*; worker-src \'self\'; manifest-src \'self\'; object-src \'none\'; base-uri \'none\'">')</script>
 <style>
@@ -2547,6 +2548,14 @@ const LKS='torvy-servidor';
 // e cada sessão fica presa a ela: uma sessão copiada para outro aparelho não abre.
 const APAR=(()=>{let v='';try{v=localStorage.getItem('torvy-aparelho')||''}catch(e){}if(!/^[\w-]{43,}$/.test(v)){const b=crypto.getRandomValues(new Uint8Array(32));v=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{localStorage.setItem('torvy-aparelho',v)}catch(e){}}return v})();
 const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
+// Dois endereços do mesmo servidor: se a rede (empresa, escola, Wi-Fi público) bloquear um, o app usa o outro sozinho.
+// A sessão vale nos dois, porque é o mesmo servidor e o mesmo banco.
+const SRV_ALT=['https://api.torvy.com.br',SRV_PADRAO];
+let srvBom='';try{srvBom=localStorage.getItem('torvy-srv-bom')||''}catch(e){}
+async function srvFetch(u,opt){const base=SRV_ALT.find(b=>u.startsWith(b));if(!base)return fetch(u,opt);
+  const resto=u.slice(base.length),ordem=[...new Set([srvBom,base,...SRV_ALT].filter(Boolean))];let erro;
+  for(const b of ordem){try{const r=await fetch(b+resto,opt);if(b!==srvBom){srvBom=b;try{localStorage.setItem('torvy-srv-bom',b)}catch(e){}}return r}catch(e){erro=e}}
+  throw erro}
 var srvInfo={};
 function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
 function precisaEntrar(){return !window.claude&&(!SRV()||!!LINKMAIL)}
@@ -2554,9 +2563,10 @@ let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStora
 const srvMarca=()=>{try{localStorage.setItem('torvy-servidor-base',String(srvBase));localStorage.setItem('torvy-servidor-sujo',srvSujo?'1':'0')}catch(e){}};
 async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   const cred=s.sessao?{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}:{'X-Torvy-Usuario':encodeURIComponent(s.usuario),'X-Torvy-Senha':encodeURIComponent(s.senha)};
-  const r=await fetch(s.url.replace(/\/+$/,'')+path,{...opt,headers:{'Content-Type':'application/json',...cred}});
+  const r=await srvFetch(s.url.replace(/\/+$/,'')+path,{...opt,headers:{'Content-Type':'application/json',...cred}});
   let j=null;try{j=await r.json()}catch(e){}
-  if(r.status===401||r.status===429)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
+  // só 401 tira a pessoa do app; 429 (muitas tentativas) é só um aviso, a entrada continua
+  if(r.status===401)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
 const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','hab','meals','emps'];
@@ -2613,7 +2623,7 @@ async function srvSync(){
   srvMarca();srvRodando=false;renderZap();
 }
 // Usuário e senha viram uma sessão no servidor (o aparelho não guarda a senha). Servidor antigo, sem /login: usa a senha como antes.
-async function pedirSessao(url,usuario,senha){try{const r=await fetch(url+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:String(usuario).trim(),senha,aparelho:APAR})});
+async function pedirSessao(url,usuario,senha){try{const r=await srvFetch(url+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:String(usuario).trim(),senha,aparelho:APAR})});
   const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
 // outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
 function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
@@ -2677,7 +2687,7 @@ function renderZap(){const s=SRV(),on=!!s&&srvOk;
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
   $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
-$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
+$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
   if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
@@ -2699,7 +2709,7 @@ setTimeout(async()=>{const s=SRV();if(!s||s.sessao||!s.senha)return;const x=awai
 async function entrarConvite(c){
   if(!urlOk(c.s)){$('#lockMsg').textContent='Link de convite inválido.';return}
   $('#lockMsg').textContent='Entrando com o link do WhatsApp…';
-  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
+  try{const r=await srvFetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
     localStorage.setItem('torvy-conta','convite');
     if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
@@ -2710,7 +2720,7 @@ if(CONVITE)entrarConvite(CONVITE);
 async function abrirLinkEmail(){const c=LINKMAIL;if(!c)return;$('#fLock').hidden=true;$('#fCriar').hidden=false;gateUpd();
   const senha=c.tipo==='senha';$('#criarT').textContent=senha?'Criar uma senha nova':'Criar seu acesso';$('#criarBtn').textContent=senha?'Salvar e entrar':'Criar e entrar';$('#criarUserBox').hidden=senha;
   if(!urlOk(c.s)){$('#criarDica').textContent='Link inválido.';$('#criarBtn').disabled=true;return}
-  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/convite-email/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
+  try{const r=await srvFetch(c.s.replace(/\/+$/,'')+'/convite-email/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
     if(!r.ok){$('#criarDica').textContent=j.erro||'Esse link venceu ou já foi usado.';$('#criarBtn').disabled=true;return}
     $('#criarDica').textContent=senha?'Usuário "'+j.usuario+'". Escolha uma senha nova. A conta destrava, os outros aparelhos saem e este passa a ser o principal.':'E-mail '+j.email+' confirmado. Agora escolha como quer entrar no Torvy.';
     (senha?$('#criarPass'):$('#criarUser')).focus()}catch(e){$('#criarDica').textContent='Sem internet agora. Tente de novo.'}}
@@ -2722,7 +2732,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
   if(p.length<8){$('#criarMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#criarPass').focus();return}
   if(p!==$('#criarPass2').value){$('#criarMsg').textContent='As duas senhas não estão iguais.';$('#criarPass2').focus();return}
   const bt=$('#criarBtn');bt.disabled=true;$('#criarMsg').textContent='Salvando…';
-  try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p,aparelho:APAR})});const j=await r.json().catch(()=>({}));
+  try{const url=c.s.replace(/\/+$/,''),r=await srvFetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p,aparelho:APAR})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.sessao){bt.disabled=false;$('#criarMsg').textContent=j.erro||'Não deu certo.';return}
     const conta=String(j.usuario||u).toLowerCase(),antes=localStorage.getItem('torvy-conta');
     if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
@@ -2731,7 +2741,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
   }catch(err){bt.disabled=false;$('#criarMsg').textContent='Sem internet ou endereço errado.'}};
 $('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
   if(!u){$('#lockMsg').textContent='Digite o seu usuário acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
-  $('#lockMsg').textContent='Enviando…';try{const r=await fetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
+  $('#lockMsg').textContent='Enviando…';try{const r=await srvFetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
     $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Mande "entrar" para o Torvy no WhatsApp para entrar pelo link, ou peça uma senha nova ao dono do Torvy.'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
 // Pedir acesso (quem achou o site sem convite) e confirmação do e-mail pelo link #acesso=...
 function lerAcesso(){const m=location.hash.match(/^#acesso=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
@@ -2745,12 +2755,12 @@ $('#fPedir').onsubmit=async e=>{e.preventDefault();const nome=$('#pdNome').value
   if(!$('#pdAceite').checked){$('#pdMsgL').textContent='Marque que concorda com o uso desses dados.';$('#pdAceite').focus();return}
   if(!urlOk(url)){$('#pdMsgL').textContent='Endereço do servidor inválido.';return}
   const bt=$('#pdBtn');bt.disabled=true;$('#pdMsgL').textContent='Enviando…';
-  try{const r=await fetch(url+'/pedir-acesso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,num,msg:$('#pdMsg').value.trim(),site:$('#pdSite').value,aceite:true})});const j=await r.json().catch(()=>({}));bt.disabled=false;
+  try{const r=await srvFetch(url+'/pedir-acesso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,num,msg:$('#pdMsg').value.trim(),site:$('#pdSite').value,aceite:true})});const j=await r.json().catch(()=>({}));bt.disabled=false;
     if(!r.ok){$('#pdMsgL').textContent=j.erro||'Não deu certo. Tente mais tarde.';return}
     for(const id of ['#pdNome','#pdMail','#pdNum','#pdMsg'])$(id).value='';$('#pdAceite').checked=false;
     $('#pdMsgL').textContent='Pronto! Mandamos um link para o seu e-mail. Abra para confirmar (veja também o spam). Depois, o responsável analisa e fala com você.'}catch(err){bt.disabled=false;$('#pdMsgL').textContent='Sem internet agora. Tente de novo.'}};
 async function confirmarAcesso(c){if(!c||!urlOk(c.s))return;$('#lockMsg').textContent='Confirmando o seu e-mail…';
-  try{const r=await fetch(c.s.replace(/\/+$/,'')+'/pedir-acesso/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
+  try{const r=await srvFetch(c.s.replace(/\/+$/,'')+'/pedir-acesso/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
     $('#lockMsg').textContent=r.ok?'E-mail confirmado. Seu pedido foi para o responsável pelo Torvy, que vai falar com você.':(j.erro||'Não deu para confirmar.')}catch(e){$('#lockMsg').textContent='Sem internet agora. Abra o link de novo.'}}
 confirmarAcesso(lerAcesso());
 addEventListener('hashchange',()=>{const a=lerAcesso();if(a)confirmarAcesso(a)});
@@ -2763,18 +2773,18 @@ $('#pacBox').addEventListener('click',async e=>{const b=e.target.closest('[data-
 // Aparelho novo: código de 6 números (e-mail e WhatsApp) ou aprovação no aparelho principal
 let APED=null,apT=null;
 function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fPedir').hidden=true;$('#fAparelho').hidden=false;gateUpd();
-  $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos.':'Aprove a entrada no seu aparelho principal.');
+  $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos. ':'')+'Não chegou? Mande "código" para o Torvy no WhatsApp e ele responde com um código novo.';
   $('#apCod').value='';$('#apMsgL').textContent='';$('#apCod').focus();clearInterval(apT);apT=setInterval(apSituacao,4000)}
 function fecharAparelho(){APED=null;clearInterval(apT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
 async function apEntrou(j){const v=APED;clearInterval(apT);contaNoAparelho(v.usuario,j.convidado);APED=null;
   const x=await srvConectar(v.url,'','',j.sessao);$('#fAparelho').hidden=true;$('#fLock').hidden=false;$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}}
-async function apSituacao(){const v=APED;if(!v||document.hidden)return;try{const r=await fetch(v.url+'/aparelho/situacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR})});const j=await r.json().catch(()=>({}));
+async function apSituacao(){const v=APED;if(!v||document.hidden)return;try{const r=await srvFetch(v.url+'/aparelho/situacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR})});const j=await r.json().catch(()=>({}));
   if(APED!==v)return;if(r.ok&&j.sessao)return apEntrou(j);if(!r.ok){clearInterval(apT);$('#apMsgL').textContent=j.erro||'Esse pedido venceu. Volte e entre de novo.'}}catch(e){}}
 $('#apVoltar').onclick=fecharAparelho;
 $('#apCod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
 $('#fAparelho').onsubmit=async e=>{e.preventDefault();const v=APED;if(!v)return;const c=$('#apCod').value;if(c.length!==6){$('#apMsgL').textContent='Digite os 6 números.';$('#apCod').focus();return}
   const bt=$('#apBtn');bt.disabled=true;$('#apMsgL').textContent='Conferindo…';
-  try{const r=await fetch(v.url+'/aparelho/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR,codigo:c})});const j=await r.json().catch(()=>({}));bt.disabled=false;
+  try{const r=await srvFetch(v.url+'/aparelho/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR,codigo:c})});const j=await r.json().catch(()=>({}));bt.disabled=false;
     if(r.ok&&j.sessao)return apEntrou(j);$('#apMsgL').textContent=j.erro||'Não deu certo.';$('#apCod').select();if(r.status===401||r.status===403)clearInterval(apT)}catch(err){bt.disabled=false;$('#apMsgL').textContent='Sem internet agora. Tente de novo.'}};
 // Ajustes > Segurança > Aparelhos
 const paisNome=p=>p==='BR'?'Brasil':p||'';

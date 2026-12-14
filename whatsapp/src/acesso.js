@@ -118,6 +118,7 @@ export async function sairDoAparelho(env, conta, disp) {
 }
 
 // ---------------- pedido de aparelho novo ----------------
+const resumoCodigo = async (k, cod) => (await sha256(k + "|" + cod)).slice(0, 32);
 const codigo6 = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
 const lugar = (p) => p.nome + (p.pais ? ", " + (p.pais === "BR" ? "Brasil" : p.pais) : "");
 async function lerPedido(env, token) {
@@ -133,7 +134,7 @@ async function gravarPedido(env, p) {
 }
 async function pedidosAtivos(env) {
   const agora = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE ((k >= 'pedap:' AND k < 'pedap;') OR (k >= 'pedapd:' AND k < 'pedapd;') OR (k >= 'pedapn:' AND k < 'pedapn;') OR (k >= 'pedapt:' AND k < 'pedapt;')) AND u < ?").bind(agora).run();
+  await env.DB.prepare("DELETE FROM dados WHERE ((k >= 'pedap:' AND k < 'pedap;') OR (k >= 'pedapd:' AND k < 'pedapd;') OR (k >= 'pedapn:' AND k < 'pedapn;') OR (k >= 'pedapt:' AND k < 'pedapt;') OR (k >= 'pedapr:' AND k < 'pedapr;')) AND u < ?").bind(agora).run();
   const r = await env.DB.prepare("SELECT k, v, u FROM dados WHERE (k >= 'pedap:' AND k < 'pedap;')").all(), out = [];
   for (const l of r.results || []) { try { out.push({ k: l.k, ...JSON.parse(await abrir(env, "pedap", l.v)), u: Number(l.u) }); } catch {} }
   return out;
@@ -153,9 +154,9 @@ export async function pedirAparelho(env, conta, disp, req, base) {
   if ((await contar(env, "pedapn:" + conta, PEDIDO_MIN * 60000)) > 3) return { erro: "Muitos pedidos de aparelho novo agora. Espere 10 minutos.", st: 429 };
   const ativos = (await pedidosAtivos(env)).filter((p) => p.c === conta);
   for (const p of ativos.filter((p) => p.d === disp)) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
-  const token = tokenAleatorio(), cod = codigo6(), agora = Date.now();
-  const p = { c: conta, d: disp, nome: nomeAparelho(req), tipo: aparelhoDe(req), pais: paisDe(req), ts: agora, h: (await sha256(token + "|" + cod)).slice(0, 32), t: 0, st: "esperando" };
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("pedap:" + (await sha256(token)), await fechar(env, "pedap", JSON.stringify(p)), agora + PEDIDO_MIN * 60000).run();
+  const token = tokenAleatorio(), cod = codigo6(), agora = Date.now(), kp = "pedap:" + (await sha256(token));
+  const p = { c: conta, d: disp, nome: nomeAparelho(req), tipo: aparelhoDe(req), pais: paisDe(req), ts: agora, h: await resumoCodigo(kp, cod), t: 0, st: "esperando" };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind(kp, await fechar(env, "pedap", JSON.stringify(p)), agora + PEDIDO_MIN * 60000).run();
 
   const por = [], texto = `Código para liberar um aparelho novo no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova: alguém sabe a sua senha.`;
   const email = await emailDaConta(env, conta);
@@ -196,7 +197,7 @@ export async function confirmarAparelho(env, corpo, req) {
   // tentativas contadas num comando só, antes de conferir: chutes em paralelo não passam de 5
   const tent = await contar(env, "pedapt:" + p.k.slice(6, 38), PEDIDO_MIN * 60000);
   if (tent > MAX_TENTATIVAS) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "Código errado muitas vezes. Entre de novo com usuário e senha para receber outro.", st: 401 }; }
-  if (cod.length !== 6 || !iguais((await sha256(corpo.pedido + "|" + cod)).slice(0, 32), p.h)) {
+  if (cod.length !== 6 || !iguais(await resumoCodigo(p.k, cod), p.h)) {
     p.t = tent;
     if (p.t >= MAX_TENTATIVAS) {
       await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
@@ -247,4 +248,16 @@ export async function mexerAparelhos(env, conta, disp, corpo) {
     return { ok: true };
   }
   return { erro: "Ação inválida.", st: 400 };
+}
+
+// "código" no WhatsApp: troca o código do pedido mais recente da conta e devolve o novo (o anterior para de valer)
+export async function reenviarCodigo(env, conta) {
+  const p = (await pedidosAtivos(env)).filter((x) => x.c === conta && x.st === "esperando").sort((a, b) => b.ts - a.ts)[0];
+  if (!p) return null;
+  if ((await contar(env, "pedapr:" + p.k.slice(6, 38), PEDIDO_MIN * 60000)) > 3) return null; // no máximo 3 códigos novos por pedido
+  const cod = codigo6();
+  p.h = await resumoCodigo(p.k, cod);
+  await gravarPedido(env, p);
+  await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pedapt:" + p.k.slice(6, 38)).run(); // código novo: tentativas zeram
+  return { cod, lugar: lugar(p), min: Math.max(1, Math.round((p.u - Date.now()) / 60000)) };
 }

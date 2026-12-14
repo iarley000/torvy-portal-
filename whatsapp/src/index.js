@@ -36,6 +36,7 @@ import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValid
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
 import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
+import { reenviarCodigo } from "./acesso.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -269,9 +270,10 @@ async function tratarPedido(req, env, ctx) {
     if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
-      // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
+      // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
+      // quem já tem sessão nunca é barrado pela rede (várias pessoas dividem o mesmo endereço no 4G e no Wi-Fi público).
       const ip = await ipDe(req);
-      if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
+      if (!req.headers.get("X-Torvy-Sessao") && (await bloqueado(env, ip))) return json({ erro: "Muitas tentativas erradas desta internet. Espere 15 minutos ou use outra rede (4G ou Wi-Fi)." }, 429, env, origem);
       // Só entra pelo site oficial (torvy.com.br, GitHub Pages ou o que estiver em ORIGEM). Outro site, robô ou
       // programa sem o endereço do Torvy é recusado antes de olhar usuário e senha, e conta como tentativa errada (8 seguidas bloqueiam o endereço e avisam o dono).
       if (!origemPermitida(env, origem)) {
@@ -375,8 +377,8 @@ async function tratarPedido(req, env, ctx) {
         return json({ ok: true, email: !!env.RESEND_API_KEY }, 200, env, origem);
       }
       const quem = await quemNoApp(req, env);
-      if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela apareceu em outro país ou aparelho. Entre de novo com usuário e senha." }, 401, env, origem);
-      if (!quem) { await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
+      if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela foi usada em outro aparelho. Entre de novo com usuário e senha." }, 401, env, origem);
+      if (!quem) { if (!req.headers.get("X-Torvy-Sessao")) await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
       // Áudio gravado no app: o Whisper da Cloudflare transforma em texto (o áudio não fica guardado)
       if (url.pathname === "/ouvir" && req.method === "POST") {
         if (!(await ritmoOk(env, "ouvir:" + quem.k, 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
@@ -712,6 +714,12 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     const t = await criarConvite(env, quem.chave);
     const link = `${(env.APP_URL || APP_PADRAO).replace(/#.*$/, "")}#convite=${t}&s=${encodeURIComponent(quem.base || "")}`;
     return enviar(de, `Toque no link para entrar no app do Torvy. Ele vale 15 minutos e funciona uma vez só, então não repasse:\n${link}`, phoneId, env);
+  }
+  // Código de aparelho novo pelo WhatsApp: quem está na tela "Confirme este aparelho" manda "código" e recebe um novo
+  // (resolve quando o código não chegou porque a pessoa não falava com o Torvy havia mais de 24 horas)
+  if (/^\/?(c[óo]digo|codigo|c[óo]digo do aparelho|mandar c[óo]digo)[.!?]?$/i.test(texto) && quem.chave) {
+    const r = await reenviarCodigo(env, quem.amigo ? quem.chave : "dono");
+    return enviar(de, r ? `🔐 Código para liberar o aparelho novo (${r.lugar}): *${r.cod}*\nVale ${r.min} minutos. Se não foi você, não passe para ninguém e mande *senha nova*.` : "Nenhum aparelho está esperando código agora. Entre no app com usuário e senha e, se aparecer \"Confirme este aparelho\", mande *código* aqui de novo.", phoneId, env);
   }
   // Senha nova pelo WhatsApp (o número é da própria pessoa): também destrava a conta depois de 3 senhas erradas
   if (/^\/?(senha nova|nova senha|esqueci (a|minha) senha|destravar( (a )?conta)?|recuperar (a )?senha)[.!?]?$/i.test(texto) && quem.chave) {
@@ -1290,15 +1298,13 @@ async function quemNoApp(req, env) {
     const ks = "sessao:" + (await sha256(t));
     const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(ks).first();
     if (!linha || Number(linha.u) < Date.now()) return null;
-    // A entrada fica presa ao país e ao tipo de aparelho em que começou. Se aparecer em outro, é token copiado: encerra e avisa o dono.
+    // A entrada fica presa ao aparelho (tipo e chave do aparelho), nunca à rede: trocar de Wi-Fi, 4G, cidade ou país não derruba ninguém.
     const [chaveS, paisS = "", apS = "", dispS = ""] = String(linha.v).split("|"), pais = paisDe(req), ap = aparelhoDe(req);
     // E também à chave do aparelho: a sessão copiada para outro aparelho não abre (falta a chave, que fica só no aparelho)
     const disp = await idAparelho(req.headers.get("X-Torvy-Aparelho"));
-    if ((paisS && pais && paisS !== pais) || (apS && ap && apS !== ap) || pais === "T1" || (dispS && disp !== dispS)) {
+    if ((apS && ap && apS !== ap) || (dispS && disp !== dispS)) {
       await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(ks).run();
-      await alertar(env, "sessao:" + chaveS, dispS && disp !== dispS && (!paisS || paisS === pais) && (!apS || apS === ap)
-        ? `Entrada encerrada por segurança: a sessão de ${chaveS === "dono" ? "você (dono)" : "convidado final " + chaveS.slice(-4)} foi usada sem a chave do aparelho em que começou (sessão copiada). Se não foi você, troque a senha.`
-        : `Entrada encerrada por segurança: a sessão de ${chaveS === "dono" ? "você (dono)" : "convidado final " + chaveS.slice(-4)} apareceu em ${pais === "T1" ? "rede Tor" : (pais || "?") + " / " + (ap || "?")}, mas começou em ${paisS || "?"} / ${apS || "?"}. Se não foi você, troque a senha.`);
+      await alertar(env, "sessao:" + chaveS, `Entrada encerrada por segurança: a sessão de ${chaveS === "dono" ? "você (dono)" : "convidado final " + chaveS.slice(-4)} foi usada ${dispS && disp !== dispS ? "sem a chave do aparelho em que começou (sessão copiada)" : "num tipo de aparelho diferente (" + (ap || "?") + ", começou em " + (apS || "?") + ")"}. Se não foi você, troque a senha.`);
       return { suspeito: true };
     }
     // Sessão de antes das travas de aparelho: na primeira vez que o app novo aparece, a sessão ganha a chave do aparelho
@@ -1588,7 +1594,8 @@ export function aparelhoDe(req) {
   const ua = req.headers.get("User-Agent") || "";
   return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua) ? "apple" : /Android|Linux|CrOS/.test(ua) ? "android" : /Windows/.test(ua) ? "windows" : ua ? "outro" : "";
 }
-async function bloqueado(env, alvo, max = 8) {
+const MAX_IP = 20;
+async function bloqueado(env, alvo, max = MAX_IP) {
   const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("falha:" + alvo).first();
   return !!linha && Number(linha.v) >= max && Date.now() - Number(linha.u) < JANELA;
 }
@@ -1598,7 +1605,7 @@ async function errouSenha(env, alvo) {
       v = CASE WHEN u < ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END,
       u = CASE WHEN u < ? THEN excluded.u ELSE u END RETURNING v`).bind("falha:" + alvo, agoraMs, agoraMs - JANELA, agoraMs - JANELA).first().catch(() => null);
   const n = Number(r?.v || 0);
-  if (n === 8 && alvo.startsWith("ip:")) await alertar(env, alvo, "Um mesmo endereço errou senha ou link 8 vezes em 15 minutos. Bloqueei esse endereço por 15 minutos.");
+  if (n === MAX_IP && alvo.startsWith("ip:")) await alertar(env, alvo, `Um mesmo endereço errou senha ou link ${MAX_IP} vezes em 15 minutos. Bloqueei novas entradas desse endereço por 15 minutos (quem já está conectado continua usando).`);
   return n;
 }
 // Ritmo: conta pedidos por minuto; acima do limite recusa e avisa o dono uma vez
