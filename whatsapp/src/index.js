@@ -143,9 +143,10 @@ export default {
   async scheduled(evento, env, ctx) {
     if (!env.DB) return;
     await prepararBanco(env);
-    env = await comConvidados(env);
-    // Batimento: o app e o "diagnóstico" mostram se o agendador está rodando e de quanto em quanto tempo
-    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch(() => {});
+    // Batimento primeiro: o app, o /saude e o "diagnóstico" mostram se o agendador está rodando
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch((e) => console.error("batimento do agendador", e));
+    try { env = await comConvidados(env); }
+    catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
     ctx.waitUntil((async () => {
       await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
       // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
@@ -203,6 +204,14 @@ async function tratarPedido(req, env, ctx) {
       const corpo = icsItens(Array.isArray(itens) ? itens : []);
       if (!corpo) return new Response("Link do evento inválido.", { status: 400, headers: SEG });
       return new Response(corpo, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="torvy.ics"', "Cache-Control": "no-store", ...SEG } });
+    }
+    // Saúde (público, sem dado de ninguém): diz se o agendador dos lembretes está rodando. Abra no navegador para conferir.
+    if (url.pathname === "/saude" && req.method === "GET") {
+      let c = null, e = null;
+      if (env.DB) { await prepararBanco(env); c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
+      const min = c ? Math.round((Date.now() - Number(c.u)) / 60000) : -1;
+      const txt = "Torvy no ar (versão com lembretes).\n\nAgendador dos lembretes: " + (!env.DB ? "SEM BANCO (falta a ligação DB no Worker)" : min < 0 ? "NUNCA RODOU. Confira em Cloudflare > Workers > torvy > Configurações > Gatilhos > Eventos Cron se aparece * * * * *." : min > 12 ? `PARADO: última volta há ${min} minutos. Confira o Evento Cron no Cloudflare.` : `RODANDO. Última volta há ${min < 1 ? "menos de 1 minuto" : min + " min"}.`) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
+      return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
     }
     // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
     if (url.pathname === "/gerar-chave" && req.method === "GET") {
