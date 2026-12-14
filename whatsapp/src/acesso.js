@@ -159,8 +159,8 @@ export async function pedirAparelho(env, conta, disp, req, base) {
   }
   const num = numeroDaConta(env, conta);
   if (num && env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID) {
-    await enviar(destinos(num), "🔐 " + texto.replace(cod, "*" + cod + "*"), env.PHONE_NUMBER_ID, env).catch(() => {});
-    por.push("WhatsApp com final " + num.slice(-4));
+    const r = await enviar(destinos(num), "🔐 " + texto.replace(cod, "*" + cod + "*"), env.PHONE_NUMBER_ID, env).catch(() => "erro");
+    if (r === undefined || r === "ok") por.push("WhatsApp com final " + num.slice(-4)); // fora da janela de 24 h a Meta recusa
   }
   // Aviso no aparelho principal (se as notificações estiverem ligadas nele)
   const q = conta === "dono" ? { k: "estado" } : quemPelaChave(env, conta);
