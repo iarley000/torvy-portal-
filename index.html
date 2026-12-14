@@ -1814,7 +1814,7 @@ $('#apagaDie').onclick=e=>dois(e.currentTarget,'Confirmar: apagar dados de saúd
 $('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sempre',async()=>{
   if(SRV()){$('#privMsg').textContent='Apagando no servidor…';try{await srvReq('/apagar-tudo',{method:'POST',body:'{}'})}catch(err){$('#privMsg').textContent='Não consegui apagar no servidor: '+(err.message||err)+'. Nada foi apagado; tente de novo.';return}
     for(const k of ['ics','atalho'])localStorage.removeItem('torvy-link-'+k);
-    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
+    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
     srvBase=0;srvSujo=true;srvMarca()}
   const c=S.cfg||{};clearTimeout(tSave);try{localStorage.removeItem('assessor-voz')}catch(_){}
   S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true,resp:c.resp,doc:c.doc,mail:c.mail},emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:S.chat[0]?[S.chat[0]]:[]};
@@ -2560,11 +2560,24 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
 const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','hab','meals','emps'];
-function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv));
-  for(const k of ['cfg','orc','metaKcal','consent'])if(loc[k]!==undefined)out[k]=loc[k];
-  for(const k of LISTAS){const a=out[k]||(out[k]=[]),pos=new Map(a.map((x,i)=>[x.id,i]));
-    for(const x of loc[k]||[]){if(!pos.has(x.id)){a.push(x);continue}const y=a[pos.get(x.id)],z={...y,...x};
-      if(x.done||y.done)z.done={...(y.done||{}),...(x.done||{})};if(x.pagos||y.pagos)z.pagos={...(y.pagos||{}),...(x.pagos||{})};if(x.recebidos||y.recebidos)z.recebidos={...(y.recebidos||{}),...(x.recebidos||{})};a[pos.get(x.id)]=z}}
+/* Junta o que está no aparelho com o que está no servidor (WhatsApp e outros aparelhos também gravam lá).
+   "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
+   item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o WhatsApp apagou);
+   item igual à foto no servidor = só o aparelho mexeu, vale o do aparelho; os dois mexeram = junta, o aparelho por cima. */
+const LKF='torvy-servidor-foto',CAMPOS_J=['cfg','orc','metaKcal','consent','perfil'];
+const hashJ=v=>{const t=JSON.stringify(v===undefined?null:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
+let FOTO=null;try{FOTO=JSON.parse(localStorage.getItem(LKF)||'null')}catch(e){}
+function fotoGuarda(st){const o={_c:{}};for(const k of LISTAS){const m={};for(const x of st?.[k]||[])if(x&&x.id)m[x.id]=hashJ(x);o[k]=m}for(const k of CAMPOS_J)o._c[k]=hashJ(st?.[k]);FOTO=o;try{localStorage.setItem(LKF,JSON.stringify(o))}catch(e){}}
+function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;
+  for(const k of CAMPOS_J){if(loc[k]===undefined)continue;const b=F?._c?.[k];if(b===undefined||hashJ(loc[k])!==b)out[k]=loc[k]}
+  for(const k of LISTAS){const B=F?.[k],sv=out[k]||[],lm=new Map((loc[k]||[]).map(x=>[x?.id,x])),sIds=new Set(sv.map(y=>y?.id)),res=[];
+    for(const y of sv){const x=lm.get(y?.id),b=B?.[y?.id];
+      if(!x){if(b!==undefined&&hashJ(y)===b)continue;res.push(y);continue}
+      const lc=b===undefined||hashJ(x)!==b,sc=b===undefined||hashJ(y)!==b;
+      if(!lc){res.push(y);continue}if(!sc){res.push(x);continue}
+      const z={...y,...x};if(x.done||y.done)z.done={...(y.done||{}),...(x.done||{})};if(x.pagos||y.pagos)z.pagos={...(y.pagos||{}),...(x.pagos||{})};if(x.recebidos||y.recebidos)z.recebidos={...(y.recebidos||{}),...(x.recebidos||{})};res.push(z)}
+    for(const x of loc[k]||[]){if(!x||sIds.has(x.id))continue;const b=B?.[x.id];if(b!==undefined&&hashJ(x)===b)continue;res.push(x)}
+    out[k]=res}
   const vis=new Set((out.chat||[]).map(c=>c.ts+'|'+c.x));out.chat=[...(out.chat||[]),...(loc.chat||[]).filter(c=>!vis.has(c.ts+'|'+c.x))].sort((a,b)=>a.ts-b.ts).slice(-200);
   const apag=new Set([...(srv.projApagados||[]),...(loc.projApagados||[])]),pm=new Map((out.projetos||[]).map(p=>[p.id,p]));
   const un=(a,b)=>{const v=new Set(a.map(n=>n.ts+'|'+n.x));return [...a,...b.filter(n=>!v.has(n.ts+'|'+n.x))].sort((m,n)=>m.ts-n.ts)};
@@ -2588,12 +2601,12 @@ async function srvSync(){
   try{
     if(srvSujo){
       for(let i=0;i<3;i++){const r=await srvReq('/estado',{method:'PUT',body:JSON.stringify({estado:S,base:srvBase})});
-        if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;break}
+        if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;fotoGuarda(S);break}
         trocaEstado(juntar(S,r.j.estado));srvBase=r.j.u}
     }else{
       const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
-        if(!ed)trocaEstado(r.j.estado);else srvBase=0}
+        if(!ed){trocaEstado(r.j.estado);fotoGuarda(r.j.estado)}else srvBase=0}
     }
     srvOk=true;srvErro='';
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
@@ -2604,14 +2617,14 @@ async function pedirSessao(url,usuario,senha){try{const r=await fetch(url+'/logi
   const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
 // outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
 function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
-  if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+  if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
   localStorage.setItem('torvy-conta',conta)}
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
   if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
   try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
-      trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
+      trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);if(!temLocal)fotoGuarda(r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
     else{if(S.exemplo){const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;render()}srvSujo=true}
     srvMarca();await srvSync();gateUpd();return{ok:srvOk,erro:srvErro};
   }catch(e){localStorage.removeItem(LKS);srvOk=false;renderZap();gateUpd();return{ok:false,erro:e.message==='Failed to fetch'?'Endereço errado ou sem internet.':e.message}}
@@ -2665,7 +2678,7 @@ const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
   $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
 $('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
-  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
+  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
 function lockPrep(){const u=localStorage.getItem('torvy-servidor-url')||SRV_PADRAO;$('#lockUrl').value=u;$('#lockSrvBox').hidden=true}
@@ -2689,7 +2702,7 @@ async function entrarConvite(c){
   try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
     localStorage.setItem('torvy-conta','convite');
-    if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
     const x=await srvConectar(c.s,'','',j.sessao);$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}
   }catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}}
 if(CONVITE)entrarConvite(CONVITE);
@@ -2712,7 +2725,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
   try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p,aparelho:APAR})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.sessao){bt.disabled=false;$('#criarMsg').textContent=j.erro||'Não deu certo.';return}
     const conta=String(j.usuario||u).toLowerCase(),antes=localStorage.getItem('torvy-conta');
-    if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
     localStorage.setItem('torvy-conta',conta);LINKMAIL=null;
     const x=await srvConectar(url,'','',j.sessao);$('#criarMsg').textContent=x.ok?'':x.erro;fecharLinkEmail();if(x.ok){location.hash='hoje';show('hoje')}
   }catch(err){bt.disabled=false;$('#criarMsg').textContent='Sem internet ou endereço errado.'}};

@@ -8,6 +8,7 @@ export const NOVIDADES = {
     "Assessor do mês em Finanças: diz se o mês fecha no azul e quanto dá para gastar por dia",
     "Contas a receber, filtros de contas (fixas, parceladas, do cartão) e saldo dos cartões",
     "Site começa vazio: cada parte aparece quando você preenche",
+    "O que você grava ou apaga pelo WhatsApp aparece igual no app (e o contrário)",
     "Avisos e lembretes saem sozinhos, mesmo com o app fechado",
     "Pergunta de apagar legível no tema escuro",
   ],
