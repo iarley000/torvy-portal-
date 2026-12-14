@@ -300,6 +300,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .assP{margin:0;padding:0;list-style:none;display:grid;gap:7px}.assP li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}.assP li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;margin-top:.5em;background:var(--c)}
 .assHoje{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.assDot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 10px}
 .assCalc{margin-top:12px}.assCalc summary{cursor:pointer;color:var(--mut);font-size:13.5px}.assCalc ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+[data-opc][hidden],[data-card][hidden]{display:none!important}.assG{grid-template-columns:1fr 1fr}.assG .expNum b{font-size:19px}.finAdd{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.finAdd:empty{display:none}.finAdd .btn{min-height:38px;padding:6px 12px}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
 .expNum{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.expNum span{display:block;font-size:12.5px;color:var(--mut)}.expNum b{font-size:22px;font-variant-numeric:tabular-nums}
 .expDias{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 14px}
@@ -508,8 +509,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="fin">
     <div class="pic"><svg data-ic="fin"></svg></div>
-    <h2>Finanças e contas</h2><p class="sub">O que entrou e saiu, as contas fixas e o limite por categoria.</p>
-    <div class="card" style="margin-bottom:16px" id="assCard"><h3>Assessor do mês</h3><div id="ass"></div></div>
+    <h2>Finanças e contas</h2><p class="sub">Anote o que entra e o que sai. O resto aparece quando você preencher.</p>
+    <div class="card" style="margin-bottom:16px" id="assCard" data-opc><h3>Assessor do mês</h3><div id="ass"></div></div>
     <form class="add" id="fTx">
       <input id="txDesc" placeholder="Descrição" required>
       <input id="txVal" inputmode="decimal" placeholder="Valor (R$)" required>
@@ -520,24 +521,25 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <select id="txCartao" aria-label="Cartão (opcional)" hidden></select>
       <button class="btn">Adicionar</button>
     </form>
-    <div class="card" style="margin-bottom:16px"><h3>Contas a pagar</h3><div class="seg" id="contasSeg" aria-label="Mostrar" style="margin:0 0 10px"><button type="button" data-cf="todas" aria-pressed="true">Todas</button><button type="button" data-cf="fixas">Fixas</button><button type="button" data-cf="parc">Parceladas</button><button type="button" data-cf="cartao">Do cartão</button></div><p class="mut" style="margin:0 0 10px" id="contasRes"></p>
+    <div class="finAdd" id="finAdd"><button type="button" class="btn ghost" data-abre="contasCard">+ Conta a pagar</button><button type="button" class="btn ghost" data-abre="recCard">+ A receber</button><button type="button" class="btn ghost" data-abre="cartoesCard">+ Cartão</button><button type="button" class="btn ghost" data-abre="impCard">Importar extrato</button></div>
+    <div class="card" style="margin-bottom:16px" id="contasCard" data-opc><h3>Contas a pagar</h3><div class="seg" id="contasSeg" aria-label="Mostrar" style="margin:0 0 10px"><button type="button" data-cf="todas" aria-pressed="true">Todas</button><button type="button" data-cf="fixas">Fixas</button><button type="button" data-cf="parc">Parceladas</button><button type="button" data-cf="cartao">Do cartão</button></div><p class="mut" style="margin:0 0 10px" id="contasRes"></p>
       <ul class="list" id="contas"></ul>
       <form class="add" id="fConta" style="margin:12px 0 0"><input id="cN" placeholder="Conta (ex.: Luz)" required><input id="cV" inputmode="decimal" placeholder="Valor (R$)" required><input id="cD" inputmode="numeric" placeholder="Dia do vencimento" required><input id="cP" inputmode="numeric" placeholder="Parcelas (opcional)" title="Deixe em branco para conta fixa todo mês. Ex.: 10 para 10 parcelas mensais."><select id="cE"></select><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cCart"> Parcela do cartão</label><button class="btn">Adicionar conta</button></form></div>
-    <div class="card" style="margin-bottom:16px" id="recCard"><h3>Contas a receber</h3><p class="mut" style="margin:-6px 0 10px" id="recRes"></p>
+    <div class="card" style="margin-bottom:16px" id="recCard" data-opc><h3>Contas a receber</h3><p class="mut" style="margin:-6px 0 10px" id="recRes"></p>
       <ul class="list" id="receber"></ul>
       <form class="add" id="fRec" style="margin:12px 0 0"><input id="rN" placeholder="De quem ou o quê (ex.: Salário)" required maxlength="60"><input id="rV" inputmode="decimal" placeholder="Valor (R$)" required><input id="rD" inputmode="numeric" placeholder="Dia que cai" required><select id="rF" aria-label="Repete"><option value="fixo">Todo mês</option><option value="este">Só este mês</option><option value="prox">Só no mês que vem</option></select><button class="btn">Adicionar</button></form></div>
-    <div class="card" style="margin-bottom:16px" id="cartoesCard"><h3>Cartões</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão abate do valor do mês, que volta sozinho no dia que renova. No WhatsApp: "gastei 20 no cartão Pluxee". Só a bandeira e um apelido, nunca o número do cartão.</p>
+    <div class="card" style="margin-bottom:16px" id="cartoesCard" data-opc><h3>Cartões</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão desconta do saldo do mês. Nunca coloque o número do cartão.</p>
       <ul class="list" id="cartoes"></ul>
       <form class="add" id="fCartao" style="margin:12px 0 0"><select id="caB" aria-label="Bandeira" required><option value="">Bandeira</option></select><input id="caV" inputmode="decimal" placeholder="Valor (R$)" title="Quanto o cartão tem por mês (alimentação) ou o limite (crédito). Ex.: 1000"><input id="caN" placeholder="Apelido (opcional)" title="Opcional. Ex.: Nubank, BB, Empresa. Nunca o número do cartão." maxlength="40" autocomplete="off"><select id="caT" aria-label="Tipo"><option value="credito">Crédito</option><option value="debito">Débito</option><option value="beneficio">Alimentação</option></select><input id="caD" inputmode="numeric" placeholder="Dia que renova" title="Dia do mês em que o saldo volta (ou a fatura fecha). Padrão: dia 1."><button class="btn">Adicionar cartão</button></form>
       <p class="mut" id="caMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
-    <div class="card" style="margin-bottom:16px" id="progCard"><h3>Próximos meses</h3><p class="mut" style="margin:-6px 0 10px">Quanto vai sair em contas fixas e parcelas nos próximos 6 meses.</p><div id="prog" class="prog"></div></div>
-    <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato do banco</h3><span class="mut">Arquivo OFX, CSV ou PDF (extrato, fatura do cartão ou boleto) baixado do app ou site do banco. O PDF é lido no seu aparelho, sem enviar para fora. Lançamentos repetidos são ignorados.</span></div>
+    <div class="card" style="margin-bottom:16px" id="progCard" data-opc><h3>Próximos meses</h3><div id="prog" class="prog"></div></div>
+    <div class="card" id="impCard" data-opc style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato</h3><span class="mut">OFX, CSV ou PDF do banco. Lido no seu aparelho; repetidos são ignorados.</span></div>
       <label class="btn ghost" for="ofx" style="display:inline-grid;place-items:center">Escolher arquivo</label><input id="ofx" type="file" accept=".ofx,.csv,.txt,.pdf,application/pdf" hidden>
       <span class="mut" id="ofxMsg" style="flex-basis:100%"></span>
     </div>
     <div class="grid">
-      <div class="card"><h3>Gastos por categoria</h3><div class="rows" id="cats"></div><p class="mut" style="margin:12px 0 0">Barra listrada = passou do limite do mês.</p></div>
+      <div class="card"><h3>Gastos por categoria</h3><div class="rows" id="cats"></div></div>
       <div class="card"><h3>Lançamentos do mês</h3><input id="txBusca" placeholder="Buscar" style="width:100%;margin-bottom:6px"><ul class="list" id="txs"></ul></div>
     </div>
   </section>
@@ -810,7 +812,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="tabs" role="group" aria-label="Documento"><button type="button" data-tab="priv" aria-pressed="true">Política de privacidade</button><button type="button" data-tab="termos" aria-pressed="false">Termos de uso</button><button type="button" data-tab="faq" aria-pressed="false">Cancelar, reembolso e apagar dados</button></div>
     <div class="legal" id="legTxt"></div>
   </section>
-  <p class="foot" id="exLine">Os dados que aparecem ao abrir são exemplos. <button class="btn ghost" id="limpar" style="min-height:36px;padding:4px 12px;margin-left:6px">Começar do zero</button></p>
+
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
@@ -1034,24 +1036,9 @@ const CATN=[...Object.keys(CATS),'Outros'];
 const guessCat=t=>CATN.find(c=>CATS[c]&&CATS[c].test(t))||'Outros';
 
 function exemplo(){
-  const t=new Date(),d=n=>ymd(addD(t,n)),m=new Date(t.getFullYear(),t.getMonth(),1),dm=n=>ymd(addD(m,Math.min(n,t.getDate()-1)));
-  const dia=n=>Math.min(28,Math.max(1,t.getDate()+n)),mk=ymd(t).slice(0,7);
-  return {v:1,exemplo:true,metaKcal:2200,
-  contas:[{id:uid(),n:'Aluguel',val:1200,dia:dia(-6),pagos:{[mk]:1}},{id:uid(),n:'Celular',val:59.9,dia:dia(-2),pagos:{}},{id:uid(),n:'Internet',val:99.9,dia:dia(1),pagos:{}},{id:uid(),n:'Cartão de crédito',val:1450,dia:dia(4),pagos:{}},{id:uid(),n:'Luz',val:180,dia:dia(9),pagos:{}},{id:uid(),n:'Ferramentas do curso',val:210,dia:dia(-3),emp:'e1',pagos:{[mk]:1}}],
-  mem:[{id:uid(),x:'Recebo o salário no 5º dia útil',ts:Date.now()},{id:uid(),x:'Prefiro treinar à noite, depois das 19h',ts:Date.now()},{id:uid(),x:'Meta do ano: juntar R$ 20 mil de reserva',ts:Date.now()}],
-  emps:[{id:'e1',n:'Curso de IA',meta:10000},{id:'e2',n:'Instagram',meta:3000},{id:'e3',n:'Loja online',meta:6000}],
-  orc:{'Alimentação':900,'Transporte':300,'Moradia':1500,'Saúde':250,'Lazer':250,'Educação':200,'Outros':200},
-  tx:[{id:uid(),d:dm(0),desc:'Salário',cat:'Outros',val:4200,tipo:'entrada'},{id:uid(),d:dm(1),desc:'Aluguel',cat:'Moradia',val:1200,tipo:'saida'},{id:uid(),d:dm(2),desc:'Mercado',cat:'Alimentação',val:286.4,tipo:'saida'},{id:uid(),d:dm(3),desc:'Uber',cat:'Transporte',val:23.9,tipo:'saida'},{id:uid(),d:dm(4),desc:'Internet',cat:'Moradia',val:99.9,tipo:'saida'},{id:uid(),d:dm(5),desc:'Academia',cat:'Saúde',val:119,tipo:'saida'},{id:uid(),d:dm(6),desc:'iFood',cat:'Alimentação',val:54.5,tipo:'saida'},{id:uid(),d:dm(7),desc:'Cinema',cat:'Lazer',val:48,tipo:'saida'},{id:uid(),d:dm(8),desc:'Gasolina',cat:'Transporte',val:150,tipo:'saida'},{id:uid(),d:dm(9),desc:'Freela de design',cat:'Outros',val:650,tipo:'entrada'},{id:uid(),d:dm(10),desc:'Almoço',cat:'Alimentação',val:32,tipo:'saida'},{id:uid(),d:dm(1),desc:'Vendas do curso (14)',cat:'Vendas',val:2758,tipo:'entrada',emp:'e1'},{id:uid(),d:dm(4),desc:'Vendas do curso (9)',cat:'Vendas',val:1773,tipo:'entrada',emp:'e1'},{id:uid(),d:dm(2),desc:'Anúncios Meta',cat:'Marketing',val:820,tipo:'saida',emp:'e1'},{id:uid(),d:dm(3),desc:'Ferramentas (Claude, hospedagem)',cat:'Ferramentas',val:210,tipo:'saida',emp:'e1'},{id:uid(),d:dm(5),desc:'Publi de marca',cat:'Vendas',val:1500,tipo:'entrada',emp:'e2'},{id:uid(),d:dm(6),desc:'Editor de vídeo',cat:'Equipe',val:600,tipo:'saida',emp:'e2'},{id:uid(),d:dm(3),desc:'Pedidos da semana',cat:'Vendas',val:2340,tipo:'entrada',emp:'e3'},{id:uid(),d:dm(4),desc:'Estoque',cat:'Fornecedores',val:1180,tipo:'saida',emp:'e3'},{id:uid(),d:dm(7),desc:'Frete',cat:'Logística',val:260,tipo:'saida',emp:'e3'}],
-  ev:[{id:uid(),d:d(0),h:'19:00',t:'Treino de perna'},{id:uid(),d:d(1),h:'09:30',t:'Reunião com cliente'},{id:uid(),d:d(1),h:'15:00',t:'Dentista'},{id:uid(),d:d(3),h:'20:00',t:'Gravar aula do curso'},{id:uid(),d:d(5),h:'10:00',t:'Feira e compras da semana'}],
-  hab:[{id:uid(),n:'Beber 2 L de água',done:{[d(0)]:1,[d(-1)]:1,[d(-2)]:1,[d(-4)]:1}},{id:uid(),n:'Treinar',done:{[d(-1)]:1,[d(-3)]:1,[d(-5)]:1}},{id:uid(),n:'Ler 20 min',done:{[d(0)]:1,[d(-2)]:1,[d(-3)]:1,[d(-6)]:1}},{id:uid(),n:'Dormir antes da meia-noite',done:{[d(-1)]:1,[d(-2)]:1}}],
-  tasks:[{id:uid(),t:'Gravar módulo 3 do curso',ok:false,emp:'e1'},{id:uid(),t:'Responder parceria de marca',ok:false,emp:'e2'},{id:uid(),t:'Repor estoque do mais vendido',ok:false,emp:'e3'},{id:uid(),t:'Pagar fatura do cartão',ok:false},{id:uid(),t:'Responder e-mails do curso',ok:true},{id:uid(),t:'Renovar CNH',ok:false}],
-  meals:[{id:uid(),d:d(0),ref:'Café da manhã',desc:'Pão integral, 2 ovos e café',kcal:380,prot:18},{id:uid(),d:d(0),ref:'Almoço',desc:'Arroz, feijão, frango e salada',kcal:720,prot:45},{id:uid(),d:d(0),ref:'Lanche',desc:'Iogurte com banana',kcal:210,prot:9},{id:uid(),d:d(-1),ref:'Almoço',desc:'Dia registrado',kcal:2150,prot:90},{id:uid(),d:d(-2),ref:'Almoço',desc:'Dia registrado',kcal:2380,prot:90},{id:uid(),d:d(-3),ref:'Almoço',desc:'Dia registrado',kcal:1990,prot:90},{id:uid(),d:d(-4),ref:'Almoço',desc:'Dia registrado',kcal:2240,prot:90},{id:uid(),d:d(-5),ref:'Almoço',desc:'Dia registrado',kcal:2050,prot:90},{id:uid(),d:d(-6),ref:'Almoço',desc:'Dia registrado',kcal:2310,prot:90},{id:uid(),d:d(-8),ref:'Almoço',desc:'Dia registrado',kcal:2120,prot:90},{id:uid(),d:d(-9),ref:'Almoço',desc:'Dia registrado',kcal:2290,prot:90},{id:uid(),d:d(-11),ref:'Almoço',desc:'Dia registrado',kcal:2010,prot:90},{id:uid(),d:d(-12),ref:'Almoço',desc:'Dia registrado',kcal:2400,prot:90}],
-  notes:[{id:uid(),t:'Ideias para o Torvy',b:'- Lembrete diário às 8h pelo WhatsApp\n- Resumo de gastos toda sexta\n- Foto do recibo vira lançamento\n- Plano pago para outras pessoas',u:Date.now()},{id:uid(),t:'Lista de mercado',b:'Arroz\nFeijão\nFrango\nBanana\nAveia',u:Date.now()-86400000}],
-  peso:[{d:d(-28),kg:84.6,ts:1},{d:d(-21),kg:84.1,ts:2},{d:d(-14),kg:83.5,ts:3},{d:d(-7),kg:83.2,ts:4},{d:d(0),kg:82.7,ts:5}],
-  cfg:{nome:'Iarley',ini:'18:00',fim:'22:00',fds:true,curto:true,metaPeso:80},
+  return {v:1,exemplo:true,metaKcal:2200,orc:{},emps:[],contas:[],receber:[],cartoes:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],peso:[],projetos:[],cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true},
   chat:[{w:'bot',x:'Oi! Sou o Torvy. Me mande coisas como:\n• gastei 32 no almoço\n• recebi 650 freela\n• agenda amanhã 15h dentista\n• comi 2 ovos 160 kcal\n• tarefa pagar boleto\n• conta luz 180 dia 10 / paguei luz\n• lembre que meu cartão fecha dia 3\n• vendi 197 curso\n• empresas (resumo dos negócios)\n• resumo',ts:Date.now()}]};
 }
-
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
@@ -1128,7 +1115,8 @@ function renderHoje(){
   $('#hojeDie').innerHTML=saudeOk()?dieMeter():'<p class="empty">Dieta desligada. Autorize em Ajustes.</p>';
   const pj=PROJ().filter(p=>p.st==='ativo').map(p=>({p,i:projInfo(p)})).sort((a,b)=>(a.i.dias??9999)-(b.i.dias??9999)).slice(0,3);
   $('#hojeProj').innerHTML=pj.length?pj.map(({p,i})=>`<li><button type="button" class="lnk grow" data-abreproj="${esc(p.id)}"><b>${esc(p.n)}</b><br><span class="mut">${i.prox?'Próximo: '+esc(i.prox.t):i.tot?'Etapas feitas':'Sem etapas ainda'}${i.dias!==null?' · '+prazoTxt(i.dias):''}</span></button><span class="num">${i.tot?i.pct+'%':''}</span></li>`).join(''):'<li class="empty">Nenhum projeto ativo.</li>';
-  const A=analiseMes(),ha=$('#hojeAss');if(ha)ha.innerHTML=`<span class="assDot ${A.k}"></span><b>${esc(A.titulo)}</b> ${A.k!=='semRenda'?`<span class="mut">· fim do mês ${brl(A.fim)} · até ${brl(Math.max(0,A.porDia))} por dia</span>`:''}`;
+  document.querySelectorAll('section[data-v="hoje"] .grid [data-card]').forEach(c=>{c.hidden=!c.querySelector('li:not(.empty), .big')});
+  const A=analiseMes(),ha=$('#hojeAss');if(ha)ha.hidden=!S.tx.some(x=>!x.emp)&&!(S.contas||[]).length&&!RECEBER().length;if(ha)ha.innerHTML=`<span class="assDot ${A.k}"></span><b>${esc(A.titulo)}</b> ${A.k!=='semRenda'?`<span class="mut">· fim do mês ${brl(A.fim)} · até ${brl(Math.max(0,A.porDia))} por dia</span>`:''}`;
   if(shAberta?.id==='exp')expRender();
 }
 function dieMeter(){const{k,p}=kcalHoje(),meta=+S.metaKcal||2000,pc=Math.min(100,k/meta*100);return `<div class="big" style="font-size:40px">${k.toLocaleString('pt-BR')} <span class="mut" style="font-size:16px;font-weight:400">de ${meta.toLocaleString('pt-BR')} kcal</span></div><div class="meter"><span style="width:${pc}%"></span></div><div class="mut">${k>meta?'Passou '+(k-meta)+' kcal da meta':'Faltam '+(meta-k)+' kcal'} · ${p} g de proteína</div>`}
@@ -1172,11 +1160,11 @@ function analiseMes(){const t=new Date(),mk=ymd(t).slice(0,7),dia=t.getDate(),nd
   const renda=+PERFIL().renda||0,temFixo=RECEBER().some(r=>r.fixo);let entra=e+recPend,usouPerfil=false;if(!temFixo&&renda>entra){entra=renda;usouPerfil=true}
   const sai=s+falta+projVar,fim=entra-sai,livre=entra-s-falta,porDia=livre/(rest+1);
   let k,titulo,txt;
-  if(entra<=0){k='semRenda';titulo='Falta saber quanto entra';txt='Cadastre o que você recebe em Contas a receber (ou a renda no Perfil) para eu dizer se o mês fecha no azul.'}
-  else if(livre<0){k='red';titulo='Pare de gastar';txt=`As contas do mês já passam do que entra. Faltam ${brl(-livre)} para cobrir tudo. Corte o que não é essencial e veja o que dá para adiar.`}
-  else if(fim<0){k='red';titulo='Vai fechar no vermelho';txt=`No ritmo de hoje (${brl(ritmo)} por dia no dia a dia) o mês fecha em ${brl(fim)}. Para fechar no zero, gaste no máximo ${brl(porDia)} por dia até o dia ${nd}.`}
-  else if(fim<entra*.1){k='warn';titulo='Segure o ritmo';txt=`Sobra prevista de só ${brl(fim)}. Dá para gastar até ${brl(porDia)} por dia sem entrar no vermelho.`}
-  else{k='ok';titulo='Pode seguir';txt=`Sobra prevista de ${brl(fim)} no fim do mês. Dá para gastar até ${brl(porDia)} por dia sem entrar no vermelho.`}
+  if(entra<=0){k='semRenda';titulo='Falta saber quanto entra';txt='Cadastre o que você recebe em "+ A receber" para eu dizer se o mês fecha no azul.'}
+  else if(livre<0){k='red';titulo='Pare de gastar';txt=`As contas já passam do que entra em ${brl(-livre)}. Corte o que não for essencial.`}
+  else if(fim<0){k='red';titulo='Vai fechar no vermelho';txt=`No ritmo atual, fecha em ${brl(fim)}. Gaste até ${brl(porDia)} por dia para fechar no zero.`}
+  else if(fim<entra*.1){k='warn';titulo='Segure o ritmo';txt=`Sobra só ${brl(fim)}. Gaste até ${brl(porDia)} por dia.`}
+  else{k='ok';titulo='Pode seguir';txt=`Sobra prevista de ${brl(fim)} no fim do mês.`}
   const P=[];
   if(pvAte>0&&dia>=3){const pc=Math.round((varG/pvAte-1)*100);if(pc>=15)P.push(['red',`Está extrapolando: gastou ${pc}% a mais que no mês passado até o dia ${dia} (${brl(varG)} contra ${brl(pvAte)}).`]);else if(pc<=-15)P.push(['ok',`Bom sinal: gastou ${-pc}% a menos que no mês passado até o dia ${dia}.`])}
   const porCat={};vari.forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.val);
@@ -1187,16 +1175,22 @@ function analiseMes(){const t=new Date(),mk=ymd(t).slice(0,7),dia=t.getDate(),nd
   if(late.length)P.push(['red',`${late.length} conta(s) vencida(s) ou vencendo hoje: ${late.map(c=>c.n).join(', ')}.`]);
   if(recLate.length)P.push(['warn',`${recLate.length} valor(es) a receber atrasado(s): ${recLate.map(r=>r.n).join(', ')}.`]);
   for(const c of CARTOES()){const sc=saldoCartao(c);if(!sc.tem||!sc.lim)continue;if(sc.resta<0)P.push(['red',`Cartão ${c.n} estourou: ${brl(sc.resta)}.`]);else if(sc.resta<sc.lim*.2)P.push(['warn',`Cartão ${c.n} com pouco saldo: ${brl(sc.resta)} de ${brl(sc.lim)}.`])}
+  const ord={red:0,warn:1,ok:2,'':3};P.sort((a,b)=>ord[a[0]]-ord[b[0]]);
   return{k,titulo,txt,P,entra,e,recPend,s,falta,projVar,ritmo,base,rest,fim,livre,porDia,usouPerfil,renda,nd}}
 function renderAss(){const el=$('#ass');if(!el)return;const A=analiseMes(),nb=(a,b)=>`<div class="expNum"><span>${a}</span><b>${b}</b></div>`;
-  el.innerHTML=`<div class="assV ${A.k}" role="status"><b>${esc(A.titulo)}</b><span>${esc(A.txt)}</span></div>`+(A.k==='semRenda'?'':`<div class="expGrid">${nb('Entra no mês',brl(A.entra))}${nb('Sai no mês (previsto)',brl(A.s+A.falta+A.projVar))}${nb('Fim do mês',brl(A.fim))}${nb('Pode gastar por dia',brl(Math.max(0,A.porDia)))}</div>`)+
-  (A.P.length?`<ul class="assP">${A.P.map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:'')+
-  (A.k==='semRenda'?'':`<details class="assCalc"><summary>Como calculei</summary><ul><li>Entra: ${brl(A.e)} já entrou${A.recPend?` + ${brl(A.recPend)} a receber`:''}${A.usouPerfil?` (usei a renda do Perfil, ${brl(A.renda)}, porque não há salário em Contas a receber)`:''}.</li><li>Sai: ${brl(A.s)} já saiu + ${brl(A.falta)} de contas a pagar + ${brl(A.projVar)} de gastos do dia a dia previstos (${brl(A.ritmo)} por dia, ritmo de ${A.base}, × ${A.rest} dia(s)).</li><li>Conta só o pessoal deste mês, sem empresas e sem o saldo que você já tinha no banco.</li></ul></details>`)}
+  el.innerHTML=`<div class="assV ${A.k}" role="status"><b>${esc(A.titulo)}</b><span>${esc(A.txt)}</span></div>`+(A.k==='semRenda'?'':`<div class="expGrid assG">${nb('Entra no mês',brl(A.entra))}${nb('Sai (previsto)',brl(A.s+A.falta+A.projVar))}${nb('Fim do mês',brl(A.fim))}${nb('Pode gastar por dia',brl(Math.max(0,A.porDia)))}</div>`)+
+  (A.P.length?`<ul class="assP">${A.P.slice(0,3).map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:'')+
+  (A.k==='semRenda'?'':`<details class="assCalc"><summary>Mais detalhes</summary>${A.P.length>3?`<ul class="assP" style="margin-top:8px">${A.P.slice(3).map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:''}<ul><li>Entra: ${brl(A.e)} já entrou${A.recPend?` + ${brl(A.recPend)} a receber`:''}${A.usouPerfil?` (usei a renda do Perfil, ${brl(A.renda)}, porque não há salário em Contas a receber)`:''}.</li><li>Sai: ${brl(A.s)} já saiu + ${brl(A.falta)} de contas a pagar + ${brl(A.projVar)} de gastos do dia a dia previstos (${brl(A.ritmo)} por dia, ritmo de ${A.base}, × ${A.rest} dia(s)).</li><li>Conta só o pessoal deste mês, sem empresas e sem o saldo que você já tinha no banco.</li></ul></details>`)}
 function assTexto(){const A=analiseMes();return `${A.titulo}. ${A.txt}`+(A.k==='semRenda'?'':`\nEntra ${brl(A.entra)} · sai ${brl(A.s+A.falta+A.projVar)} (previsto) · fim do mês ${brl(A.fim)}.`)+(A.P.length?'\n'+A.P.slice(0,5).map(([,x])=>'• '+x).join('\n'):'')}
-function renderFin(){renderProg();
+var finAberto=new Set();
+function renderFinVis(){const pes=S.tx.some(x=>!x.emp),nc=(S.contas||[]).length,nr=RECEBER().length;
+  const tem={assCard:pes||nc||nr,contasCard:nc,recCard:nr,cartoesCard:CARTOES().length,progCard:nc||nr,impCard:0};
+  for(const[id,t]of Object.entries(tem)){const el=document.getElementById(id);if(!el)continue;const v=!!t||finAberto.has(id);el.hidden=!v;const b=document.querySelector(`#finAdd [data-abre="${id}"]`);if(b)b.hidden=v}}
+document.addEventListener('click',e=>{const b=e.target.closest('#finAdd [data-abre]');if(!b)return;const id=b.dataset.abre;finAberto.add(id);renderFinVis();const el=document.getElementById(id);el?.scrollIntoView({block:'nearest'});(el?.querySelector('form input,form select')||el?.querySelector('label.btn'))?.focus()});
+function renderFin(){renderProg();renderFinVis();
   const{m}=totais(),porCat={};
   m.filter(x=>x.tipo==='saida').forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.val);
-  $('#cats').innerHTML=CATN.map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)} <span class="mut">/ ${brl(lim)}</span></span></div>`}).join('');
+  $('#cats').innerHTML=CATN.filter(c=>porCat[c]||+(S.orc||{})[c]).map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)}${lim?` <span class="mut">/ ${brl(lim)}</span>`:''}</span></div>`}).join('')||'<p class="mut">Nenhum gasto ainda.</p>';
   const q=($('#txBusca').value||'').toLowerCase();
   const en=id=>EMPS().find(e=>e.id===id)?.n||'',cn=id=>CARTOES().find(c=>c.id===id)?.n||'';
   const l=mesAll().filter(x=>!q||(x.desc+' '+x.cat+' '+en(x.emp)+' '+cn(x.cartao)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -1324,7 +1318,7 @@ function renderRot(){
 function renderDie(){
   $('#dieOff').hidden=saudeOk();$('#fMeal').style.display=saudeOk()?'':'none';
   $('#dieMeter').innerHTML=dieMeter();
-  if(document.activeElement!==$('#meta'))$('#meta').value=S.metaKcal;
+  if(document.activeElement!==$('#meta'))$('#meta').value=S.metaKcal||'';
   const{ms}=kcalHoje();
   $('#meals').innerHTML=ms.length?ms.map(x=>`<li><span class="grow"><b style="font-weight:600">${esc(x.ref)}</b><br><span class="mut">${esc(x.desc)}</span></span><span class="num">${+x.kcal} kcal</span><button class="x" data-delmeal="${x.id}" aria-label="Apagar">×</button></li>`).join(''):'<li class="empty">Nenhuma refeição hoje.</li>';
 }
@@ -1408,7 +1402,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -1681,7 +1675,7 @@ $('#txBusca').oninput=renderFin;$('#nBusca').oninput=renderNotes;
 $('#nNova').onclick=()=>{const n={id:uid(),t:'',b:'',u:Date.now()};S.notes.push(n);selNote=n.id;save();$('#nT').focus()};
 $('#nT').oninput=$('#nB').oninput=()=>{const n=S.notes.find(x=>x.id===selNote);if(!n)return;n.t=$('#nT').value;n.b=$('#nB').value;n.u=Date.now();save()};
 $('#nDel').onclick=()=>apagarItem('notes',selNote,()=>{const ant=selNote;selNote=S.notes[0]?.id;return()=>{selNote=ant}});
-$('#limpar').onclick=()=>{const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;save()};
+if($('#limpar'))$('#limpar').onclick=()=>{const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;save()};
 const del=(k,id)=>apagarItem(k,id);
 /* apagar com pergunta e "Desfazer" por alguns segundos */
 function confirma(txt,ok='Apagar'){return new Promise(res=>{const d=$('#confDlg'),volta=document.activeElement;$('#confTx').textContent=txt;$('#confSim').textContent=ok;d.hidden=false;setTimeout(()=>$('#confNao').focus(),0);

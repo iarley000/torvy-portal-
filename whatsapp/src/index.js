@@ -242,7 +242,15 @@ async function tratarPedido(req, env, ctx) {
       let b = null, e = null;
       if (env.DB) { await prepararBanco(env); b = await batimentos(env); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
       const txt = "Torvy no ar (versão com lembretes).\n\n" + (!b ? "Agendador dos lembretes: SEM BANCO (falta a ligação DB no Worker)" : textoAgendador(b, Date.now()).join("\n")) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
-      return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
+      const np = env.DB ? await env.DB.prepare("SELECT COUNT(*) n FROM dados WHERE k LIKE 'push:%'").first().catch(() => null) : null;
+      const conf = [
+        "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
+        "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
+        "WhatsApp: " + (env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID ? "pronto" : "FALTA WHATSAPP_TOKEN ou PHONE_NUMBER_ID"),
+        "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
+      ];
+      const txt2 = txt + "\n" + conf.join("\n") + "\n";
+      return new Response(txt2, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
     }
     // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
     if (url.pathname === "/gerar-chave" && req.method === "GET") {
