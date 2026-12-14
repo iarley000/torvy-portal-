@@ -82,6 +82,13 @@ ul.list li:last-child{border-bottom:0}
 .grow{flex:1}
 .time{font-weight:600;font-size:17px;width:3.3em;flex:none;font-variant-numeric:tabular-nums}
 .x{background:none;border:0;color:var(--mut);cursor:pointer;min-width:40px;min-height:40px;font-size:19px;line-height:1;border-radius:6px}
+.x.cal{font-size:17px}
+.avFaixa{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45;border:1px solid var(--line,#8884)}
+.avFaixa.ok{border-color:#2e9e5b66}.avFaixa.ruim{border-color:#d9534f;background:#d9534f14}
+.avFaixa button{margin-left:6px}
+.avBox{display:grid;gap:4px;font-size:14px;line-height:1.45;margin:8px 0 2px}
+#avToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;width:min(92vw,460px);box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#111;color:#fff;box-shadow:0 10px 30px #0006;font-size:15.5px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+#avToast button{background:#fff;color:#111;border:0;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer}
 .x:hover{color:var(--ink);background:var(--hov)}
 form.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 form.add>*{flex:1 1 120px}
@@ -546,7 +553,9 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <input id="evH" type="time" required>
       <button class="btn">Agendar</button>
     </form>
+    <p class="avFaixa" id="agAviso" hidden></p>
     <div class="card" id="agenda"></div>
+    <p class="mut" style="margin:8px 0 0;font-size:13px">⏰ em cada compromisso coloca no calendário do celular, com alarme na hora (funciona mesmo sem internet).</p>
   </section>
 
   <section data-v="rot">
@@ -667,13 +676,15 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <h2>Plugins</h2><p class="sub">Ligue só o que quiser. Tudo é grátis e cada pessoa liga os próprios, com os próprios dados.</p>
     <div class="card" id="lemCard">
       <h3>Lembretes e notificações</h3>
-      <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa 30 minutos antes dos compromissos e no dia das contas. Pelo WhatsApp até 24 horas depois da sua última mensagem; fora disso, por notificação no celular.</p>
+      <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa antes e na hora dos compromissos, e no dia das contas. Chega por notificação no celular e pelo WhatsApp (o WhatsApp só deixa até 24 horas depois da sua última mensagem para o Torvy).</p>
+      <div class="avBox" id="ntStatus" aria-live="polite"></div>
       <div class="set"><label for="ntLig">Lembretes ligados</label><input type="checkbox" class="sw" id="ntLig"></div>
-      <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">Automático</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option><option value="ambos">Os dois</option></select><p style="grid-column:1/-1">Automático: pelo WhatsApp se você mandou mensagem nas últimas 24 horas (regra do WhatsApp); se não, notificação no celular.</p></div>
+      <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">WhatsApp e notificação</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option></select><p style="grid-column:1/-1">Manda por todos os canais prontos. Se um falhar, o outro avisa.</p></div>
+      <div class="set"><label for="ntAntes">Aviso antes dos compromissos</label><select id="ntAntes"><option value="0">Só na hora</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option></select><p style="grid-column:1/-1">Sempre avisa também na hora marcada.</p></div>
       <div class="set"><span>O que avisar</span><span></span><div id="ntTipos" class="tabs" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div></div>
       <div class="set"><label for="ntContas">Horário do aviso de contas</label><input id="ntContas" type="time"></div>
       <div class="set"><span>Notificação neste aparelho<br><span class="mut" style="font-size:13.5px">No iPhone, instale o Torvy na tela de início (Compartilhar &gt; Adicionar à Tela de Início) e abra por lá. iOS 16.4 ou mais novo.</span></span><span></span>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="pushOn" type="button">Ativar neste aparelho</button><button class="btn ghost" id="pushTeste" type="button">Testar</button><button class="btn ghost" id="pushOff" type="button" hidden>Desativar neste aparelho</button></span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="pushOn" type="button">Ativar neste aparelho</button><button class="btn ghost" id="pushTeste" type="button">Testar agora</button><button class="btn ghost" id="lemTeste" type="button">Testar em 2 minutos</button><button class="btn ghost" id="pushOff" type="button" hidden>Desativar neste aparelho</button></span>
         <span class="mut" id="pushSt" style="grid-column:1/-1" aria-live="polite"></span></div>
       <h3 style="margin:16px 0 6px;font-size:14.5px">Seus lembretes</h3>
       <div class="tabs" id="lemAtalhos" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
@@ -684,7 +695,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut" id="lemMsg" aria-live="polite" style="margin:6px 0 0"></p>
       <ul class="list" id="lems"></ul>
       <p class="mut" id="lemCnt" style="margin:4px 0 0;font-size:12.5px;text-align:right"></p>
-      <p class="mut" style="margin:8px 0 0;font-size:12.5px">Remédios: o Torvy só lembra no horário que você definir. Dose e uso, sempre com o seu médico.</p>
+      <p class="mut" style="margin:8px 0 0;font-size:12.5px">⏰ coloca o lembrete no calendário do celular, com alarme e repetição. Assim ele toca mesmo sem internet. Remédios: o Torvy só lembra no horário que você definir. Dose e uso, sempre com o seu médico.</p>
     </div>
     <div class="card" style="margin-top:14px" id="zapCard">
       <h3>WhatsApp</h3>
@@ -1116,7 +1127,8 @@ function renderEmp(){
 function renderAg(){
   const h=hoje(),ev=S.ev.filter(e=>e.d>=h).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)),g={};
   ev.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
-  $('#agenda').innerHTML=ev.length?Object.keys(g).map(d=>`<div class="day"><p>${esc(quando(d))}</p><ul class="list">${g[d].map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}</span><button class="x" data-delev="${x.id}" aria-label="Apagar">×</button></li>`).join('')}</ul></div>`).join(''):'<p class="empty">Nenhum compromisso. Use o formulário ou mande "agenda amanhã 15h dentista" no chat.</p>';
+  avFaixa();
+  $('#agenda').innerHTML=ev.length?Object.keys(g).map(d=>`<div class="day"><p>${esc(quando(d))}</p><ul class="list">${g[d].map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}</span><button class="x cal" type="button" data-calev="${x.id}" aria-label="Pôr ${esc(x.t)} no calendário do celular, com alarme" title="Pôr no calendário do celular, com alarme">⏰</button><button class="x" data-delev="${x.id}" aria-label="Apagar">×</button></li>`).join('')}</ul></div>`).join(''):'<p class="empty">Nenhum compromisso. Use o formulário ou mande "agenda amanhã 15h dentista" no chat.</p>';
 }
 function renderRot(){
   const ds=[...Array(7)].map((_,i)=>addD(new Date(),i-6));
@@ -2143,14 +2155,21 @@ function addLembrete(t,h,rep,tipo){t=t.trim();if(!t||!/^\d{2}:\d{2}$/.test(h))re
   LEM().push({id:uid(),t,h,d,dias,tipo:tp,on:true,ts:Date.now()});return ''}
 const grupoLem=x=>[x.t,x.tipo,(x.dias||[]).join(),x.d||''].join('|');
 function renderLem(){if(!$('#lemCard'))return;const n=NOTIF();
-  $('#ntLig').checked=n.ligado!==false;$('#ntCanal').value=n.canal||'auto';if(document.activeElement!==$('#ntContas'))$('#ntContas').value=n.horaContas||'09:00';
+  $('#ntLig').checked=n.ligado!==false;$('#ntCanal').value=n.canal==='push'||n.canal==='zap'?n.canal:'auto';$('#ntAntes').value=String(n.antes??30);if(!$('#ntAntes').value)$('#ntAntes').value='30';if(document.activeElement!==$('#ntContas'))$('#ntContas').value=n.horaContas||'09:00';
   $('#ntTipos').innerHTML=TIPOS_NT.map(([k,l])=>`<button type="button" data-ntt="${k}" aria-pressed="${(n.tipos||{})[k]!==false}">${l}</button>`).join('');
   const g=new Map();for(const x of [...LEM()].sort((a,b)=>a.h.localeCompare(b.h))){const k=grupoLem(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)}
   $('#lems').innerHTML=g.size?[...g.entries()].map(([k,l])=>{const x=l[0],on=l.some(y=>y.on!==false);
-    return `<li class="${on?'':'done'}"><span class="time">${esc(l.length>2?l[0].h+'…':l.map(y=>y.h).join(', '))}</span><span class="grow">${ICO_LEM[x.tipo]||'⏰'} ${esc(x.t)}<br><span class="mut">${esc(descDiasL(x))}${l.length>2?' · '+l.length+' horários: '+esc(l.map(y=>y.h).join(', ')):''}${on?'':' · desligado'}</span></span><input type="checkbox" class="sw" data-lemon="${esc(k)}" ${on?'checked':''} aria-label="Ligar ${esc(x.t)}"><button class="x" type="button" data-lemdel="${esc(k)}" aria-label="Apagar ${esc(x.t)}">×</button></li>`}).join(''):'<li class="empty">Nenhum lembrete. Use os atalhos acima, o formulário, ou peça no chat: "me lembra de tomar o remédio às 22h todo dia".</li>';
+    return `<li class="${on?'':'done'}"><span class="time">${esc(l.length>2?l[0].h+'…':l.map(y=>y.h).join(', '))}</span><span class="grow">${ICO_LEM[x.tipo]||'⏰'} ${esc(x.t)}<br><span class="mut">${esc(descDiasL(x))}${l.length>2?' · '+l.length+' horários: '+esc(l.map(y=>y.h).join(', ')):''}${on?'':' · desligado'}</span></span><input type="checkbox" class="sw" data-lemon="${esc(k)}" ${on?'checked':''} aria-label="Ligar ${esc(x.t)}"><button class="x cal" type="button" data-lemcal="${esc(k)}" aria-label="Pôr ${esc(x.t)} no calendário do celular, com alarme" title="Pôr no calendário do celular, com alarme">⏰</button><button class="x" type="button" data-lemdel="${esc(k)}" aria-label="Apagar ${esc(x.t)}">×</button></li>`}).join(''):'<li class="empty">Nenhum lembrete. Use os atalhos acima, o formulário, ou peça no chat: "me lembra de tomar o remédio às 22h todo dia".</li>';
   $('#lemCnt').textContent=LEM().length?`${LEM().length} de 40`:''}
 $('#ntLig').onchange=e=>{NOTIF().ligado=e.target.checked;save()};
 $('#ntCanal').onchange=e=>{NOTIF().canal=e.target.value;save()};
+$('#ntAntes').onchange=e=>{NOTIF().antes=+e.target.value;save()};
+$('#lemTeste').onclick=()=>{const d=new Date(Date.now()+2*60000),h=pad(d.getHours())+':'+pad(d.getMinutes());
+  if(h<agoraHM()){$('#lemMsg').textContent='Perto da meia-noite: tente de novo em alguns minutos.';return}
+  LEM().push({id:uid(),t:'Teste do Torvy',h,d:hoje(),dias:[],tipo:'outro',on:true,ts:Date.now()});save();
+  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avSt.cron&&avSt.agora-avSt.cron>12*60000?' (o agendador está parado: veja o aviso acima)':''}.`};
+$('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemcal]')?.dataset.lemcal;if(k==null)return;const l=LEM().filter(x=>grupoLem(x)===k);if(!l.length)return;
+  poeNoCalendario(l.map(x=>({t:x.t,h:x.h,d:x.d||hoje(),dias:x.dias||[],min:15,ant:0})),e.target.closest('button'))});
 $('#ntContas').onchange=e=>{if(e.target.value){NOTIF().horaContas=e.target.value;save()}};
 $('#ntTipos').addEventListener('click',e=>{const b=e.target.closest('[data-ntt]');if(!b)return;const n=NOTIF();n.tipos={...(n.tipos||{}),[b.dataset.ntt]:(n.tipos||{})[b.dataset.ntt]===false};save()});
 $('#fLem').onsubmit=e=>{e.preventDefault();const r=addLembrete($('#lemT').value,$('#lemH').value,$('#lemR').value,$('#lemTipo').value);$('#lemMsg').textContent=r||'Lembrete criado.';if(!r){$('#lemT').value='';save()}};
@@ -2165,17 +2184,67 @@ $('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemdel]'
 /* notificações push neste aparelho */
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 let swReg=null;
+/* estado dos avisos: agendador do servidor, canais prontos e último aviso */
+let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}catch(e){}
+const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
+async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avMostra()}}catch(e){}}
+function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avSt)return out;
+  const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
+  if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
+  const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
+  if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
+  return out}
+function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
+  const b=$('#ntStatus');if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    b.innerHTML=[parado?`<span>❌ <b>Agendador do servidor ${avSt.cron?'parado':'desligado'}.</b> Sem ele nenhum lembrete sai. No Cloudflare: Workers &gt; torvy &gt; Configurações &gt; Gatilhos &gt; Eventos Cron &gt; Adicionar &gt; Personalizado: <code>* * * * *</code> &gt; Salvar.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
+      `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'nenhum aparelho ativado (use o botão abaixo)'}.</span>`,
+      `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
+      u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
+  avFaixa()}
+function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
+  f.hidden=false;f.className='avFaixa ruim';f.innerHTML='⚠️ <b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}
+document.addEventListener('click',e=>{if(e.target.closest('[data-irplg]')){irPara('plg');setTimeout(()=>$('#lemCard')?.scrollIntoView({behavior:'smooth'}),120)}});
+/* ⏰ no calendário do celular: alarme nativo, toca mesmo sem internet e com o Torvy fechado */
+const b64uEnc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function icsLocal(itens){const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/[;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',DI=['SU','MO','TU','WE','TH','FR','SA'],L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Torvy//Evento//PT','METHOD:PUBLISH'];
+  for(const x of itens){const[h,m]=x.h.split(':').map(Number);L.push('BEGIN:VEVENT','UID:'+uid()+'@torvy','DTSTAMP:'+st,'DTSTART;TZID=America/Sao_Paulo:'+x.d.replace(/-/g,'')+'T'+pad(h)+pad(m)+'00','DURATION:PT'+(x.min||30)+'M',...(x.dias?.length?['RRULE:FREQ=WEEKLY;BYDAY='+x.dias.map(i=>DI[i]).join(',')]:[]),'SUMMARY:'+esc2(x.t));
+    for(const a of [...new Set([x.ant||0,0])])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(x.t),'TRIGGER:'+(a?'-PT'+a+'M':'PT0S'),'END:VALARM');L.push('END:VEVENT')}
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+function linkGoogle(x){const[h,m]=x.h.split(':').map(Number),a=new Date(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10),h,m),b=new Date(a.getTime()+(x.min||30)*60000),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00',DI=['SU','MO','TU','WE','TH','FR','SA'];
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.t)+'&dates='+f(a)+'/'+f(b)+'&ctz=America/Sao_Paulo&details='+encodeURIComponent('Lembrete do Torvy')+(x.dias?.length?'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY='+x.dias.map(i=>DI[i]).join(',')):'')}
+async function poeNoCalendario(itens,btn){itens=itens.filter(x=>x.t&&/^\d{1,2}:\d{2}$/.test(x.h||'')&&x.d).slice(0,12);if(!itens.length)return;
+  const and=/Android/i.test(navigator.userAgent),s=SRV();
+  if(and&&itens.length===1){window.open(linkGoogle(itens[0]),'_blank','noopener');avDica('No Google Agenda, toque em Salvar. Para tocar na hora, deixe a notificação em "0 minutos antes" ou "No horário do evento".');return}
+  if(s&&!window.claude){const u=s.url.replace(/\/+$/,'')+'/evento.ics?x='+b64uEnc(JSON.stringify(itens));const w=window.open(u,'_blank');if(!w)location.href=u;
+    avDica(/iPhone|iPad/.test(navigator.userAgent)?'Toque em "Adicionar ao Calendário" (ou "Adicionar tudo"). O alarme já vai junto.':'Abra o arquivo com o seu app de calendário e salve. O alarme já vai junto.');return}
+  const ok=await salvarArquivo('torvy-lembrete.ics',icsLocal(itens),'text/calendar');avDica(ok?'Arquivo salvo: abra e toque em Adicionar ao calendário.':'Não consegui abrir o calendário aqui.');void btn}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calev]');if(!b)return;const x=S.ev.find(y=>y.id===b.dataset.calev);if(!x)return;
+  poeNoCalendario([{t:x.t,d:x.d,h:x.h,min:60,ant:+(NOTIF().antes??30)}],b)});
+/* com o app aberto: avisa na tela, com som e vibração, mesmo sem servidor */
+const AVL='torvy-avisado';
+function avLocalVer(){try{const n=NOTIF();if(n.ligado===false)return;const ag=new Date(),dia=hoje(),min=ag.getHours()*60+ag.getMinutes(),dow=ag.getDay(),tp=n.tipos||{},feito=JSON.parse(localStorage.getItem(AVL)||'{}'),out=[];
+  const hm=h=>{const[a,b]=String(h||'').split(':').map(Number);return a*60+(b||0)},ja=k=>{if(feito[k])return true;feito[k]=dia;return false},noPrazo=a=>a<=min&&min-a<2;
+  for(const x of LEM()){if(x.on===false||tp[x.tipo||'outro']===false)continue;const hj=x.dias?.length?x.dias.includes(dow):x.d===dia;if(hj&&noPrazo(hm(x.h))&&!ja('l'+x.id+dia+x.h))out.push((ICO_LEM[x.tipo]||'⏰')+' '+x.t)}
+  const antes=+(n.antes??30);if(tp.agenda!==false)for(const e of S.ev){if(e.d!==dia||!e.h)continue;const a=hm(e.h);
+    if(noPrazo(a)&&!ja('h'+e.id+dia))out.push(`📅 Agora: ${e.t}, às ${e.h}.`);else if(antes&&noPrazo(a-antes)&&!ja('a'+e.id+dia))out.push(`📅 Daqui a ${antes} min: ${e.t}, às ${e.h}.`)}
+  for(const k in feito)if(feito[k]!==dia)delete feito[k];localStorage.setItem(AVL,JSON.stringify(feito));if(!out.length)return;
+  const txt=out.join('\n');if(document.visibilityState==='visible')avTela(txt);else if('Notification' in window&&Notification.permission==='granted')notificar(txt)}catch(e){}}
+function avDica(txt){avTela(txt,true)}
+function avTela(txt,quieto){if(!quieto)try{navigator.vibrate?.([400,150,400,150,800])}catch(e){}
+  if(!quieto)try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}
+  document.getElementById('avToast')?.remove();const d=document.createElement('div');d.id='avToast';d.setAttribute('role','alert');const p=document.createElement('span');p.style.flex='1';p.style.whiteSpace='pre-line';p.textContent=txt;const b=document.createElement('button');b.type='button';b.textContent='Ok';b.onclick=()=>d.remove();d.append(p,b);document.body.append(d);if(quieto)setTimeout(()=>d.remove(),9000)}
+setInterval(avLocalVer,20000);setTimeout(avLocalVer,3000);setTimeout(avBusca,2500);
 async function swPronto(){if(!('serviceWorker' in navigator)||!isSecureContext||window.claude)return null;try{swReg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return swReg}catch(e){return null}}
 const nomeAparelho=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Navegador'};
-async function pushEstado(){const st=$('#pushSt');if(!st)return;
-  const sem=m=>{st.textContent=m;$('#pushOn').hidden=false;$('#pushOff').hidden=true;$('#pushTeste').hidden=true};
+async function pushEstado(){const st=$('#pushSt');if(!st)return;avBusca();
+  const sem=m=>{st.textContent=m;$('#pushOn').hidden=false;$('#pushOff').hidden=true;$('#pushTeste').hidden=!SRV()};
   if(!SRV())return sem('Conecte o WhatsApp primeiro (cartão WhatsApp, abaixo). Os avisos saem do seu Torvy no Cloudflare.');
   if(!('PushManager' in window)||!('serviceWorker' in navigator))return sem(/iPhone|iPad/.test(navigator.userAgent)?'No iPhone, instale o Torvy na tela de início e abra por lá para ativar.':'Este navegador não recebe notificações.');
   const reg=await swPronto();if(!reg)return sem('Este navegador não recebe notificações aqui.');
   const sub=await reg.pushManager.getSubscription().catch(()=>null);
   if(Notification.permission==='denied')return sem('Notificações bloqueadas. Libere nos ajustes do aparelho (Notificações > Torvy) e tente de novo.');
-  $('#pushOn').hidden=!!sub;$('#pushOff').hidden=!sub;$('#pushTeste').hidden=!sub;
-  let ap='';try{const r=await srvReq('/push');ap=r?.j?.aparelhos?` ${r.j.aparelhos} aparelho(s) recebendo.`:''}catch(e){}
+  $('#pushOn').hidden=!!sub;$('#pushOff').hidden=!sub;$('#pushTeste').hidden=false;
+  let ap='';try{const r=await srvReq('/push');ap=r?.j?.aparelhos?` ${r.j.aparelhos} aparelho(s) recebendo.`:'';if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avMostra()}}catch(e){}
   st.textContent=sub?'Ativo neste aparelho.'+ap:'Desativado neste aparelho.'+ap}
 $('#pushOn').onclick=async()=>{const st=$('#pushSt');if(!SRV()){pushEstado();return}
   const reg=await swPronto();if(!reg||!('PushManager' in window)){pushEstado();return}
@@ -2186,7 +2255,8 @@ $('#pushOn').onclick=async()=>{const st=$('#pushSt');if(!SRV()){pushEstado();ret
     await srvReq('/push',{method:'POST',body:JSON.stringify({sub:sub.toJSON(),nome:nomeAparelho()})});
     const n=NOTIF();if(n.push===false){n.push=true;save()}
     st.textContent='Ativado. Toque em Testar para ver chegar.';setTimeout(pushEstado,800)}catch(e){st.textContent='Não deu para ativar: '+(e.message||e)}};
-$('#pushTeste').onclick=async()=>{const st=$('#pushSt');st.textContent='Enviando…';try{const r=await srvReq('/push/teste',{method:'POST',body:'{}'});st.textContent=r?.j?.ok?`Enviado para ${r.j.ok} aparelho(s). Deve chegar em segundos.`:'Nenhum aparelho recebeu. Desative e ative de novo.'}catch(e){st.textContent=e.message||'Não deu certo.'}};
+$('#pushTeste').onclick=async()=>{const st=$('#pushSt');st.textContent='Enviando…';try{const r=await srvReq('/push/teste',{method:'POST',body:'{}'});if(r?.j?.status){avSt=r.j.status;avMostra()}const x=r?.j?.resultado||{};
+  st.textContent=`Enviado agora. Notificação: ${avTxt(x.push)}. WhatsApp: ${avTxt(x.zap)}.`}catch(e){st.textContent=e.message||'Não deu certo.'}};
 $('#pushOff').onclick=async()=>{const st=$('#pushSt');try{const reg=await swPronto();const sub=await reg?.pushManager.getSubscription();if(sub){await srvReq('/push',{method:'DELETE',body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}st.textContent='Desativado neste aparelho.'}catch(e){st.textContent=e.message||'Não deu certo.'}pushEstado()};
 
 /* links pessoais: agenda assinada (ICS) e atalho da Siri. O link fica só neste aparelho. */
@@ -2270,7 +2340,7 @@ function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv));
   const la=new Set([...(srv.lemApag||[]),...(loc.lemApag||[])]),lm=new Map((srv.lembretes||[]).map(x=>[x.id,x]));
   for(const x of loc.lembretes||[]){const y=lm.get(x.id);if(!y){lm.set(x.id,x);continue}const z={...y,...x};if((y.ult||'')>(x.ult||'')){z.ult=y.ult;z.on=y.on}lm.set(x.id,z)}
   out.lembretes=[...lm.values()].filter(x=>!la.has(x.id));if(la.size)out.lemApag=[...la].slice(-100);
-  const sev=new Map((srv.ev||[]).map(e=>[e.id,e.av]));for(const e of out.ev||[]){const v=sev.get(e.id);if(v&&(!e.av||v>e.av))e.av=v}
+  const sev=new Map((srv.ev||[]).map(e=>[e.id,e]));for(const e of out.ev||[]){const y=sev.get(e.id);if(!y)continue;if(y.av&&(!e.av||y.av>e.av))e.av=y.av;if(y.avh&&(!e.avh||y.avh>e.avh))e.avh=y.avh}
   if(srv.contasAv&&(!loc.contasAv||srv.contasAv>loc.contasAv))out.contasAv=srv.contasAv;
   out.exemplo=false;return out}
 function srvMudou(){if(!SRV())return;srvSujo=true;srvMarca();clearTimeout(srvT);srvT=setTimeout(srvSync,2500)}

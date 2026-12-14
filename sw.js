@@ -5,8 +5,10 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { texto: e.data ? e.data.text() : "" }; }
+  // Lembrete fica na tela até a pessoa tocar (Android/computador), vibra e toca o som do aparelho
   e.waitUntil(self.registration.showNotification(d.titulo || "Torvy", {
-    body: d.texto || "Você tem um lembrete.", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "torvy", renotify: true, data: { url: d.url || "./" },
+    body: d.texto || "Você tem um lembrete.", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "torvy", renotify: true, silent: false,
+    requireInteraction: !!d.urgente, vibrate: d.urgente ? [400, 150, 400, 150, 800] : [200], timestamp: Date.now(), data: { url: d.url || "./" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {
