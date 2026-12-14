@@ -133,17 +133,25 @@ async function gravarPedido(env, p) {
 }
 async function pedidosAtivos(env) {
   const agora = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'pedap:' AND k < 'pedap;') AND u < ?").bind(agora).run();
+  await env.DB.prepare("DELETE FROM dados WHERE ((k >= 'pedap:' AND k < 'pedap;') OR (k >= 'pedapd:' AND k < 'pedapd;') OR (k >= 'pedapn:' AND k < 'pedapn;') OR (k >= 'pedapt:' AND k < 'pedapt;')) AND u < ?").bind(agora).run();
   const r = await env.DB.prepare("SELECT k, v, u FROM dados WHERE (k >= 'pedap:' AND k < 'pedap;')").all(), out = [];
   for (const l of r.results || []) { try { out.push({ k: l.k, ...JSON.parse(await abrir(env, "pedap", l.v)), u: Number(l.u) }); } catch {} }
   return out;
 }
 // Usuário e senha certos, mas o aparelho é novo: manda o código e devolve o pedido para o app esperar.
+// Conta atômica no banco (um único comando): vários pedidos ao mesmo tempo não passam juntos do limite
+async function contar(env, k, janelaMs) {
+  const agora = Date.now();
+  const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
+      v = CASE WHEN u < ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END,
+      u = CASE WHEN u < ? THEN excluded.u ELSE u END RETURNING v`).bind(k, agora + janelaMs, agora, agora).first();
+  return Number(r?.v || 0);
+}
 export async function pedirAparelho(env, conta, disp, req, base) {
+  // no máximo 1 pedido por minuto por aparelho e 3 a cada 10 minutos por conta, contados antes de mandar qualquer código
+  if ((await contar(env, "pedapd:" + conta + ":" + disp, 60000)) > 1) return { erro: "Acabei de mandar um código para este aparelho. Use esse código ou espere 1 minuto para pedir outro.", st: 429 };
+  if ((await contar(env, "pedapn:" + conta, PEDIDO_MIN * 60000)) > 3) return { erro: "Muitos pedidos de aparelho novo agora. Espere 10 minutos.", st: 429 };
   const ativos = (await pedidosAtivos(env)).filter((p) => p.c === conta);
-  const mesmo = ativos.find((p) => p.d === disp && p.st === "esperando");
-  if (mesmo && Date.now() - mesmo.ts < 60000) return { erro: "Acabei de mandar um código para este aparelho. Use esse código ou espere 1 minuto para pedir outro.", st: 429 };
-  if (ativos.length >= 3) return { erro: "Muitos pedidos de aparelho novo agora. Espere 10 minutos.", st: 429 };
   for (const p of ativos.filter((p) => p.d === disp)) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
   const token = tokenAleatorio(), cod = codigo6(), agora = Date.now();
   const p = { c: conta, d: disp, nome: nomeAparelho(req), tipo: aparelhoDe(req), pais: paisDe(req), ts: agora, h: (await sha256(token + "|" + cod)).slice(0, 32), t: 0, st: "esperando" };
@@ -173,7 +181,9 @@ export async function pedirAparelho(env, conta, disp, req, base) {
 }
 // Conclui o pedido (código certo ou aprovado no principal): libera o aparelho e cria a sessão
 async function concluir(env, p, req) {
-  await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
+  // apaga o pedido num comando só: se dois pedidos iguais chegam juntos, só um leva a sessão
+  if ((await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run()).meta?.changes !== 1) return { erro: "Esse pedido já foi usado.", st: 401 };
+  await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pedapn:" + p.c).run(); // deu certo: a conta volta a ter 3 pedidos livres
   if (p.c !== "dono" && (!quemPelaChave(env, p.c) || (await convidadoBloqueado(env, p.c)))) return { erro: "Seu acesso de teste foi pausado pelo dono do Torvy.", st: 403 };
   await registrarAparelho(env, p.c, p.d, req);
   return { sessao: await criarSessao(env, p.c, req, p.d), convidado: p.c !== "dono" };
@@ -183,15 +193,17 @@ export async function confirmarAparelho(env, corpo, req) {
   if (!p || !disp || p.d !== disp) return { erro: "Esse pedido venceu. Entre de novo com usuário e senha para receber outro código.", st: 401 };
   if (p.st === "nao") { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "A entrada deste aparelho foi recusada no aparelho principal.", st: 403 }; }
   const cod = String(corpo.codigo || "").replace(/\D/g, "");
+  // tentativas contadas num comando só, antes de conferir: chutes em paralelo não passam de 5
+  const tent = await contar(env, "pedapt:" + p.k.slice(6, 38), PEDIDO_MIN * 60000);
+  if (tent > MAX_TENTATIVAS) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "Código errado muitas vezes. Entre de novo com usuário e senha para receber outro.", st: 401 }; }
   if (cod.length !== 6 || !iguais((await sha256(corpo.pedido + "|" + cod)).slice(0, 32), p.h)) {
-    p.t = (p.t || 0) + 1;
+    p.t = tent;
     if (p.t >= MAX_TENTATIVAS) {
       await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
       await alertar(env, "codigo:" + p.c, `Erraram ${MAX_TENTATIVAS} vezes o código de aparelho novo da conta ${p.c === "dono" ? "de dono" : "do convidado final " + p.c.slice(-4)} (${lugar(p)}). Cancelei o pedido. Se não foi você, crie uma senha nova: alguém sabe a senha.`);
       return { erro: "Código errado muitas vezes. Entre de novo com usuário e senha para receber outro.", st: 401 };
     }
-    await gravarPedido(env, p);
-    return { erro: `Código errado. Mais ${MAX_TENTATIVAS - p.t} tentativa(s).`, st: 400 };
+    return { erro: `Código errado. Mais ${MAX_TENTATIVAS - p.t} tentativa(s).`, st: 400 }; // a conta de tentativas fica no contador, sem regravar o pedido
   }
   return concluir(env, p, req);
 }
