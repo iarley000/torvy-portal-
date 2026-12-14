@@ -24,6 +24,7 @@
 //     RESEND_API_KEY      opcional (Secret). Liga o convite e a troca de senha por e-mail (Resend, grátis até 3.000/mês)
 //     EMAIL_DE            opcional. Remetente dos e-mails. Padrão: Torvy <convite@torvy.com.br>
 //     EMAIL_DONO          opcional. Seu e-mail: recebe o link de senha nova e o código de aparelho novo da conta de dono
+//                         e também o relatório mensal de gastos (todo dia 2, às 20h), junto com o e-mail alternativo de Ajustes
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
@@ -32,6 +33,7 @@ import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from ".
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { rodarRelatorios, relatorioTeste } from "./relatorio.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -145,6 +147,8 @@ export default {
     await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch(() => {});
     ctx.waitUntil((async () => {
       await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+      // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
+      await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
       // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
       const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
       if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
@@ -209,7 +213,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
@@ -385,6 +389,11 @@ async function tratarPedido(req, env, ctx) {
         }
       }
       // Teste: manda agora por todos os canais ligados (WhatsApp e notificação) e diz o que chegou em cada um
+      if (url.pathname === "/relatorio/teste" && req.method === "POST") {
+        const { S } = await lerEstado(env, quem.k);
+        const r = await relatorioTeste(env, quem.k, S, { enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") });
+        return json(r, r.st || (r.erro ? 400 : 200), env, origem);
+      }
       if (url.pathname === "/push/teste" && req.method === "POST") {
         const { S } = await lerEstado(env, quem.k);
         const r = await dispararAviso(env, quem.k, S, "⏰ Teste do Torvy: se você está vendo isto, os avisos chegam aqui. ✅", Date.now(), true);
