@@ -32,7 +32,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
-import { chavesVapid, enviarPush, assinaturas, salvarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 import { rodarRelatorios, relatorioTeste } from "./relatorio.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
@@ -410,12 +410,11 @@ async function tratarPedido(req, env, ctx) {
         if (req.method === "POST") {
           if (!pushValido(corpo.sub)) return json({ erro: "Assinatura inválida." }, 400, env, origem);
           const nova = { endpoint: corpo.sub.endpoint, keys: { p256dh: corpo.sub.keys.p256dh, auth: corpo.sub.keys.auth }, ts: Date.now(), nome: String(corpo.nome || "").slice(0, 60) };
-          await salvarAssinaturas(env, quem.k, [...lista.filter((x) => x.endpoint !== nova.endpoint), nova]);
-          return json({ ok: true, aparelhos: Math.min(5, lista.filter((x) => x.endpoint !== nova.endpoint).length + 1) }, 200, env, origem);
+          const fim = await mudarAssinaturas(env, quem.k, (l) => [...l.filter((x) => x.endpoint !== nova.endpoint), nova]);
+          return json({ ok: true, aparelhos: fim.length }, 200, env, origem);
         }
         if (req.method === "DELETE") {
-          const resto = corpo.endpoint ? lista.filter((x) => x.endpoint !== corpo.endpoint) : [];
-          await salvarAssinaturas(env, quem.k, resto);
+          const resto = await mudarAssinaturas(env, quem.k, (l) => corpo.endpoint ? l.filter((x) => x.endpoint !== corpo.endpoint) : []);
           return json({ ok: true, aparelhos: resto.length }, 200, env, origem);
         }
       }
@@ -1109,7 +1108,9 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
     else {
       const fica = []; let ok = 0;
       for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs, urgente: true }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
-      if (fica.length !== subs.length) await salvarAssinaturas(env, k, fica);
+      // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
+      const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
+      if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));
       res.push = ok ? `ok (${ok} aparelho${ok > 1 ? "s" : ""})` : "erro";
     }
   }
