@@ -316,6 +316,8 @@ export function torvy(S) {
     return l.length ? "\n" + l.join("\n") : "";
   }
   // ---------- cartões (apelido + bandeira; abate cada gasto do valor do mês) ----------
+  // carimbo sempre crescente: gasto e acerto de saldo no mesmo milissegundo ficam na ordem certa
+  const marca = () => (S.ultTs = Math.max(Date.now(), (+S.ultTs || 0) + 1));
   const diasMes = (y, mm) => new Date(y, mm + 1, 0).getDate();
   // ciclo atual: do dia que renova (ou fecha) até a véspera do próximo
   function cicloCartao(c, ref = agora()) {
@@ -365,7 +367,7 @@ export function torvy(S) {
   const achaCartao = (n) => { if (!n) return null; const r = cartaoNoTexto(/cart/i.test(n) ? n : "cartão " + n); return r?.c || (r?.ambiguo ? r : null); };
   function gastoCartao(c, v, desc, d) {
     const g = guessCat(desc || ""), cat = g !== "Outros" ? g : c.tipo === "beneficio" ? "Alimentação" : "Outros";
-    S.tx.push({ id: uid(), d: d || hoje(), desc: cap(desc) || "Compra no " + c.n, cat, val: v, tipo: "saida", cartao: c.id, ts: Date.now() });
+    S.tx.push({ id: uid(), d: d || hoje(), desc: cap(desc) || "Compra no " + c.n, cat, val: v, tipo: "saida", cartao: c.id, ts: marca() });
     return `Anotado: − ${brl(v)} no cartão ${c.n} (${cat}).\n` + linhaCartao(c);
   }
   function gastoSemCartao(v, desc, nome) {
@@ -387,7 +389,7 @@ export function torvy(S) {
   function saldoInformado(nome, v, quieto) {
     const c = achaCartao(nome); if (c?.ambiguo) return `Qual cartão: ${c.ambiguo.map((x) => x.n).join(" ou ")}?`;
     if (!c) return quieto ? null : `Não achei o cartão "${nome}". Escreva *cartões* para ver a lista.`; if (!(v >= 0)) return null;
-    c.base = { ini: cicloCartao(c).ini, v, ts: Date.now() }; return `Certo, acertei o saldo do ${c.n}.\n` + linhaCartao(c);
+    c.base = { ini: cicloCartao(c).ini, v, ts: marca() }; return `Certo, acertei o saldo do ${c.n}.\n` + linhaCartao(c);
   }
   function verCartoes(nome) {
     nome = String(nome || "").trim();
