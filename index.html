@@ -79,6 +79,8 @@ h3{font-size:15.5px;margin:0 0 10px;font-weight:600}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+li.lconta .grow{min-width:0;overflow-wrap:anywhere}li.lconta .quebra{display:none}
+@media(max-width:600px){li.lconta{flex-wrap:wrap;row-gap:6px}li.lconta .grow{flex:1 1 0}li.lconta .num{white-space:nowrap}li.lconta .quebra{display:block;flex-basis:100%;height:0}li.lconta .st{margin-left:auto}}
 ul.list li:last-child{border-bottom:0}
 .grow{flex:1}
 .time{font-weight:600;font-size:17px;width:3.3em;flex:none;font-variant-numeric:tabular-nums}
@@ -262,7 +264,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .sideBusca svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--soft);flex-wrap:wrap}
 .seg button{border:0;background:none;border-radius:7px;padding:7px 14px;min-height:36px;cursor:pointer;color:var(--mut);font-weight:500}
-.seg button[aria-checked=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 /* entrada */
 .lock{background:#111111;padding:0;place-items:stretch;overflow-y:auto}
 .lkWrap{display:grid;grid-template-rows:auto 1fr;min-height:100svh;width:100%}
@@ -287,12 +289,18 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .expNav{display:flex;gap:4px}.expNav .x{font-size:22px}
 #expBody{flex:1;padding:6px 0 10px}
 .skel i{display:block;height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,var(--hov) 25%,var(--line) 50%,var(--hov) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}.skel i.g{height:24px;width:60%}@keyframes skel{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
-.gaAviso{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}.gaAviso[hidden]{display:none}.gaAviso p{margin:0;flex:1 1 260px}.gaAviso div{display:flex;gap:8px}@media(min-width:761px){.gaAviso{bottom:20px}}
+.gaAviso{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}.gaAviso[hidden]{display:none}.gaAviso p{margin:0;flex:1 1 260px}.gaAviso div{display:flex;gap:8px}@media(min-width:761px){.gaAviso{bottom:20px}}
 .m small .av{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);font-style:normal;font-size:10px;font-weight:700;margin-right:5px;vertical-align:-3px}
-.confDlg{z-index:80;border-color:var(--ink,#111)}.desfz{z-index:79;padding:10px 12px 10px 16px}.desfz .btn{min-height:36px}
+.confDlg{z-index:80;border-color:var(--line);background:light-dark(#fff,#1c1c1c);top:50%;bottom:auto!important;transform:translateY(-50%);box-shadow:0 0 0 100vmax rgb(0 0 0/.55),0 10px 30px rgb(0 0 0/.3);padding:18px;font-size:15px}.confDlg #confSim{background:light-dark(#c53030,#f06464);color:light-dark(#fff,#111)}.desfz{z-index:79;padding:10px 12px 10px 16px}.desfz .btn{min-height:36px}
 .prog{display:grid;gap:6px}.progM{border:1px solid var(--line);border-radius:12px;padding:0 12px}.progM summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none}.progM summary::-webkit-details-marker{display:none}.progN{flex:0 0 9.5em;font-weight:600}.progBar{flex:1;height:8px;border-radius:4px;background:var(--hov);overflow:hidden}.progBar i{display:block;height:100%;background:var(--ink,#111);border-radius:4px;transition:width .6s}.progM ul{list-style:none;margin:0 0 10px;padding:0;font-size:14px}.progM li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}@media(max-width:480px){.progN{flex-basis:7em;font-size:14px}}
 .expQ{display:flex;gap:8px;margin:14px 0 8px}.expQ input{flex:1;min-height:40px;font-size:14px;border-radius:10px;padding:0 12px}.expQ .btn{min-height:40px;padding:0 14px;font-size:14px}.expQr{font-size:14px;line-height:1.5;background:var(--hov);border-radius:12px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap}.expQr.carrega{color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .expFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.assV{display:grid;gap:3px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--soft);margin:0 0 12px}.assV b{font-size:17px;color:var(--c)}
+.ok-c,.assV.ok,.assP li.ok,.assDot.ok{--c:light-dark(#1f7a44,#3fb871)}.assV.warn,.assP li.warn,.assDot.warn{--c:light-dark(#975a16,#e0a83a)}.assV.red,.assP li.red,.assDot.red{--c:light-dark(#c53030,#f06464)}.assV.semRenda,.assP li,.assDot.semRenda{--c:var(--mut)}
+.assP{margin:0;padding:0;list-style:none;display:grid;gap:7px}.assP li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}.assP li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;margin-top:.5em;background:var(--c)}
+.assHoje{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.assDot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 10px}
+.assCalc{margin-top:12px}.assCalc summary{cursor:pointer;color:var(--mut);font-size:13.5px}.assCalc ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+[data-opc][hidden],[data-card][hidden]{display:none!important}.assG{grid-template-columns:1fr 1fr}.assG .expNum b{font-size:19px}.verInfo{margin:-6px 0 14px;font-size:13px;color:var(--mut)}.verInfo.alerta{color:light-dark(#975a16,#e0a83a);font-weight:600}.finAdd{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.finAdd:empty{display:none}.finAdd .btn{min-height:38px;padding:6px 12px}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
 .expNum{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.expNum span{display:block;font-size:12.5px;color:var(--mut)}.expNum b{font-size:22px;font-variant-numeric:tabular-nums}
 .expDias{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 14px}
@@ -471,6 +479,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="figs"><div><span class="mut">Entrou</span><b id="ent">R$ 0</b></div><div><span class="mut">Saiu</span><b id="sai">R$ 0</b></div><div><span class="mut">Média por dia</span><b id="med">R$ 0</b></div></div>
       <div class="strip" id="strip" aria-label="Gastos por dia no mês"></div>
       <div class="axis mut"><span>Dia 1</span><span id="stripMax"></span><span id="stripEnd"></span></div>
+      <p class="assHoje" id="hojeAss"></p>
     </div>
     <div class="grid" style="margin-top:14px">
       <div class="card" data-card="contas"><button type="button" class="expBt" data-exp="contas" aria-label="Expandir contas a pagar (Shift+C)" title="Expandir · Shift+C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><h3>Contas a pagar</h3><ul class="list" id="hojeContas"></ul></div>
@@ -500,7 +509,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="fin">
     <div class="pic"><svg data-ic="fin"></svg></div>
-    <h2>Finanças e contas</h2><p class="sub">O que entrou e saiu, as contas fixas e o limite por categoria.</p>
+    <h2>Finanças e contas</h2><p class="sub">Anote o que entra e o que sai. O resto aparece quando você preencher.</p>
+    <div class="card" style="margin-bottom:16px" id="assCard" data-opc><h3>Assessor do mês</h3><div id="ass"></div></div>
     <form class="add" id="fTx">
       <input id="txDesc" placeholder="Descrição" required>
       <input id="txVal" inputmode="decimal" placeholder="Valor (R$)" required>
@@ -511,21 +521,25 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <select id="txCartao" aria-label="Cartão (opcional)" hidden></select>
       <button class="btn">Adicionar</button>
     </form>
-    <div class="card" style="margin-bottom:16px"><h3>Contas do mês</h3><p class="mut" style="margin:-6px 0 10px" id="contasRes"></p>
+    <div class="finAdd" id="finAdd"><button type="button" class="btn ghost" data-abre="contasCard">+ Conta a pagar</button><button type="button" class="btn ghost" data-abre="recCard">+ A receber</button><button type="button" class="btn ghost" data-abre="cartoesCard">+ Cartão</button><button type="button" class="btn ghost" data-abre="impCard">Importar extrato</button></div>
+    <div class="card" style="margin-bottom:16px" id="contasCard" data-opc><h3>Contas a pagar</h3><div class="seg" id="contasSeg" aria-label="Mostrar" style="margin:0 0 10px"><button type="button" data-cf="todas" aria-pressed="true">Todas</button><button type="button" data-cf="fixas">Fixas</button><button type="button" data-cf="parc">Parceladas</button><button type="button" data-cf="cartao">Do cartão</button></div><p class="mut" style="margin:0 0 10px" id="contasRes"></p>
       <ul class="list" id="contas"></ul>
-      <form class="add" id="fConta" style="margin:12px 0 0"><input id="cN" placeholder="Conta (ex.: Luz)" required><input id="cV" inputmode="decimal" placeholder="Valor (R$)" required><input id="cD" inputmode="numeric" placeholder="Dia do vencimento" required><input id="cP" inputmode="numeric" placeholder="Parcelas (opcional)" title="Deixe em branco para conta fixa todo mês. Ex.: 10 para 10 parcelas mensais."><select id="cE"></select><button class="btn">Adicionar conta</button></form></div>
-    <div class="card" style="margin-bottom:16px" id="cartoesCard"><h3>Cartões</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão abate do valor do mês, que volta sozinho no dia que renova. No WhatsApp: "gastei 20 no cartão Pluxee". Só a bandeira e um apelido, nunca o número do cartão.</p>
+      <form class="add" id="fConta" style="margin:12px 0 0"><input id="cN" placeholder="Conta (ex.: Luz)" required><input id="cV" inputmode="decimal" placeholder="Valor (R$)" required><input id="cD" inputmode="numeric" placeholder="Dia do vencimento" required><input id="cP" inputmode="numeric" placeholder="Parcelas (opcional)" title="Deixe em branco para conta fixa todo mês. Ex.: 10 para 10 parcelas mensais."><select id="cE"></select><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cCart"> Parcela do cartão</label><button class="btn">Adicionar conta</button></form></div>
+    <div class="card" style="margin-bottom:16px" id="recCard" data-opc><h3>Contas a receber</h3><p class="mut" style="margin:-6px 0 10px" id="recRes"></p>
+      <ul class="list" id="receber"></ul>
+      <form class="add" id="fRec" style="margin:12px 0 0"><input id="rN" placeholder="De quem ou o quê (ex.: Salário)" required maxlength="60"><input id="rV" inputmode="decimal" placeholder="Valor (R$)" required><input id="rD" inputmode="numeric" placeholder="Dia que cai" required><select id="rF" aria-label="Repete"><option value="fixo">Todo mês</option><option value="este">Só este mês</option><option value="prox">Só no mês que vem</option></select><button class="btn">Adicionar</button></form></div>
+    <div class="card" style="margin-bottom:16px" id="cartoesCard" data-opc><h3>Cartões</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão desconta do saldo do mês. Nunca coloque o número do cartão.</p>
       <ul class="list" id="cartoes"></ul>
       <form class="add" id="fCartao" style="margin:12px 0 0"><select id="caB" aria-label="Bandeira" required><option value="">Bandeira</option></select><input id="caV" inputmode="decimal" placeholder="Valor (R$)" title="Quanto o cartão tem por mês (alimentação) ou o limite (crédito). Ex.: 1000"><input id="caN" placeholder="Apelido (opcional)" title="Opcional. Ex.: Nubank, BB, Empresa. Nunca o número do cartão." maxlength="40" autocomplete="off"><select id="caT" aria-label="Tipo"><option value="credito">Crédito</option><option value="debito">Débito</option><option value="beneficio">Alimentação</option></select><input id="caD" inputmode="numeric" placeholder="Dia que renova" title="Dia do mês em que o saldo volta (ou a fatura fecha). Padrão: dia 1."><button class="btn">Adicionar cartão</button></form>
       <p class="mut" id="caMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
-    <div class="card" style="margin-bottom:16px" id="progCard"><h3>Próximos meses</h3><p class="mut" style="margin:-6px 0 10px">Quanto vai sair em contas fixas e parcelas nos próximos 6 meses.</p><div id="prog" class="prog"></div></div>
-    <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato do banco</h3><span class="mut">Arquivo OFX, CSV ou PDF (extrato, fatura do cartão ou boleto) baixado do app ou site do banco. O PDF é lido no seu aparelho, sem enviar para fora. Lançamentos repetidos são ignorados.</span></div>
+    <div class="card" style="margin-bottom:16px" id="progCard" data-opc><h3>Próximos meses</h3><div id="prog" class="prog"></div></div>
+    <div class="card" id="impCard" data-opc style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato</h3><span class="mut">OFX, CSV ou PDF do banco. Lido no seu aparelho; repetidos são ignorados.</span></div>
       <label class="btn ghost" for="ofx" style="display:inline-grid;place-items:center">Escolher arquivo</label><input id="ofx" type="file" accept=".ofx,.csv,.txt,.pdf,application/pdf" hidden>
       <span class="mut" id="ofxMsg" style="flex-basis:100%"></span>
     </div>
     <div class="grid">
-      <div class="card"><h3>Gastos por categoria</h3><div class="rows" id="cats"></div><p class="mut" style="margin:12px 0 0">Barra listrada = passou do limite do mês.</p></div>
+      <div class="card"><h3>Gastos por categoria</h3><div class="rows" id="cats"></div></div>
       <div class="card"><h3>Lançamentos do mês</h3><input id="txBusca" placeholder="Buscar" style="width:100%;margin-bottom:6px"><ul class="list" id="txs"></ul></div>
     </div>
   </section>
@@ -610,7 +624,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Aparência, perfil, preferências e seus dados. Lembretes, WhatsApp e extensões ficam em Plugins.</p>
+    <h2>Ajustes</h2><p class="sub">Aparência, perfil e seus dados. Lembretes e WhatsApp ficam em Plugins.</p>
+    <p class="verInfo" id="verInfo" role="status"></p>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
       <p class="mut" style="margin:-4px 0 10px">Claro, escuro ou igual ao aparelho. Vale só para você, no celular e no computador.<span class="soPc"> Atalho: tecla T.</span></p>
@@ -692,6 +707,11 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <h3>Lembretes e notificações</h3>
       <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa antes e na hora dos compromissos, e no dia das contas. Chega por notificação no celular e pelo WhatsApp (o WhatsApp só deixa até 24 horas depois da sua última mensagem para o Torvy).</p>
       <div class="avBox" id="ntStatus" aria-live="polite"></div>
+      <details id="tickBox" style="margin:4px 0 8px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14.5px">Agendador reserva (grátis, cron-job.org)</summary>
+        <p class="mut" style="font-size:14px;margin:4px 0 8px">Garante os lembretes mesmo se o Cron do Cloudflare sumir ou parar. Um site grátis chama o seu Torvy a cada minuto. Só o dono liga.</p>
+        <ol style="padding-left:20px;margin:0 0 8px;font-size:14.5px;line-height:1.7"><li>Toque em <b>Gerar link do agendador</b> e depois em <b>Copiar</b>.</li><li>Crie conta grátis em <b>cron-job.org</b> e toque em <b>Create cronjob</b>.</li><li>Em <b>URL</b>, cole o link. Em <b>Execution schedule</b>, escolha <b>Every minute</b>. Salve.</li><li>Em 2 minutos, o aviso acima fica verde.</li></ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="tickLink">Gerar link do agendador</button><button class="btn ghost" type="button" id="tickCopia" hidden>Copiar</button></div>
+        <p class="mut" id="tickUrl" style="word-break:break-all;margin:8px 0 0;font-size:13px"></p></details>
       <div class="set"><label for="ntLig">Lembretes ligados</label><input type="checkbox" class="sw" id="ntLig"></div>
       <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">WhatsApp e notificação</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option></select><p style="grid-column:1/-1">Manda por todos os canais prontos. Se um falhar, o outro avisa.</p></div>
       <div class="set"><label for="ntAntes">Aviso antes dos compromissos</label><select id="ntAntes"><option value="0">Só na hora</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option></select><p style="grid-column:1/-1">Sempre avisa também na hora marcada.</p></div>
@@ -793,7 +813,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="tabs" role="group" aria-label="Documento"><button type="button" data-tab="priv" aria-pressed="true">Política de privacidade</button><button type="button" data-tab="termos" aria-pressed="false">Termos de uso</button><button type="button" data-tab="faq" aria-pressed="false">Cancelar, reembolso e apagar dados</button></div>
     <div class="legal" id="legTxt"></div>
   </section>
-  <p class="foot" id="exLine">Os dados que aparecem ao abrir são exemplos. <button class="btn ghost" id="limpar" style="min-height:36px;padding:4px 12px;margin-left:6px">Começar do zero</button></p>
+
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
@@ -1017,26 +1037,12 @@ const CATN=[...Object.keys(CATS),'Outros'];
 const guessCat=t=>CATN.find(c=>CATS[c]&&CATS[c].test(t))||'Outros';
 
 function exemplo(){
-  const t=new Date(),d=n=>ymd(addD(t,n)),m=new Date(t.getFullYear(),t.getMonth(),1),dm=n=>ymd(addD(m,Math.min(n,t.getDate()-1)));
-  const dia=n=>Math.min(28,Math.max(1,t.getDate()+n)),mk=ymd(t).slice(0,7);
-  return {v:1,exemplo:true,metaKcal:2200,
-  contas:[{id:uid(),n:'Aluguel',val:1200,dia:dia(-6),pagos:{[mk]:1}},{id:uid(),n:'Celular',val:59.9,dia:dia(-2),pagos:{}},{id:uid(),n:'Internet',val:99.9,dia:dia(1),pagos:{}},{id:uid(),n:'Cartão de crédito',val:1450,dia:dia(4),pagos:{}},{id:uid(),n:'Luz',val:180,dia:dia(9),pagos:{}},{id:uid(),n:'Ferramentas do curso',val:210,dia:dia(-3),emp:'e1',pagos:{[mk]:1}}],
-  mem:[{id:uid(),x:'Recebo o salário no 5º dia útil',ts:Date.now()},{id:uid(),x:'Prefiro treinar à noite, depois das 19h',ts:Date.now()},{id:uid(),x:'Meta do ano: juntar R$ 20 mil de reserva',ts:Date.now()}],
-  emps:[{id:'e1',n:'Curso de IA',meta:10000},{id:'e2',n:'Instagram',meta:3000},{id:'e3',n:'Loja online',meta:6000}],
-  orc:{'Alimentação':900,'Transporte':300,'Moradia':1500,'Saúde':250,'Lazer':250,'Educação':200,'Outros':200},
-  tx:[{id:uid(),d:dm(0),desc:'Salário',cat:'Outros',val:4200,tipo:'entrada'},{id:uid(),d:dm(1),desc:'Aluguel',cat:'Moradia',val:1200,tipo:'saida'},{id:uid(),d:dm(2),desc:'Mercado',cat:'Alimentação',val:286.4,tipo:'saida'},{id:uid(),d:dm(3),desc:'Uber',cat:'Transporte',val:23.9,tipo:'saida'},{id:uid(),d:dm(4),desc:'Internet',cat:'Moradia',val:99.9,tipo:'saida'},{id:uid(),d:dm(5),desc:'Academia',cat:'Saúde',val:119,tipo:'saida'},{id:uid(),d:dm(6),desc:'iFood',cat:'Alimentação',val:54.5,tipo:'saida'},{id:uid(),d:dm(7),desc:'Cinema',cat:'Lazer',val:48,tipo:'saida'},{id:uid(),d:dm(8),desc:'Gasolina',cat:'Transporte',val:150,tipo:'saida'},{id:uid(),d:dm(9),desc:'Freela de design',cat:'Outros',val:650,tipo:'entrada'},{id:uid(),d:dm(10),desc:'Almoço',cat:'Alimentação',val:32,tipo:'saida'},{id:uid(),d:dm(1),desc:'Vendas do curso (14)',cat:'Vendas',val:2758,tipo:'entrada',emp:'e1'},{id:uid(),d:dm(4),desc:'Vendas do curso (9)',cat:'Vendas',val:1773,tipo:'entrada',emp:'e1'},{id:uid(),d:dm(2),desc:'Anúncios Meta',cat:'Marketing',val:820,tipo:'saida',emp:'e1'},{id:uid(),d:dm(3),desc:'Ferramentas (Claude, hospedagem)',cat:'Ferramentas',val:210,tipo:'saida',emp:'e1'},{id:uid(),d:dm(5),desc:'Publi de marca',cat:'Vendas',val:1500,tipo:'entrada',emp:'e2'},{id:uid(),d:dm(6),desc:'Editor de vídeo',cat:'Equipe',val:600,tipo:'saida',emp:'e2'},{id:uid(),d:dm(3),desc:'Pedidos da semana',cat:'Vendas',val:2340,tipo:'entrada',emp:'e3'},{id:uid(),d:dm(4),desc:'Estoque',cat:'Fornecedores',val:1180,tipo:'saida',emp:'e3'},{id:uid(),d:dm(7),desc:'Frete',cat:'Logística',val:260,tipo:'saida',emp:'e3'}],
-  ev:[{id:uid(),d:d(0),h:'19:00',t:'Treino de perna'},{id:uid(),d:d(1),h:'09:30',t:'Reunião com cliente'},{id:uid(),d:d(1),h:'15:00',t:'Dentista'},{id:uid(),d:d(3),h:'20:00',t:'Gravar aula do curso'},{id:uid(),d:d(5),h:'10:00',t:'Feira e compras da semana'}],
-  hab:[{id:uid(),n:'Beber 2 L de água',done:{[d(0)]:1,[d(-1)]:1,[d(-2)]:1,[d(-4)]:1}},{id:uid(),n:'Treinar',done:{[d(-1)]:1,[d(-3)]:1,[d(-5)]:1}},{id:uid(),n:'Ler 20 min',done:{[d(0)]:1,[d(-2)]:1,[d(-3)]:1,[d(-6)]:1}},{id:uid(),n:'Dormir antes da meia-noite',done:{[d(-1)]:1,[d(-2)]:1}}],
-  tasks:[{id:uid(),t:'Gravar módulo 3 do curso',ok:false,emp:'e1'},{id:uid(),t:'Responder parceria de marca',ok:false,emp:'e2'},{id:uid(),t:'Repor estoque do mais vendido',ok:false,emp:'e3'},{id:uid(),t:'Pagar fatura do cartão',ok:false},{id:uid(),t:'Responder e-mails do curso',ok:true},{id:uid(),t:'Renovar CNH',ok:false}],
-  meals:[{id:uid(),d:d(0),ref:'Café da manhã',desc:'Pão integral, 2 ovos e café',kcal:380,prot:18},{id:uid(),d:d(0),ref:'Almoço',desc:'Arroz, feijão, frango e salada',kcal:720,prot:45},{id:uid(),d:d(0),ref:'Lanche',desc:'Iogurte com banana',kcal:210,prot:9},{id:uid(),d:d(-1),ref:'Almoço',desc:'Dia registrado',kcal:2150,prot:90},{id:uid(),d:d(-2),ref:'Almoço',desc:'Dia registrado',kcal:2380,prot:90},{id:uid(),d:d(-3),ref:'Almoço',desc:'Dia registrado',kcal:1990,prot:90},{id:uid(),d:d(-4),ref:'Almoço',desc:'Dia registrado',kcal:2240,prot:90},{id:uid(),d:d(-5),ref:'Almoço',desc:'Dia registrado',kcal:2050,prot:90},{id:uid(),d:d(-6),ref:'Almoço',desc:'Dia registrado',kcal:2310,prot:90},{id:uid(),d:d(-8),ref:'Almoço',desc:'Dia registrado',kcal:2120,prot:90},{id:uid(),d:d(-9),ref:'Almoço',desc:'Dia registrado',kcal:2290,prot:90},{id:uid(),d:d(-11),ref:'Almoço',desc:'Dia registrado',kcal:2010,prot:90},{id:uid(),d:d(-12),ref:'Almoço',desc:'Dia registrado',kcal:2400,prot:90}],
-  notes:[{id:uid(),t:'Ideias para o Torvy',b:'- Lembrete diário às 8h pelo WhatsApp\n- Resumo de gastos toda sexta\n- Foto do recibo vira lançamento\n- Plano pago para outras pessoas',u:Date.now()},{id:uid(),t:'Lista de mercado',b:'Arroz\nFeijão\nFrango\nBanana\nAveia',u:Date.now()-86400000}],
-  peso:[{d:d(-28),kg:84.6,ts:1},{d:d(-21),kg:84.1,ts:2},{d:d(-14),kg:83.5,ts:3},{d:d(-7),kg:83.2,ts:4},{d:d(0),kg:82.7,ts:5}],
-  cfg:{nome:'Iarley',ini:'18:00',fim:'22:00',fds:true,curto:true,metaPeso:80},
+  return {v:1,exemplo:true,metaKcal:2200,orc:{},emps:[],contas:[],receber:[],cartoes:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],peso:[],projetos:[],cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true},
   chat:[{w:'bot',x:'Oi! Sou o Torvy. Me mande coisas como:\n• gastei 32 no almoço\n• recebi 650 freela\n• agenda amanhã 15h dentista\n• comi 2 ovos 160 kcal\n• tarefa pagar boleto\n• conta luz 180 dia 10 / paguei luz\n• lembre que meu cartão fecha dia 3\n• vendi 197 curso\n• empresas (resumo dos negócios)\n• resumo',ts:Date.now()}]};
 }
-
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
+const VERSAO='1.20'; /* igual a whatsapp/src/versao.js */
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -1111,6 +1117,8 @@ function renderHoje(){
   $('#hojeDie').innerHTML=saudeOk()?dieMeter():'<p class="empty">Dieta desligada. Autorize em Ajustes.</p>';
   const pj=PROJ().filter(p=>p.st==='ativo').map(p=>({p,i:projInfo(p)})).sort((a,b)=>(a.i.dias??9999)-(b.i.dias??9999)).slice(0,3);
   $('#hojeProj').innerHTML=pj.length?pj.map(({p,i})=>`<li><button type="button" class="lnk grow" data-abreproj="${esc(p.id)}"><b>${esc(p.n)}</b><br><span class="mut">${i.prox?'Próximo: '+esc(i.prox.t):i.tot?'Etapas feitas':'Sem etapas ainda'}${i.dias!==null?' · '+prazoTxt(i.dias):''}</span></button><span class="num">${i.tot?i.pct+'%':''}</span></li>`).join(''):'<li class="empty">Nenhum projeto ativo.</li>';
+  document.querySelectorAll('section[data-v="hoje"] .grid [data-card]').forEach(c=>{c.hidden=!c.querySelector('li:not(.empty), .big')});
+  const A=analiseMes(),ha=$('#hojeAss');if(ha)ha.hidden=!S.tx.some(x=>!x.emp)&&!(S.contas||[]).length&&!RECEBER().length;if(ha)ha.innerHTML=`<span class="assDot ${A.k}"></span><b>${esc(A.titulo)}</b> ${A.k!=='semRenda'?`<span class="mut">· fim do mês ${brl(A.fim)} · até ${brl(Math.max(0,A.porDia))} por dia</span>`:''}`;
   if(shAberta?.id==='exp')expRender();
 }
 function dieMeter(){const{k,p}=kcalHoje(),meta=+S.metaKcal||2000,pc=Math.min(100,k/meta*100);return `<div class="big" style="font-size:40px">${k.toLocaleString('pt-BR')} <span class="mut" style="font-size:16px;font-weight:400">de ${meta.toLocaleString('pt-BR')} kcal</span></div><div class="meter"><span style="width:${pc}%"></span></div><div class="mut">${k>meta?'Passou '+(k-meta)+' kcal da meta':'Faltam '+(meta-k)+' kcal'} · ${p} g de proteína</div>`}
@@ -1118,13 +1126,73 @@ function dieMeter(){const{k,p}=kcalHoje(),meta=+S.metaKcal||2000,pc=Math.min(100
 /* progressão: contas e parcelas dos próximos 6 meses */
 function progMeses(n=6){const t=new Date(),out=[];for(let i=0;i<n;i++){const d=new Date(t.getFullYear(),t.getMonth()+i,1),mk=ymd(d).slice(0,7),mi=mIdx(mk);
   const l=(S.contas||[]).filter(c=>!c.parc||(mi-mIdx(c.ini||mk)>=0&&mi-mIdx(c.ini||mk)<c.parc)).filter(c=>i>0||!c.pagos?.[mk]).map(c=>({n:c.n,v:+c.val,p:c.parc>1?`${mi-mIdx(c.ini)+1}/${c.parc}`:'',ult:c.parc>1&&mi-mIdx(c.ini)+1===c.parc}));
-  out.push({mk,nome:d.toLocaleDateString('pt-BR',{month:'long'}),tot:l.reduce((a,x)=>a+x.v,0),l})}return out}
+  const ent=RECEBER().filter(r=>(r.fixo?mi>=mIdx(r.ini||mk):r.mes===mk)&&(i>0||!recFeito(r,mk))).reduce((a,r)=>a+ +r.val,0);
+  out.push({mk,nome:d.toLocaleDateString('pt-BR',{month:'long'}),tot:l.reduce((a,x)=>a+x.v,0),ent,l})}return out}
 function renderProg(){const el=$('#prog');if(!el)return;const P=progMeses(),max=Math.max(1,...P.map(x=>x.tot));
-  el.innerHTML=(S.contas||[]).length?P.map((m,i)=>`<details class="progM"${i===0?' open':''}><summary><span class="progN">${i===0?'Este mês (falta pagar)':m.nome[0].toUpperCase()+m.nome.slice(1)}</span><span class="progBar"><i style="width:${Math.round(m.tot/max*100)}%"></i></span><b>${brl(m.tot)}</b></summary><ul>${m.l.map(x=>`<li><span>${esc(x.n)}${x.p?` <span class="mut">· parcela ${x.p}${x.ult?' (última)':''}</span>`:''}</span><span>${brl(x.v)}</span></li>`).join('')||'<li class="mut">Nada a pagar.</li>'}</ul></details>`).join(''):'<p class="mut">Cadastre contas fixas ou parceladas para ver os próximos meses.</p>'}
-function renderFin(){renderProg();
+  el.innerHTML=(S.contas||[]).length||RECEBER().length?P.map((m,i)=>`<details class="progM"${i===0?' open':''}><summary><span class="progN">${i===0?'Este mês (falta pagar)':m.nome[0].toUpperCase()+m.nome.slice(1)}</span><span class="progBar"><i style="width:${Math.round(m.tot/max*100)}%"></i></span><b>${brl(m.tot)}</b></summary><ul>${RECEBER().length?`<li><span class="mut">${i===0?'Falta receber':'Previsto entrar'} ${brl(m.ent)}</span><span class="mut">sobra ${brl(m.ent-m.tot)}</span></li>`:''}${m.l.map(x=>`<li><span>${esc(x.n)}${x.p?` <span class="mut">· parcela ${x.p}${x.ult?' (última)':''}</span>`:''}</span><span>${brl(x.v)}</span></li>`).join('')||'<li class="mut">Nada a pagar.</li>'}</ul></details>`).join(''):'<p class="mut">Cadastre contas fixas ou parceladas para ver os próximos meses.</p>'}
+/* ---------- assessor: contas a receber e análise do mês ---------- */
+/* S.receber [{id,n,val,dia,fixo+ini (todo mês) ou mes (AAAA-MM, uma vez),recebidos:{AAAA-MM:1}}] */
+var contaFiltro='todas';
+const CFILTRO={todas:()=>true,fixas:c=>!c.parc,parc:c=>c.parc>1,cartao:c=>!!c.cartao};
+const RECEBER=()=>S.receber||(S.receber=[]);
+const recFeito=(r,mk)=>r.fixo?!!r.recebidos?.[mk]:Object.keys(r.recebidos||{}).length>0;
+/* entrada lançada à mão ("recebi 3000 salário") conta como recebida, para não somar duas vezes */
+const recManual=(r,mk)=>{const w=cNorm(r.n).split(' ').filter(x=>x.length>2);return S.tx.some(x=>x.tipo==='entrada'&&!x.rec&&!x.emp&&x.d.startsWith(mk)&&Math.abs(x.val-r.val)<=r.val*.15&&w.some(p=>cNorm(x.desc).includes(p)))};
+const RECMES=()=>{const mk=hoje().slice(0,7);return RECEBER().filter(r=>r.fixo?mIdx(mk)>=mIdx(r.ini||mk):(r.mes===mk||(r.mes<mk&&!recFeito(r,mk))))};
+function recSt(r){const t=new Date(),mk=ymd(t).slice(0,7),nd=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),d=Math.min(r.dia,nd),dif=d-t.getDate();
+  if(recFeito(r,mk))return{k:'ok',txt:'Recebido',dif:99};if(!r.fixo&&r.mes>mk)return{k:'',txt:'Mês que vem',dif:98};if(recManual(r,mk))return{k:'ok',txt:'Já entrou?',dif:97,auto:1};
+  if(!r.fixo&&r.mes<mk)return{k:'late',txt:'Atrasado',dif:-99};if(dif<0)return{k:'late',txt:`Atrasado ${-dif} dia${dif<-1?'s':''}`,dif};if(dif===0)return{k:'late',txt:'Cai hoje',dif};return{k:'',txt:dif===1?'Cai amanhã':`Cai em ${dif} dias`,dif}}
+function receber(r){const mk=hoje().slice(0,7);r.recebidos=r.recebidos||{};if(recFeito(r,mk)){const ks=r.fixo?[mk]:Object.keys(r.recebidos);ks.forEach(k=>{delete r.recebidos[k];S.tx=S.tx.filter(x=>x.rec!==r.id+k)});return false}
+  r.recebidos[mk]=1;S.tx.push({id:uid(),rec:r.id+mk,d:hoje(),desc:r.n,cat:'Outros',val:+r.val,tipo:'entrada'});return true}
+function renderReceber(){const el=$('#receber');if(!el)return;const mk=hoje().slice(0,7);
+  const l=RECEBER().filter(r=>r.fixo||r.mes>=mk||!recFeito(r,mk)).sort((a,b)=>recSt(a).dif-recSt(b).dif||a.dia-b.dia);
+  const pend=RECMES().filter(r=>{const k=recSt(r);return k.k!=='ok'&&k.dif!==98}),tot=pend.reduce((a,r)=>a+ +r.val,0),late=pend.filter(r=>recSt(r).k==='late');
+  $('#recRes').textContent=l.length?`Falta receber ${brl(tot)} este mês${late.length?`, ${late.length} atrasado(s)`:''}.`:'';
+  el.innerHTML=l.length?l.map(r=>{const st=recSt(r),f=recFeito(r,mk);return `<li class="lconta"><span class="time" style="font-size:16px">dia ${r.dia}</span><span class="grow">${esc(r.n)}<br><span class="mut">${r.fixo?'Todo mês':'Uma vez'}</span></span><span class="num">+ ${brl(+r.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${st.k}">${st.txt}</span>${st.dif===98?'':`<button class="btn ghost" data-receber="${esc(r.id)}" style="min-height:36px;padding:4px 10px">${f?'Desfazer':'Recebi'}</button>`}<button class="x" data-delrec="${esc(r.id)}" aria-label="Apagar conta a receber">×</button></li>`}).join(''):'<li class="empty">Cadastre o salário, um freela ou alguém que te deve. Ex.: Salário, R$ 3.000, dia 5, todo mês.</li>'}
+/* análise do mês: quanto entra, quanto sai (já saiu + contas a pagar + gastos do dia a dia no ritmo atual) e o que sobra */
+function analiseMes(){const t=new Date(),mk=ymd(t).slice(0,7),dia=t.getDate(),nd=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),rest=nd-dia;
+  const sum=(l,f=x=>+x.val)=>l.reduce((a,x)=>a+f(x),0),{e,s,m}=totais();
+  const cs=CONTAS().filter(c=>!c.emp&&(!c.parc||parcAtual(c)>=1)),pend=cs.filter(c=>contaSt(c).k!=='ok'),falta=sum(pend),late=pend.filter(c=>contaSt(c).k==='late');
+  const fixas=sum(cs.filter(c=>!c.parc)),parcs=cs.filter(c=>c.parc>1),parcT=sum(parcs);
+  const rp=RECMES().filter(r=>{const k=recSt(r);return k.k!=='ok'&&k.dif>-99}),recPend=sum(rp),recLate=RECMES().filter(r=>recSt(r).k==='late');
+  const vari=m.filter(x=>x.tipo==='saida'&&!x.conta),varG=sum(vari);
+  const pm=new Date(t.getFullYear(),t.getMonth()-1,1),pk=ymd(pm).slice(0,7),pnd=new Date(t.getFullYear(),t.getMonth(),0).getDate();
+  const pv=S.tx.filter(x=>x.d.startsWith(pk)&&!x.emp&&x.tipo==='saida'&&!x.conta),pvT=sum(pv),pvAte=sum(pv.filter(x=>+x.d.slice(8,10)<=dia));
+  const ritmo=dia<5&&pvT>0?pvT/pnd:varG/dia,projVar=ritmo*rest,base=dia<5&&pvT>0?'mês passado':'este mês';
+  const renda=+PERFIL().renda||0,temFixo=RECEBER().some(r=>r.fixo);let entra=e+recPend,usouPerfil=false;if(!temFixo&&renda>entra){entra=renda;usouPerfil=true}
+  const sai=s+falta+projVar,fim=entra-sai,livre=entra-s-falta,porDia=livre/(rest+1);
+  let k,titulo,txt;
+  if(entra<=0){k='semRenda';titulo='Falta saber quanto entra';txt='Cadastre o que você recebe em "+ A receber" para eu dizer se o mês fecha no azul.'}
+  else if(livre<0){k='red';titulo='Pare de gastar';txt=`As contas já passam do que entra em ${brl(-livre)}. Corte o que não for essencial.`}
+  else if(fim<0){k='red';titulo='Vai fechar no vermelho';txt=`No ritmo atual, fecha em ${brl(fim)}. Gaste até ${brl(porDia)} por dia para fechar no zero.`}
+  else if(fim<entra*.1){k='warn';titulo='Segure o ritmo';txt=`Sobra só ${brl(fim)}. Gaste até ${brl(porDia)} por dia.`}
+  else{k='ok';titulo='Pode seguir';txt=`Sobra prevista de ${brl(fim)} no fim do mês.`}
+  const P=[];
+  if(pvAte>0&&dia>=3){const pc=Math.round((varG/pvAte-1)*100);if(pc>=15)P.push(['red',`Está extrapolando: gastou ${pc}% a mais que no mês passado até o dia ${dia} (${brl(varG)} contra ${brl(pvAte)}).`]);else if(pc<=-15)P.push(['ok',`Bom sinal: gastou ${-pc}% a menos que no mês passado até o dia ${dia}.`])}
+  const porCat={};vari.forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.val);
+  for(const[c,v]of Object.entries(porCat)){const lim=+(S.orc||{})[c]||0;if(!lim)continue;if(v>lim)P.push(['red',`${c} passou do limite: ${brl(v)} de ${brl(lim)}.`]);else if(dia>=5&&v/dia*nd>lim)P.push(['warn',`${c} vai passar do limite (${brl(lim)}) se seguir nesse ritmo.`])}
+  const top=Object.entries(porCat).sort((a,b)=>b[1]-a[1])[0];if(top&&varG>0)P.push(['',`Onde mais saiu no dia a dia: ${top[0]}, ${brl(top[1])} (${Math.round(top[1]/varG*100)}%).`]);
+  if(entra>0&&fixas+parcT>0){const pc=Math.round((fixas+parcT)/entra*100);P.push([pc>50?'warn':'',`Contas fixas e parcelas levam ${pc}% do que entra (${brl(fixas+parcT)} por mês)${pc>50?'. Acima de 50% o mês fica apertado.':'.'}`])}
+  if(parcs.length){const ac=parcs.filter(c=>parcAtual(c)===c.parc);P.push(['',`${parcs.length} parcela(s) no mês, ${brl(parcT)}.${ac.length?` Termina(m) este mês: ${ac.map(c=>c.n).join(', ')} (${brl(sum(ac))} a menos por mês a partir do próximo).`:''}`])}
+  if(late.length)P.push(['red',`${late.length} conta(s) vencida(s) ou vencendo hoje: ${late.map(c=>c.n).join(', ')}.`]);
+  if(recLate.length)P.push(['warn',`${recLate.length} valor(es) a receber atrasado(s): ${recLate.map(r=>r.n).join(', ')}.`]);
+  for(const c of CARTOES()){const sc=saldoCartao(c);if(!sc.tem||!sc.lim)continue;if(sc.resta<0)P.push(['red',`Cartão ${c.n} estourou: ${brl(sc.resta)}.`]);else if(sc.resta<sc.lim*.2)P.push(['warn',`Cartão ${c.n} com pouco saldo: ${brl(sc.resta)} de ${brl(sc.lim)}.`])}
+  const ord={red:0,warn:1,ok:2,'':3};P.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+  return{k,titulo,txt,P,entra,e,recPend,s,falta,projVar,ritmo,base,rest,fim,livre,porDia,usouPerfil,renda,nd}}
+function renderAss(){const el=$('#ass');if(!el)return;const A=analiseMes(),nb=(a,b)=>`<div class="expNum"><span>${a}</span><b>${b}</b></div>`;
+  el.innerHTML=`<div class="assV ${A.k}" role="status"><b>${esc(A.titulo)}</b><span>${esc(A.txt)}</span></div>`+(A.k==='semRenda'?'':`<div class="expGrid assG">${nb('Entra no mês',brl(A.entra))}${nb('Sai (previsto)',brl(A.s+A.falta+A.projVar))}${nb('Fim do mês',brl(A.fim))}${nb('Pode gastar por dia',brl(Math.max(0,A.porDia)))}</div>`)+
+  (A.P.length?`<ul class="assP">${A.P.slice(0,3).map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:'')+
+  (A.k==='semRenda'?'':`<details class="assCalc"><summary>Mais detalhes</summary>${A.P.length>3?`<ul class="assP" style="margin-top:8px">${A.P.slice(3).map(([k,x])=>`<li class="${k}">${esc(x)}</li>`).join('')}</ul>`:''}<ul><li>Entra: ${brl(A.e)} já entrou${A.recPend?` + ${brl(A.recPend)} a receber`:''}${A.usouPerfil?` (usei a renda do Perfil, ${brl(A.renda)}, porque não há salário em Contas a receber)`:''}.</li><li>Sai: ${brl(A.s)} já saiu + ${brl(A.falta)} de contas a pagar + ${brl(A.projVar)} de gastos do dia a dia previstos (${brl(A.ritmo)} por dia, ritmo de ${A.base}, × ${A.rest} dia(s)).</li><li>Conta só o pessoal deste mês, sem empresas e sem o saldo que você já tinha no banco.</li></ul></details>`)}
+function assTexto(){const A=analiseMes();return `${A.titulo}. ${A.txt}`+(A.k==='semRenda'?'':`\nEntra ${brl(A.entra)} · sai ${brl(A.s+A.falta+A.projVar)} (previsto) · fim do mês ${brl(A.fim)}.`)+(A.P.length?'\n'+A.P.slice(0,5).map(([,x])=>'• '+x).join('\n'):'')}
+var finAberto=new Set();
+function renderFinVis(){const pes=S.tx.some(x=>!x.emp),nc=(S.contas||[]).length,nr=RECEBER().length;
+  const tem={assCard:pes||nc||nr,contasCard:nc,recCard:nr,cartoesCard:CARTOES().length,progCard:nc||nr,impCard:0};
+  for(const[id,t]of Object.entries(tem)){const el=document.getElementById(id);if(!el)continue;const v=!!t||finAberto.has(id);el.hidden=!v;const b=document.querySelector(`#finAdd [data-abre="${id}"]`);if(b)b.hidden=v}}
+document.addEventListener('click',e=>{const b=e.target.closest('#finAdd [data-abre]');if(!b)return;const id=b.dataset.abre;finAberto.add(id);renderFinVis();const el=document.getElementById(id);el?.scrollIntoView({block:'nearest'});(el?.querySelector('form input,form select')||el?.querySelector('label.btn'))?.focus()});
+function renderFin(){renderProg();renderFinVis();
   const{m}=totais(),porCat={};
   m.filter(x=>x.tipo==='saida').forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.val);
-  $('#cats').innerHTML=CATN.map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)} <span class="mut">/ ${brl(lim)}</span></span></div>`}).join('');
+  $('#cats').innerHTML=CATN.filter(c=>porCat[c]||+(S.orc||{})[c]).map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)}${lim?` <span class="mut">/ ${brl(lim)}</span>`:''}</span></div>`}).join('')||'<p class="mut">Nenhum gasto ainda.</p>';
   const q=($('#txBusca').value||'').toLowerCase();
   const en=id=>EMPS().find(e=>e.id===id)?.n||'',cn=id=>CARTOES().find(c=>c.id===id)?.n||'';
   const l=mesAll().filter(x=>!q||(x.desc+' '+x.cat+' '+en(x.emp)+' '+cn(x.cartao)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -1213,12 +1281,14 @@ function renderCartoes(){const el=$('#cartoes');if(!el)return;const L=CARTOES();
 /* relatório mensal por e-mail (o servidor manda todo dia 2 às 20h; aqui só liga/desliga, e-mail alternativo e teste) */
 const EMAIL_RE=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 function renderRelMes(){const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
-function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
+function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li class="lconta"><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
 function renderContas(){
-  const l=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia);
-  const pend=l.filter(c=>contaSt(c).k!=='ok'),tot=pend.reduce((a,c)=>a+ +c.val,0),late=pend.filter(c=>contaSt(c).k==='late');
-  $('#contasRes').textContent=l.length?`Falta pagar ${brl(tot)} este mês${late.length?`, ${late.length} vencida(s) ou vencendo hoje`:''}.`:'';
-  $('#contas').innerHTML=l.length?l.map(c=>contaLi(c,true)).join(''):'<li class="empty">Cadastre aluguel, luz, cartão e outras contas fixas.</li>';
+  const todas=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia),l=todas.filter(CFILTRO[contaFiltro]||Boolean);
+  const pend=l.filter(c=>contaSt(c).k!=='ok'),tot=pend.reduce((a,c)=>a+ +c.val,0),late=pend.filter(c=>contaSt(c).k==='late'),mes=l.reduce((a,c)=>a+ +c.val,0);
+  const nomeF={todas:'',fixas:'Contas fixas: ',parc:'Parceladas: ',cartao:'Parcelas do cartão: '}[contaFiltro]||'';
+  $('#contasRes').textContent=l.length?`${nomeF}${l.length} conta(s), ${brl(mes)} no mês. Falta pagar ${brl(tot)}${late.length?`, ${late.length} vencida(s) ou vencendo hoje`:''}.`:'';
+  $('#contas').innerHTML=l.length?l.map(c=>contaLi(c,true)).join(''):todas.length?'<li class="empty">Nenhuma conta neste filtro.</li>':'<li class="empty">Cadastre aluguel, luz, cartão e outras contas fixas.</li>';
+  renderReceber();renderAss();
   const prox=pend.filter(c=>contaSt(c).dif<=7);
   $('#hojeContas').innerHTML=prox.length?prox.map(c=>contaLi(c,false)).join(''):'<li class="empty">Nada vence nos próximos 7 dias.</li>';
   $('#cE').innerHTML='<option value="">Pessoal</option>'+EMPS().map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('');
@@ -1250,7 +1320,7 @@ function renderRot(){
 function renderDie(){
   $('#dieOff').hidden=saudeOk();$('#fMeal').style.display=saudeOk()?'':'none';
   $('#dieMeter').innerHTML=dieMeter();
-  if(document.activeElement!==$('#meta'))$('#meta').value=S.metaKcal;
+  if(document.activeElement!==$('#meta'))$('#meta').value=S.metaKcal||'';
   const{ms}=kcalHoje();
   $('#meals').innerHTML=ms.length?ms.map(x=>`<li><span class="grow"><b style="font-weight:600">${esc(x.ref)}</b><br><span class="mut">${esc(x.desc)}</span></span><span class="num">${+x.kcal} kcal</span><button class="x" data-delmeal="${x.id}" aria-label="Apagar">×</button></li>`).join(''):'<li class="empty">Nenhuma refeição hoje.</li>';
 }
@@ -1334,7 +1404,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();$('#exLine').style.display=S.exemplo?'block':'none'}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();}
 
 /* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -1372,6 +1442,11 @@ function interpretar(t,deIA){
     return `Venda anotada em ${e.n}: + ${brl(v)}.\nNo mês: receita ${brl(t.r)}, lucro ${brl(t.l)}${e.meta?`, ${Math.round(t.r/e.meta*100)}% da meta`:''}.`}
   if(m=s.match(/^(lembr[ea]|guarde|grave|memorize)\s+(que|:)?\s*(.+)$/i)){const x=m[3].replace(/^\s*que\s+/i,'');MEM().push({id:uid(),x:x[0].toUpperCase()+x.slice(1),ts:Date.now()});return `Guardado na memória: "${x}". Vou levar isso em conta.`}
   if(/^(mem[óo]ria|o que voc[êe] sabe|o que vc sabe)/i.test(s))return MEM().length?'O que eu sei sobre você:\n'+MEM().map(x=>'• '+x.x).join('\n'):'Ainda não guardei nada. Diga "lembre que…".';
+  if(/^(an[aá]lise( do m[eê]s)?|assessor|como (estou|est[aã]o) (as )?(minhas )?(finan[çc]as|contas|no m[eê]s)|vou (fechar|terminar) (o m[eê]s )?no vermelho|(quanto )?posso gastar)\b.{0,40}$/i.test(s))return assTexto();
+  if(/^(a receber|contas a receber|quanto (vou|tenho a) receber)\b/i.test(s)){const l=RECMES();return l.length?'A receber este mês:\n'+l.map(r=>`• dia ${r.dia} ${r.n} ${brl(+r.val)}: ${recSt(r).txt.toLowerCase()}`).join('\n'):'Nada a receber cadastrado. Ex.: vou receber 3000 de salário todo dia 5'}
+  if(m=s.match(/^(?:vou\s+receber|a\s+receber|receber)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:de|do|da)\s+(.+?)\s+(todo\s+)?dia\s+(\d{1,2})\s*$/i)||(m=s.match(/^(?:vou\s+receber|a\s+receber|receber)\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(todo\s+)?dia\s+(\d{1,2})\s*$/i))&&(m=[m[0],m[2],m[1],m[3],m[4]])){
+    const v=num(m[1]),d=+m[4],n=m[2].trim();if(!(v>0)||d<1||d>31||!n)return null;const r={id:uid(),n:n[0].toUpperCase()+n.slice(1),val:v,dia:d,recebidos:{},...(m[3]?{fixo:true,ini:hoje().slice(0,7)}:{mes:hoje().slice(0,7)})};RECEBER().push(r);
+    return `Anotado em Contas a receber: ${r.n}, ${brl(v)}, ${r.fixo?'todo dia '+d:'dia '+d}. Quando entrar, toque em Recebi.`}
   if(/^(contas|boletos|vencimentos)\b/i.test(s)){const l=CONTAS();return l.length?'Contas do mês:\n'+l.map(c=>`• dia ${c.dia} ${c.n} ${brl(+c.val)}: ${contaSt(c).txt.toLowerCase()}`).join('\n'):'Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10'}
   if(m=s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i)){const v=num(m[2]),d=+m[3],pc=+m[4]||0;if(!(v>0)||d<1||d>31||(pc&&(pc<2||pc>120)))return null;const e=achaEmp(m[1]);const c={id:uid(),n:m[1][0].toUpperCase()+m[1].slice(1),val:v,dia:d,emp:e?.id,pagos:{},...(pc?{parc:pc,ini:ymd(new Date()).slice(0,7)}:{})};(S.contas||(S.contas=[])).push(c);return pc?`Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.`:`Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`}
   if(m=s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i)){const c=achaConta(m[1]);if(c){if(contaSt(c).k==='ok')return `${c.n} já está paga este mês.`;pagar(c);return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto no mês.`}}
@@ -1412,7 +1487,7 @@ async function pensar(t){
   try{
     const r=await sample.json(`Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. Direto e objetivo. Converta a mensagem do usuário em UMA linha de comando no formato exato de um destes exemplos, ou responda em texto curto se for só conversa/pergunta.
 Formatos: "gastei 25 no uber" | "recebi 300 de freela" | "vendi 197 <nome da empresa>" | "gastei 300 anúncio <nome da empresa>" | "empresas" | "agenda amanhã 15h dentista" | "tarefa ligar pro banco" | "comi arroz e frango 600 kcal" (estime kcal se faltar) | "nota texto" | "resumo" | "conta <nome> <valor> dia <n>" | "paguei <nome da conta>" | "lembre que <fato>" | "contas" | "cartão <bandeira ou apelido> <valor> por mês" | "gastei 20 no cartão <apelido>" (Plus/Pluxe/Plux no áudio = Pluxee) | "cartões".
-Contexto: hoje é ${hoje()}; o que você sabe do usuário: ${MEM().map(x=>x.x).join('; ')||'nada'}; contas fixas: ${CONTAS().map(c=>c.n+' dia '+c.dia).join(', ')||'nenhuma'}; cartões: ${CARTOES().map(c=>c.n).join(', ')||'nenhum'}; empresas: ${EMPS().map(e=>e.n).join(", ")||"nenhuma"}; saldo do mês ${brl(totais().b)}.
+Contexto: hoje é ${hoje()}; o que você sabe do usuário: ${MEM().map(x=>x.x).join('; ')||'nada'}; contas fixas: ${CONTAS().map(c=>c.n+' dia '+c.dia).join(', ')||'nenhuma'}; cartões: ${CARTOES().map(c=>c.n).join(', ')||'nenhum'}; empresas: ${EMPS().map(e=>e.n).join(", ")||"nenhuma"}; saldo do mês ${brl(totais().b)}; análise do mês: ${assTexto().replace(/\n/g,' ')}.
 Mensagem: """${t}"""
 Responda só JSON: {"comando": "linha ou vazio", "resposta": "texto curto em português se não for comando"}`,{modelTier:'quick'});
     if(r?.comando){const out=interpretar(r.comando,true);if(out)return out}
@@ -1551,7 +1626,10 @@ $('#rmTeste').onclick=async()=>{const b=$('#rmTeste'),m=$('#rmMsg');
     const r=await srvReq('/relatorio/teste',{method:'POST',body:'{}'});m.textContent=r?.j?.ok?`Pronto: o relatório de teste foi para ${r.j.para.join(' e ')}. Confira também a caixa de spam.`:(r?.j?.erro||'Não deu certo. Tente de novo.')}
   catch(err){m.textContent=err.message||'Não deu certo. Tente de novo.'}
   b.disabled=false};
-$('#fConta').onsubmit=e=>{e.preventDefault();const v=num($('#cV').value),d=+$('#cD').value;if(!(v>0)){$('#cV').focus();return}if(!(d>=1&&d<=31)){$('#cD').focus();return}const pc=Math.round(+$('#cP').value||0);if($('#cP').value&&!(pc>=2&&pc<=120)){$('#cP').focus();return}(S.contas||(S.contas=[])).push({id:uid(),n:$('#cN').value.trim(),val:v,dia:d,emp:$('#cE').value||undefined,pagos:{},...(pc?{parc:pc,ini:ymd(new Date()).slice(0,7)}:{})});['#cN','#cV','#cD','#cP'].forEach(s=>$(s).value='');save()};
+$('#fConta').onsubmit=e=>{e.preventDefault();const v=num($('#cV').value),d=+$('#cD').value;if(!(v>0)){$('#cV').focus();return}if(!(d>=1&&d<=31)){$('#cD').focus();return}const pc=Math.round(+$('#cP').value||0);if($('#cP').value&&!(pc>=2&&pc<=120)){$('#cP').focus();return}(S.contas||(S.contas=[])).push({id:uid(),n:$('#cN').value.trim(),val:v,dia:d,emp:$('#cE').value||undefined,pagos:{},...(pc?{parc:pc,ini:ymd(new Date()).slice(0,7)}:{}),...(pc&&$('#cCart').checked?{cartao:true}:{})});['#cN','#cV','#cD','#cP'].forEach(s=>$(s).value='');$('#cCart').checked=false;save()};
+$('#fRec').onsubmit=e=>{e.preventDefault();const v=num($('#rV').value),d=+$('#rD').value,n=$('#rN').value.trim();if(!n){$('#rN').focus();return}if(!(v>0)){$('#rV').focus();return}if(!(d>=1&&d<=31)){$('#rD').focus();return}const f=$('#rF').value,t=new Date(),mk=ymd(t).slice(0,7),mp=ymd(new Date(t.getFullYear(),t.getMonth()+1,1)).slice(0,7);
+  RECEBER().push({id:uid(),n:n[0].toUpperCase()+n.slice(1),val:Math.round(v*100)/100,dia:d,recebidos:{},...(f==='fixo'?{fixo:true,ini:mk}:{mes:f==='prox'?mp:mk})});['#rN','#rV','#rD'].forEach(s=>$(s).value='');save()};
+$('#contasSeg').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;contaFiltro=b.dataset.cf;$('#contasSeg').querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderContas()});
 $('#fMem').onsubmit=e=>{e.preventDefault();MEM().push({id:uid(),x:$('#memX').value.trim(),ts:Date.now()});$('#memX').value='';save()};
 $('#bkSave').onclick=async()=>{
   const data=JSON.stringify(S,null,2),filename='torvy-backup-'+hoje()+'.json';let ok=false;
@@ -1599,7 +1677,7 @@ $('#txBusca').oninput=renderFin;$('#nBusca').oninput=renderNotes;
 $('#nNova').onclick=()=>{const n={id:uid(),t:'',b:'',u:Date.now()};S.notes.push(n);selNote=n.id;save();$('#nT').focus()};
 $('#nT').oninput=$('#nB').oninput=()=>{const n=S.notes.find(x=>x.id===selNote);if(!n)return;n.t=$('#nT').value;n.b=$('#nB').value;n.u=Date.now();save()};
 $('#nDel').onclick=()=>apagarItem('notes',selNote,()=>{const ant=selNote;selNote=S.notes[0]?.id;return()=>{selNote=ant}});
-$('#limpar').onclick=()=>{const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;save()};
+if($('#limpar'))$('#limpar').onclick=()=>{const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;save()};
 const del=(k,id)=>apagarItem(k,id);
 /* apagar com pergunta e "Desfazer" por alguns segundos */
 function confirma(txt,ok='Apagar'){return new Promise(res=>{const d=$('#confDlg'),volta=document.activeElement;$('#confTx').textContent=txt;$('#confSim').textContent=ok;d.hidden=false;setTimeout(()=>$('#confNao').focus(),0);
@@ -1608,15 +1686,17 @@ function confirma(txt,ok='Apagar'){return new Promise(res=>{const d=$('#confDlg'
   $('#confSim').onclick=()=>fim(true);$('#confNao').onclick=()=>fim(false)})}
 let desfzT=0;
 function desfazerMostra(txt,fn){const d=$('#desfz');$('#desfzTx').textContent=txt;d.hidden=false;clearTimeout(desfzT);$('#desfzBt').onclick=()=>{clearTimeout(desfzT);d.hidden=true;fn();dicaAtalho('Desfeito.')};desfzT=setTimeout(()=>{d.hidden=true},10000)}
-const NOME_ITEM={notes:x=>`a nota "${x.t||'sem título'}"`,tx:x=>`o lançamento "${x.desc||x.cat||'sem nome'}" de ${brl(+x.val)}`,ev:x=>`o compromisso "${x.t}"`,hab:x=>`o hábito "${x.n}"`,tasks:x=>`a tarefa "${x.t}"`,meals:x=>`a refeição "${x.t||x.n||x.desc||'sem nome'}"`,contas:x=>`a conta "${x.n}" (${brl(+x.val)})`,cartoes:x=>`o cartão "${x.n}"`,mem:x=>`a lembrança "${String(x.x).slice(0,40)}"`,emps:x=>`a empresa "${x.n}"`};
+const NOME_ITEM={notes:x=>`a nota "${x.t||'sem título'}"`,tx:x=>`o lançamento "${x.desc||x.cat||'sem nome'}" de ${brl(+x.val)}`,ev:x=>`o compromisso "${x.t}"`,hab:x=>`o hábito "${x.n}"`,tasks:x=>`a tarefa "${x.t}"`,meals:x=>`a refeição "${x.t||x.n||x.desc||'sem nome'}"`,contas:x=>`a conta "${x.n}" (${brl(+x.val)})`,cartoes:x=>`o cartão "${x.n}"`,receber:x=>`a conta a receber "${x.n}" (${brl(+x.val)})`,mem:x=>`a lembrança "${String(x.x).slice(0,40)}"`,emps:x=>`a empresa "${x.n}"`};
 async function apagarItem(k,id,depois){const L=S[k]||[],i=L.findIndex(x=>x.id===id);if(i<0)return;const it=L[i],nome=(NOME_ITEM[k]||(()=>'este item'))(it);
   if(!await confirma(`Deseja mesmo apagar ${nome}?`))return;const L2=S[k]||[],j=L2.findIndex(x=>x.id===id);if(j<0)return;L2.splice(j,1);const extra=depois?.(it);save();
   desfazerMostra(`Apagado: ${nome.replace(/^(o|a) /,'')}.`,()=>{const L3=S[k]||(S[k]=[]);if(!L3.some(x=>x.id===id))L3.splice(Math.min(j,L3.length),0,it);extra?.();save()})}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-pagar],[data-delconta],[data-delcartao],[data-delmem],[data-delemp],[data-hab],[data-tar],[data-deltx],[data-delev],[data-delhab],[data-deltar],[data-delmeal],[data-note]');if(!b)return;
+  const b=e.target.closest('[data-pagar],[data-receber],[data-delrec],[data-delconta],[data-delcartao],[data-delmem],[data-delemp],[data-hab],[data-tar],[data-deltx],[data-delev],[data-delhab],[data-deltar],[data-delmeal],[data-note]');if(!b)return;
   const d=b.dataset;
   if(d.pagar){const c=CONTAS().find(x=>x.id===d.pagar);if(c){pagar(c);save()}return}
   if(d.delconta){apagarItem('contas',d.delconta);return}
+  if(d.receber){const r=RECEBER().find(x=>x.id===d.receber);if(r){receber(r);save()}return}
+  if(d.delrec){apagarItem('receber',d.delrec);return}
   if(d.delcartao){apagarItem('cartoes',d.delcartao);return}
   if(d.delmem){apagarItem('mem',d.delmem);return}
   if(d.delemp){const id=d.delemp;apagarItem('emps',id,()=>{const tx=S.tx.filter(x=>x.emp===id),ta=S.tasks.filter(x=>x.emp===id);tx.forEach(x=>delete x.emp);ta.forEach(x=>delete x.emp);return()=>{tx.forEach(x=>x.emp=id);ta.forEach(x=>x.emp=id)}});return}
@@ -1734,7 +1814,7 @@ $('#apagaDie').onclick=e=>dois(e.currentTarget,'Confirmar: apagar dados de saúd
 $('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sempre',async()=>{
   if(SRV()){$('#privMsg').textContent='Apagando no servidor…';try{await srvReq('/apagar-tudo',{method:'POST',body:'{}'})}catch(err){$('#privMsg').textContent='Não consegui apagar no servidor: '+(err.message||err)+'. Nada foi apagado; tente de novo.';return}
     for(const k of ['ics','atalho'])localStorage.removeItem('torvy-link-'+k);
-    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
+    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
     srvBase=0;srvSujo=true;srvMarca()}
   const c=S.cfg||{};clearTimeout(tSave);try{localStorage.removeItem('assessor-voz')}catch(_){}
   S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true,resp:c.resp,doc:c.doc,mail:c.mail},emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:S.chat[0]?[S.chat[0]]:[]};
@@ -2033,7 +2113,9 @@ function avisos(){const c=CFG(),out=[];
   proxEv(3).filter(e=>e.d===hoje()).forEach(e=>out.push(c.curto?`${e.h} ${e.t}.`:`Hoje às ${e.h}: ${e.t}.`));
   const t=totais();out.push(c.curto?`Saldo do mês ${brl(t.b)}.`:`Resumo: saldo do mês ${brl(t.b)}, ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto.`);
   return out}
-function renderAj(){const c=CFG();
+function renderVer(){const el=$('#verInfo');if(!el)return;const sv=srvInfo?.versao,dif=sv&&sv!==VERSAO;el.classList.toggle('alerta',!!dif);
+  el.textContent=`Versão ${VERSAO}`+(sv?` · servidor ${sv==='antiga'?'antigo':sv}`:'')+(dif?(srvInfo.dono!==false?'. O servidor está desatualizado: cole o código novo no Cloudflare e toque em Implantar.':'. Avise o dono: o servidor está desatualizado.'):'')}
+function renderAj(){renderVer();const c=CFG();
   for(const[k,id]of[['ini','#cfgIni'],['fim','#cfgFim']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
   $('#cfgFds').checked=!!c.fds;$('#cfgCurto').checked=!!c.curto;
   const l=liberado();$('#cfgAgora').textContent=l?'Avisos liberados agora':'Silencioso agora';$('#cfgAgora').className='st'+(l?' late':'');
@@ -2308,7 +2390,7 @@ $('#ntAntes').onchange=e=>{NOTIF().antes=+e.target.value;save()};
 $('#lemTeste').onclick=()=>{const d=new Date(Date.now()+2*60000),h=pad(d.getHours())+':'+pad(d.getMinutes());
   if(h<agoraHM()){$('#lemMsg').textContent='Perto da meia-noite: tente de novo em alguns minutos.';return}
   LEM().push({id:uid(),t:'Teste do Torvy',h,d:hoje(),dias:[],tipo:'outro',on:true,ts:Date.now()});save();
-  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avSt.cron&&avSt.agora-avSt.cron>12*60000?' (o agendador está parado: veja o aviso acima)':''}.`};
+  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avFresco()&&!avAuto()?'. Atenção: os avisos automáticos estão desligados (veja o aviso acima), então com o app fechado ele NÃO chega':''}.`};
 $('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemcal]')?.dataset.lemcal;if(k==null)return;const l=LEM().filter(x=>grupoLem(x)===k);if(!l.length)return;
   poeNoCalendario(l.map(x=>({t:x.t,h:x.h,d:x.d||hoje(),dias:x.dias||[],min:15,ant:0})),e.target.closest('button'))});
 $('#ntContas').onchange=e=>{if(e.target.value){NOTIF().horaContas=e.target.value;save()}};
@@ -2330,23 +2412,33 @@ let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}ca
 const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
 async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
 const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
+/* "automático" = Cron do Cloudflare ou reserva vivos: só eles mandam aviso com o app fechado (a carona só roda com o app aberto ou mensagem) */
+const avAuto=()=>avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
 function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
-  const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
-  if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
+  if(!avAuto())out.push('Os avisos automáticos estão desligados no servidor: com o app fechado nenhum lembrete sai sozinho.');
   const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
   if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
-  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=[parado?`<span>❌ <b>O servidor ainda não deu sinal do agendador${avSt.cron?' há '+Math.round((avSt.agora-avSt.cron)/60000)+' min':''}.</b> Sem ele nenhum lembrete sai. Se você já criou o Evento Cron <code>* * * * *</code> no Cloudflare, cole o código novo do Torvy no Worker e clique em Implantar; em até 2 minutos isto fica verde.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
+  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avAuto(),u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const cfOk=avSt.cf&&avSt.agora-avSt.cf<5*60000;
+    b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). Ligue um dos dois: <b>1)</b> no Cloudflare, Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Add &gt; Custom, cole <code>* * * * *</code> e salve (pode levar 15 min); <b>2)</b> o agendador reserva, logo abaixo (grátis, 2 minutos).</span>`:`<span>✅ Avisos automáticos ligados (${cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}, última volta ${hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
       `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
+  const tb=$('#tickBox');if(tb&&avSt&&avFresco()&&!avAuto()&&!tb.dataset.aberto){tb.open=true;tb.dataset.aberto=1}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
   f.hidden=false;f.className='avFaixa ruim';f.innerHTML='⚠️ <b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-irplg]')){irPara('plg');setTimeout(()=>$('#lemCard')?.scrollIntoView({behavior:'smooth'}),120)}});
+/* agendador reserva (cron-job.org): link secreto do dono */
+$('#tickLink').onclick=async()=>{const el=$('#tickUrl');if(!SRV()){el.textContent='Conecte o app ao seu Torvy primeiro.';return}
+  if(localStorage.getItem(LINKK('tick'))&&!confirm('Gerar outro link? O antigo para de funcionar e você precisa trocar no cron-job.org.'))return;
+  el.textContent='Gerando…';try{const r=await srvReq('/links',{method:'POST',body:JSON.stringify({tipo:'tick'})});if(!r?.j?.url)throw new Error(r?.j?.erro||'O servidor não respondeu.');localStorage.setItem(LINKK('tick'),r.j.url);tickMostra()}catch(e){el.textContent=e.message||'Não deu certo.'}};
+$('#tickCopia').onclick=async e=>{try{await navigator.clipboard.writeText(localStorage.getItem(LINKK('tick'))||'');e.currentTarget.textContent='Copiado!'}catch(_){e.currentTarget.textContent='Selecione o link e copie'}setTimeout(()=>{$('#tickCopia').textContent='Copiar'},1800)};
+function tickMostra(){const u=localStorage.getItem(LINKK('tick'));$('#tickUrl').textContent=u||'';$('#tickCopia').hidden=!u;$('#tickLink').textContent=u?'Gerar outro link':'Gerar link do agendador'}
+setTimeout(tickMostra,0);
 /* ⏰ no calendário do celular: alarme nativo, toca mesmo sem internet e com o Torvy fechado */
 const b64uEnc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function icsLocal(itens){const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/[;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',DI=['SU','MO','TU','WE','TH','FR','SA'],L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Torvy//Evento//PT','METHOD:PUBLISH'];
@@ -2455,7 +2547,7 @@ const LKS='torvy-servidor';
 // e cada sessão fica presa a ela: uma sessão copiada para outro aparelho não abre.
 const APAR=(()=>{let v='';try{v=localStorage.getItem('torvy-aparelho')||''}catch(e){}if(!/^[\w-]{43,}$/.test(v)){const b=crypto.getRandomValues(new Uint8Array(32));v=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{localStorage.setItem('torvy-aparelho',v)}catch(e){}}return v})();
 const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
-let srvInfo={};
+var srvInfo={};
 function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
 function precisaEntrar(){return !window.claude&&(!SRV()||!!LINKMAIL)}
 let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStorage.getItem('torvy-servidor-sujo')==='1',srvT=null,srvRodando=false,srvOk=false,srvErro='';
@@ -2467,12 +2559,25 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   if(r.status===401||r.status===429)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
-const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','hab','meals','emps'];
-function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv));
-  for(const k of ['cfg','orc','metaKcal','consent'])if(loc[k]!==undefined)out[k]=loc[k];
-  for(const k of LISTAS){const a=out[k]||(out[k]=[]),pos=new Map(a.map((x,i)=>[x.id,i]));
-    for(const x of loc[k]||[]){if(!pos.has(x.id)){a.push(x);continue}const y=a[pos.get(x.id)],z={...y,...x};
-      if(x.done||y.done)z.done={...(y.done||{}),...(x.done||{})};if(x.pagos||y.pagos)z.pagos={...(y.pagos||{}),...(x.pagos||{})};a[pos.get(x.id)]=z}}
+const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','hab','meals','emps'];
+/* Junta o que está no aparelho com o que está no servidor (WhatsApp e outros aparelhos também gravam lá).
+   "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
+   item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o WhatsApp apagou);
+   item igual à foto no servidor = só o aparelho mexeu, vale o do aparelho; os dois mexeram = junta, o aparelho por cima. */
+const LKF='torvy-servidor-foto',CAMPOS_J=['cfg','orc','metaKcal','consent','perfil'];
+const hashJ=v=>{const t=JSON.stringify(v===undefined?null:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
+let FOTO=null;try{FOTO=JSON.parse(localStorage.getItem(LKF)||'null')}catch(e){}
+function fotoGuarda(st){const o={_c:{}};for(const k of LISTAS){const m={};for(const x of st?.[k]||[])if(x&&x.id)m[x.id]=hashJ(x);o[k]=m}for(const k of CAMPOS_J)o._c[k]=hashJ(st?.[k]);FOTO=o;try{localStorage.setItem(LKF,JSON.stringify(o))}catch(e){}}
+function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;
+  for(const k of CAMPOS_J){if(loc[k]===undefined)continue;const b=F?._c?.[k];if(b===undefined||hashJ(loc[k])!==b)out[k]=loc[k]}
+  for(const k of LISTAS){const B=F?.[k],sv=out[k]||[],lm=new Map((loc[k]||[]).map(x=>[x?.id,x])),sIds=new Set(sv.map(y=>y?.id)),res=[];
+    for(const y of sv){const x=lm.get(y?.id),b=B?.[y?.id];
+      if(!x){if(b!==undefined&&hashJ(y)===b)continue;res.push(y);continue}
+      const lc=b===undefined||hashJ(x)!==b,sc=b===undefined||hashJ(y)!==b;
+      if(!lc){res.push(y);continue}if(!sc){res.push(x);continue}
+      const z={...y,...x};if(x.done||y.done)z.done={...(y.done||{}),...(x.done||{})};if(x.pagos||y.pagos)z.pagos={...(y.pagos||{}),...(x.pagos||{})};if(x.recebidos||y.recebidos)z.recebidos={...(y.recebidos||{}),...(x.recebidos||{})};res.push(z)}
+    for(const x of loc[k]||[]){if(!x||sIds.has(x.id))continue;const b=B?.[x.id];if(b!==undefined&&hashJ(x)===b)continue;res.push(x)}
+    out[k]=res}
   const vis=new Set((out.chat||[]).map(c=>c.ts+'|'+c.x));out.chat=[...(out.chat||[]),...(loc.chat||[]).filter(c=>!vis.has(c.ts+'|'+c.x))].sort((a,b)=>a.ts-b.ts).slice(-200);
   const apag=new Set([...(srv.projApagados||[]),...(loc.projApagados||[])]),pm=new Map((out.projetos||[]).map(p=>[p.id,p]));
   const un=(a,b)=>{const v=new Set(a.map(n=>n.ts+'|'+n.x));return [...a,...b.filter(n=>!v.has(n.ts+'|'+n.x))].sort((m,n)=>m.ts-n.ts)};
@@ -2496,12 +2601,12 @@ async function srvSync(){
   try{
     if(srvSujo){
       for(let i=0;i<3;i++){const r=await srvReq('/estado',{method:'PUT',body:JSON.stringify({estado:S,base:srvBase})});
-        if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;break}
+        if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;fotoGuarda(S);break}
         trocaEstado(juntar(S,r.j.estado));srvBase=r.j.u}
     }else{
-      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono};
+      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
-        if(!ed)trocaEstado(r.j.estado);else srvBase=0}
+        if(!ed){trocaEstado(r.j.estado);fotoGuarda(r.j.estado)}else srvBase=0}
     }
     srvOk=true;srvErro='';
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
@@ -2512,14 +2617,14 @@ async function pedirSessao(url,usuario,senha){try{const r=await fetch(url+'/logi
   const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
 // outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
 function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
-  if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+  if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
   localStorage.setItem('torvy-conta',conta)}
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
   if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
-  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono};
+  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
-      trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
+      trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);if(!temLocal)fotoGuarda(r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
     else{if(S.exemplo){const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;render()}srvSujo=true}
     srvMarca();await srvSync();gateUpd();return{ok:srvOk,erro:srvErro};
   }catch(e){localStorage.removeItem(LKS);srvOk=false;renderZap();gateUpd();return{ok:false,erro:e.message==='Failed to fetch'?'Endereço errado ou sem internet.':e.message}}
@@ -2573,7 +2678,7 @@ const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
   $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
 $('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)fetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
-  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
+  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
 function lockPrep(){const u=localStorage.getItem('torvy-servidor-url')||SRV_PADRAO;$('#lockUrl').value=u;$('#lockSrvBox').hidden=true}
@@ -2597,7 +2702,7 @@ async function entrarConvite(c){
   try{const r=await fetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
     localStorage.setItem('torvy-conta','convite');
-    if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    if(SRV()&&!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
     const x=await srvConectar(c.s,'','',j.sessao);$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}
   }catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}}
 if(CONVITE)entrarConvite(CONVITE);
@@ -2620,7 +2725,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
   try{const url=c.s.replace(/\/+$/,''),r=await fetch(url+'/convite-email/aceitar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t,usuario:u,senha:p,aparelho:APAR})});const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.sessao){bt.disabled=false;$('#criarMsg').textContent=j.erro||'Não deu certo.';return}
     const conta=String(j.usuario||u).toLowerCase(),antes=localStorage.getItem('torvy-conta');
-    if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo'])localStorage.removeItem(k);S=exemplo();selNote=null}
+    if(!window.claude&&antes!==conta){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
     localStorage.setItem('torvy-conta',conta);LINKMAIL=null;
     const x=await srvConectar(url,'','',j.sessao);$('#criarMsg').textContent=x.ok?'':x.erro;fecharLinkEmail();if(x.ok){location.hash='hoje';show('hoje')}
   }catch(err){bt.disabled=false;$('#criarMsg').textContent='Sem internet ou endereço errado.'}};
