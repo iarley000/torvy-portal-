@@ -79,6 +79,8 @@ h3{font-size:15.5px;margin:0 0 10px;font-weight:600}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+li.lconta .grow{min-width:0;overflow-wrap:anywhere}li.lconta .quebra{display:none}
+@media(max-width:600px){li.lconta{flex-wrap:wrap;row-gap:6px}li.lconta .grow{flex:1 1 0}li.lconta .num{white-space:nowrap}li.lconta .quebra{display:block;flex-basis:100%;height:0}li.lconta .st{margin-left:auto}}
 ul.list li:last-child{border-bottom:0}
 .grow{flex:1}
 .time{font-weight:600;font-size:17px;width:3.3em;flex:none;font-variant-numeric:tabular-nums}
@@ -298,7 +300,6 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .assP{margin:0;padding:0;list-style:none;display:grid;gap:7px}.assP li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}.assP li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;margin-top:.5em;background:var(--c)}
 .assHoje{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.assDot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 10px}
 .assCalc{margin-top:12px}.assCalc summary{cursor:pointer;color:var(--mut);font-size:13.5px}.assCalc ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
-@media (max-width:560px){.list li.lconta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t g x" "t n s" "t b b";gap:4px 10px;align-items:center}.lconta .time{grid-area:t;align-self:start}.lconta .grow{grid-area:g}.lconta .num{grid-area:n}.lconta .st{grid-area:s;justify-self:end}.lconta .btn{grid-area:b;justify-self:start}.lconta .x{grid-area:x;align-self:start}}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
 .expNum{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.expNum span{display:block;font-size:12.5px;color:var(--mut)}.expNum b{font-size:22px;font-variant-numeric:tabular-nums}
 .expDias{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 14px}
@@ -703,6 +704,11 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <h3>Lembretes e notificações</h3>
       <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa antes e na hora dos compromissos, e no dia das contas. Chega por notificação no celular e pelo WhatsApp (o WhatsApp só deixa até 24 horas depois da sua última mensagem para o Torvy).</p>
       <div class="avBox" id="ntStatus" aria-live="polite"></div>
+      <details id="tickBox" style="margin:4px 0 8px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14.5px">Agendador reserva (grátis, cron-job.org)</summary>
+        <p class="mut" style="font-size:14px;margin:4px 0 8px">Garante os lembretes mesmo se o Cron do Cloudflare sumir ou parar. Um site grátis chama o seu Torvy a cada minuto. Só o dono liga.</p>
+        <ol style="padding-left:20px;margin:0 0 8px;font-size:14.5px;line-height:1.7"><li>Toque em <b>Gerar link do agendador</b> e depois em <b>Copiar</b>.</li><li>Crie conta grátis em <b>cron-job.org</b> e toque em <b>Create cronjob</b>.</li><li>Em <b>URL</b>, cole o link. Em <b>Execution schedule</b>, escolha <b>Every minute</b>. Salve.</li><li>Em 2 minutos, o aviso acima fica verde.</li></ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="tickLink">Gerar link do agendador</button><button class="btn ghost" type="button" id="tickCopia" hidden>Copiar</button></div>
+        <p class="mut" id="tickUrl" style="word-break:break-all;margin:8px 0 0;font-size:13px"></p></details>
       <div class="set"><label for="ntLig">Lembretes ligados</label><input type="checkbox" class="sw" id="ntLig"></div>
       <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">WhatsApp e notificação</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option></select><p style="grid-column:1/-1">Manda por todos os canais prontos. Se um falhar, o outro avisa.</p></div>
       <div class="set"><label for="ntAntes">Aviso antes dos compromissos</label><select id="ntAntes"><option value="0">Só na hora</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option></select><p style="grid-column:1/-1">Sempre avisa também na hora marcada.</p></div>
@@ -1152,7 +1158,7 @@ function renderReceber(){const el=$('#receber');if(!el)return;const mk=hoje().sl
   const l=RECEBER().filter(r=>r.fixo||r.mes>=mk||!recFeito(r,mk)).sort((a,b)=>recSt(a).dif-recSt(b).dif||a.dia-b.dia);
   const pend=RECMES().filter(r=>{const k=recSt(r);return k.k!=='ok'&&k.dif!==98}),tot=pend.reduce((a,r)=>a+ +r.val,0),late=pend.filter(r=>recSt(r).k==='late');
   $('#recRes').textContent=l.length?`Falta receber ${brl(tot)} este mês${late.length?`, ${late.length} atrasado(s)`:''}.`:'';
-  el.innerHTML=l.length?l.map(r=>{const st=recSt(r),f=recFeito(r,mk);return `<li class="lconta"><span class="time" style="font-size:16px">dia ${r.dia}</span><span class="grow">${esc(r.n)}<br><span class="mut">${r.fixo?'Todo mês':'Uma vez'}</span></span><span class="num">+ ${brl(+r.val)}</span><span class="st ${st.k}">${st.txt}</span>${st.dif===98?'':`<button class="btn ghost" data-receber="${esc(r.id)}" style="min-height:36px;padding:4px 10px">${f?'Desfazer':'Recebi'}</button>`}<button class="x" data-delrec="${esc(r.id)}" aria-label="Apagar conta a receber">×</button></li>`}).join(''):'<li class="empty">Cadastre o salário, um freela ou alguém que te deve. Ex.: Salário, R$ 3.000, dia 5, todo mês.</li>'}
+  el.innerHTML=l.length?l.map(r=>{const st=recSt(r),f=recFeito(r,mk);return `<li class="lconta"><span class="time" style="font-size:16px">dia ${r.dia}</span><span class="grow">${esc(r.n)}<br><span class="mut">${r.fixo?'Todo mês':'Uma vez'}</span></span><span class="num">+ ${brl(+r.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${st.k}">${st.txt}</span>${st.dif===98?'':`<button class="btn ghost" data-receber="${esc(r.id)}" style="min-height:36px;padding:4px 10px">${f?'Desfazer':'Recebi'}</button>`}<button class="x" data-delrec="${esc(r.id)}" aria-label="Apagar conta a receber">×</button></li>`}).join(''):'<li class="empty">Cadastre o salário, um freela ou alguém que te deve. Ex.: Salário, R$ 3.000, dia 5, todo mês.</li>'}
 /* análise do mês: quanto entra, quanto sai (já saiu + contas a pagar + gastos do dia a dia no ritmo atual) e o que sobra */
 function analiseMes(){const t=new Date(),mk=ymd(t).slice(0,7),dia=t.getDate(),nd=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),rest=nd-dia;
   const sum=(l,f=x=>+x.val)=>l.reduce((a,x)=>a+f(x),0),{e,s,m}=totais();
@@ -1279,7 +1285,7 @@ function renderCartoes(){const el=$('#cartoes');if(!el)return;const L=CARTOES();
 /* relatório mensal por e-mail (o servidor manda todo dia 2 às 20h; aqui só liga/desliga, e-mail alternativo e teste) */
 const EMAIL_RE=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 function renderRelMes(){const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
-function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li class="lconta"><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
+function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li class="lconta"><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
 function renderContas(){
   const todas=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia),l=todas.filter(CFILTRO[contaFiltro]||Boolean);
   const pend=l.filter(c=>contaSt(c).k!=='ok'),tot=pend.reduce((a,c)=>a+ +c.val,0),late=pend.filter(c=>contaSt(c).k==='late'),mes=l.reduce((a,c)=>a+ +c.val,0);
@@ -2386,7 +2392,7 @@ $('#ntAntes').onchange=e=>{NOTIF().antes=+e.target.value;save()};
 $('#lemTeste').onclick=()=>{const d=new Date(Date.now()+2*60000),h=pad(d.getHours())+':'+pad(d.getMinutes());
   if(h<agoraHM()){$('#lemMsg').textContent='Perto da meia-noite: tente de novo em alguns minutos.';return}
   LEM().push({id:uid(),t:'Teste do Torvy',h,d:hoje(),dias:[],tipo:'outro',on:true,ts:Date.now()});save();
-  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avSt.cron&&avSt.agora-avSt.cron>12*60000?' (o agendador está parado: veja o aviso acima)':''}.`};
+  $('#lemMsg').textContent=`Lembrete de teste marcado para ${h}. Pode fechar o app e bloquear a tela: deve chegar em até 1 minuto depois desse horário${avSt&&avFresco()&&!avAuto()?'. Atenção: os avisos automáticos estão desligados (veja o aviso acima), então com o app fechado ele NÃO chega':''}.`};
 $('#lems').addEventListener('click',e=>{const k=e.target.closest('[data-lemcal]')?.dataset.lemcal;if(k==null)return;const l=LEM().filter(x=>grupoLem(x)===k);if(!l.length)return;
   poeNoCalendario(l.map(x=>({t:x.t,h:x.h,d:x.d||hoje(),dias:x.dias||[],min:15,ant:0})),e.target.closest('button'))});
 $('#ntContas').onchange=e=>{if(e.target.value){NOTIF().horaContas=e.target.value;save()}};
@@ -2408,23 +2414,33 @@ let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}ca
 const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
 async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
 const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
+/* "automático" = Cron do Cloudflare ou reserva vivos: só eles mandam aviso com o app fechado (a carona só roda com o app aberto ou mensagem) */
+const avAuto=()=>avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
 function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
-  const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
-  if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
+  if(!avAuto())out.push('Os avisos automáticos estão desligados no servidor: com o app fechado nenhum lembrete sai sozinho.');
   const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
   if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
-  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=[parado?`<span>❌ <b>O servidor ainda não deu sinal do agendador${avSt.cron?' há '+Math.round((avSt.agora-avSt.cron)/60000)+' min':''}.</b> Sem ele nenhum lembrete sai. Se você já criou o Evento Cron <code>* * * * *</code> no Cloudflare, cole o código novo do Torvy no Worker e clique em Implantar; em até 2 minutos isto fica verde.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
+  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avAuto(),u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const cfOk=avSt.cf&&avSt.agora-avSt.cf<5*60000;
+    b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). Ligue um dos dois: <b>1)</b> no Cloudflare, Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Add &gt; Custom, cole <code>* * * * *</code> e salve (pode levar 15 min); <b>2)</b> o agendador reserva, logo abaixo (grátis, 2 minutos).</span>`:`<span>✅ Avisos automáticos ligados (${cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}, última volta ${hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
       `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
+  const tb=$('#tickBox');if(tb&&avSt&&avFresco()&&!avAuto()&&!tb.dataset.aberto){tb.open=true;tb.dataset.aberto=1}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
   f.hidden=false;f.className='avFaixa ruim';f.innerHTML='⚠️ <b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-irplg]')){irPara('plg');setTimeout(()=>$('#lemCard')?.scrollIntoView({behavior:'smooth'}),120)}});
+/* agendador reserva (cron-job.org): link secreto do dono */
+$('#tickLink').onclick=async()=>{const el=$('#tickUrl');if(!SRV()){el.textContent='Conecte o app ao seu Torvy primeiro.';return}
+  if(localStorage.getItem(LINKK('tick'))&&!confirm('Gerar outro link? O antigo para de funcionar e você precisa trocar no cron-job.org.'))return;
+  el.textContent='Gerando…';try{const r=await srvReq('/links',{method:'POST',body:JSON.stringify({tipo:'tick'})});if(!r?.j?.url)throw new Error(r?.j?.erro||'O servidor não respondeu.');localStorage.setItem(LINKK('tick'),r.j.url);tickMostra()}catch(e){el.textContent=e.message||'Não deu certo.'}};
+$('#tickCopia').onclick=async e=>{try{await navigator.clipboard.writeText(localStorage.getItem(LINKK('tick'))||'');e.currentTarget.textContent='Copiado!'}catch(_){e.currentTarget.textContent='Selecione o link e copie'}setTimeout(()=>{$('#tickCopia').textContent='Copiar'},1800)};
+function tickMostra(){const u=localStorage.getItem(LINKK('tick'));$('#tickUrl').textContent=u||'';$('#tickCopia').hidden=!u;$('#tickLink').textContent=u?'Gerar outro link':'Gerar link do agendador'}
+setTimeout(tickMostra,0);
 /* ⏰ no calendário do celular: alarme nativo, toca mesmo sem internet e com o Torvy fechado */
 const b64uEnc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function icsLocal(itens){const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/[;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',DI=['SU','MO','TU','WE','TH','FR','SA'],L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Torvy//Evento//PT','METHOD:PUBLISH'];
