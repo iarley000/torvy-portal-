@@ -24,6 +24,7 @@
 //     RESEND_API_KEY      opcional (Secret). Liga o convite e a troca de senha por e-mail (Resend, grátis até 3.000/mês)
 //     EMAIL_DE            opcional. Remetente dos e-mails. Padrão: Torvy <convite@torvy.com.br>
 //     EMAIL_DONO          opcional. Seu e-mail: recebe o link de senha nova e o código de aparelho novo da conta de dono
+//                         e também o relatório mensal de gastos (todo dia 2, às 20h), junto com o e-mail alternativo de Ajustes
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
@@ -32,6 +33,8 @@ import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from ".
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
+import { rodarRelatorios, relatorioTeste } from "./relatorio.js";
+import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -145,6 +148,8 @@ export default {
     await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch(() => {});
     ctx.waitUntil((async () => {
       await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+      // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
+      await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
       // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
       const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
       if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
@@ -209,12 +214,18 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia quem erra a senha muitas vezes (8 erros em 15 minutos)
       const ip = await ipDe(req);
       if (await bloqueado(env, ip)) return json({ erro: "Muitas tentativas erradas. Espere 15 minutos." }, 429, env, origem);
+      // Só entra pelo site oficial (torvy.com.br, GitHub Pages ou o que estiver em ORIGEM). Outro site, robô ou
+      // programa sem o endereço do Torvy é recusado antes de olhar usuário e senha, e conta como tentativa errada (8 seguidas bloqueiam o endereço e avisam o dono).
+      if (!origemPermitida(env, origem)) {
+        await errouSenha(env, ip);
+        return json({ erro: "O Torvy só abre pelo site oficial: torvy.com.br." }, 403, env, origem);
+      }
       // Link "entrar" do WhatsApp: troca o convite (vale 15 minutos, uma vez) por uma sessão
       if (url.pathname === "/entrar" && req.method === "POST") {
         let corpo; try { corpo = await req.json(); } catch { corpo = {}; }
@@ -257,6 +268,18 @@ async function tratarPedido(req, env, ctx) {
         const sessao = await criarSessao(env, chave, req, disp);
         if (dono) await avisoEntrada(env, req);
         return json({ sessao, convidado: !dono }, 200, env, origem);
+      }
+      // Pedido de acesso de quem não tem convite (a pessoa confirma o e-mail; só depois o dono é avisado)
+      if (url.pathname === "/pedir-acesso" && req.method === "POST") {
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const r = await pedirAcesso(env, corpo, ip, env.APP_URL || APP_PADRAO, url.origin);
+        return json(r, r.erro ? r.st || 400 : 200, env, origem);
+      }
+      if (url.pathname === "/pedir-acesso/confirmar" && req.method === "POST") {
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const r = await confirmarPedido(env, String(corpo.token || ""));
+        if (r.erro) await errouSenha(env, ip);
+        return json(r, r.erro ? r.st || 400 : 200, env, origem);
       }
       // Aparelho novo: confere o código ou se o aparelho principal já aprovou
       if ((url.pathname === "/aparelho/confirmar" || url.pathname === "/aparelho/situacao") && req.method === "POST") {
@@ -312,6 +335,18 @@ async function tratarPedido(req, env, ctx) {
         const audio = String(corpo?.audio || "");
         if (!/^[A-Za-z0-9+/=]{100,}$/.test(audio)) return json({ erro: "Áudio inválido." }, 400, env, origem);
         return json({ texto: await transcreverBase64(audio, env) }, 200, env, origem);
+      }
+      // Pedidos de acesso (só o dono): ver, aprovar (vira convidado e recebe o convite por e-mail) ou recusar (apaga)
+      if (url.pathname === "/pedidos-acesso") {
+        if (quem.amigo) return json({ erro: "Só o dono vê os pedidos de acesso." }, 403, env, origem);
+        let extra = {};
+        if (req.method === "POST") {
+          let corpo = {}; try { corpo = await req.json(); } catch {}
+          const r = await decidirPedido(env, corpo, url.origin);
+          if (r.erro) return json(r, r.st || 400, env, origem);
+          extra = { aviso: r.aviso, enviado: r.enviado };
+        }
+        return json({ pedidos: await pedidosDoDono(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
       }
       // Aparelhos da conta: ver, aprovar ou recusar aparelho novo, remover, trocar o principal
       if (url.pathname === "/aparelhos") {
@@ -384,6 +419,11 @@ async function tratarPedido(req, env, ctx) {
         }
       }
       // Teste: manda agora por todos os canais ligados (WhatsApp e notificação) e diz o que chegou em cada um
+      if (url.pathname === "/relatorio/teste" && req.method === "POST") {
+        const { S } = await lerEstado(env, quem.k);
+        const r = await relatorioTeste(env, quem.k, S, { enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") });
+        return json(r, r.st || (r.erro ? 400 : 200), env, origem);
+      }
       if (url.pathname === "/push/teste" && req.method === "POST") {
         const { S } = await lerEstado(env, quem.k);
         const r = await dispararAviso(env, quem.k, S, "⏰ Teste do Torvy: se você está vendo isto, os avisos chegam aqui. ✅", Date.now(), true);
@@ -517,12 +557,12 @@ async function comConvidados(env) {
   } catch (e) { console.log("erro ao ler convidados", e.message); return env; }
 }
 // Número do Brasil com 55 + DDD + número (10 ou 11 dígitos depois do 55)
-function numeroBR(n) {
+export function numeroBR(n) {
   let d = String(n || "").replace(/\D/g, "");
   if (d.length === 10 || d.length === 11) d = "55" + d;
   return /^55[1-9]{2}9?\d{8}$/.test(d) ? d : "";
 }
-async function adicionarConvidado(env, corpo, base) {
+export async function adicionarConvidado(env, corpo, base) {
   const num = numeroBR(corpo.num), chave = chaveNumero(num), nome = String(corpo.nome || "").trim().slice(0, 40);
   if (!num) return { erro: "Número inválido. Use DDD + número, por exemplo (11) 98888-7777." };
   if (!env.DONO && !String(env.NUMEROS_PERMITIDOS || "").replace(/\D/g, "")) return { erro: "Coloque primeiro o seu número em NUMEROS_PERMITIDOS (ou DONO) no Cloudflare." };
@@ -1373,7 +1413,7 @@ async function loginConvidado(env, usuario, senha) {
 // ---------------- e-mail: convite com confirmação e senha nova (Resend) ----------------
 // No banco: mailtok:<resumo do link> = "chave|tipo" (convite vale 48 h, senha nova 1 h, uso único);
 // convmail:<chave> = e-mail do convite, criptografado. O e-mail só vira login depois que a pessoa abre o link.
-const EMAIL_OK = /^[^\s@<>"]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/i;
+export const EMAIL_OK = /^[^\s@<>"]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/i;
 export function mascararEmail(e) {
   const [n, d] = String(e || "").split("@"); if (!d) return "";
   return (n.length <= 2 ? n[0] + "*" : n.slice(0, 2) + "*".repeat(Math.min(6, n.length - 2))) + "@" + d;
@@ -1537,8 +1577,10 @@ async function assinaturaValida(bruto, cabecalho, segredo) {
 }
 
 const ORIGENS_PADRAO = "https://torvy.com.br,https://www.torvy.com.br,https://iarley000.github.io";
+const origensDe = (env) => String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+export const origemPermitida = (env, origem) => !!origem && origensDe(env).includes(origem);
 function cors(env, origem) {
-  const permitidas = String(env.ORIGEM || ORIGENS_PADRAO).split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+  const permitidas = origensDe(env);
   return {
     "Access-Control-Allow-Origin": permitidas.includes(origem) ? origem : permitidas[0],
     "Access-Control-Allow-Methods": "GET, PUT, POST, DELETE, OPTIONS",

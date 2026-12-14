@@ -50,6 +50,7 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 
 ## Proteções que já estão ligadas
 
+- **Só pelo site oficial:** o servidor só aceita entrada e dados vindos de torvy.com.br e do GitHub Pages do Torvy (ou dos endereços que você puser na variável `ORIGEM`). Outro site, robô ou programa é recusado antes de olhar usuário e senha, mesmo com a senha certa, e cada recusa conta como tentativa errada (8 bloqueiam o endereço por 15 minutos e avisam você). Isso barra sites falsos e robôs comuns; quem forja o endereço ainda esbarra na senha, na trava de 3 erros e na confirmação de aparelho novo.
 - Conexão sempre por HTTPS. O servidor responde com cabeçalhos de segurança (dados nunca ficam em cache e as respostas não podem ser abertas dentro de outro site).
 - Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos. E 3 senhas erradas seguidas no mesmo usuário travam a conta até criar uma senha nova (veja "Travas de acesso").
 - Mensagens do WhatsApp só são aceitas com a assinatura da Meta (`APP_SECRET`).
@@ -93,3 +94,10 @@ O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
 - Entrar pelo link do WhatsApp (**entrar**) também libera o aparelho, porque o link chega no número da própria pessoa.
 - Perdeu o celular principal? Crie uma senha nova pelo e-mail ou pelo WhatsApp no aparelho que está com você: ele vira o principal e o celular perdido sai.
 - No banco: `erros:` e `trava:` (com um resumo do usuário, não o nome), `disp:` (lista de aparelhos, criptografada) e `pedap:` (pedidos de aparelho novo, criptografados, 10 minutos).
+
+## Fase de teste: fora das buscas e pedido de acesso
+
+- **Fora das buscas:** todas as páginas têm o aviso `noindex` (não mostrar em buscas), o `robots.txt` fecha o site para robôs (Google e Bing só abrem a página inicial para ler esse aviso e tirar o site da lista) e não há mais `sitemap.xml`. O endereço continua abrindo para quem tem o link, e a prévia do link no WhatsApp continua mostrando "Torvy". Se o site já aparecia no Google, ele some em alguns dias ou semanas; para tirar na hora, use **Remoções** no Google Search Console (se o domínio estiver cadastrado lá).
+- **Pedir acesso:** na tela de entrada, "Ainda não tem convite? Pedir acesso". A pessoa deixa nome, e-mail, WhatsApp e marca o aceite (LGPD). Ela recebe um link para confirmar o e-mail (48 horas, uma vez só). Só depois de confirmar você é avisado, no WhatsApp e no `EMAIL_DONO`, e o pedido aparece em Ajustes > Segurança > **Pedidos de acesso**. **Aprovar** vira convidado e manda o convite por e-mail (a pessoa cria a própria senha). **Recusar** apaga os dados na hora. Pedido não decidido some em 30 dias.
+- Proteções do pedido: só pelo site oficial, até 3 pedidos por dia do mesmo endereço, no máximo 30 na fila, campo escondido contra robôs e a mesma resposta para tudo, para ninguém descobrir quem já é convidado. Precisa da `RESEND_API_KEY`.
+- No banco: `pacesso:` (pedido, criptografado), `pactok:` (resumo do link de confirmação) e `pacip:` (contador por resumo do IP).
