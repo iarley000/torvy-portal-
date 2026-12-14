@@ -142,19 +142,7 @@ export default {
   // Cron Trigger (Cloudflare > Worker > Configurações > Gatilhos > Eventos Cron, "* * * * *"): lembretes, compromissos, contas e Meu Pluggy
   async scheduled(evento, env, ctx) {
     if (!env.DB) return;
-    await prepararBanco(env);
-    // Batimento primeiro: o app, o /saude e o "diagnóstico" mostram se o agendador está rodando
-    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(evento?.cron || ""), Date.now()).run().catch((e) => console.error("batimento do agendador", e));
-    try { env = await comConvidados(env); }
-    catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
-    ctx.waitUntil((async () => {
-      await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
-      // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
-      await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
-      // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
-      const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
-      if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar);
-    })());
+    await rodarAgendador(env, evento, "cloudflare");
   },
   async fetch(req, env, ctx) {
     try { env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
@@ -165,6 +153,21 @@ export default {
     }
   },
 };
+
+// O agendador: chamado pelo Cron do Cloudflare e, de reserva, por um serviço externo (cron-job.org) pelo link /tick
+async function rodarAgendador(env, evento, fonte) {
+  await prepararBanco(env);
+  // Batimento primeiro: o app, o /saude e o "diagnóstico" mostram se o agendador está rodando e quem chamou
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(fonte, Date.now()).run().catch((e) => console.error("batimento do agendador", e));
+  try { env = await comConvidados(env); }
+  catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
+  await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+  // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
+  await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
+  // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
+  const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
+  if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar).catch((e) => console.error("erro no Pluggy", e));
+}
 
 async function tratarPedido(req, env, ctx) {
   {
@@ -205,12 +208,24 @@ async function tratarPedido(req, env, ctx) {
       if (!corpo) return new Response("Link do evento inválido.", { status: 400, headers: SEG });
       return new Response(corpo, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="torvy.ics"', "Cache-Control": "no-store", ...SEG } });
     }
+    // Agendador reserva: um serviço externo (cron-job.org) chama este link a cada minuto. Se o Cron do Cloudflare
+    // já rodou há menos de 45 s, não roda de novo (os lembretes também têm marca para nunca sair repetidos).
+    if (url.pathname === "/tick" && env.DB) {
+      await prepararBanco(env);
+      const ip = await ipDe(req);
+      if (await bloqueado(env, ip)) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });
+      if ((await donoDoLink(env, "tick", url.searchParams.get("t"))) !== "estado") { await errouSenha(env, ip); return new Response("Link do agendador inválido ou trocado. Gere outro no app, em Plugins > Lembretes.", { status: 401 }); }
+      const c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null);
+      if (c && Date.now() - Number(c.u) < 45000) return new Response("ok (o agendador já rodou agora há pouco)\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      await rodarAgendador(env, { cron: "externo" }, "reserva");
+      return new Response("ok\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    }
     // Saúde (público, sem dado de ninguém): diz se o agendador dos lembretes está rodando. Abra no navegador para conferir.
     if (url.pathname === "/saude" && req.method === "GET") {
       let c = null, e = null;
-      if (env.DB) { await prepararBanco(env); c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
+      if (env.DB) { await prepararBanco(env); c = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:ult'").first().catch(() => null); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
       const min = c ? Math.round((Date.now() - Number(c.u)) / 60000) : -1;
-      const txt = "Torvy no ar (versão com lembretes).\n\nAgendador dos lembretes: " + (!env.DB ? "SEM BANCO (falta a ligação DB no Worker)" : min < 0 ? "NUNCA RODOU. Confira em Cloudflare > Workers > torvy > Configurações > Gatilhos > Eventos Cron se aparece * * * * *." : min > 12 ? `PARADO: última volta há ${min} minutos. Confira o Evento Cron no Cloudflare.` : `RODANDO. Última volta há ${min < 1 ? "menos de 1 minuto" : min + " min"}.`) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
+      const txt = "Torvy no ar (versão com lembretes).\n\nAgendador dos lembretes: " + (!env.DB ? "SEM BANCO (falta a ligação DB no Worker)" : min < 0 ? "NUNCA RODOU. No Cloudflare: Workers > torvy > Settings (Configurações) > Trigger events > Cron triggers. Se estiver escrito \"No cron triggers configured\", toque em Add, escolha Custom e cole * * * * * (ou use o agendador reserva do app, em Plugins > Lembretes)." : min > 12 ? `PARADO: última volta há ${min} minutos. Confira o Evento Cron no Cloudflare.` : `RODANDO. Última volta há ${min < 1 ? "menos de 1 minuto" : min + " min"}${c.v === "reserva" ? ", chamada pelo agendador reserva (cron-job.org)" : c.v ? ", chamada pelo Cron do Cloudflare" : ""}.`) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
       return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
     }
     // Gera uma chave aleatória para a CHAVE_MESTRA (nada é guardado; cada visita mostra outra)
@@ -442,10 +457,11 @@ async function tratarPedido(req, env, ctx) {
       // Links pessoais: agenda (ICS) e atalho da Siri. Gerar de novo troca o link antigo.
       if (url.pathname === "/links" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
-        const tipo = corpo.tipo === "atalho" ? "atalho" : "ics";
+        const tipo = corpo.tipo === "atalho" ? "atalho" : corpo.tipo === "tick" ? "tick" : "ics";
+        if (tipo === "tick" && quem.k !== "estado") return json({ erro: "Só o dono liga o agendador reserva." }, 403, env, origem);
         if (corpo.desligar) { await apagarLink(env, tipo, quem.k); return json({ ok: true }, 200, env, origem); }
         const t = await novoLink(env, tipo, quem.k);
-        return json({ url: url.origin + (tipo === "ics" ? "/agenda.ics?t=" : "/atalho?t=") + t }, 200, env, origem);
+        return json({ url: url.origin + (tipo === "ics" ? "/agenda.ics?t=" : tipo === "tick" ? "/tick?t=" : "/atalho?t=") + t }, 200, env, origem);
       }
       // Apagar tudo (LGPD): dados, sessões, push, links e chaves do Pluggy desta pessoa
       if (url.pathname === "/apagar-tudo" && req.method === "POST") {
@@ -1135,10 +1151,10 @@ function enviarModelo(para, texto, env) {
 }
 // Estado do agendador e do último aviso, para o app e o "diagnóstico"
 async function statusAvisos(env, k, S) {
-  const c = await env.DB.prepare("SELECT u FROM dados WHERE k = 'cron:ult'").first().catch(() => null);
+  const c = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:ult'").first().catch(() => null);
   const a = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("aviso:" + k).first().catch(() => null);
   let ult = null; try { ult = a ? JSON.parse(a.v) : null; } catch { /* ignora */ }
-  return { cron: c ? Number(c.u) : 0, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
+  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" ? "reserva" : c ? "cloudflare" : "", agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
 }
 const hBr = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(11, 16);
 
