@@ -2328,17 +2328,19 @@ let swReg=null;
 /* estado dos avisos: agendador do servidor, canais prontos e último aviso */
 let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}catch(e){}
 const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
-async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avMostra()}}catch(e){}}
-function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avSt)return out;
+async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
+const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
+function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
   const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000;
   if(parado)out.push(avSt.cron?`O agendador do servidor parou há ${Math.round((avSt.agora-avSt.cron)/60000)} min.`:'O agendador do servidor nunca rodou: nenhum lembrete sai.');
   const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
   if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
-  const b=$('#ntStatus');if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=[parado?`<span>❌ <b>Agendador do servidor ${avSt.cron?'parado':'desligado'}.</b> Sem ele nenhum lembrete sai. No Cloudflare: Workers &gt; torvy &gt; Configurações &gt; Gatilhos &gt; Eventos Cron &gt; Adicionar &gt; Personalizado: <code>* * * * *</code> &gt; Salvar.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
-      `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'nenhum aparelho ativado (use o botão abaixo)'}.</span>`,
+  const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avSt.cron||avSt.agora-avSt.cron>12*60000,u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    b.innerHTML=[parado?`<span>❌ <b>O servidor ainda não deu sinal do agendador${avSt.cron?' há '+Math.round((avSt.agora-avSt.cron)/60000)+' min':''}.</b> Sem ele nenhum lembrete sai. Se você já criou o Evento Cron <code>* * * * *</code> no Cloudflare, cole o código novo do Torvy no Worker e clique em Implantar; em até 2 minutos isto fica verde.</span>`:`<span>✅ Agendador do servidor rodando (última volta ${hh(avSt.cron)}).</span>`,
+      `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
   avFaixa()}
