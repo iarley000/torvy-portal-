@@ -33,7 +33,8 @@ import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from ".
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
-import { rodarRelatorios, relatorioTeste } from "./relatorio.js";
+import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
+import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
@@ -168,6 +169,8 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   try { env = await comConvidados(env); }
   catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+  // Versão nova implantada: avisa dono e convidados uma vez (WhatsApp, notificação, e-mail e conversa do app)
+  await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -241,12 +244,13 @@ async function tratarPedido(req, env, ctx) {
     if (url.pathname === "/saude" && req.method === "GET") {
       let b = null, e = null;
       if (env.DB) { await prepararBanco(env); b = await batimentos(env); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
-      const txt = "Torvy no ar (versão com lembretes).\n\n" + (!b ? "Agendador dos lembretes: SEM BANCO (falta a ligação DB no Worker)" : textoAgendador(b, Date.now()).join("\n")) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
+      const txt = "Torvy no ar · versão do servidor " + VERSAO + ".\n\n" + (!b ? "Agendador dos lembretes: SEM BANCO (falta a ligação DB no Worker)" : textoAgendador(b, Date.now()).join("\n")) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
       const np = env.DB ? await env.DB.prepare("SELECT COUNT(*) n FROM dados WHERE k LIKE 'push:%'").first().catch(() => null) : null;
       const conf = [
         "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
         "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
         "WhatsApp: " + (env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID ? "pronto" : "FALTA WHATSAPP_TOKEN ou PHONE_NUMBER_ID"),
+        "Áudio do WhatsApp (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
         "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
       ];
       const txt2 = txt + "\n" + conf.join("\n") + "\n";
@@ -509,7 +513,7 @@ async function tratarPedido(req, env, ctx) {
       }
       if (url.pathname === "/estado" && req.method === "GET") {
         const { S, u } = await lerEstado(env, quem.k);
-        return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo }, 200, env, origem);
+        return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo, versao: VERSAO }, 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "PUT") {
         const bruto = await req.text();
@@ -1526,7 +1530,7 @@ export function emailHtml(titulo, texto, botao, link, rodape) {
 <td style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:#ffffff">torvy<span style="font-size:13px;color:#bbbbbb">.AI</span></td></tr></table></td></tr>
 <tr><td style="padding:30px 28px 8px">
 <h1 style="font-size:21px;line-height:1.3;margin:0 0 10px;color:#111111">${e(titulo)}</h1>
-<p style="font-size:15px;line-height:1.6;margin:0 0 26px;color:#333333">${e(texto)}</p>
+<p style="font-size:15px;line-height:1.6;margin:0 0 26px;color:#333333;white-space:pre-line">${e(texto)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#111111;border-radius:12px"><a href="${e(link)}" style="display:inline-block;padding:15px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">${e(botao)}</a></td></tr></table>
 <p style="font-size:12.5px;line-height:1.6;color:#666666;margin:22px 0 0">Se o botão não abrir, copie este endereço no navegador:<br><a href="${e(link)}" style="color:#111111;word-break:break-all">${e(link)}</a></p>
 <p style="font-size:12.5px;line-height:1.6;color:#666666;margin:16px 0 0">${e(rodape)}</p>

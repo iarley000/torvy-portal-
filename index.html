@@ -300,7 +300,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .assP{margin:0;padding:0;list-style:none;display:grid;gap:7px}.assP li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}.assP li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;margin-top:.5em;background:var(--c)}
 .assHoje{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.assDot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 10px}
 .assCalc{margin-top:12px}.assCalc summary{cursor:pointer;color:var(--mut);font-size:13.5px}.assCalc ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
-[data-opc][hidden],[data-card][hidden]{display:none!important}.assG{grid-template-columns:1fr 1fr}.assG .expNum b{font-size:19px}.finAdd{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.finAdd:empty{display:none}.finAdd .btn{min-height:38px;padding:6px 12px}
+[data-opc][hidden],[data-card][hidden]{display:none!important}.assG{grid-template-columns:1fr 1fr}.assG .expNum b{font-size:19px}.verInfo{margin:-6px 0 14px;font-size:13px;color:var(--mut)}.verInfo.alerta{color:light-dark(#975a16,#e0a83a);font-weight:600}.finAdd{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.finAdd:empty{display:none}.finAdd .btn{min-height:38px;padding:6px 12px}
 .expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
 .expNum{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.expNum span{display:block;font-size:12.5px;color:var(--mut)}.expNum b{font-size:22px;font-variant-numeric:tabular-nums}
 .expDias{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 14px}
@@ -624,7 +624,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Aparência, perfil, preferências e seus dados. Lembretes, WhatsApp e extensões ficam em Plugins.</p>
+    <h2>Ajustes</h2><p class="sub">Aparência, perfil e seus dados. Lembretes e WhatsApp ficam em Plugins.</p>
+    <p class="verInfo" id="verInfo" role="status"></p>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
       <p class="mut" style="margin:-4px 0 10px">Claro, escuro ou igual ao aparelho. Vale só para você, no celular e no computador.<span class="soPc"> Atalho: tecla T.</span></p>
@@ -1041,6 +1042,7 @@ function exemplo(){
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
+const VERSAO='1.20'; /* igual a whatsapp/src/versao.js */
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -2111,7 +2113,9 @@ function avisos(){const c=CFG(),out=[];
   proxEv(3).filter(e=>e.d===hoje()).forEach(e=>out.push(c.curto?`${e.h} ${e.t}.`:`Hoje às ${e.h}: ${e.t}.`));
   const t=totais();out.push(c.curto?`Saldo do mês ${brl(t.b)}.`:`Resumo: saldo do mês ${brl(t.b)}, ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto.`);
   return out}
-function renderAj(){const c=CFG();
+function renderVer(){const el=$('#verInfo');if(!el)return;const sv=srvInfo?.versao,dif=sv&&sv!==VERSAO;el.classList.toggle('alerta',!!dif);
+  el.textContent=`Versão ${VERSAO}`+(sv?` · servidor ${sv==='antiga'?'antigo':sv}`:'')+(dif?(srvInfo.dono!==false?'. O servidor está desatualizado: cole o código novo no Cloudflare e toque em Implantar.':'. Avise o dono: o servidor está desatualizado.'):'')}
+function renderAj(){renderVer();const c=CFG();
   for(const[k,id]of[['ini','#cfgIni'],['fim','#cfgFim']])if(document.activeElement!==$(id))$(id).value=c[k]||'';
   $('#cfgFds').checked=!!c.fds;$('#cfgCurto').checked=!!c.curto;
   const l=liberado();$('#cfgAgora').textContent=l?'Avisos liberados agora':'Silencioso agora';$('#cfgAgora').className='st'+(l?' late':'');
@@ -2543,7 +2547,7 @@ const LKS='torvy-servidor';
 // e cada sessão fica presa a ela: uma sessão copiada para outro aparelho não abre.
 const APAR=(()=>{let v='';try{v=localStorage.getItem('torvy-aparelho')||''}catch(e){}if(!/^[\w-]{43,}$/.test(v)){const b=crypto.getRandomValues(new Uint8Array(32));v=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{localStorage.setItem('torvy-aparelho',v)}catch(e){}}return v})();
 const SRV_PADRAO='https://torvy.iarleyassis.workers.dev';
-let srvInfo={};
+var srvInfo={};
 function SRV(){try{const v=JSON.parse(localStorage.getItem('torvy-servidor')||'null');return v&&v.url&&(v.sessao||(v.senha&&v.usuario))?v:null}catch(e){return null}}
 function precisaEntrar(){return !window.claude&&(!SRV()||!!LINKMAIL)}
 let srvBase=+(localStorage.getItem('torvy-servidor-base')||0),srvSujo=localStorage.getItem('torvy-servidor-sujo')==='1',srvT=null,srvRodando=false,srvOk=false,srvErro='';
@@ -2587,7 +2591,7 @@ async function srvSync(){
         if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;break}
         trocaEstado(juntar(S,r.j.estado));srvBase=r.j.u}
     }else{
-      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono};
+      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
         if(!ed)trocaEstado(r.j.estado);else srvBase=0}
     }
@@ -2605,7 +2609,7 @@ function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().t
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
   if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
-  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono};
+  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
       trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
     else{if(S.exemplo){const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;render()}srvSujo=true}
