@@ -15,6 +15,8 @@ Todas ficam só no Cloudflare (Worker `torvy` > Configurações > Variáveis e s
 | `USUARIO` e `SENHA_APP` | entrar no app como dono | Troque a senha e use **Sair de todos** em Ajustes |
 | `CHAVE_MESTRA` | criptografa os dados de cada pessoa no banco | Veja "Trocar a chave" abaixo |
 
+Variável comum (não é segredo): `EMAIL_DONO`, o seu e-mail. É para onde vão o link de senha nova e o código de aparelho novo da sua conta de dono (precisa da `RESEND_API_KEY`). Sem ela, tudo isso chega só pelo WhatsApp.
+
 ## Ligar a criptografia (2 minutos)
 
 1. Abra no navegador `https://torvy.SEU-NOME.workers.dev/gerar-chave` (o seu endereço do Worker + `/gerar-chave`).
@@ -49,7 +51,7 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 ## Proteções que já estão ligadas
 
 - Conexão sempre por HTTPS. O servidor responde com cabeçalhos de segurança (dados nunca ficam em cache e as respostas não podem ser abertas dentro de outro site).
-- Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos.
+- Quem erra a senha 8 vezes em 15 minutos fica bloqueado por 15 minutos. E 3 senhas erradas seguidas no mesmo usuário travam a conta até criar uma senha nova (veja "Travas de acesso").
 - Mensagens do WhatsApp só são aceitas com a assinatura da Meta (`APP_SECRET`).
 - O robô ignora números fora de `NUMEROS_PERMITIDOS`.
 - Cada pessoa tem a própria área no banco; um convidado não vê os dados de outro nem a lista de convidados.
@@ -61,8 +63,33 @@ Se a chave for perdida de vez, o Torvy **não apaga nada**: ele mostra um erro e
 O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
 
 - **Entrada presa ao lugar:** cada entrada no app fica ligada ao país e ao tipo de aparelho (Apple, Android, Windows) em que começou. Se o mesmo token aparecer em outro país, em outro tipo de aparelho ou pela rede Tor, a entrada é encerrada na hora e você recebe um alerta. A pessoa só precisa entrar de novo com usuário e senha.
-- **Senha errada:** 8 erros do mesmo endereço em 15 minutos bloqueiam o endereço; 10 erros no mesmo usuário (de qualquer endereço) travam esse usuário por 15 minutos. Os dois avisam você.
+- **Senha errada:** 8 erros do mesmo endereço em 15 minutos bloqueiam o endereço. No mesmo usuário, veja "Travas de acesso" abaixo.
 - **Volume fora do normal:** mais de 20 perguntas por minuto à IA pelo app, ou mais de 30 mensagens por minuto no WhatsApp, são seguradas por 1 minuto e avisam você. Isso protege o crédito da IA.
 - **Entrada nova do dono:** quando você entra de um país ou tipo de aparelho novo, o Torvy avisa.
 - **Onde ver:** no app, em Ajustes > Segurança > Alertas de segurança; no WhatsApp, escreva **alertas**. O aviso no WhatsApp só chega se você falou com o Torvy nas últimas 24 horas (regra da Meta); no app ele sempre fica guardado (criptografado, por 90 dias).
 - **Privacidade:** o endereço IP nunca é guardado, só um resumo que não dá para reverter. Usuário e senha não andam mais em todo pedido: só no login, que devolve uma sessão.
+
+## Travas de acesso (desde 14/12/2026)
+
+**3 senhas erradas = conta travada.**
+
+- A tela de entrada avisa quantas tentativas faltam. Na 3ª senha errada seguida, a conta trava: nem a senha certa entra.
+- Para destravar, a pessoa cria uma senha nova por um caminho que só ela tem:
+  - **E-mail confirmado:** o link de senha nova sai sozinho na hora em que trava (e também em **Esqueci a senha**). Vale 1 hora, uma vez só. Para o dono, vai para o `EMAIL_DONO`; para o convidado, para o e-mail que ele confirmou no convite.
+  - **WhatsApp:** mandar **senha nova** para o Torvy. Ele responde com um link de 15 minutos, uma vez só. Só funciona do número da própria pessoa.
+- Com a senha nova, a conta destrava, todos os outros aparelhos saem e o aparelho onde a senha foi criada vira o principal.
+- Sessões que já estavam abertas continuam: quem tentou adivinhar a senha não derruba você do celular.
+- Usuários que não existem respondem igual, para ninguém descobrir quem tem conta. Os erros zeram ao acertar a senha ou depois de 24 horas sem erro.
+- **Dono:** a senha nova criada pela recuperação passa a valer no lugar da `SENHA_APP`. Se um dia você trocar a `SENHA_APP` no Cloudflare, ela volta a ser a senha que vale.
+
+**Aparelho principal e aparelho novo.**
+
+- Cada aparelho cria no próprio navegador uma chave aleatória de 256 bits, que fica só nele. O servidor guarda só um resumo dela (SHA-256) e cada sessão fica presa a essa chave: uma sessão copiada para outro aparelho não abre e gera alerta.
+- O primeiro aparelho em que você entra é o **principal**. Se você já estava conectado no celular, ele vira o principal assim que você abrir o app atualizado. Por isso, abra primeiro no celular.
+- Num aparelho novo (por exemplo, o computador), usuário e senha certos não bastam. Aparece a tela **Confirme este aparelho**, e a entrada é liberada de um destes jeitos:
+  - **Código de 6 números**, que chega no e-mail confirmado e no WhatsApp da pessoa. Vale 10 minutos; 5 erros cancelam o pedido e avisam você.
+  - **Aprovação no principal:** em Ajustes > Segurança > Aparelhos aparece "Aparelho novo quer entrar", com **Aprovar** e **Recusar**. Se as notificações estiverem ligadas, o principal também recebe um aviso. O aparelho novo entra sozinho poucos segundos depois.
+- Em Ajustes > Segurança > Aparelhos, o principal vê todos os aparelhos, pode **Remover** um (ele sai na hora) e pode **Tornar principal** outro.
+- Entrar pelo link do WhatsApp (**entrar**) também libera o aparelho, porque o link chega no número da própria pessoa.
+- Perdeu o celular principal? Crie uma senha nova pelo e-mail ou pelo WhatsApp no aparelho que está com você: ele vira o principal e o celular perdido sai.
+- No banco: `erros:` e `trava:` (com um resumo do usuário, não o nome), `disp:` (lista de aparelhos, criptografada) e `pedap:` (pedidos de aparelho novo, criptografados, 10 minutos).
