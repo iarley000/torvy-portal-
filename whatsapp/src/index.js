@@ -37,6 +37,9 @@ import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.
 import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { reenviarCodigo } from "./acesso.js";
+import { pedidoRelatorio, configRelatorio, fazerRelatorio, mandarDocumento, legendaDe, rodarRelatorioDiario, especialistas, NOME_PER } from "./relzap.js";
+import { textoOffice, EXT_OFFICE, EXT_AUDIO } from "./arquivos.js";
+import { marcarDespertador, marcarMinuto, marcarTodos, linkValido, enviarPushover, CHAVE_PUSHOVER } from "./despertador.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -53,13 +56,16 @@ Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, n
 Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; teto de uma categoria = orcamento com a categoria. Quando perguntarem como estão as finanças, mostre saldo do mês, quanto falta do teto e uma sugestão concreta; elogie quando estiverem abaixo do ritmo e avise com calma quando passarem.
 Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Você não tem internet: para receita na internet, mande só um link de pesquisa no formato https://www.google.com/search?q=receita+<ingredientes+separados+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
-Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
-Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
-Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Cada um segue o próprio procedimento:
+Cartões: ninguém precisa cadastrar cartão antes. "Gastei 50 no cartão Visa do João" = gasto com cartao "Visa do João" (escreva o cartão como a pessoa falou; o app guarda o cartão sozinho na primeira vez). Bandeira só quando a pessoa disser; nunca invente bandeira, limite ou dia. "Cartão de alimentação Pluxee, 300 por mês" ou "o limite do Nubank é 2000" = cartao_criar com valor. "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard" = gasto com cartao: o app abate do valor do mês daquele cartão (se tiver valor) e responde. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
+Compra parcelada (cartão, loja, carnê de compra): "parcelei a TV em 10x de 300", "tênis 300 em 3x", print com "2x de R$ 50": UM gasto com parcelas (número de parcelas) e valor = TOTAL da compra (10x de 300 = 3000). Se só souber o valor da parcela, mande valor_parcela. O app cria uma parcela por mês a partir da data da compra; nunca registre o total como gasto à vista e nunca crie conta junto. Fatura com "PARC 02/10" de R$ 50: gasto com valor_parcela 50, parcelas 10, parcela_atual 2 e a data da fatura.
+Conta a pagar todo mês fora do cartão (aluguel, luz, financiamento, empréstimo, boleto mensal): conta_criar com valor de cada mês, dia do vencimento e, se tiver fim, parcelas.
+Dinheiro que vai entrar ("vou receber 3000 de salário todo dia 5", "o cliente me paga 800 dia 20"): a_receber. Quando cair ("recebi o salário"): receita com o mesmo nome; o app marca como recebido.
+Mesmo gasto duas vezes: o app ignora repetido em 20 minutos (ex.: print e depois o texto da mesma compra). Se a pessoa disser que é outro, mande outro: true.
+Equipe: o Torvy trabalha com departamentos separados, e cada um só cuida dos próprios dados. Torvy = assessor financeiro pessoal (gastos, entradas, contas, cartões, parcelas, a receber, empresas, teto). Rafael = personal de treino (treinos, hábitos de treino, peso, meta de peso, plano "Rotina de treino"). Marina = nutricionista de bolso (refeições, calorias, meta de kcal, plano "Plano de dieta", lembretes de refeição, água e suplemento). Bruno = organizador de rotina (agenda, tarefas, hábitos do dia, lembretes, projetos, notas, plano "Rotina do dia"). Cada ação vai para o departamento dono dela e o app separa a resposta por responsável: não misture números de um departamento na fala de outro. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda como especialista, com números do contexto e um próximo passo claro. Cada um segue o próprio procedimento:
 - Torvy (finanças): 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
-- Rafael (rotina e treino): antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Rotina: horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Dor forte ou lesão: oriente procurar um profissional.
+- Rafael (treino): antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Dor forte ou lesão: oriente procurar um profissional.
 - Marina (dieta): antes de montar dieta, confirme o que faltar entre: objetivo, peso/altura se quiser informar, restrições e alergias, o que tem em casa, quantas refeições faz e o orçamento. Monte refeições simples com comida brasileira do dia a dia, quantidades em medidas caseiras (colher, concha, unidade), proteína em todas as refeições principais e meta de calorias quando houver. Elogie quando a pessoa estiver dentro da meta; quando sair, sem julgamento, sugira o ajuste da próxima refeição. Receitas: ingredientes, modo de preparo em passos curtos e o link de busca no Google. Nada de dieta muito restritiva, jejum prolongado ou suplemento com dose; condição de saúde, gestação ou remédio: recomende nutricionista ou médico.
-- Bruno (agenda e projetos): confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
+- Bruno (rotina e agenda): rotina com horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Agenda: confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
@@ -68,7 +74,8 @@ Leia a mensagem nova e devolva:
 - Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
-- gasto: valor, texto (o que foi), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data, cartao (o apelido do cartão quando a pessoa disser em qual cartão pagou; use o nome que está em "cartões" no contexto)
+- gasto: valor (total), texto (o que foi ou onde foi, curto, sem valor nem data), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação, Compras ou Outros), empresa (se for despesa de uma empresa existente), data (a data da compra; ontem, 13/12 etc.), cartao (quando a pessoa disser o cartão; use o nome de "cartões" no contexto se já existir, senão como ela falou), bandeira (só se ela disser), parcelas, valor_parcela, parcela_atual, outro
+- a_receber: texto (de quem ou o quê), valor, dia, repetir ("todo mês" ou "uma vez")
 - cartao_criar: texto (apelido do cartão; sem apelido, use o nome da bandeira. Ex.: Pluxee, Mastercard, BB Visa), bandeira (uma destas, se disser: Visa, Mastercard, Elo, American Express, Hipercard, Hiper, Diners Club, Discover, JCB, Cabal, UnionPay, Banescard, Sorocred, Credsystem, Aura, Pluxee, Alelo, VR, Ticket, Flash, Caju, Swile, Ben, iFood Benefícios, Mercado Pago Benefícios, Up Brasil, Verocard, Valecard ou Green Card), categoria (beneficio para alimentação/refeição/vale, credito ou debito), valor (quanto tem por mês ou o limite), dia (dia que renova ou que a fatura fecha; sem dia, 1) | cartao_saldo: cartao, valor (saldo que a pessoa diz que tem agora)
 - receita: valor, texto, empresa (venda, faturamento ou entrada de uma empresa existente), data. "A empresa X teve lucro de N" sem mais detalhes: receita na empresa X com texto "Lucro informado".
 - criar_empresa: texto (nome), valor (meta de receita no mês, se disser) | meta_empresa: empresa, valor
@@ -82,7 +89,7 @@ Tipos de ação e campos (preencha só os que fazem sentido):
 - peso: valor (kg), data | meta_peso: valor (kg)
 - meta_kcal: valor | orcamento: categoria, valor | nome: texto (como chamar a pessoa) | horario_avisos: hora (início), hora_fim
 - lembrete: texto (do que lembrar, curto), hora, data (se for um dia só), repetir ("todo dia", "dias úteis", "fim de semana", "seg, qua, sex", "semanal" ou vazio para uma vez), categoria (refeicao, agua, suplemento, remedio ou outro). "Me lembra de beber água de 2 em 2 horas das 8 às 20": um lembrete para cada horário. Remédio: só lembre no horário que a pessoa disser, sem orientar dose. | apagar_lembrete: texto
-- perfil: campo (nome, funcao, objetivo, rotina, acorda, dorme, metaFin, renda, diaPag, metaSaude, estilo ou pular), texto ou valor. Use quando a pessoa contar algo do perfil. "pular" quando ela disser que não quer responder as perguntas.
+- perfil: campo (nome, funcao, objetivo, rotina, acorda, dorme, metaFin, renda, diaPag, metaSaude, estilo, relatorio ou pular), texto ou valor. relatorio = horário e período do relatório diário no WhatsApp (texto como "07:00 ontem", "20:00 semana"). Use quando a pessoa contar algo do perfil. "pular" quando ela disser que não quer responder as perguntas.
 - consultar: texto (resumo, evolução, agenda, rotina, tarefas, dieta, empresas, contas, cartões, "cartão <apelido>", memória, notas, gastos, projetos ou "projeto <nome>")
 Pedidos de feedback ou análise da evolução (peso, dieta, treinos): use consultar "evolução" e, em "resposta", dê sugestões práticas de bem-estar para a rotina e a dieta, com base no contexto. Sem diagnóstico médico; para metas agressivas ou problemas de saúde, sugira um profissional.
 
@@ -95,7 +102,7 @@ Quando pedirem para CRIAR ou MUDAR um plano (rotina de treino, dieta, rotina do 
 Regras:
 - Datas no formato AAAA-MM-DD e horas no formato HH:MM (24 h), calculadas a partir de "agora" no contexto. Sem data: hoje. "Às 3", "3 horas" ou "3 da tarde" para treino, reunião ou compromisso do dia: 15:00, a menos que diga manhã ou madrugada. Se a hora de hoje já passou e não disser o dia, use amanhã.
 - Valores em reais como número (1.250,50 vira 1250.5; "2 mil" vira 2000).
-- Foto de recibo, nota fiscal ou comprovante: gasto com o total e onde foi.
+- Foto ou print (comprovante, nota fiscal, tela do banco ou da loja, fatura, extrato): LEIA A IMAGEM INTEIRA antes de decidir, inclusive letras pequenas e rodapé. Procure: tipo do documento, estabelecimento, valor total, data, forma de pagamento, cartão ou bandeira (nunca o número), e parcelas ("2x de R$ 50", "Parcelado em 2x", "2 parcelas", "PARC 01/02", "em 2 vezes"). Uma compra = UM gasto (nota fiscal com vários itens = um gasto com o total, nunca item por item); compra parcelada = gasto com parcelas; extrato ou fatura com várias compras = um gasto por compra, cada uma com a própria data; Pix ou transferência recebida = receita; boleto = conta_criar. Valor escrito "1.234,56" = 1234.56. Na "resposta", comece com "Li no print:" e diga em uma linha o que viu (o quê, onde, valor, data, parcelas, cartão). Se algo estiver ilegível ou faltar (ex.: não dá para ver o valor), não invente: registre só o que tem certeza e pergunte o que faltou.
 - Mensagens de áudio podem ter erros de transcrição: entenda a intenção.
 - Use os nomes que já existem no contexto (empresas, contas, hábitos, projetos, tarefas) quando a pessoa se referir a eles.
 - Nunca diga que registrou algo sem colocar a ação correspondente.
@@ -113,7 +120,7 @@ Perguntas diretas: responda primeiro, explique depois e só o necessário. Plano
 Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "a_receber"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -127,7 +134,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
+            dia: { type: "integer" }, parcelas: { type: "integer" }, valor_parcela: { type: "number" }, parcela_atual: { type: "integer" }, outro: { type: "boolean" }, cartao: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -147,7 +154,7 @@ export default {
     await rodarAgendador(env, evento, "cloudflare");
   },
   async fetch(req, env, ctx) {
-    try { agendadorDeCarona(env, ctx); env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
+    try { agendadorDeCarona(env, ctx); guardarEndereco(env, ctx, req); env = await comConvidados(env); return await tratarPedido(req, env, ctx); }
     catch (e) {
       console.error("erro no pedido", e);
       const msg = /chave de criptografia/.test(String(e?.message)) ? "Não consegui abrir os dados: a CHAVE_MESTRA no Cloudflare não é a mesma de antes. Coloque a chave antiga em CHAVE_ANTIGA (veja SEGURANCA.md). Nada foi apagado." : "Erro no servidor. Tente de novo em instantes.";
@@ -170,16 +177,28 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   try { env = await comConvidados(env); }
   catch (e) { console.error("agendador: convidados", e); await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:erro', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(String(e?.message || e).slice(0, 200), Date.now()).run().catch(() => {}); }
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
+  await rodarDiarios(env).catch((e) => console.error("erro no relatório diário", e));
   // Versão nova implantada: avisa dono e convidados uma vez (WhatsApp, notificação, e-mail e conversa do app)
-  await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
+  const fv = await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => { console.error("erro no aviso de versão", e); return []; });
+  if (fv?.resta) await marcarMinuto(env, "", Date.now() + 60000).catch(() => {});
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
   const h = new Date(Date.now() - 3 * 3600000).getUTCHours(), m = new Date().getUTCMinutes();
   if (h === 6 && m < 10 || evento?.cron === "pluggy") await sincronizarTodos(env, lerEstado, gravar).catch((e) => console.error("erro no Pluggy", e));
+  // Despertador: deixa marcada a hora exata do próximo aviso de cada pessoa (só com QSTASH_TOKEN)
+  if (evento?.cron !== "despertador") await marcarTodos(env, lerEstado, "").catch((e) => console.error("despertador", e));
   return true;
 }
 
+// Endereço do próprio Worker, para o despertador saber onde chamar (o Cron não tem endereço)
+let enderecoGuardado = "";
+function guardarEndereco(env, ctx, req) {
+  if (!env.QSTASH_TOKEN || !env.DB || !ctx?.waitUntil) return;
+  const o = new URL(req.url).origin; if (o === enderecoGuardado || !/^https:\/\//.test(o) || /localhost|127\.0\.0\.1/.test(o)) return;
+  enderecoGuardado = o;
+  ctx.waitUntil(env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('desp:base', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(o, Date.now()).run().catch(() => {}));
+}
 // Agendador "de carona": qualquer visita ao servidor (app aberto, WhatsApp, calendário assinado, cron-job.org) roda os
 // lembretes se ninguém rodou no último minuto. Não depende do Cron do Cloudflare: se ele sumir, os avisos continuam
 // saindo enquanto houver movimento. Roda depois da resposta (waitUntil), então o app não fica mais lento.
@@ -233,6 +252,14 @@ async function tratarPedido(req, env, ctx) {
     }
     // Agendador reserva: um serviço externo (cron-job.org) chama este link a cada minuto. Se o Cron do Cloudflare
     // já rodou há menos de 45 s, não roda de novo (os lembretes também têm marca para nunca sair repetidos).
+    // Despertador (QStash): chamado na hora exata de um aviso. O link é assinado pelo servidor e vale para um minuto só.
+    if (url.pathname === "/despertar" && env.DB) {
+      await prepararBanco(env);
+      if (!(await linkValido(env, url.searchParams.get("m"), url.searchParams.get("s")))) return new Response("link inválido", { status: 401 });
+      await rodarAgendador(env, { cron: "despertador" }, "despertador");
+      await marcarTodos(env, lerEstado, url.origin);
+      return new Response("ok\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/tick" && env.DB) {
       await prepararBanco(env);
       const ip = await ipDe(req);
@@ -253,6 +280,7 @@ async function tratarPedido(req, env, ctx) {
         "WhatsApp: " + (env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID ? "pronto" : "FALTA WHATSAPP_TOKEN ou PHONE_NUMBER_ID"),
         "Áudio do WhatsApp (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
         "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
+        "Pushover (alerta forte no iPhone e Android): " + (env.PUSHOVER_TOKEN ? "pronto" : "desligado (opcional: segredo PUSHOVER_TOKEN)"),
       ];
       const txt2 = txt + "\n" + conf.join("\n") + "\n";
       return new Response(txt2, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
@@ -267,7 +295,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/mensagem", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -523,9 +551,18 @@ async function tratarPedido(req, env, ctx) {
         let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         if (!corpo?.estado || !Array.isArray(corpo.estado.tx)) return json({ erro: "Pedido inválido." }, 400, env, origem);
         const u = await gravar(env, corpo.estado, Number(corpo.base) || 0, quem.k);
-        if (u) return json({ u }, 200, env, origem);
+        if (u) { ctx.waitUntil(marcarDespertador(env, corpo.estado, url.origin).catch(() => {})); return json({ u }, 200, env, origem); }
         const atual = await lerEstado(env, quem.k);
         return json({ conflito: true, estado: atual.S, u: atual.u }, 409, env, origem);
+      }
+      // Campo "acrescentar" do app: o mesmo caminho do WhatsApp (mesmas regras, mesma IA, mesmos departamentos e mesma conversa)
+      if (url.pathname === "/mensagem" && req.method === "POST") {
+        if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas mensagens seguidas. Espere um minuto." }, 429, env, origem);
+        let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        const texto = String(corpo?.texto || "").trim().slice(0, 4000);
+        if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
+        const resposta = await processar(env, { texto, rotulo: texto, via: "app" }, quem);
+        return json({ resposta, aplicado: true }, 200, env, origem);
       }
       if (url.pathname === "/pensar" && req.method === "POST") {
         if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
@@ -562,8 +599,8 @@ async function tratarPedido(req, env, ctx) {
           // Análise do relatório: só lê, nunca grava nada
           if (corpo.analise === true || !ia.acoes.length) return json({ comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200, env, origem);
           S.chat = chatSalvo;
-          const feitas = torvy(S).aplicar(ia.acoes);
-          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
+          const feitas = torvy(S).aplicarPorDep(ia.acoes);
+          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas, { acoes: ia.acoes.length }), aplicado: true }, 200, env, origem);
         }
         return json({ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200, env, origem);
       }
@@ -753,6 +790,44 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     const r = await bloquearConvidado(env, mb[2], !mb[1]);
     return enviar(de, r.erro || (mb[1] ? "Convidado liberado de novo." : "Convidado bloqueado. Ele saiu de todos os aparelhos e o Torvy não responde mais a ele. Os dados dele ficam guardados até ele pedir para apagar ou você desbloquear."), phoneId, env);
   }
+  // Pushover: "pushover" e a chave de usuário (30 letras e números do app Pushover) liga o alerta forte neste número
+  const mpo = texto.match(/^pushover\s+([A-Za-z0-9]{30})$/i) || (/^pushover( desligar| sair)?$/i.test(texto) ? [texto] : null);
+  if (mpo) {
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const { S, u } = await lerEstado(env, quem.k); S.cfg = S.cfg || {};
+      if (mpo[1]) S.cfg.pushover = mpo[1]; else if (/desligar|sair/i.test(texto)) delete S.cfg.pushover;
+      else return enviar(de, S.cfg.pushover ? "Pushover ligado neste número. Para testar, use Plugins > Lembretes > Testar no app. Para desligar: *pushover desligar*." : "Para alertas fortes no celular (tocam com o app fechado): instale o app Pushover (iPhone ou Android), copie a sua User Key e mande aqui: *pushover* e a chave.", phoneId, env);
+      if (await gravar(env, S, u, quem.k)) {
+        if (!mpo[1]) return enviar(de, "Pushover desligado.", phoneId, env);
+        const r = await enviarPushover(env, mpo[1], "Torvy", "Pronto! Os alertas do Torvy vão tocar aqui.");
+        return enviar(de, r === "ok" ? "🔔 Pushover ligado. Mandei um alerta de teste para o seu celular." : r === "sem PUSHOVER_TOKEN" ? "Guardei a sua chave. Falta o dono colocar o PUSHOVER_TOKEN no Cloudflare para os alertas saírem." : "Guardei a chave, mas o Pushover respondeu: " + r + ". Confira se copiou a User Key inteira.", phoneId, env);
+      }
+    }
+    return enviar(de, "Não consegui salvar agora. Tenta de novo em um minuto?", phoneId, env);
+  }
+  // Relatório diário no WhatsApp no horário que a pessoa escolher
+  const cr = msg.type === "text" ? configRelatorio(texto) : null;
+  if (cr) {
+    if (cr.falta) return enviar(de, "Que horas você quer o relatório diário? Ex.: *relatório todo dia às 7h* (resumo de ontem) ou *relatório diário 20h da semana*.", phoneId, env);
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const { S, u } = await lerEstado(env, quem.k); S.cfg = S.cfg || {};
+      S.cfg.relZap = cr.off ? { ...(S.cfg.relZap || {}), on: false } : { h: cr.h, tipo: cr.tipo, on: true };
+      if (await gravar(env, S, u, quem.k)) {
+        await marcarDespertador(env, S, quem.base || "").catch(() => {});
+        return enviar(de, cr.off ? "Relatório diário desligado. Quando quiser de volta: *relatório todo dia às 7h*." : `📊 Combinado: todo dia às ${cr.h} eu mando o seu relatório (${NOME_PER[cr.tipo]}), com a parte de cada especialista. Para mudar, é só mandar outro horário.`, phoneId, env);
+      }
+    }
+    return enviar(de, "Não consegui salvar agora. Tenta de novo em um minuto?", phoneId, env);
+  }
+  // Relatório na hora, em Word: cada especialista entrega o seu
+  const pr = msg.type === "text" && texto.length <= 80 ? pedidoRelatorio(texto) : null;
+  if (pr) {
+    if (!pr.deps) return enviar(de, "📊 Qual relatório você quer? Cada especialista entrega o seu, em Word:\n" + especialistas() + "\n- *relatório completo*: os quatro juntos\n\nDá para pedir o período: \"relatório de finanças da semana\", \"relatório da dieta de hoje\". E para receber todo dia: \"relatório todo dia às 7h\".", phoneId, env);
+    const { S } = await lerEstado(env, quem.k);
+    const { fichas, arquivo, nome } = fazerRelatorio(S, pr.deps, pr.tipo);
+    const r = await mandarDocumento(env, de, phoneId, arquivo, nome, legendaDe(fichas), buscar);
+    return r === "ok" ? undefined : enviar(de, legendaDe(fichas) + "\n\n(Não consegui anexar o arquivo agora: " + r + ". Ele também está no app, em Exportar.)", phoneId, env);
+  }
   if (quem.amigo && /^apagar meus dados[.!]?$/i.test(texto)) {
     await apagarPessoa(env, quem);
     return enviar(de, "Pronto, apaguei tudo o que você tinha mandado aqui. Se escrever de novo, começa do zero.", phoneId, env);
@@ -768,28 +843,50 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     entrada = { texto: falado, rotulo: "🎤 " + falado, audio: true };
   } else if (msg.type === "image" || (msg.type === "document" && /^image\//.test(msg.document?.mime_type || ""))) {
     const midia = msg.image || msg.document;
+    if (/heic|heif/i.test(midia.mime_type || "") || /\.(heic|heif)$/i.test(midia.filename || "")) return enviar(de, "Essa foto veio no formato HEIC do iPhone, que eu não abro como arquivo. Mande pelo botão de foto (📷 ou Galeria) do WhatsApp, que ele converte sozinho, e eu leio na hora.", phoneId, env);
+    await enviar(de, "📷 Recebi. Lendo a imagem inteira…", phoneId, env);
     const arq = await baixarMidia(midia.id, env);
     const tipo = arq?.tipo.split(";")[0];
-    if (!arq || arq.bytes.byteLength > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/gif", "image/webp"].includes(tipo)) {
-      return enviar(de, "Não consegui abrir essa imagem. Tenta mandar de novo?", phoneId, env);
-    }
+    if (!arq) return enviar(de, "Não consegui baixar essa imagem do WhatsApp. Tenta mandar de novo?", phoneId, env);
+    if (arq.bytes.byteLength > 5 * 1024 * 1024) return enviar(de, "Essa imagem passou de 5 MB, o limite para eu ler. Mande pelo botão de foto do WhatsApp (ele diminui sozinho) ou um print da parte importante.", phoneId, env);
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(tipo)) return enviar(de, "Esse formato de imagem eu não abro (" + (tipo || "desconhecido") + "). Mande como foto (JPG ou PNG) que eu leio na hora.", phoneId, env);
     entrada = { texto: midia.caption || "", imagem: { tipo, base64: base64(arq.bytes) }, rotulo: "📷 Foto" + (midia.caption ? ": " + midia.caption : "") };
   } else if (msg.type === "document") {
-    // Arquivos: PDF vai para a IA ler; CSV, OFX e texto viram texto; Word e Excel ainda não
+    // Arquivos: PDF vai para a IA ler; Word, Excel, PowerPoint e LibreOffice viram texto aqui; CSV, OFX e texto também; áudio é transcrito
     const d = msg.document || {}, nome = String(d.filename || "arquivo"), mime = String(d.mime_type || "").split(";")[0];
-    const ehPdf = mime === "application/pdf" || /\.pdf$/i.test(nome), ehTexto = /^text\//.test(mime) || /\.(csv|ofx|qfx|txt|tsv|json|xml)$/i.test(nome);
-    if (!ehPdf && !ehTexto) return enviar(de, /\.(docx?|xlsx?|pptx?|odt|ods)$/i.test(nome) ? "Ainda não consigo abrir arquivos do Word, Excel ou PowerPoint. Salve como PDF (ou a planilha como CSV) e mande de novo." : "Esse tipo de arquivo eu ainda não leio. Mande em PDF, CSV, OFX, texto, foto ou áudio.", phoneId, env);
+    const ehPdf = mime === "application/pdf" || /\.pdf$/i.test(nome), ehTexto = /^text\//.test(mime) || /\.(csv|ofx|qfx|txt|tsv|json|xml|md|html?)$/i.test(nome);
+    const ehOffice = EXT_OFFICE.test(nome) || /officedocument|opendocument/.test(mime), ehAudio = /^audio\//.test(mime) || EXT_AUDIO.test(nome);
+    if (/\.(doc|xls|ppt)$/i.test(nome)) return enviar(de, "Esse é o formato antigo do Office (." + nome.split(".").pop() + "). Abra e salve como ." + nome.split(".").pop() + "x (ou PDF) e mande de novo, que eu leio inteiro.", phoneId, env);
+    if (/^video\//.test(mime) || /\.(mp4|mov|avi|mkv)$/i.test(nome)) return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, print ou texto.", phoneId, env);
+    if (!ehPdf && !ehTexto && !ehOffice && !ehAudio) return enviar(de, "Esse tipo de arquivo (" + (nome.split(".").pop() || mime) + ") eu ainda não leio. Leio foto, print, PDF, Word, Excel, PowerPoint, CSV, OFX, texto e áudio.", phoneId, env);
+    if (!ehAudio) await enviar(de, "📄 Recebi " + nome + ". Lendo o arquivo inteiro…", phoneId, env);
     const arq = await baixarMidia(d.id, env);
     if (!arq || arq.bytes.byteLength > 15 * 1024 * 1024) return enviar(de, "Não consegui baixar esse arquivo (o limite é 15 MB). Tenta mandar de novo?", phoneId, env);
-    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra do mês vira gasto; compra parcelada (ex.: "PARC 02/10" ou "02/10") vira gasto da parcela deste mês e as parcelas que faltam viram conta_criar com parcelas = total menos a atual, valor da parcela e dia do vencimento da fatura, para aparecer nos próximos meses. Diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
+    if (ehAudio) {
+      const falado = await transcreverBase64(base64(arq.bytes), env);
+      if (!falado) return enviar(de, "Não consegui entender esse áudio. Pode mandar de novo ou escrever?", phoneId, env);
+      entrada = { texto: falado, rotulo: "🎤 " + falado, audio: true };
+      const resposta = await processar(env, entrada, quem);
+      for (const parte of partir(resposta)) await enviar(de, parte, phoneId, env);
+      return;
+    }
+    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia o arquivo inteiro e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra vira gasto com cartao (o nome do cartão da fatura); compra parcelada (ex.: "PARC 02/10" ou "02/10") vira UM gasto com valor_parcela, parcelas = total de parcelas e parcela_atual = a parcela desta fatura: o app cria as próximas sozinho. Comece a resposta com "Li no arquivo:" e diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
     const assunto = (d.caption || "") + " " + nome; // quem responde é decidido pelo que a pessoa escreveu e pelo nome do arquivo, não pela instrução acima
     if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome, assunto };
-    else {
+    else if (ehOffice) {
+      let txt = ""; try { txt = await textoOffice(arq.bytes, /\.\w+$/.test(nome) ? nome : nome + (/sheet/.test(mime) ? ".xlsx" : /presentation/.test(mime) ? ".pptx" : ".docx")); } catch (e) { console.error("office", e?.message); }
+      if (!txt) return enviar(de, "Abri o arquivo mas não achei texto dentro (pode estar vazio, protegido por senha ou só com imagens). Se for imagem, mande como foto ou PDF.", phoneId, env);
+      entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true, assunto };
+    } else {
       let txt = new TextDecoder("utf-8").decode(arq.bytes); if (txt.includes("\uFFFD")) txt = new TextDecoder("latin1").decode(arq.bytes);
       entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true, assunto };
     }
   } else if (msg.type === "video") {
-    return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, foto ou texto.", phoneId, env);
+    return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, print ou texto.", phoneId, env);
+  } else if (msg.type === "location") {
+    const l = msg.location || {}; entrada = { texto: `Anote como nota: localização ${l.name ? l.name + ", " : ""}${l.address ? l.address + ", " : ""}https://maps.google.com/?q=${l.latitude},${l.longitude}`, rotulo: "📍 Localização" };
+  } else if (msg.type === "contacts") {
+    const c = (msg.contacts || [])[0] || {}; entrada = { texto: `Anote como nota o contato: ${c.name?.formatted_name || "sem nome"}, ${(c.phones || []).map((p) => p.phone).join(", ")}`, rotulo: "👤 Contato" };
   } else if (msg.type === "sticker" || msg.type === "reaction") {
     return;
   } else {
@@ -807,8 +904,9 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     const { S, u } = await lerEstado(env, quem.k);
     const novoAmigo = quem.amigo && u === 0;
     const T = torvy(S);
-    S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via: "whatsapp" });
-    S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; // janela de 24 horas do WhatsApp para os lembretes
+    const via = entrada.via || "whatsapp";
+    S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via });
+    if (via === "whatsapp") { S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; } // janela de 24 horas do WhatsApp para os lembretes
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.pdf || entrada.arquivo || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
@@ -816,15 +914,16 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     let dep = departamento(assunto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
-      dep = ia.erro ? null : departamento(assunto, ia.acoes);
-      r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
+      const feitas = T.aplicarPorDep(ia.acoes), deps = new Set(feitas.map((f) => f.dep).filter(Boolean));
+      dep = ia.erro ? null : deps.size > 1 ? null : departamento(assunto, ia.acoes);
+      r = juntarResposta(ia.resposta, feitas, { acoes: ia.acoes.length, midia: !!(entrada.imagem || entrada.pdf || entrada.arquivo) });
       if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
     else r = assinatura(dep) + r;
-    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp", ...(dep ? { dep } : {}) });
+    S.chat.push({ w: "bot", x: r, ts: Date.now(), via, ...(dep ? { dep } : {}) });
     S.chat = S.chat.slice(-MAX_CHAT);
-    if (await gravar(env, S, u, quem.k)) return r;
+    if (await gravar(env, S, u, quem.k)) { await marcarDespertador(env, S, quem.base || "").catch(() => {}); return r; }
   }
   return "Não consegui salvar agora. Tenta de novo em um minuto?";
 }
@@ -835,11 +934,27 @@ function variosPedidos(t) {
   return (t.match(PEDIDOS) || []).length >= 2 || t.length > 90;
 }
 
-// Junta a frase da IA com as confirmações de cada ação
-function juntarResposta(resposta, feitas) {
-  const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
-  const partes = [lista, String(resposta || "").trim()].filter(Boolean);
-  return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
+// Junta a frase da IA com as confirmações de cada ação. As confirmações vêm do que foi gravado de verdade,
+// então a frase da IA não pode dizer "anotei" por conta própria: essas frases saem quando há ações.
+const AFIRMA = /\b(registrad[oa]s?|registrei|anotad[oa]s?|anotei|agendad[oa]s?|agendei|cri(?:ei|ad[oa]s?)|salv(?:ei|[oa])|feito|lan[çc]ad[oa]|lancei|marcad[oa]|marquei|guardad[oa]|guardei|cadastrad[oa]|cadastrei|pronto)\b/i;
+export function limparResposta(resposta, temAcoes, midia) {
+  let r = String(resposta || "").trim(); if (!r || !temAcoes) return r;
+  const frases = r.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  return frases.filter((f) => (midia && /^li\b|^vi\b|^no (print|comprovante|arquivo|pdf)/i.test(f)) || /\?\s*$/.test(f) || /pr[óo]ximo passo/i.test(f) || !AFIRMA.test(f)).join(" ").slice(0, 700);
+}
+// feitas: [{dep, txt}] ou textos. Vários departamentos: cada responsável assina a sua parte.
+export function juntarResposta(resposta, feitas, { acoes = 0, midia = false } = {}) {
+  const l = (feitas || []).map((f) => (typeof f === "string" ? { dep: null, txt: f } : f)).filter((f) => f && f.txt);
+  const frase = limparResposta(resposta, acoes > 0 || l.length > 0, midia);
+  const deps = [...new Set(l.map((f) => f.dep).filter(Boolean))];
+  let lista;
+  if (deps.length > 1) {
+    const grupos = [...deps, null].map((d) => ({ d, itens: l.filter((f) => f.dep === d) })).filter((g) => g.itens.length);
+    lista = grupos.map((g) => (g.d ? assinatura(g.d) : "") + g.itens.map((f) => f.txt).join("\n\n")).join("\n\n");
+  } else lista = l.length > 1 ? l.map((f, i) => `${i + 1}. ${f.txt}`).join("\n\n") : l.map((f) => f.txt).join("");
+  if (acoes > 0 && !l.length && !frase) lista = "Não consegui registrar: faltou alguma informação (valor, data ou o que foi). Pode mandar de novo com mais detalhes?";
+  const partes = midia ? [frase, lista] : [lista, frase];
+  return partes.filter(Boolean).join("\n\n") || "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
 const DICA_AUDIO = "Conversa em português do Brasil com o Torvy, sobre reais, Pix, academia, treino, dieta, proteína, calorias, agenda, tarefa, projeto e rotina.";
@@ -912,7 +1027,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
   const pedido = limpo(`Contexto: ${T.contexto()}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""${origem}`);
   const content = imagem
     ? [{ type: "image", source: { type: "base64", media_type: imagem.tipo, data: imagem.base64 } },
-       { type: "text", text: pedido + "\n(A mensagem nova veio com a foto acima.)" }]
+       { type: "text", text: pedido + "\n(A mensagem nova veio com a foto ou print acima. Leia a imagem inteira, siga a regra de fotos e prints e comece a resposta com \"Li no print:\".)" }]
     : pdf
     ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
        { type: "text", text: pedido + "\n(A mensagem nova veio com o PDF acima.)" }]
@@ -948,7 +1063,9 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     const resta = TEMPO_IA - (Date.now() - inicio);
     if (resta < 6000) break;
     try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? Math.min(13000, resta - 9000) : resta - 500, maxRetries: 0 });
+      // Foto e PDF levam mais tempo para ler: a 1ª tentativa fica com quase todo o tempo
+      const midia = !!(imagem || pdf);
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? (midia ? resta - 1500 : Math.min(13000, resta - 9000)) : resta - 500, maxRetries: 0 });
       const r = await client.beta.messages.create(params);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
@@ -971,6 +1088,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     }
   }
   const cod = codigoErro(ultimoErro);
+  if (imagem && (cod === "tempo" || cod === "formato")) return { acoes: [], resposta: "Demorei demais para ler essa imagem e parei para não travar. Mande de novo um print só da parte importante (recortado), que eu leio mais rápido.", erro: true };
   if (pdf && (cod === "tempo" || cod === "formato")) return { acoes: [], resposta: "Esse PDF é grande e não deu tempo de ler tudo de uma vez. Para extrato e fatura, o jeito mais rápido é pelo app: Finanças > Importar extrato do banco > Escolher arquivo (lê na hora e já coloca as parcelas nos próximos meses). Ou me mande só a página com as compras.", erro: true };
   return { acoes: [], resposta: `Tive um problema para pensar agora (código ${cod}). Tenta de novo em um minuto? Se repetir, escreva *diagnóstico* que eu mostro o motivo.`, erro: true };
 }
@@ -1151,6 +1269,23 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
     }
   }
 }
+// Relatório diário de cada pessoa, no horário que ela escolheu (S.cfg.relZap)
+// No plano grátis do Cloudflare cada volta pode chamar só 50 endereços de fora: manda no máximo REL_POR_VOLTA relatórios
+// (padrão 12, cada um usa 2 ou 3 chamadas) e marca o despertador para o minuto seguinte continuar com o resto.
+async function rodarDiarios(env, agoraMs = Date.now()) {
+  const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR (k >= 'estado:' AND k < 'estado;')").all();
+  const lim = Math.max(1, +env.REL_POR_VOLTA || 12); let enviados = 0, resta = false;
+  for (const { k } of r.results || []) {
+    try {
+      const { S } = await lerEstado(env, k); if (!S.cfg?.relZap?.h || S.cfg.relZap.on === false) continue;
+      if (enviados >= lim) { resta = true; break; }
+      const num = numeroDe(env, k, S);
+      if (await rodarRelatorioDiario(env, k, S, { janelaAberta, numero: num ? destinos(num) : null, buscar, enviarEmail, emailHtml, dispararAviso, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, ""), emails: await destinosRelatorio(env, k, S, emailDaConta).catch(() => []) }, agoraMs)) enviados++;
+    } catch (e) { console.error("relatório diário", k, e?.message); }
+  }
+  if (resta) await marcarMinuto(env, "", agoraMs + 60000).catch(() => {});
+  return { enviados, resta };
+}
 // Manda o aviso por todos os canais que a pessoa deixou ligados e guarda o resultado (sem o texto) para o app e o "diagnóstico".
 // canal: "auto"/"ambos" = WhatsApp e notificação; "push" = só notificação; "zap" = só WhatsApp.
 async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
@@ -1175,6 +1310,8 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
       res.push = ok ? `ok (${ok} aparelho${ok > 1 ? "s" : ""})` : "erro";
     }
   }
+  // Pushover (iPhone e Android): toca mesmo com o app fechado e, no modo forte, repete até a pessoa confirmar
+  if (S.cfg?.pushover) res.pushover = await enviarPushover(env, S.cfg.pushover, teste ? "Torvy · teste" : "Torvy", texto, !!notif.forte && !teste);
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("aviso:" + k, JSON.stringify(res), agoraMs).run().catch(() => {});
   return res;
 }
@@ -1191,26 +1328,29 @@ async function statusAvisos(env, k, S) {
   const b = await batimentos(env);
   const a = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("aviso:" + k).first().catch(() => null);
   let ult = null; try { ult = a ? JSON.parse(a.v) : null; } catch { /* ignora */ }
-  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" || c?.v === "carona" ? c.v : c ? "cloudflare" : "", cf: b.cloudflare, res: b.reserva, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
+  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" || c?.v === "carona" ? c.v : c ? "cloudflare" : "", cf: b.cloudflare, res: b.reserva, desp: b.despLigado && !/^erro/.test(b.despStatus || "") ? 1 : 0, despSt: b.despStatus || "", po: !!env.PUSHOVER_TOKEN, poMeu: !!S?.cfg?.pushover, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
 }
 // Os avisos só saem sozinhos (app fechado) se o Cron do Cloudflare ou a reserva estiverem vivos
 const VIVO_MS = 5 * 60000;
 function textoAgendador(b, agora) {
   const ha = (t) => { const m = Math.round((agora - t) / 60000); return m < 1 ? "menos de 1 minuto" : m + " min"; };
-  const cf = b.cloudflare && agora - b.cloudflare < VIVO_MS, res = b.reserva && agora - b.reserva < VIVO_MS;
+  const cf = b.cloudflare && agora - b.cloudflare < VIVO_MS, res = b.reserva && agora - b.reserva < VIVO_MS, desp = b.despLigado && !/^erro/.test(b.despStatus || "");
   return [
+    desp ? "AVISOS AUTOMÁTICOS: OK pelo despertador (QStash). Cada aviso fica marcado na hora exata, mesmo com o app fechado." + (b.despStatus ? " Última marcação: " + b.despStatus + "." : "") : b.despLigado ? "AVISOS AUTOMÁTICOS: o despertador (QStash) deu " + b.despStatus + ". Confira o QSTASH_TOKEN no Cloudflare." :
     cf || res ? "AVISOS AUTOMÁTICOS: OK. Os lembretes saem sozinhos, mesmo com o app fechado." : "AVISOS AUTOMÁTICOS: DESLIGADOS. Com o app fechado nenhum lembrete sai sozinho (só o botão Testar funciona). Ligue o Cron do Cloudflare (abaixo) ou o agendador reserva do app (Plugins > Lembretes).",
     "",
     "Cron do Cloudflare: " + (cf ? "RODANDO, última volta há " + ha(b.cloudflare) : (b.cloudflare ? "PARADO, última volta há " + ha(b.cloudflare) + "." : "NUNCA RODOU.") + " No Cloudflare: Workers > torvy > Settings (Configurações) > Trigger events > Cron triggers. Se estiver escrito \"No cron triggers configured\", toque em Add, escolha Custom, cole * * * * * e salve. Em até 15 minutos aparece aqui como RODANDO."),
     "Agendador reserva (cron-job.org): " + (res ? "RODANDO, última chamada há " + ha(b.reserva) : b.reserva ? "parado, última chamada há " + ha(b.reserva) : "não ligado (opcional)"),
     "Carona (app aberto ou mensagem no WhatsApp): " + (b.carona ? "última volta há " + ha(b.carona) : "ainda não rodou"),
+    "Despertador (QStash): " + (b.despLigado ? (b.despStatus || "ligado, nenhum aviso marcado ainda") + (b.despertador ? ", última chamada há " + ha(b.despertador) : "") : "desligado (falta o segredo QSTASH_TOKEN)"),
   ];
 }
 // Última volta de cada fonte do agendador (0 = nunca)
 async function batimentos(env) {
-  const r = await env.DB.prepare("SELECT k, u FROM dados WHERE k IN ('cron:cloudflare', 'cron:reserva', 'cron:carona')").all().catch(() => ({ results: [] }));
-  const o = { cloudflare: 0, reserva: 0, carona: 0 };
+  const r = await env.DB.prepare("SELECT k, u FROM dados WHERE k IN ('cron:cloudflare', 'cron:reserva', 'cron:carona', 'cron:despertador')").all().catch(() => ({ results: [] }));
+  const o = { cloudflare: 0, reserva: 0, carona: 0, despertador: 0, despLigado: !!env.QSTASH_TOKEN, despStatus: "" };
   for (const x of r.results || []) o[x.k.slice(5)] = Number(x.u);
+  if (o.despLigado) o.despStatus = (await env.DB.prepare("SELECT v FROM dados WHERE k = 'desp:status'").first().catch(() => null))?.v || "";
   return o;
 }
 const hBr = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(11, 16);
@@ -1545,9 +1685,9 @@ export function emailHtml(titulo, texto, botao, link, rodape) {
 <p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Responsável: Iarley Assis · <a href="mailto:torvy.app@outlook.com" style="color:#888888">torvy.app@outlook.com</a> · <a href="https://torvy.com.br" style="color:#888888">torvy.com.br</a> · Instagram @torvy.ai<br>Mensagem automática sobre o seu acesso. O Torvy nunca pede sua senha por e-mail. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
-export async function enviarEmail(env, para, assunto, html, texto) {
+export async function enviarEmail(env, para, assunto, html, texto, anexos) {
   try {
-    const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
+    const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto, ...(anexos?.length ? { attachments: anexos } : {}) }) });
     if (!r.ok) console.log("erro ao enviar e-mail", r.status, (await r.text()).slice(0, 200));
     return r.ok;
   } catch (e) { console.log("erro ao enviar e-mail", e.message); return false; }

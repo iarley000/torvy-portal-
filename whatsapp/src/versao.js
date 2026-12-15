@@ -1,25 +1,28 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (WhatsApp dentro da janela de 24 h, notificação no celular, e-mail e conversa do app).
-export const VERSAO = "1.20";
+export const VERSAO = "1.21";
 export const NOVIDADES = {
-  data: "14/12/2026",
+  data: "15/12/2026",
   novo: [
-    "Assessor do mês em Finanças: diz se o mês fecha no azul e quanto dá para gastar por dia",
-    "Contas a receber, filtros de contas (fixas, parceladas, do cartão) e saldo dos cartões",
-    "Site começa vazio: cada parte aparece quando você preenche",
-    "O que você grava ou apaga pelo WhatsApp aparece igual no app (e o contrário)",
-    "Avisos e lembretes saem sozinhos, mesmo com o app fechado",
-    "Pergunta de apagar legível no tema escuro",
+    "WhatsApp anota certo: valores (1.200, 2 mil), datas (ontem, 13/12), compras parceladas em 1 lançamento por mês e nada duplicado",
+    "Foto, print e PDF lidos por inteiro (compra em 2x vira parcelada); também Word, Excel, PowerPoint, áudio, localização e contato",
+    "Cartão sem cadastro: \"gastei 50 no cartão Visa do João\" já guarda o cartão",
+    "Cada especialista responde e grava só a sua parte: Torvy (finanças), Rafael (treino), Marina (dieta), Bruno (rotina e agenda)",
+    "Relatório em Word com a marca Torvy em cada página do app, no WhatsApp (\"relatório financeiro\") e todo dia no seu horário",
+    "App mais limpo: um campo só para acrescentar, igual ao WhatsApp",
+    "Avisos na hora exata e alerta forte no iPhone e Android (Pushover)",
   ],
   testar: [
-    "Abra o app e confira em Ajustes: Versão 1.20",
-    "Finanças: toque em + A receber e cadastre o salário",
-    "Crie um lembrete para daqui a 3 minutos e feche o app",
+    "Mande no WhatsApp: relatório todo dia às 7h",
+    "Mande um print de uma compra parcelada e confira em Finanças",
+    "No app, abra Finanças e toque em Exportar relatório",
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
-    "Conferir em /saude: avisos automáticos OK, criptografia LIGADA, e-mail pronto",
+    "Criar o segredo QSTASH_TOKEN (Upstash, grátis) para os avisos na hora exata",
+    "Opcional: PUSHOVER_TOKEN para o alerta forte",
+    "Conferir em /saude: avisos automáticos OK",
   ],
 };
 export function textoVersao(dono) {
@@ -28,12 +31,17 @@ export function textoVersao(dono) {
     "\n\nSe o app já estava aberto, feche e abra de novo. Achou erro? Responda aqui contando o que aconteceu.";
 }
 // Uma vez por versão (a marca no banco segura duas voltas do agendador ao mesmo tempo).
-export async function avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat = 200, agoraMs = Date.now() }) {
-  const ins = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('versao:avisada', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u WHERE dados.v <> excluded.v").bind(VERSAO, agoraMs).run();
-  if (!(ins?.meta?.changes > 0)) return [];
+export async function avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat = 200, agoraMs = Date.now(), limite = +env.AVISOS_POR_VOLTA || 10 }) {
+  const feito = await env.DB.prepare("SELECT v FROM dados WHERE k = 'versao:avisada'").first().catch(() => null);
+  if (feito?.v === VERSAO) return [];
   const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR (k >= 'estado:' AND k < 'estado;')").all(), feitos = [];
-  if (!(r.results || []).length) { await env.DB.prepare("DELETE FROM dados WHERE k = 'versao:avisada'").run(); return []; } // ninguém ainda: avisa na próxima volta
+  if (!(r.results || []).length) return []; // ninguém ainda: avisa na próxima volta
+  // Marca por conta (uma vez por versão, mesmo com duas voltas ao mesmo tempo) e no máximo "limite" contas por volta:
+  // no plano grátis do Cloudflare cada volta só pode chamar 50 endereços de fora. O resto vai nas voltas seguintes.
   for (const { k } of r.results || []) {
+    if (feitos.length >= limite) { feitos.resta = true; break; }
+    const ins = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u WHERE dados.v <> excluded.v").bind("vav:" + k, VERSAO, agoraMs).run().catch(() => null);
+    if (!(ins?.meta?.changes > 0)) continue;
     try {
       const dono = k === "estado", texto = textoVersao(dono);
       let S;
@@ -50,5 +58,6 @@ export async function avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, 
       feitos.push({ k, zap: res.zap, push: res.push, mail });
     } catch (e) { console.error("aviso de versão", k, e?.message); }
   }
+  if (!feitos.resta) await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('versao:avisada', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(VERSAO, agoraMs).run().catch(() => {});
   return feitos;
 }

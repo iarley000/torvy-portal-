@@ -128,6 +128,35 @@ Como funciona:
 - Cada amigo também entra no app: com **usuário e senha** que você cria em Ajustes > Segurança e convidados > Criar acesso, ou mandando **entrar** para o Torvy no WhatsApp e tocando no link (vale 15 minutos, uma vez). Ele vê só os dados dele.
 - A alimentação (kcal) só liga quando o amigo responde **autorizo a dieta**.
 
+## Avisos na hora exata (despertador, grátis) e alerta forte no celular (Pushover)
+
+O Cron do Cloudflare às vezes some e o cron-job.org é chato de manter. O **despertador** resolve: a cada mudança
+(lembrete, compromisso, conta, relatório diário) o Torvy marca no Upstash QStash a hora exata do próximo aviso, e o
+QStash chama o Torvy naquele minuto. Funciona com o app fechado, no iPhone e no Android.
+
+1. Crie conta grátis em **console.upstash.com** (entrar com Google serve). Abra **QStash** e deixe a região **EU** (padrão).
+2. Copie o **QSTASH_TOKEN** que aparece na página do QStash.
+3. Cloudflare: Workers > torvy > Settings > Variables and Secrets > Add > tipo **Secret**, nome `QSTASH_TOKEN`, cole e salve.
+4. Abra o app uma vez (ou mande qualquer mensagem no WhatsApp). Em `/saude` aparece **Despertador (QStash): ok**.
+
+Grátis até 1.000 chamadas por dia (sobra muito). Se escolher a região US, crie também o segredo `QSTASH_URL` com
+`https://qstash-us-east-1.upstash.io`.
+
+**Alerta forte (opcional, pago uma vez):** o app **Pushover** toca mesmo com o celular no silencioso e pode repetir até a
+pessoa confirmar (bom para remédio). Custa US$ 4,99 uma vez por plataforma (iPhone ou Android), com 30 dias grátis.
+1. Crie conta em **pushover.net**, depois **Create an Application/API Token** (nome Torvy) e copie o token.
+2. Cloudflare: segredo `PUSHOVER_TOKEN` com esse token.
+3. Cada pessoa instala o app Pushover, copia a **Your User Key** e cola no app do Torvy (Plugins > Lembretes) ou manda no
+   WhatsApp: `pushover` e a chave. Testar em Plugins > Lembretes > Testar.
+
+## Relatórios
+
+- No app: botão **Exportar relatório** em cada página (Finanças, Treino e rotina, Dieta, Agenda) e o hub em Relatórios. Baixa um Word (.docx) A4 com a marca.
+- No WhatsApp: "relatório financeiro", "relatório do treino", "relatório da dieta da semana", "relatório completo".
+- Todo dia no horário de cada pessoa: "relatório todo dia às 7h" (ou em Ajustes). Se a janela de 24 h do WhatsApp estiver fechada, vai por e-mail (precisa do Resend).
+- Mensal: dia 2 às 20h por e-mail, com o Word do mês anexado.
+- No plano grátis do Cloudflare cada volta manda até 12 relatórios (`REL_POR_VOLTA`) e 10 avisos de versão (`AVISOS_POR_VOLTA`); o resto vai no minuto seguinte.
+
 ## Privacidade
 
 - O app só abre com usuário e senha. A senha vira uma **sessão** de 180 dias e não fica guardada no aparelho. Quem errar a senha 8 vezes fica bloqueado por 15 minutos.

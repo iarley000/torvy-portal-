@@ -436,6 +436,25 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .etapas li.ok span{text-decoration:line-through;color:var(--mut)}.etapas input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);flex:none}
 .etapas span{flex:1}.etapas .x{min-height:30px}
 .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tl li{position:relative;padding:6px 0 10px 10px}.tl li:before{content:"";position:absolute;left:-21px;top:12px;width:10px;height:10px;border-radius:99px;background:var(--bg);border:2px solid var(--ink)}
+/* app minimalista: os formulários grandes saem; um campo só de acrescentar (mesmo caminho do WhatsApp) e o relatório de cada especialista */
+#fTx,#fConta,#fRec,#fCartao,#fEv,#fMeal,#fTar,#fPeso,#finAdd [data-abre="contasCard"],#finAdd [data-abre="recCard"],#finAdd [data-abre="cartoesCard"],#relPdf,#relCsv{display:none!important}
+.finAdd{justify-content:flex-end}.finAdd [data-abre="impCard"]{border:0;color:var(--mut);font-size:13.5px;min-height:32px;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
+.set[hidden],#tickBox[hidden],.qaMsg[hidden]{display:none!important}
+.espBox{display:grid;gap:10px;margin:-8px 0 22px}
+.esp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,var(--bg))}
+.espAv{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--inv);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;flex:none}
+.espTx{flex:1 1 180px;min-width:0;display:grid;line-height:1.3}.espTx b{font-size:14.5px}.espTx span{color:var(--mut);font-size:13.5px}
+.espExp{display:flex;gap:6px;align-items:center;flex:0 1 auto;flex-wrap:wrap}.espExp select{min-height:36px;padding:4px 8px;font-size:14px}.espExp .btn{min-height:36px;padding:6px 12px;font-size:14px}
+.relAviso{flex-basis:100%;margin:2px 0 0;font-size:13px}.relAviso:empty{display:none}
+form.qa{display:flex;gap:6px;margin:0}form.qa input{flex:1 1 auto;min-width:0;border-style:dashed;background:transparent}form.qa input:focus{border-style:solid}form.qa .btn{min-height:40px}
+.qaMsg{margin:-2px 0 0;font-size:14px;white-space:pre-wrap;border-left:2px solid var(--ink);padding:2px 0 2px 10px}
+.relHub{margin:0 0 14px}.relHubTop{display:flex;gap:8px;align-items:center;margin:0 0 10px}.relHubTop select{min-height:36px;padding:4px 8px;font-size:14px}
+.relHubL{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.relHubB{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);padding:10px 12px;cursor:pointer;min-height:56px;font:inherit}
+.relHubB:hover{background:var(--hov)}.relHubB:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.relHubB span{display:grid;line-height:1.3;min-width:0}.relHubB small{color:var(--mut);font-size:12.5px}.relHubB.tudo{border-color:var(--ink)}
+.relHubB[aria-busy=true]{opacity:.6;cursor:progress}
+@media (max-width:560px){.espExp{flex:1 1 100%}.espExp select{flex:1 1 auto}.espExp .btn{flex:1 1 auto}}
+@media print{.espBox,.relHub{display:none!important}}
 </style>
 </head>
 <body>
@@ -510,7 +529,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="fin">
     <div class="pic"><svg data-ic="fin"></svg></div>
-    <h2>Finanças e contas</h2><p class="sub">Anote o que entra e o que sai. O resto aparece quando você preencher.</p>
+    <h2>Finanças e contas</h2><p class="sub">O que você manda no WhatsApp aparece aqui. Contas, cartões e a receber surgem sozinhos quando existirem.</p>
     <div class="card" style="margin-bottom:16px" id="assCard" data-opc><h3>Assessor do mês</h3><div id="ass"></div></div>
     <form class="add" id="fTx">
       <input id="txDesc" placeholder="Descrição" required>
@@ -567,7 +586,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 
   <section data-v="ag">
     <div class="pic"><svg data-ic="ag"></svg></div>
-    <h2>Agenda</h2><p class="sub">Seus compromissos dos próximos dias.</p>
+    <h2>Agenda</h2><p class="sub">Seus compromissos dos próximos dias. Marque pelo WhatsApp ou no campo abaixo.</p>
     <form class="add" id="fEv">
       <input id="evT" placeholder="Compromisso" required>
       <input id="evD" type="date" required>
@@ -581,7 +600,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 
   <section data-v="rot">
     <div class="pic"><svg data-ic="rot"></svg></div>
-    <h2>Rotina</h2><p class="sub">Marque os hábitos de cada dia e mantenha a lista de tarefas limpa.</p>
+    <h2>Treino e rotina</h2><p class="sub">Treinos com o Rafael; hábitos e tarefas com o Bruno. Toque no quadrado para marcar o dia.</p>
     <div class="grid">
       <div class="card"><h3>Hábitos da semana</h3><div class="week" id="week"></div>
         <form class="add" id="fHab" style="margin:16px 0 0"><input id="habN" placeholder="Novo hábito" required><button class="btn">Criar</button></form></div>
@@ -593,7 +612,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 
   <section data-v="die">
     <div class="pic"><svg data-ic="die"></svg></div>
-    <h2>Dieta</h2><p class="sub">Refeições de hoje contra a sua meta.</p>
+    <h2>Dieta</h2><p class="sub">Refeições de hoje contra a sua meta. Mande foto do prato no WhatsApp que a Marina calcula.</p>
     <div class="pend" id="dieOff" hidden><span class="grow">Refeições e calorias são dados de saúde. Para usar a Dieta, autorize o Torvy a guardar esses dados. Dá para desligar depois em Ajustes.</span><button class="btn" type="button" id="dieAut">Autorizar</button></div>
     <form class="add" id="fMeal">
       <select id="mRef"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option></select>
@@ -674,6 +693,14 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
       <div class="set"><span>Agora</span><span class="st" id="cfgAgora"></span></div>
     </div>
+    <div class="card" style="margin-top:14px" id="relDiaCard">
+      <h3>Relatório diário no WhatsApp</h3>
+      <p class="mut" style="margin:-4px 0 8px">Cada especialista resume o seu dia no horário que você escolher, com o relatório em Word anexado. Se o WhatsApp estiver fechado (mais de 24 h sem você escrever), vai por e-mail.</p>
+      <div class="set"><label for="rdOn">Receber todo dia</label><input type="checkbox" class="sw" id="rdOn"></div>
+      <div class="set"><label for="rdH">Horário</label><input id="rdH" type="time"></div>
+      <div class="set"><label for="rdTipo">Sobre</label><select id="rdTipo"><option value="ontem">O dia anterior</option><option value="dia">O próprio dia</option><option value="semana">Os últimos 7 dias</option><option value="mes">O mês até o dia</option></select></div>
+      <p class="mut" id="rdMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
     <div class="card" style="margin-top:14px" id="relMesCard">
       <h3>Relatório mensal por e-mail</h3>
       <p class="mut" style="margin:-4px 0 8px">Todo dia 2, às 20h: quanto você gastou no mês anterior, por categoria e por cartão, quanto economizou e a comparação com o mês de antes.</p>
@@ -718,6 +745,8 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="set"><label for="ntAntes">Aviso antes dos compromissos</label><select id="ntAntes"><option value="0">Só na hora</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option></select><p style="grid-column:1/-1">Sempre avisa também na hora marcada.</p></div>
       <div class="set"><span>O que avisar</span><span></span><div id="ntTipos" class="tabs" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div></div>
       <div class="set"><label for="ntContas">Horário do aviso de contas</label><input id="ntContas" type="time"></div>
+      <div class="set" id="poSet" hidden><label for="poKey">Alerta forte no celular (Pushover)</label><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="poKey" style="width:15em" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Sua User Key (30 letras)" aria-label="User Key do Pushover"></span><p style="grid-column:1/-1">Toca no iPhone e no Android mesmo com o app fechado e no modo silencioso. Instale o app <b>Pushover</b> (30 dias grátis, depois US$ 4,99 uma vez só), copie a <b>Your User Key</b> que aparece no app e cole aqui. Cada pessoa usa a própria. <span id="poMsg" aria-live="polite"></span></p></div>
+      <div class="set" id="poSet2" hidden><label for="poForte">Repetir até eu confirmar</label><input type="checkbox" class="sw" id="poForte"><p>Para remédio e compromisso importante: o Pushover toca de novo a cada minuto (até 15 min) até você tocar em Confirmar.</p></div>
       <div class="set"><span>Notificação neste aparelho<br><span class="mut" style="font-size:13.5px">No iPhone, instale o Torvy na tela de início (Compartilhar &gt; Adicionar à Tela de Início) e abra por lá. iOS 16.4 ou mais novo.</span></span><span></span>
         <span style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="pushOn" type="button">Ativar neste aparelho</button><button class="btn ghost" id="pushTeste" type="button">Testar agora</button><button class="btn ghost" id="lemTeste" type="button">Testar em 2 minutos</button><button class="btn ghost" id="pushOff" type="button" hidden>Desativar neste aparelho</button></span>
         <span class="mut" id="pushSt" style="grid-column:1/-1" aria-live="polite"></span></div>
@@ -1033,7 +1062,7 @@ const EMPS=()=>S.emps||(S.emps=[]);
 const achaEmp=t=>{const l=t.toLowerCase();return EMPS().find(e=>e.n.toLowerCase().split(/\s+/).filter(w=>w.length>3&&!/^(de|da|do)$/.test(w)).some(w=>l.includes(w))||l.includes(e.n.toLowerCase()))};
 const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const CATS={'Alimentação':/almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i,'Transporte':/uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i,'Moradia':/aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i,'Saúde':/farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i,'Lazer':/cinema|bar|show|netflix|spotify|viagem|jogo|festa/i,'Educação':/curso|livro|escola|faculdade/i};
+const CATS={'Alimentação':/almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i,'Transporte':/uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i,'Moradia':/aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i,'Saúde':/farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i,'Lazer':/cinema|bar|show|netflix|spotify|viagem|jogo|festa/i,'Educação':/curso|livro|escola|faculdade/i,'Compras':/roupa|camis|cal[cç]a|t[eê]nis|sapato|loja|shopping|presente|celular|eletr[oô]nic|m[oó]vel|perfume|amazon|shopee|mercado livre|magalu/i};
 const CATN=[...Object.keys(CATS),'Outros'];
 const guessCat=t=>CATN.find(c=>CATS[c]&&CATS[c].test(t))||'Outros';
 
@@ -1043,7 +1072,7 @@ function exemplo(){
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
-const VERSAO='1.20'; /* igual a whatsapp/src/versao.js */
+const VERSAO='1.21'; /* igual a whatsapp/src/versao.js */
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -1245,10 +1274,10 @@ function cartaoNoTexto(t){const com=/\bcart(?:[aã]o|ao)\b/i.test(t),tw=new Set(
   if(pts.length>1&&pts[0].p===pts[1].p)return{ambiguo:pts.filter(x=>x.p===pts[0].p).map(x=>x.c)};
   return{c:pts[0].c,resto:tirarCartao(t,pts[0].c)}}
 function tirarCartao(t,c){const e=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const toks=c?[...new Set([...palavrasCartao(c.n),...(APELIDO_BAND[c.band]||[]).flatMap(a=>a.split(' '))])].map(e):[];
+  const toks=c?[...new Set([...palavrasCartao(c.n),...String(c.n).toLowerCase().split(/\s+/).filter(w=>w.length>1&&!/^(de|do|da)$/.test(w)),...(APELIDO_BAND[c.band]||[]).flatMap(a=>a.split(' '))])].map(e):[];
   const prep='(?:\\b(?:no|na|com|pelo|pela|usando|via|em)\\s+(?:o\\s+|a\\s+|meu\\s+|minha\\s+)?)?',tipo='(?:\\s+(?:de|do|da)\\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio))?(?:\\s+(?:de|do|da|bandeira))*';
   let r=String(t);
-  if(/\bcart(?:[aã]o|ao)\b/i.test(r))r=r.replace(new RegExp(prep+'\\bcart(?:[aã]o|ao)\\b'+tipo+(toks.length?'(?:\\s+(?:'+toks.join('|')+')\\b)*':'(?:\\s+\\S+){0,2}\\s*$'),'i'),' ');
+  if(/\bcart(?:[aã]o|ao)\b/i.test(r))r=r.replace(new RegExp(prep+'\\bcart(?:[aã]o|ao)\\b'+tipo+(toks.length?'(?:\\s+(?:(?:de|do|da)\\s+)?(?:'+toks.join('|')+')(?![\\wà-ú]))*':'(?:\\s+\\S+){0,2}\\s*$'),'i'),' ');
   else if(toks.length)r=r.replace(new RegExp(prep+'\\b(?:'+toks.join('|')+')(?:\\s+(?:'+toks.join('|')+'))*\\b','i'),' ');
   return r.replace(/\s+/g,' ').replace(/^(?:em|no|na|de|com|pro|pra)\s+/i,'').trim()}
 const achaCartao=n=>{if(!n)return null;const r=cartaoNoTexto(/cart/i.test(n)?n:'cartão '+n);return r?.c||(r?.ambiguo?r:null)};
@@ -1256,8 +1285,18 @@ const capC=x=>{x=String(x||'').trim();return x?x[0].toUpperCase()+x.slice(1):x};
 function gastoCartao(c,v,desc,d){const g=guessCat(desc||''),cat=g!=='Outros'?g:c.tipo==='beneficio'?'Alimentação':'Outros';
   S.tx.push({id:uid(),d:d||hoje(),desc:capC(desc)||'Compra no '+c.n,cat,val:v,tipo:'saida',cartao:c.id,ts:marca()});
   return `Anotado: − ${brl(v)} no cartão ${c.n} (${cat}).\n`+linhaCartao(c)}
-function gastoSemCartao(v,desc,nome){const cat=guessCat(desc);S.tx.push({id:uid(),d:hoje(),desc:capC(desc),cat,val:v,tipo:'saida'});
-  return `Anotado: − ${brl(v)} em ${cat}. Não achei ${nome?`o cartão "${nome}"`:'esse cartão'} nos seus cartões, então não abati de nenhum.`+(CARTOES().length?` Seus cartões: ${CARTOES().map(c=>c.n).join(', ')}.`:` Para abater, cadastre: cartão ${nome||'Pluxee'} 300 por mês`)}
+/* cartão citado e ainda não guardado: guarda pelo nome falado (nunca número), igual ao WhatsApp */
+const PARA_C=/^(em|no|na|nos|nas|para|pra|pro|hoje|ontem|anteontem|e|com|que|foi|por|parcelad[oa]|parcelas?|vezes|dia|semana|reais|real)$/i;
+function nomeFalado(t){const m=String(t||'').match(/\bcart(?:[aã]o|ao)\s+(.+)$/i);if(!m)return '';const w=m[1].replace(/[.,;!?]+/g,' ').split(/\s+/).filter(Boolean),out=[];let i=0;
+  while(i<w.length&&/^(de|do|da)$/i.test(w[i])&&/^(cr[eé]dito|d[eé]bito|alimenta[cç][aã]o|refei[cç][aã]o|benef[ií]cio)$/i.test(w[i+1]||''))i+=2;
+  for(;i<w.length&&out.length<5;i++){if(PARA_C.test(w[i])||/\d/.test(w[i]))break;if(/^(de|do|da)$/i.test(w[i])&&(!w[i+1]||PARA_C.test(w[i+1])||/\d/.test(w[i+1])))break;out.push(w[i])}
+  while(out.length&&/^(de|do|da)$/i.test(out[out.length-1]))out.pop();return out.join(' ')}
+function gastoSemCartao(v,desc){let n=capC(nomeFalado(desc)).slice(0,40);if(/\d{4}/.test(n.replace(/[\s.-]/g,'')))n='';
+  const so=BANDEIRAS.find(b=>APELIDO_BAND[b].includes(palavrasCartao(n).join(' ')));if(so)n=so;else if(!palavrasCartao(n).length)n=/d[eé]bito/i.test(desc)?'Cartão de débito':'Cartão de crédito';
+  S.cartoes=S.cartoes||[];let c=S.cartoes.find(x=>cNorm(x.n)===cNorm(n));const novo=!c;
+  if(!c){const band=bandeiraDe(n)||so||'';c={id:uid(),n,band,tipo:tipoCartaoDe(n,band)||'',lim:0,dia:1,auto:true};S.cartoes.push(c)}
+  const resto=String(desc).replace(/\s*(?:\b(?:no|na|com|pelo|pela|usando)\s+)?(?:o\s+|meu\s+|minha\s+)?\bcart(?:[aã]o|ao)\b.*$/i,'').replace(/^(?:em|no|na|de|com|pro|pra)\s+/i,'').trim();
+  return gastoCartao(c,v,resto)+(novo?`\nCartão novo guardado: ${c.n}.`:'')}
 function criarCartao(a){const bruto=String(a.texto||'').trim();
   if(/\d{4}/.test(bruto.replace(/[\s.-]/g,'')))return 'Por segurança, não guardo número de cartão. Use só a bandeira ou um apelido, como Pluxee, Mastercard ou BB Visa.';
   let band=BANDEIRAS.find(b=>cNorm(b)===cNorm(a.bandeira))||bandeiraDe(bruto),tipo=['beneficio','credito','debito'].includes(a.categoria)?a.categoria:tipoCartaoDe(bruto+' '+(a.categoria||''),band)||a.dica||'';
@@ -1281,7 +1320,9 @@ function renderCartoes(){const el=$('#cartoes');if(!el)return;const L=CARTOES();
   const sel=$('#txCartao');if(sel){const v=sel.value;sel.innerHTML='<option value="">Sem cartão</option>'+L.map(c=>`<option value="${esc(c.id)}">💳 ${esc(c.n)}</option>`).join('');sel.value=L.some(c=>c.id===v)?v:'';sel.hidden=!L.length}}
 /* relatório mensal por e-mail (o servidor manda todo dia 2 às 20h; aqui só liga/desliga, e-mail alternativo e teste) */
 const EMAIL_RE=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
-function renderRelMes(){const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
+function renderRelMes(){const rz=S.cfg?.relZap;if($('#rdOn')){$('#rdOn').checked=!!(rz&&rz.on!==false&&rz.h);if(document.activeElement!==$('#rdH'))$('#rdH').value=rz?.h||'07:00';$('#rdTipo').value=rz?.tipo||'ontem'}
+  const po=$('#poKey');if(po&&document.activeElement!==po)po.value=S.cfg?.pushover||'';if($('#poForte'))$('#poForte').checked=!!S.cfg?.notif?.forte;
+  const on=$('#rmOn');if(!on)return;on.checked=S.cfg?.relMensal!==false;if(document.activeElement!==$('#rmMail'))$('#rmMail').value=S.cfg?.emailAlt||''}
 function contaLi(c,btn){const s=contaSt(c),en=EMPS().find(e=>e.id===c.emp)?.n;return `<li class="lconta"><span class="time" style="font-size:16px">dia ${c.dia}</span><span class="grow">${esc(c.n)}${c.parc>1?`<br><span class="mut">Parcela ${Math.max(1,parcAtual(c))} de ${c.parc}</span>`:''}${en?`<br><span class="mut">${esc(en)}</span>`:''}</span><span class="num">${brl(+c.val)}</span><i class="quebra" aria-hidden="true"></i><span class="st ${s.k}">${s.txt}</span>${btn?`<button class="btn ghost" data-pagar="${esc(c.id)}" style="min-height:36px;padding:4px 10px">${s.k==='ok'?'Desfazer':'Pagar'}</button><button class="x" data-delconta="${esc(c.id)}" aria-label="Apagar conta">×</button>`:''}</li>`}
 function renderContas(){
   const todas=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia),l=todas.filter(CFILTRO[contaFiltro]||Boolean);
@@ -1333,10 +1374,10 @@ function renderNotes(){
   $('#ed').style.display=n?'grid':'none';
   if(n){if(document.activeElement!==$('#nT'))$('#nT').value=n.t;if(document.activeElement!==$('#nB'))$('#nB').value=n.b;$('#nInfo').textContent='Editada '+new Date(n.u).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
 }
-const EQUIPE={fin:['Torvy','Finanças'],rot:['Rafael','Rotina e treino'],die:['Marina','Dieta'],ag:['Bruno','Agenda e projetos']};
+const EQUIPE={fin:['Torvy','Finanças'],rot:['Rafael','Treino'],die:['Marina','Dieta'],ag:['Bruno','Rotina e agenda']};let chatPend=null;
 function renderChat(){
   const box=$('#msgs');
-  box.innerHTML=S.chat.slice(-80).map(c=>`<div class="m ${c.w}">${esc(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x)}<small>${c.dep&&EQUIPE[c.dep]?`<i class="av" aria-hidden="true">${EQUIPE[c.dep][0][0]}</i>${EQUIPE[c.dep][0]} · ${EQUIPE[c.dep][1]} · `:''}${c.via==='whatsapp'?'WhatsApp · ':''}${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')+(lembrete()?`<div class="m bot">${esc(lembrete())}<small>agora</small></div>`:'')+(busy?'<div class="m bot">digitando…</div>':'');
+  box.innerHTML=S.chat.slice(-80).map(c=>`<div class="m ${c.w}">${esc(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x)}<small>${c.dep&&EQUIPE[c.dep]?`<i class="av" aria-hidden="true">${EQUIPE[c.dep][0][0]}</i>${EQUIPE[c.dep][0]} · ${EQUIPE[c.dep][1]} · `:''}${c.via==='whatsapp'?'WhatsApp · ':''}${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')+(lembrete()?`<div class="m bot">${esc(lembrete())}<small>agora</small></div>`:'')+(chatPend?`<div class="m eu">${esc(chatPend)}<small>enviando</small></div>`:'')+(busy?'<div class="m bot">digitando…</div>':'');
   box.scrollTop=box.scrollHeight;
 }
 /* ---------- projetos ---------- */
@@ -1456,10 +1497,10 @@ function interpretar(t,deIA){
     const ct=cartaoNoTexto(desc);
     if(ct?.ambiguo)return `Qual cartão: ${ct.ambiguo.map(c=>c.n).join(' ou ')}? Ex.: gastei ${m[3]} no cartão ${ct.ambiguo[0].n}`;
     if(ct?.c)return gastoCartao(ct.c,v,ct.resto);
-    if(ct?.falta)return gastoSemCartao(v,ct.resto||'Compra no cartão '+(ct.nome||''),ct.nome);
+    if(ct?.falta||(!ct&&/\bcart(?:[aã]o|ao)\b/i.test(desc)))return gastoSemCartao(v,desc);
     const emp=achaEmp(desc);if(emp){S.tx.push({id:uid(),d:hoje(),desc:desc[0].toUpperCase()+desc.slice(1),cat:'Despesas',val:v,tipo:'saida',emp:emp.id});const t=empTot(emp.id);return `Despesa anotada em ${emp.n}: − ${brl(v)}.\nLucro da empresa no mês: ${brl(t.l)}.`}
     const cat=guessCat(desc);S.tx.push({id:uid(),d:hoje(),desc:desc[0].toUpperCase()+desc.slice(1),cat,val:v,tipo:'saida'});
-    const lim=+S.orc[cat]||0,gasto=mesTx().filter(x=>x.tipo==='saida'&&x.cat===cat).reduce((a,x)=>a+x.val,0);
+    const lim=+(S.orc||{})[cat]||0,gasto=mesTx().filter(x=>x.tipo==='saida'&&x.cat===cat).reduce((a,x)=>a+x.val,0);
     return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim?` de ${brl(lim)} (${Math.round(gasto/lim*100)}%)`:''}.`}
   if(m=s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i)){
     const v=num(m[3]);if(!(v>0))return null;S.tx.push({id:uid(),d:hoje(),desc:(m[5]||'Entrada').trim()||'Entrada',cat:'Outros',val:v,tipo:'entrada'});return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`}
@@ -1499,6 +1540,11 @@ const PEDIDOS=/\b(gastei|paguei|comprei|recebi|ganhei|vendi|faturei|agend\w*|mar
 const variosPedidos=t=>(t.match(PEDIDOS)||[]).length>=2||t.length>90;
 async function enviar(t){
   t=t.trim();if(!t||busy)return;
+  // conectado ao servidor: vai pelo mesmo caminho do WhatsApp (mesmos especialistas, mesmo banco, sem dado duplicado)
+  if(SRV()&&!window.claude){busy=true;chatPend=t;renderChat();let r=null;try{r=await mandarServidor(t)}catch(e){}busy=false;chatPend=null;
+    if(r!==null){if(!S.chat.some(c=>c.w==='eu'&&c.x===t&&Date.now()-c.ts<300000)){S.chat.push({w:'eu',x:t,ts:Date.now()},{w:'bot',x:r,ts:Date.now()+1});save()}renderChat();
+      if(vozOn&&tts)tts.speak(r.replace(/[•*]/g,''),{language:'pt-BR'}).catch(()=>{});return}
+    renderChat()}
   S.chat.push({w:'eu',x:t,ts:Date.now()});
   // Vários pedidos na mesma mensagem: deixa a IA separar (se houver IA)
   let r=(variosPedidos(t)&&(SRV()||window.claude))?null:interpretar(t);
@@ -1615,6 +1661,11 @@ $('#fCartao').onsubmit=e=>{e.preventDefault();const b=$('#caB').value==='outra'?
   if(CARTOES().some(c=>cNorm(c.n)===cNorm(n))&&!ap){$('#caMsg').textContent=`Você já tem um cartão ${n}. Escreva um apelido para diferenciar (ex.: Nubank) ou apague o antigo.`;$('#caN').focus();return}
   const r=criarCartao({texto:n,valor:v,dia:d,bandeira:b,categoria:$('#caT').value});$('#caMsg').textContent=r?r.split('\n')[0]:'Escolha outro apelido.';
   if(r&&!/^Por segurança/.test(r)){['#caN','#caV','#caD'].forEach(x=>$(x).value='');$('#caB').value='';save()}};
+const rdSalva=()=>{S.cfg=S.cfg||{};const h=$('#rdH').value||'07:00',on=$('#rdOn').checked;S.cfg.relZap={h,tipo:$('#rdTipo').value||'ontem',on};$('#rdMsg').textContent=on?`Combinado: todo dia às ${h}.`+(SRV()?'':' Conecte o WhatsApp em Plugins para receber.'):'Relatório diário desligado.';save()};
+$('#rdOn').onchange=rdSalva;$('#rdH').onchange=()=>{$('#rdOn').checked=true;rdSalva()};$('#rdTipo').onchange=()=>{if($('#rdOn').checked)rdSalva()};
+$('#poKey').onchange=()=>{const v=$('#poKey').value.trim(),m=$('#poMsg');S.cfg=S.cfg||{};if(!v){delete S.cfg.pushover;m.textContent='Pushover desligado.';save();return}
+  if(!/^[A-Za-z0-9]{30}$/.test(v)){m.textContent='A User Key tem 30 letras e números. Confira e cole de novo.';return}S.cfg.pushover=v;m.textContent='Guardado. Toque em Testar (acima) para ver o alerta chegar.';save()};
+$('#poForte').onchange=()=>{NOTIF().forte=$('#poForte').checked;save()};
 $('#rmOn').onchange=()=>{S.cfg=S.cfg||{};S.cfg.relMensal=$('#rmOn').checked;$('#rmMsg').textContent=S.cfg.relMensal?'Relatório ligado.':'Relatório desligado. Você não recebe mais o e-mail do mês.';save()};
 $('#rmMail').onchange=()=>{const v=$('#rmMail').value.trim().toLowerCase();S.cfg=S.cfg||{};
   if(v&&!EMAIL_RE.test(v)){$('#rmMsg').textContent='Esse e-mail parece errado. Confira e tente de novo.';return}
@@ -2414,7 +2465,7 @@ const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparel
 async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
 const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
 /* "automático" = Cron do Cloudflare ou reserva vivos: só eles mandam aviso com o app fechado (a carona só roda com o app aberto ou mensagem) */
-const avAuto=()=>avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
+const avAuto=()=>avSt.desp?true:avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
 function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
   if(!avAuto())out.push('Os avisos automáticos estão desligados no servidor: com o app fechado nenhum lembrete sai sozinho.');
@@ -2424,11 +2475,12 @@ function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torv
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
   const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avAuto(),u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     const cfOk=avSt.cf&&avSt.agora-avSt.cf<5*60000;
-    b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). Ligue um dos dois: <b>1)</b> no Cloudflare, Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Add &gt; Custom, cole <code>* * * * *</code> e salve (pode levar 15 min); <b>2)</b> o agendador reserva, logo abaixo (grátis, 2 minutos).</span>`:`<span>✅ Avisos automáticos ligados (${cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}, última volta ${hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
+    b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). O dono liga o <b>despertador</b> uma vez: conta grátis no Upstash e o segredo QSTASH_TOKEN no Cloudflare (passo a passo no guia COMO-LIGAR).</span>`:`<span>✅ Avisos automáticos ligados (${avSt.desp?'despertador na hora exata':cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}${avSt.desp?'':', última volta '+hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
       `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
       `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
+      (avSt.po?`<span>${avSt.poMeu?'✅ Alerta forte (Pushover) ligado para você.':'💡 Alerta forte: cole a sua User Key do Pushover logo abaixo para o aviso tocar mesmo com o celular no silencioso.'}</span>`:''),
       u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
-  const tb=$('#tickBox');if(tb&&avSt&&avFresco()&&!avAuto()&&!tb.dataset.aberto){tb.open=true;tb.dataset.aberto=1}
+  const tb=$('#tickBox');if(tb)tb.hidden=!!(avSt&&avSt.desp);for(const id of ['#poSet','#poSet2']){const el=$(id);if(el)el.hidden=!(avSt&&avSt.po)}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
   f.hidden=false;f.className='avFaixa ruim';f.innerHTML='⚠️ <b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}
@@ -2803,6 +2855,51 @@ addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c);co
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});
 setInterval(()=>{if(!document.hidden)srvSync()},15000);
 renderZap();srvSync();
+/* ---------- especialistas: cada um se apresenta, tem o seu relatório e o mesmo campo de acrescentar do WhatsApp ---------- */
+const ESP={fin:{n:'Torvy',area:'Finanças',papel:'seu assessor financeiro pessoal',ex:'gastei 45 no mercado no cartão Visa'},
+  rot:{n:'Rafael',area:'Treino',papel:'seu personal de treino',ex:'treinei perna hoje'},
+  die:{n:'Marina',a:'a',area:'Dieta',papel:'sua nutricionista de bolso',ex:'almocei arroz, feijão e frango'},
+  ag:{n:'Bruno',area:'Rotina e agenda',papel:'seu organizador de rotina',ex:'dentista sexta 10h'}};
+const PAG_ESP={fin:['fin'],rot:['rot','ag'],die:['die'],ag:['ag'],proj:['ag']};
+const QA_EX={hoje:'gastei 30 no almoço, dentista amanhã 9h…',fin:ESP.fin.ex,rot:'treinei peito / tarefa ligar pro banco',die:ESP.die.ex,ag:ESP.ag.ex,proj:'no projeto app, terminei a tela de login'};
+const PER_OPC='<option value="dia">Hoje</option><option value="semana">7 dias</option><option value="mes" selected>Este mês</option><option value="tudo">Desde o início</option>';
+function espHtml(d,v){const q=ESP[d];return `<div class="esp" data-esp="${d}"><i class="espAv" aria-hidden="true">${q.n[0]}</i><div class="espTx"><b>${q.n} · ${q.area}</b><span>Sou ${q.a||'o'} ${q.n}, ${q.papel}.</span></div><div class="espExp"><select aria-label="Período do relatório de ${q.area}" data-relper>${PER_OPC}</select><button type="button" class="btn ghost" data-relexp="${d}">Exportar relatório</button></div></div>`}
+function qaHtml(v){return `<form class="qa" data-qa="${v}"><input placeholder="Acrescentar: ${esc(QA_EX[v]||'')}" aria-label="Acrescentar uma informação, do mesmo jeito que no WhatsApp" autocomplete="off" maxlength="1000"><button class="btn ghost" aria-label="Anotar">Anotar</button></form><p class="qaMsg" aria-live="polite" hidden></p>`}
+for(const v of ['hoje','fin','rot','die','ag','proj']){const sec=document.querySelector(`section[data-v="${v}"]`),sub=sec?.querySelector('.sub');if(!sub)continue;
+  const box=document.createElement('div');box.className='espBox noprint';box.innerHTML=(PAG_ESP[v]||[]).map(d=>espHtml(d,v)).join('')+qaHtml(v);sub.after(box)}
+/* hub de relatórios: um por especialista e o completo */
+(()=>{const top=$('section[data-v="rel"] .relTop');if(!top)return;const c=document.createElement('div');c.className='card relHub noprint';c.id='relHub';
+  c.innerHTML=`<h3>Exportar relatório</h3><p class="mut" style="margin:-4px 0 10px">Word com a marca Torvy, pronto para imprimir em A4. Cada especialista entrega o seu, com o seu nome. A partir de ${esc((S.cfg?.relInicio||'2026-12-14').split('-').reverse().join('/'))}.</p>
+  <div class="relHubTop"><label class="mut" for="relHubPer">Período</label><select id="relHubPer" data-relper>${PER_OPC}</select></div>
+  <div class="relHubL">${['fin','rot','die','ag'].map(d=>`<button type="button" class="relHubB" data-relexp="${d}"><i class="espAv" aria-hidden="true">${ESP[d].n[0]}</i><span><b>${ESP[d].area}</b><small>${ESP[d].n}, ${ESP[d].papel}</small></span></button>`).join('')}<button type="button" class="relHubB tudo" data-relexp="fin,rot,die,ag"><i class="espAv" aria-hidden="true">T</i><span><b>Completo</b><small>Os quatro relatórios num arquivo só</small></span></button></div>
+  <p class="mut" style="margin:10px 0 0;font-size:13px">No WhatsApp: "relatório financeiro", "relatório da dieta da semana" ou "relatório completo". Todo dia no seu horário: "relatório todo dia às 7h".</p>`;top.before(c)})();
+const baixar=(bytes,nome,tipo)=>{const u=URL.createObjectURL(new Blob([bytes],{type:tipo}));const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+let relMods=null;
+async function exportarRel(deps,tipo,btn){const ant=btn.innerHTML,msg=t=>{const p=btn.closest('.esp,.relHub')?.querySelector('.relAviso')||(()=>{const x=document.createElement('p');x.className='relAviso mut';x.setAttribute('aria-live','polite');btn.closest('.esp,.relHub')?.appendChild(x);return x})();p.textContent=t;clearTimeout(p._t);p._t=setTimeout(()=>{p.textContent=''},9000)};
+  if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.setAttribute('aria-busy','true');if(btn.classList.contains('btn'))btn.textContent='Gerando…';
+  try{relMods=relMods||await Promise.all([import(new URL('relatorios/torvy-relatorio.js',location.href).href),import(new URL('relatorios/logo.js',location.href).href)]);const [R,L]=relMods;
+    const hj=R.hojeBr(),p=R.periodo(tipo,hj,S.cfg?.relInicio||R.INICIO_PADRAO),agora=new Date(),geradoEm=agora.toLocaleDateString('pt-BR')+' às '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const fichas=deps.map(d=>R.montar(S,d,{de:p.de,ate:p.ate,nome:p.nome,hoje:hj,geradoEm}));
+    baixar(R.docx(fichas,{logo:R.deBase64(L.LOGO_PNG_B64)}),R.nomeArquivo(fichas,hj),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    msg('Pronto: o arquivo foi baixado (abre no Word, Google Docs ou no celular).')}
+  catch(e){relMods=null;msg(window.claude?'Aqui dentro do Claude não dá para baixar. Abra o Torvy pelo site para exportar.':'Não consegui gerar o relatório agora. Tente de novo em instantes.')}
+  finally{delete btn.dataset.ocupado;btn.removeAttribute('aria-busy');btn.innerHTML=ant}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-relexp]');if(!b)return;const per=b.closest('.esp,.relHub')?.querySelector('[data-relper]')?.value||'mes';exportarRel(b.dataset.relexp.split(','),per,b)});
+/* campo de acrescentar e chat: com o servidor ligado vão pelo MESMO caminho do WhatsApp (os mesmos especialistas gravam) */
+async function puxarAgora(){if(srvSujo)await srvSync();for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,150));
+  const r=await srvReq('/estado');if(r?.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;trocaEstado(r.j.estado);fotoGuarda(r.j.estado);srvMarca()}}
+async function mandarServidor(t){if(!SRV()||window.claude)return null;
+  try{if(srvSujo)await srvSync();const r=await srvReq('/mensagem',{method:'POST',body:JSON.stringify({texto:t})});
+    if(r?.st===200&&r.j?.resposta){try{await puxarAgora()}catch(e){}return r.j.resposta}
+    return 'Não consegui falar com o Torvy agora. Nada foi anotado; tente de novo em instantes.'}
+  catch(e){console.warn('mensagem',e?.message);if(e?.auth)return 'Sua sessão expirou. Entre de novo para anotar.';return /Muitas mensagens/.test(e?.message||'')?e.message:'Sem conexão com o Torvy agora. Nada foi anotado; tente de novo em instantes.'}}
+async function acrescentar(t){t=t.trim();if(!t)return '';const viaSrv=await mandarServidor(t);if(viaSrv!==null)return viaSrv;
+  let r=interpretar(t);if(r===null&&(window.claude||SRV()))r=await pensar(t);if(r===null)r='Não entendi. Tente: "gastei 25 no uber", "agenda sexta 10h reunião", "comi salada 300 kcal".';
+  S.chat.push({w:'eu',x:t,ts:Date.now()},{w:'bot',x:r,ts:Date.now()+1});save();return r}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.qa');if(!f)return;e.preventDefault();const i=f.querySelector('input'),b=f.querySelector('button'),m=f.nextElementSibling,t=i.value.trim();if(!t||b.disabled)return;
+  b.disabled=true;i.disabled=true;m.hidden=false;m.className='qaMsg mut';m.textContent='Anotando…';
+  try{const r=await acrescentar(t);i.value='';m.className='qaMsg';m.textContent=String(r).replace(/^\*[^*\n]+\*\n/gm,'').trim()}catch(_){console.error('acrescentar',_);m.className='qaMsg mut';m.textContent='Não deu certo agora. Tente de novo.'}
+  b.disabled=false;i.disabled=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},20000)});
 
 /* ---------- account sync (db) ---------- */
 (async()=>{
