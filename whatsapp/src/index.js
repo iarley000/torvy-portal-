@@ -38,6 +38,7 @@ import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { reenviarCodigo } from "./acesso.js";
 import { pedidoRelatorio, configRelatorio, fazerRelatorio, mandarDocumento, legendaDe, rodarRelatorioDiario, especialistas, NOME_PER } from "./relzap.js";
+import { textoOffice, EXT_OFFICE, EXT_AUDIO } from "./arquivos.js";
 import { marcarDespertador, marcarTodos, linkValido, enviarPushover, CHAVE_PUSHOVER } from "./despertador.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
@@ -842,28 +843,50 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     entrada = { texto: falado, rotulo: "🎤 " + falado, audio: true };
   } else if (msg.type === "image" || (msg.type === "document" && /^image\//.test(msg.document?.mime_type || ""))) {
     const midia = msg.image || msg.document;
+    if (/heic|heif/i.test(midia.mime_type || "") || /\.(heic|heif)$/i.test(midia.filename || "")) return enviar(de, "Essa foto veio no formato HEIC do iPhone, que eu não abro como arquivo. Mande pelo botão de foto (📷 ou Galeria) do WhatsApp, que ele converte sozinho, e eu leio na hora.", phoneId, env);
+    await enviar(de, "📷 Recebi. Lendo a imagem inteira…", phoneId, env);
     const arq = await baixarMidia(midia.id, env);
     const tipo = arq?.tipo.split(";")[0];
-    if (!arq || arq.bytes.byteLength > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/gif", "image/webp"].includes(tipo)) {
-      return enviar(de, "Não consegui abrir essa imagem. Tenta mandar de novo?", phoneId, env);
-    }
+    if (!arq) return enviar(de, "Não consegui baixar essa imagem do WhatsApp. Tenta mandar de novo?", phoneId, env);
+    if (arq.bytes.byteLength > 5 * 1024 * 1024) return enviar(de, "Essa imagem passou de 5 MB, o limite para eu ler. Mande pelo botão de foto do WhatsApp (ele diminui sozinho) ou um print da parte importante.", phoneId, env);
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(tipo)) return enviar(de, "Esse formato de imagem eu não abro (" + (tipo || "desconhecido") + "). Mande como foto (JPG ou PNG) que eu leio na hora.", phoneId, env);
     entrada = { texto: midia.caption || "", imagem: { tipo, base64: base64(arq.bytes) }, rotulo: "📷 Foto" + (midia.caption ? ": " + midia.caption : "") };
   } else if (msg.type === "document") {
-    // Arquivos: PDF vai para a IA ler; CSV, OFX e texto viram texto; Word e Excel ainda não
+    // Arquivos: PDF vai para a IA ler; Word, Excel, PowerPoint e LibreOffice viram texto aqui; CSV, OFX e texto também; áudio é transcrito
     const d = msg.document || {}, nome = String(d.filename || "arquivo"), mime = String(d.mime_type || "").split(";")[0];
-    const ehPdf = mime === "application/pdf" || /\.pdf$/i.test(nome), ehTexto = /^text\//.test(mime) || /\.(csv|ofx|qfx|txt|tsv|json|xml)$/i.test(nome);
-    if (!ehPdf && !ehTexto) return enviar(de, /\.(docx?|xlsx?|pptx?|odt|ods)$/i.test(nome) ? "Ainda não consigo abrir arquivos do Word, Excel ou PowerPoint. Salve como PDF (ou a planilha como CSV) e mande de novo." : "Esse tipo de arquivo eu ainda não leio. Mande em PDF, CSV, OFX, texto, foto ou áudio.", phoneId, env);
+    const ehPdf = mime === "application/pdf" || /\.pdf$/i.test(nome), ehTexto = /^text\//.test(mime) || /\.(csv|ofx|qfx|txt|tsv|json|xml|md|html?)$/i.test(nome);
+    const ehOffice = EXT_OFFICE.test(nome) || /officedocument|opendocument/.test(mime), ehAudio = /^audio\//.test(mime) || EXT_AUDIO.test(nome);
+    if (/\.(doc|xls|ppt)$/i.test(nome)) return enviar(de, "Esse é o formato antigo do Office (." + nome.split(".").pop() + "). Abra e salve como ." + nome.split(".").pop() + "x (ou PDF) e mande de novo, que eu leio inteiro.", phoneId, env);
+    if (/^video\//.test(mime) || /\.(mp4|mov|avi|mkv)$/i.test(nome)) return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, print ou texto.", phoneId, env);
+    if (!ehPdf && !ehTexto && !ehOffice && !ehAudio) return enviar(de, "Esse tipo de arquivo (" + (nome.split(".").pop() || mime) + ") eu ainda não leio. Leio foto, print, PDF, Word, Excel, PowerPoint, CSV, OFX, texto e áudio.", phoneId, env);
+    if (!ehAudio) await enviar(de, "📄 Recebi " + nome + ". Lendo o arquivo inteiro…", phoneId, env);
     const arq = await baixarMidia(d.id, env);
     if (!arq || arq.bytes.byteLength > 15 * 1024 * 1024) return enviar(de, "Não consegui baixar esse arquivo (o limite é 15 MB). Tenta mandar de novo?", phoneId, env);
+    if (ehAudio) {
+      const falado = await transcreverBase64(base64(arq.bytes), env);
+      if (!falado) return enviar(de, "Não consegui entender esse áudio. Pode mandar de novo ou escrever?", phoneId, env);
+      entrada = { texto: falado, rotulo: "🎤 " + falado, audio: true };
+      const resposta = await processar(env, entrada, quem);
+      for (const parte of partir(resposta)) await enviar(de, parte, phoneId, env);
+      return;
+    }
     const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia o arquivo inteiro e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra vira gasto com cartao (o nome do cartão da fatura); compra parcelada (ex.: "PARC 02/10" ou "02/10") vira UM gasto com valor_parcela, parcelas = total de parcelas e parcela_atual = a parcela desta fatura: o app cria as próximas sozinho. Comece a resposta com "Li no arquivo:" e diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
     const assunto = (d.caption || "") + " " + nome; // quem responde é decidido pelo que a pessoa escreveu e pelo nome do arquivo, não pela instrução acima
     if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome, assunto };
-    else {
+    else if (ehOffice) {
+      let txt = ""; try { txt = await textoOffice(arq.bytes, /\.\w+$/.test(nome) ? nome : nome + (/sheet/.test(mime) ? ".xlsx" : /presentation/.test(mime) ? ".pptx" : ".docx")); } catch (e) { console.error("office", e?.message); }
+      if (!txt) return enviar(de, "Abri o arquivo mas não achei texto dentro (pode estar vazio, protegido por senha ou só com imagens). Se for imagem, mande como foto ou PDF.", phoneId, env);
+      entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true, assunto };
+    } else {
       let txt = new TextDecoder("utf-8").decode(arq.bytes); if (txt.includes("\uFFFD")) txt = new TextDecoder("latin1").decode(arq.bytes);
       entrada = { texto: pedidoArq + "\nConteúdo do arquivo:\n" + txt.slice(0, 30000) + (txt.length > 30000 ? "\n(arquivo cortado: só o começo foi lido)" : ""), rotulo: "📄 " + nome, arquivo: true, assunto };
     }
   } else if (msg.type === "video") {
-    return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, foto ou texto.", phoneId, env);
+    return enviar(de, "Vídeo eu ainda não assisto. Se tiver algo importante nele, me manda por áudio, print ou texto.", phoneId, env);
+  } else if (msg.type === "location") {
+    const l = msg.location || {}; entrada = { texto: `Anote como nota: localização ${l.name ? l.name + ", " : ""}${l.address ? l.address + ", " : ""}https://maps.google.com/?q=${l.latitude},${l.longitude}`, rotulo: "📍 Localização" };
+  } else if (msg.type === "contacts") {
+    const c = (msg.contacts || [])[0] || {}; entrada = { texto: `Anote como nota o contato: ${c.name?.formatted_name || "sem nome"}, ${(c.phones || []).map((p) => p.phone).join(", ")}`, rotulo: "👤 Contato" };
   } else if (msg.type === "sticker" || msg.type === "reaction") {
     return;
   } else {
@@ -1040,7 +1063,9 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     const resta = TEMPO_IA - (Date.now() - inicio);
     if (resta < 6000) break;
     try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? Math.min(13000, resta - 9000) : resta - 500, maxRetries: 0 });
+      // Foto e PDF levam mais tempo para ler: a 1ª tentativa fica com quase todo o tempo
+      const midia = !!(imagem || pdf);
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? (midia ? resta - 1500 : Math.min(13000, resta - 9000)) : resta - 500, maxRetries: 0 });
       const r = await client.beta.messages.create(params);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
@@ -1063,6 +1088,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     }
   }
   const cod = codigoErro(ultimoErro);
+  if (imagem && (cod === "tempo" || cod === "formato")) return { acoes: [], resposta: "Demorei demais para ler essa imagem e parei para não travar. Mande de novo um print só da parte importante (recortado), que eu leio mais rápido.", erro: true };
   if (pdf && (cod === "tempo" || cod === "formato")) return { acoes: [], resposta: "Esse PDF é grande e não deu tempo de ler tudo de uma vez. Para extrato e fatura, o jeito mais rápido é pelo app: Finanças > Importar extrato do banco > Escolher arquivo (lê na hora e já coloca as parcelas nos próximos meses). Ou me mande só a página com as compras.", erro: true };
   return { acoes: [], resposta: `Tive um problema para pensar agora (código ${cod}). Tenta de novo em um minuto? Se repetir, escreva *diagnóstico* que eu mostro o motivo.`, erro: true };
 }
