@@ -279,6 +279,7 @@ async function tratarPedido(req, env, ctx) {
         "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
         "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
         "WhatsApp: " + (env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID ? "pronto" : "FALTA WHATSAPP_TOKEN ou PHONE_NUMBER_ID"),
+        ...(await sinaisZap(env)),
         "Áudio do WhatsApp (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
         "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
         "Pushover (alerta forte no iPhone e Android): " + (env.PUSHOVER_TOKEN ? "pronto" : "desligado (opcional: segredo PUSHOVER_TOKEN)"),
@@ -622,6 +623,7 @@ async function tratarPedido(req, env, ctx) {
     const bruto = await req.text();
     if (!(await assinaturaValida(bruto, req.headers.get("X-Hub-Signature-256"), env.APP_SECRET))) {
       console.log("Mensagem recusada: assinatura inválida. Confira se o APP_SECRET é a chave secreta atual do app da Meta.");
+      await marcaZap(env, "zap:assinatura", "recusada");
       return new Response("assinatura inválida", { status: 401 });
     }
     let corpo;
@@ -705,6 +707,7 @@ async function tratarWhatsApp(corpo, env, base = "") {
         const quem = quemPelaChave(env, chaveNumero(msg.from));
         if (quem.amigo && !/^apagar meus dados[.!]?$/i.test(String(msg.text?.body || "").trim()) && (await convidadoBloqueado(env, quem.chave))) { console.log(`Convidado bloqueado, ignorado: termina em ${quem.chave.slice(-4)}`); continue; }
         quem.base = base; quem.de = String(msg.from || "").replace(/\D/g, "");
+        await marcaZap(env, "zap:recebida", msg.type);
         console.log("Mensagem recebida do WhatsApp:", msg.type, quem.amigo ? `(amigo, termina em ${quem.chave.slice(-4)})` : "(dono)");
         if (!(await primeiraVez(env, msg.id))) continue; // a Meta às vezes repete a mesma mensagem
         await responderWhatsApp(msg, de, valor.metadata?.phone_number_id || env.PHONE_NUMBER_ID, env, quem);
@@ -1354,6 +1357,15 @@ async function batimentos(env) {
   if (o.despLigado) o.despStatus = (await env.DB.prepare("SELECT v FROM dados WHERE k = 'desp:status'").first().catch(() => null))?.v || "";
   return o;
 }
+// O que aconteceu de verdade com o WhatsApp (o "pronto" acima só diz que as chaves existem)
+async function sinaisZap(env) {
+  const r = await env.DB.prepare("SELECT k, v, u FROM dados WHERE k IN ('zap:recebida', 'zap:assinatura', 'zap:erro')").all().catch(() => ({ results: [] }));
+  const m = Object.fromEntries((r.results || []).map((x) => [x.k, x])), ha = (u) => { const min = Math.round((Date.now() - Number(u)) / 60000); return min < 60 ? min + " min" : min < 2880 ? Math.round(min / 60) + " h" : Math.round(min / 1440) + " dias"; };
+  const out = ["  Última mensagem recebida da Meta: " + (m["zap:recebida"] ? "há " + ha(m["zap:recebida"].u) : "nenhuma registrada ainda")];
+  if (m["zap:assinatura"] && (!m["zap:recebida"] || +m["zap:assinatura"].u > +m["zap:recebida"].u)) out.push("  ATENÇÃO: a Meta mandou mensagem há " + ha(m["zap:assinatura"].u) + " e foi RECUSADA (assinatura). Confira o segredo APP_SECRET: tem que ser a Chave secreta atual do app na Meta (Configurações do app > Básico).");
+  if (m["zap:erro"] && Date.now() - Number(m["zap:erro"].u) < 2 * 86400000) { const c = String(m["zap:erro"].v); out.push("  Último erro ao responder (há " + ha(m["zap:erro"].u) + "): " + c + (/^190\b|^401\b/.test(c) ? " → token do WhatsApp vencido ou trocado: gere outro (Usuário do sistema) e troque WHATSAPP_TOKEN." : /^131030\b/.test(c) ? " → número fora da lista Para do número de teste da Meta." : /^131047\b/.test(c) ? " → passou de 24 h sem a pessoa escrever." : /^131042\b/.test(c) ? " → problema de pagamento na conta da Meta." : /^368\b|^131031\b/.test(c) ? " → conta da Meta bloqueada ou restrita: veja o Gerenciador do WhatsApp." : "")); }
+  return out;
+}
 const hBr = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(11, 16);
 
 // ---------------- banco D1 ----------------
@@ -1465,6 +1477,8 @@ async function quemNoApp(req, env) {
 
 // ---------------- envio e mídia do WhatsApp ----------------
 
+// Últimos sinais do WhatsApp para o /saude (sem número nem texto): mensagem recebida, assinatura recusada, erro ao responder
+const marcaZap = (env, k, v) => env.DB?.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(k, String(v).slice(0, 200), Date.now()).run().catch(() => {});
 // Devolve "ok" ou "erro <código>" (o código da Meta ajuda no "diagnóstico": 131047 = fora da janela de 24 h)
 export function enviar(para, texto, phoneId, env) {
   return enviarCorpo(para, (to) => ({ messaging_product: "whatsapp", to, type: "text", text: { body: texto, preview_url: false } }), phoneId, env);
@@ -1488,6 +1502,7 @@ async function enviarCorpo(para, corpo, phoneId, env) {
     const erro = await r.text();
     let cod = r.status; try { cod = JSON.parse(erro)?.error?.code || cod; } catch { /* ignora */ }
     ult = "erro " + cod;
+    await marcaZap(env, "zap:erro", cod + " " + String((() => { try { return JSON.parse(erro)?.error?.message || ""; } catch { return ""; } })()).slice(0, 120));
     console.error(`erro ao enviar no WhatsApp para o número que termina em ${lista[i].slice(-4)} (${lista[i].length} dígitos)`, r.status, erro);
     if (r.status !== 400) return ult; // token errado ou fora do ar: tentar outro número não adianta
   }
