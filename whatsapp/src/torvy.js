@@ -168,7 +168,7 @@ export function torvy(S) {
       const L = S[u.k] || (S[u.k] = []); if (!L.some((x) => x.id === u.it.id)) L.splice(Math.min(u.i, L.length), 0, u.it); tombar(u.k, u.it.id, false);
       return `Pronto, ${descItem(u.k, u.it)} voltou.`;
     }
-    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}${c.parc ? ` (parcela ${parcelaNum(c, ymd(agora()).slice(0, 7))} de ${c.parc})` : ""}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
+    if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}${c.parc === 1 ? " (só desta vez)" : c.parc ? ` (parcela ${parcelaNum(c, ymd(agora()).slice(0, 7))} de ${c.parc})` : ""}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
     if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i))) { const v = num(m[2]), d = +m[3], pc = +m[4] || 0; if (!(v > 0) || d < 1 || d > 31 || (pc && (pc < 2 || pc > 120))) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {}, ...(pc ? { parc: pc, ini: ymd(agora()).slice(0, 7) } : {}) }; S.contas.push(c); return pc ? `Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
     if ((m = s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i))) { const c = achaConta(m[1]); if (c) { if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter((x) => contaSt(x).k !== "ok").length} conta(s) em aberto no mês.`; } }
     // Gasto e entrada escritos de um jeito simples. Qualquer número que sobrar (outro valor, quantidade) vai para a IA.
@@ -689,9 +689,13 @@ export function torvy(S) {
       }
       case "memoria": { if (!t) return null; MEM().push({ id: uid(), x: cap(t), ts: Date.now() }); return `Guardado na memória: "${cap(t)}".`; }
       case "conta_criar": {
-        const dia = Math.round(+a.dia || 0) || agora().getDate(); if (!t || dia < 1 || dia > 31) return null; if (!(v > 0)) return `Faltou o valor da conta "${cap(t)}". Ex.: conta ${t.toLowerCase()} 150 dia ${dia}.`;
-        const pc = Math.round(+a.parcelas || 0), parc = pc >= 2 && pc <= 120 ? pc : 0;
-        const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini: ymd(agora()).slice(0, 7) } : {}) });
+        // data do vencimento (dívida avulsa, boleto único): dia e mês saem dela
+        const dv = /^\d{4}-\d{2}-\d{2}$/.test(String(a.data || "")) ? String(a.data) : "";
+        const dia = (dv ? +dv.slice(8, 10) : Math.round(+a.dia || 0)) || agora().getDate(); if (!t || dia < 1 || dia > 31) return null; if (!(v > 0)) return `Faltou o valor da conta "${cap(t)}". Ex.: conta ${t.toLowerCase()} 150 dia ${dia}.`;
+        const pc = Math.round(+a.parcelas || 0), parc = pc >= 1 && pc <= 120 ? pc : 0;
+        const hojeYmd = ymd(agora()), ini = dv ? dv.slice(0, 7) : dia < +hojeYmd.slice(8, 10) && parc === 1 ? maisMeses(hojeYmd.slice(0, 8) + "01", 1).slice(0, 7) : hojeYmd.slice(0, 7);
+        const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini } : {}) });
+        if (parc === 1) return `Conta a pagar anotada: ${cap(t)}, ${brl(v)}, vence ${String(dia).padStart(2, "0")}/${ini.slice(5, 7)}. É só desta vez (não repete). Quando pagar, me diga "paguei ${t.toLowerCase()}".`;
         return parc ? `Conta parcelada criada: ${cap(t)}, ${parc}x de ${brl(v)}, todo dia ${dia}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
       }
       case "conta_paga": { const c = achaConta(t); if (!c) return `Não achei a conta "${t}".`; if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}).`; }
