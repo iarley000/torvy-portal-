@@ -434,6 +434,7 @@ export function torvy(S) {
   function repetido(tipo, val, d, desc, cartaoId) {
     const agoraMs = Date.now();
     return S.tx.find((x) => x.tipo === tipo && Math.abs((+x.val || 0) - val) < 0.01 && x.d === d && agoraMs - (+x.ts || 0) < 20 * 60000 &&
+      !((cartaoId || x.cartao) && x.cartao !== cartaoId) && // um no cartão e outro não, ou cartões diferentes = compras diferentes
       ((cartaoId && x.cartao === cartaoId) || parecido(norm(String(x.desc || "").replace(/\s*\(\d+\/\d+\)$/, "")), norm(desc)) || !desc));
   }
   // o: { valor (total), valorParcela, parcelas, parcelaAtual, texto, categoria, cartao, bandeira, data, forcar }
@@ -451,8 +452,15 @@ export function torvy(S) {
       if (ct?.ambiguo) return `Qual cartão: ${ct.ambiguo.map((c) => c.n).join(" ou ")}? Ex.: gastei ${brl(+o.valor || +o.valorParcela || 0).replace("R$ ", "")} no cartão ${ct.ambiguo[0].n}`;
       if (ct?.c) { cartao = ct.c; desc = ct.resto; }
       else { const nome = nomeCartaoFalado(desc); cartao = cartaoAuto(nome || "cartão de crédito"); novoCartao = !!cartao; desc = desc.replace(new RegExp("\\s*(?:no|na|com|pelo|pela)?\\s*(?:o\\s+|meu\\s+)?cart(?:[aã]o|ao)\\s*" + (nome ? nome.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") : "(?:de\\s+(?:cr[eé]dito|d[eé]bito))?"), "i"), " ").trim(); }
+    } else if (S.cartoes.length) {
+      // sem a palavra "cartão": só o apelido inteiro de um cartão já guardado ("almoço no pluxee")
+      const ct = cartaoNoTexto(desc);
+      if (ct?.c) { cartao = ct.c; desc = ct.resto; }
     }
-    desc = cap(desc.replace(/\b(?:outro|outra|de novo|mais um|mais uma)\b/gi, " ").replace(/\s+/g, " ").replace(/^(?:em|no|na|de|com|pro|pra)\s+/i, "").replace(/^(?:um|uma|uns|umas|o|a|os|as)\s+(?=\S)/i, "").trim());
+    desc = desc.replace(/\b(?:outro|outra|de novo|mais um|mais uma)\b/gi, " ").replace(/\s+/g, " ").trim();
+    for (let i = 0; i < 3; i++) desc = desc.replace(/^(?:em|no|na|de|do|da|com|pro|pra|pelo|pela)\s+/i, "").replace(/^(?:um|uma|uns|umas|o|a|os|as)\s+(?=\S)/i, "").replace(/\s+(?:no|na|com|pelo|pela|de|do|da|o|a|e)$/i, "").trim();
+    if (/^(?:em|no|na|de|do|da|com|pro|pra|pelo|pela|o|a|os|as|um|uma|e)?$/i.test(desc)) desc = "";
+    desc = cap(desc);
     const n = Math.round(+o.parcelas || 0), parc = n >= 2 && n <= 72 ? n : 0, k = parc ? Math.min(Math.max(Math.round(+o.parcelaAtual || 1), 1), parc) : 1;
     let vp = r2(o.valorParcela), total = r2(o.valor);
     if (parc) { if (!(vp > 0) && total > 0) vp = r2(total / parc); if (!(total > 0)) total = r2(vp * parc); }
@@ -733,7 +741,7 @@ export function torvy(S) {
         if (c === "pular") { P.pulou = Date.now(); return null; }
         if (c === "nome") { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return null; }
         if (c === "renda") { if (v > 0) { P.renda = Math.round(v * 100) / 100; delete P.semRenda; } else P.semRenda = true; return null; }
-        if (c === "relatorio") { const h = String(t || "").match(/(\d{1,2})(?:[:h](\d{2}))?/); if (!h || +h[1] > 23) return null; const hh = String(+h[1]).padStart(2, "0") + ":" + String(+(h[2] || 0)).padStart(2, "0"), tipo = /seman/i.test(t) ? "semana" : /m[eê]s/i.test(t) ? "mes" : /hoje|do dia/i.test(t) ? "dia" : +h[1] < 12 ? "ontem" : "dia"; S.cfg.relZap = { h: hh, tipo, on: true }; return `📊 Relatório diário combinado: todo dia às ${hh}.`; }
+        if (c === "relatorio") { const h = String(t || "").match(/(\d{1,2})(?:[:h](\d{2}))?/); if (!h || +h[1] > 23) return null; const hh = String(+h[1]).padStart(2, "0") + ":" + String(+(h[2] || 0)).padStart(2, "0"), tipo = /seman/i.test(t) ? "semana" : /m[eê]s/i.test(t) ? "mes" : /hoje|(?<!to)do dia/i.test(t) ? "dia" : +h[1] < 12 ? "ontem" : "dia"; S.cfg.relZap = { h: hh, tipo, on: true }; return `📊 Relatório diário combinado: todo dia às ${hh}.`; }
         if (c === "diaPag") { const d = Math.round(v || +t); if (d >= 1 && d <= 31) P.diaPag = d; return null; }
         if (c === "metaSaude" && !saudeOk()) return null;
         if (!PERFIL_CAMPOS[c] || !t) return null;

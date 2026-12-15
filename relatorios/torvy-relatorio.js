@@ -254,18 +254,19 @@ function corpoFicha(R, i, o) {
 }
 
 function assinatura(o) {
-  const nome = o.pessoa || "Titular dos dados";
+  // Esquerda: a pessoa dona dos dados (o relatório é dela). Direita: a assinatura do responsável pelo Torvy.
+  const nome = String(o.pessoa || "").trim(), resp = String(o.responsavel || "Iarley Assis").trim();
+  const linha = par(run(" ", { sz: 20 }), { depois: 360 }) + par(run("______________________________________", { cor: COR.cinza }), { depois: 40 });
   return par("", { antes: 360, depois: 0 }) + tabela([linhaTab([
-    cel(par(run(" ", { sz: 20 }), { depois: 360, borda: false }) + par(run("______________________________________", { cor: COR.cinza }), { depois: 40 }) + par(run(nome, { b: true, sz: 20 }), { depois: 0 }) + par(run("Titular dos dados", { sz: 16, cor: COR.cinza }), { depois: 0 }), 5200, { ml: 0 }),
-    cel(par(run(" ", { sz: 20 }), { depois: 360 }) + par(run("Torvy · Relatório gerado automaticamente", { sz: 16, cor: COR.cinza }), { alinhar: "right", depois: 0 }) + par(run(o.geradoEm || "", { sz: 16, cor: COR.cinza }), { alinhar: "right", depois: 0 }) + par(run(CONTATO + " · @torvy.ai", { sz: 16, cor: COR.cinza }), { alinhar: "right", depois: 0 }), LARG - 5200, { mr: 0 }),
+    cel(linha + (nome ? par(run(nome, { b: true, sz: 20 }), { depois: 0 }) : "") + par(run("Titular dos dados", { sz: 16, cor: COR.cinza }), { depois: 0 }), 5200, { ml: 0 }),
+    cel(par(run(" ", { sz: 20 }), { depois: 360, alinhar: "right" }) + par(run("______________________________________", { cor: COR.cinza }), { alinhar: "right", depois: 40 }) + par(run(resp, { b: true, sz: 20 }), { alinhar: "right", depois: 0 }) + par(run("Responsável pelo Torvy · relatório gerado automaticamente", { sz: 16, cor: COR.cinza }), { alinhar: "right", depois: 0 }) + par(run((o.geradoEm ? o.geradoEm + " · " : "") + CONTATO, { sz: 16, cor: COR.cinza }), { alinhar: "right", depois: 0 }), LARG - 5200, { mr: 0 }),
   ])], [5200, LARG - 5200], { bordas: false });
 }
-
 const RODAPE_LGPD = (resp) => `Documento pessoal e confidencial. Dados tratados pelo Torvy conforme a LGPD (Lei 13.709/2018), usados só para gerar este relatório ao titular, sem venda nem compartilhamento com terceiros. Você pode pedir acesso, correção, exportação ou exclusão a qualquer momento no app (Ajustes > Privacidade) ou em ${CONTATO}.${resp ? " Controlador: " + resp + "." : ""}`;
 
 export function docx(fichas, o = {}) {
   fichas = Array.isArray(fichas) ? fichas : [fichas];
-  const corpo = fichas.map((R, i) => (i ? par("", { quebra: true, depois: 0 }) : "") + corpoFicha(R, i, o)).join("") + assinatura({ pessoa: o.pessoa ?? fichas[0]?.pessoa, geradoEm: o.geradoEm || fichas[0]?.geradoEm });
+  const corpo = fichas.map((R, i) => (i ? par("", { quebra: true, depois: 0 }) : "") + corpoFicha(R, i, o)).join("") + assinatura({ pessoa: o.pessoa ?? fichas[0]?.pessoa, geradoEm: o.geradoEm || fichas[0]?.geradoEm, responsavel: o.responsavel });
   const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${corpo}<w:sectPr><w:footerReference w:type="default" r:id="rRodape"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1134" w:bottom="1300" w:left="1134" w:header="567" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const campo = (instr) => `<w:r><w:rPr><w:color w:val="${COR.cinza}"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="${COR.cinza}"/><w:sz w:val="14"/></w:rPr><w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r><w:r><w:rPr><w:color w:val="${COR.cinza}"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="${COR.cinza}"/><w:sz w:val="14"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="${COR.cinza}"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;

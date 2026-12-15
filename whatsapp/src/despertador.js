@@ -47,6 +47,13 @@ export async function marcarDespertador(env, S, base, agoraMs = Date.now()) {
   if (!base) base = (await env.DB.prepare("SELECT v FROM dados WHERE k = 'desp:base'").first().catch(() => null))?.v || "";
   if (!/^https:\/\//.test(base)) return "sem endereço";
   const t = proximoAviso(S, agoraMs); if (!t) return "nada para avisar";
+  return marcarMinuto(env, base, t);
+}
+// Marca uma chamada do agendador num horário exato (também usado para continuar no minuto seguinte quando há muito para mandar)
+export async function marcarMinuto(env, base, t) {
+  if (!env.QSTASH_TOKEN || !env.DB) return "desligado";
+  if (!base) base = (await env.DB.prepare("SELECT v FROM dados WHERE k = 'desp:base'").first().catch(() => null))?.v || "";
+  if (!/^https:\/\//.test(base)) return "sem endereço";
   const minuto = Math.floor(t / 60000);
   const r = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'marcado', ?) ON CONFLICT(k) DO NOTHING").bind("desp:" + minuto, t + 86400000).run().catch(() => null);
   if (!(r?.meta?.changes > 0)) return "já marcado";

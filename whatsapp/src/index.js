@@ -39,7 +39,7 @@ import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pe
 import { reenviarCodigo } from "./acesso.js";
 import { pedidoRelatorio, configRelatorio, fazerRelatorio, mandarDocumento, legendaDe, rodarRelatorioDiario, especialistas, NOME_PER } from "./relzap.js";
 import { textoOffice, EXT_OFFICE, EXT_AUDIO } from "./arquivos.js";
-import { marcarDespertador, marcarTodos, linkValido, enviarPushover, CHAVE_PUSHOVER } from "./despertador.js";
+import { marcarDespertador, marcarMinuto, marcarTodos, linkValido, enviarPushover, CHAVE_PUSHOVER } from "./despertador.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -179,7 +179,8 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
   await rodarDiarios(env).catch((e) => console.error("erro no relatório diário", e));
   // Versão nova implantada: avisa dono e convidados uma vez (WhatsApp, notificação, e-mail e conversa do app)
-  await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
+  const fv = await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => { console.error("erro no aviso de versão", e); return []; });
+  if (fv?.resta) await marcarMinuto(env, "", Date.now() + 60000).catch(() => {});
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -280,7 +281,6 @@ async function tratarPedido(req, env, ctx) {
         "Áudio do WhatsApp (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
         "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
         "Pushover (alerta forte no iPhone e Android): " + (env.PUSHOVER_TOKEN ? "pronto" : "desligado (opcional: segredo PUSHOVER_TOKEN)"),
-        "Despertador dos avisos (QStash): " + (env.QSTASH_TOKEN ? "pronto" : "desligado (falta o segredo QSTASH_TOKEN)"),
       ];
       const txt2 = txt + "\n" + conf.join("\n") + "\n";
       return new Response(txt2, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...SEG } });
@@ -796,7 +796,7 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const { S, u } = await lerEstado(env, quem.k); S.cfg = S.cfg || {};
       if (mpo[1]) S.cfg.pushover = mpo[1]; else if (/desligar|sair/i.test(texto)) delete S.cfg.pushover;
-      else return enviar(de, S.cfg.pushover ? "Pushover ligado neste número. Para testar, use Ajustes > Alertas > Testar no app. Para desligar: *pushover desligar*." : "Para alertas fortes no celular (tocam com o app fechado): instale o app Pushover (iPhone ou Android), copie a sua User Key e mande aqui: *pushover* e a chave.", phoneId, env);
+      else return enviar(de, S.cfg.pushover ? "Pushover ligado neste número. Para testar, use Plugins > Lembretes > Testar no app. Para desligar: *pushover desligar*." : "Para alertas fortes no celular (tocam com o app fechado): instale o app Pushover (iPhone ou Android), copie a sua User Key e mande aqui: *pushover* e a chave.", phoneId, env);
       if (await gravar(env, S, u, quem.k)) {
         if (!mpo[1]) return enviar(de, "Pushover desligado.", phoneId, env);
         const r = await enviarPushover(env, mpo[1], "Torvy", "Pronto! Os alertas do Torvy vão tocar aqui.");
@@ -1270,15 +1270,21 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
   }
 }
 // Relatório diário de cada pessoa, no horário que ela escolheu (S.cfg.relZap)
+// No plano grátis do Cloudflare cada volta pode chamar só 50 endereços de fora: manda no máximo REL_POR_VOLTA relatórios
+// (padrão 12, cada um usa 2 ou 3 chamadas) e marca o despertador para o minuto seguinte continuar com o resto.
 async function rodarDiarios(env, agoraMs = Date.now()) {
   const r = await env.DB.prepare("SELECT k FROM dados WHERE k = 'estado' OR (k >= 'estado:' AND k < 'estado;')").all();
+  const lim = Math.max(1, +env.REL_POR_VOLTA || 12); let enviados = 0, resta = false;
   for (const { k } of r.results || []) {
     try {
       const { S } = await lerEstado(env, k); if (!S.cfg?.relZap?.h || S.cfg.relZap.on === false) continue;
+      if (enviados >= lim) { resta = true; break; }
       const num = numeroDe(env, k, S);
-      await rodarRelatorioDiario(env, k, S, { janelaAberta, numero: num ? destinos(num) : null, buscar, enviarEmail, emailHtml, dispararAviso, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, ""), emails: await destinosRelatorio(env, k, S, emailDaConta).catch(() => []) }, agoraMs);
+      if (await rodarRelatorioDiario(env, k, S, { janelaAberta, numero: num ? destinos(num) : null, buscar, enviarEmail, emailHtml, dispararAviso, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, ""), emails: await destinosRelatorio(env, k, S, emailDaConta).catch(() => []) }, agoraMs)) enviados++;
     } catch (e) { console.error("relatório diário", k, e?.message); }
   }
+  if (resta) await marcarMinuto(env, "", agoraMs + 60000).catch(() => {});
+  return { enviados, resta };
 }
 // Manda o aviso por todos os canais que a pessoa deixou ligados e guarda o resultado (sem o texto) para o app e o "diagnóstico".
 // canal: "auto"/"ambos" = WhatsApp e notificação; "push" = só notificação; "zap" = só WhatsApp.
@@ -1322,7 +1328,7 @@ async function statusAvisos(env, k, S) {
   const b = await batimentos(env);
   const a = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("aviso:" + k).first().catch(() => null);
   let ult = null; try { ult = a ? JSON.parse(a.v) : null; } catch { /* ignora */ }
-  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" || c?.v === "carona" ? c.v : c ? "cloudflare" : "", cf: b.cloudflare, res: b.reserva, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
+  return { cron: c ? Number(c.u) : 0, fonte: c?.v === "reserva" || c?.v === "carona" ? c.v : c ? "cloudflare" : "", cf: b.cloudflare, res: b.reserva, desp: b.despLigado && !/^erro/.test(b.despStatus || "") ? 1 : 0, despSt: b.despStatus || "", po: !!env.PUSHOVER_TOKEN, poMeu: !!S?.cfg?.pushover, agora: Date.now(), janela: janelaAberta(S) ? S.zapUlt + 24 * 3600000 : 0, modelo: !!env.TEMPLATE_LEMBRETE, zap: !!(env.PHONE_NUMBER_ID && env.WHATSAPP_TOKEN && numeroDe(env, k, S)), ultimo: ult };
 }
 // Os avisos só saem sozinhos (app fechado) se o Cron do Cloudflare ou a reserva estiverem vivos
 const VIVO_MS = 5 * 60000;
