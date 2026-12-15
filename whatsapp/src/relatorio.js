@@ -1,6 +1,20 @@
 // Relatório mensal de finanças por e-mail: todo dia 2, às 20h de Brasília, com o mês anterior
 // comparado ao mês de antes dele. Vai para o e-mail da conta e para o e-mail alternativo de Ajustes.
 // Só lê os dados da pessoa; nada sai para fora além do e-mail que ela mesma cadastrou.
+// Mesmo padrão da marca dos relatórios em Word (relatorios/torvy-relatorio.js): faixa escura com a logo oficial,
+// o especialista se apresenta, assinatura do titular e rodapé da LGPD. O e-mail leva o relatório completo do mês em .docx.
+import { montar, docx, ORDEM_DEPS, INICIO_PADRAO, CONTATO, deBase64 } from "../../relatorios/torvy-relatorio.js";
+import { LOGO_PNG_B64 } from "../../relatorios/logo.js";
+const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+// Relatório completo do mês (os 4 especialistas) em Word, para anexar
+export function anexoMes(S, ano, mes, ateDia = 0) {
+  const de = mesKey(ano, mes) + "-01", fimMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate(), ate = mesKey(ano, mes) + "-" + pad(ateDia || fimMes);
+  const inicio = S.cfg?.relInicio || INICIO_PADRAO, nome = MESES[mes][0].toUpperCase() + MESES[mes].slice(1) + " de " + ano;
+  const op = { de: de < inicio ? (inicio > ate ? ate : inicio) : de, ate, nome, hoje: ate, geradoEm: new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 16).replace(/(\d+)-(\d+)-(\d+)T/, "$3/$2/$1 às ") };
+  const fichas = ORDEM_DEPS.map((d) => montar(S, d, op)).filter((f, i) => i === 0 || !f.vazio);
+  const arq = docx(fichas, { logo: deBase64(LOGO_PNG_B64), titulo: "Relatório mensal · " + nome + " · Torvy" });
+  return { filename: `Torvy-relatorio-mensal-${mesKey(ano, mes)}.docx`, content: b64(arq) };
+}
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -83,16 +97,17 @@ export function relatorioHtml(D, { nomePessoa = "", link = "https://torvy.com.br
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e6e6e6">
 <tr><td style="background:#111111;padding:22px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="46" style="padding-right:10px"><img src="https://torvy.com.br/icon-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px"></td>
-<td style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:#ffffff">torvy<span style="font-size:13px;color:#bbbbbb">.AI</span></td>
-<td align="right" style="font-size:12px;color:#bbbbbb">${teste ? "TESTE · " : ""}Relatório mensal</td></tr></table></td></tr>
+<td><img src="https://torvy.com.br/relatorios/logo-branco.png" width="150" height="45" alt="torvy.AI" style="display:block;border:0;width:150px;height:45px"></td>
+<td align="right" style="font-size:12px;letter-spacing:.12em;font-weight:700;color:#ffffff">${teste ? "TESTE · " : ""}FINANÇAS<br><span style="font-weight:400;letter-spacing:0;color:#bbbbbb">Relatório mensal</span></td></tr></table></td></tr>
 <tr><td style="padding:28px 28px 8px">
-<h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;color:#111111">${esc(titulo)}</h1>
+<h1 style="font-size:22px;line-height:1.3;margin:0 0 6px;color:#111111">${esc(titulo)}</h1>
+<p style="font-size:14px;line-height:1.55;margin:0 0 16px;color:#666666">Oi${nomePessoa ? ", " + esc(nomePessoa.split(" ")[0]) : ""}! Sou o Torvy, seu assessor financeiro pessoal. Este é o seu relatório de ${esc(D.nome)}. O relatório completo, com os quatro especialistas e pronto para imprimir, vai em anexo (Word).</p>
 ${partes.join("\n")}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td style="background:#111111;border-radius:12px"><a href="${esc(link)}" style="display:inline-block;padding:14px 24px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">Abrir o Torvy</a></td></tr></table>
 </td></tr>
 <tr><td style="padding:22px 28px 26px"><hr style="border:0;border-top:1px solid #eeeeee;margin:0 0 16px">
-<p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Você recebe este relatório todo dia 2, às 20h. Para parar ou trocar o e-mail, use Ajustes &gt; Relatório mensal no app.<br>Feito só com o que você registrou no Torvy. Não é orientação financeira. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
+<p style="font-size:13px;color:#111111;margin:0 0 14px"><b>${esc(nomePessoa || "Titular dos dados")}</b><br><span style="color:#888888;font-size:12px">Titular dos dados · relatório gerado automaticamente pelo Torvy</span></p>
+<p style="font-size:11.5px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">torvy.AI</b> · Para quem não tem tempo para perder tempo.<br>Você recebe este relatório todo dia 2, às 20h. Para parar ou trocar o e-mail, use Ajustes &gt; Relatórios no app.<br>Documento pessoal e confidencial, feito só com o que você registrou no Torvy; não é orientação financeira. Dados tratados conforme a LGPD (Lei 13.709/2018), sem venda nem compartilhamento com terceiros. Acesso, correção, exportação ou exclusão: Ajustes &gt; Privacidade no app ou ${CONTATO}.</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -133,7 +148,8 @@ export async function rodarRelatorios(env, { lerEstado, enviarEmail, emailDaCont
     const ins = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'enviando', ?) ON CONFLICT(k) DO NOTHING").bind(marca, agoraMs).run();
     if (!ins?.meta?.changes) continue;
     const nome = S.cfg?.nome || "", oks = [];
-    for (const e of para) oks.push(await enviarEmail(env, e, assunto(D), relatorioHtml(D, { nomePessoa: nome, link }), relatorioTexto(D, nome)));
+    let anexo = null; try { anexo = anexoMes(S, ano, mes); } catch (e) { console.error("anexo do relatório", e); }
+    for (const e of para) oks.push(await enviarEmail(env, e, assunto(D), relatorioHtml(D, { nomePessoa: nome, link }), relatorioTexto(D, nome), anexo ? [anexo] : undefined));
     await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ?").bind(oks.some(Boolean) ? "ok" : "erro", agoraMs, marca).run();
     feitos.push({ k, mk, enviados: oks.filter(Boolean).length });
   }
@@ -149,7 +165,8 @@ export async function relatorioTeste(env, k, S, { enviarEmail, emailDaConta, ago
   if (ult && agoraMs - Number(ult.u) < 60000) return { erro: "Espere um minuto para mandar outro teste.", st: 400 };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind("relteste:" + k, agoraMs).run();
   const b = brasilia(agoraMs), D = dadosRelatorio(S, b.ano, b.mes, b.dia), nome = S.cfg?.nome || "";
-  const oks = []; for (const e of para) oks.push(await enviarEmail(env, e, `[Teste] Seu relatório de ${D.nome} até hoje`, relatorioHtml(D, { nomePessoa: nome, link, teste: true }), relatorioTexto(D, nome)));
+  let anexo = null; try { anexo = anexoMes(S, b.ano, b.mes, b.dia); } catch (e) { console.error("anexo do relatório", e); }
+  const oks = []; for (const e of para) oks.push(await enviarEmail(env, e, `[Teste] Seu relatório de ${D.nome} até hoje`, relatorioHtml(D, { nomePessoa: nome, link, teste: true }), relatorioTexto(D, nome), anexo ? [anexo] : undefined));
   const mascara = (e) => e.replace(/^(.)[^@]*(@.*)$/, "$1***$2");
   return oks.some(Boolean) ? { ok: true, para: para.filter((_, i) => oks[i]).map(mascara) } : { erro: "Não deu para mandar o e-mail agora. Confira a RESEND_API_KEY e o domínio no Resend.", st: 502 };
 }

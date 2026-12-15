@@ -255,7 +255,7 @@ export function torvy(S) {
   }
   function perguntaPerfil() {
     const P = S.perfil; if (P.pulou || (P.perg || 0) >= 8) return "não";
-    const falta = [!S.cfg.nome && "como quer ser chamado", !P.funcao && "o que faz (profissão ou função)", !P.objetivo && "o que mais quer organizar com o Torvy", !P.rotina && "como é a rotina (que horas acorda, trabalha e dorme)", !P.metaFin && "uma meta financeira", P.renda == null && !P.semRenda && "a renda mensal, se quiser contar (opcional)"].filter(Boolean);
+    const falta = [!S.cfg.nome && "como quer ser chamado", !S.cfg.relZap && "a que horas quer receber o relatório diário no WhatsApp e de qual período (ontem, semana ou mês); ex.: 7h com o resumo de ontem", !P.funcao && "o que faz (profissão ou função)", !P.objetivo && "o que mais quer organizar com o Torvy", !P.rotina && "como é a rotina (que horas acorda, trabalha e dorme)", !P.metaFin && "uma meta financeira", P.renda == null && !P.semRenda && "a renda mensal, se quiser contar (opcional)"].filter(Boolean);
     return falta.length ? "sim, a próxima pergunta é: " + falta[0] : "não";
   }
   // ---------- lembretes ----------
@@ -733,6 +733,7 @@ export function torvy(S) {
         if (c === "pular") { P.pulou = Date.now(); return null; }
         if (c === "nome") { if (!t) return null; S.cfg.nome = cap(t).slice(0, 40); return null; }
         if (c === "renda") { if (v > 0) { P.renda = Math.round(v * 100) / 100; delete P.semRenda; } else P.semRenda = true; return null; }
+        if (c === "relatorio") { const h = String(t || "").match(/(\d{1,2})(?:[:h](\d{2}))?/); if (!h || +h[1] > 23) return null; const hh = String(+h[1]).padStart(2, "0") + ":" + String(+(h[2] || 0)).padStart(2, "0"), tipo = /seman/i.test(t) ? "semana" : /m[eê]s/i.test(t) ? "mes" : /hoje|do dia/i.test(t) ? "dia" : +h[1] < 12 ? "ontem" : "dia"; S.cfg.relZap = { h: hh, tipo, on: true }; return `📊 Relatório diário combinado: todo dia às ${hh}.`; }
         if (c === "diaPag") { const d = Math.round(v || +t); if (d >= 1 && d <= 31) P.diaPag = d; return null; }
         if (c === "metaSaude" && !saudeOk()) return null;
         if (!PERFIL_CAMPOS[c] || !t) return null;
