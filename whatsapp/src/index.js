@@ -45,7 +45,7 @@ import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destra
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
 const GRAPH = "https://graph.facebook.com/v24.0";
-const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo, em fase de teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*.";
+const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, um assistente automático com inteligência artificial (não sou uma pessoa), o app de vida pessoal para quem não tem tempo para perder tempo, em fase de teste. 👋 O que você mandar aqui fica guardado na conta do Iarley, separado dos dados dele, só para este teste. Para ver tudo no app, escreva *entrar*. Para apagar tudo, escreva *apagar meus dados*. Para falar com uma pessoa: *atendimento*.";
 const APP_PADRAO = "https://iarley000.github.io/torvy-portal-/";
 const MAX_CHAT = 200;          // mensagens guardadas no histórico
 const LIMITE_WHATSAPP = 4000;  // o WhatsApp aceita até 4096 caracteres por mensagem

@@ -51,7 +51,7 @@ export const RE_CARTAO_VER = new RegExp(`^(?:(?:meus|ver|mostra(?:r)?|quais|list
 const DSEM = { domingo: 0, segunda: 1, "terça": 2, terca: 2, quarta: 3, quinta: 4, sexta: 5, "sábado": 6, sabado: 6 };
 
 export const AJUDA = [
-  "Oi! Sou o Torvy. 👋 Pode escrever ou mandar áudio do seu jeito. Exemplos:",
+  "Oi! Sou o Torvy, um assistente automático com inteligência artificial (não sou uma pessoa). 👋 Pode escrever ou mandar áudio do seu jeito. Exemplos:",
   "",
   "💰 *Finanças*: gastei 32 no almoço · recebi 650 freela · conta luz 180 dia 10 · paguei a luz",
   "💳 *Cartões*: cartão Pluxee de alimentação 300 por mês · gastei 20 no cartão Pluxee · cartões",
@@ -64,6 +64,7 @@ export const AJUDA = [
   "",
   "Para ver: *resumo* · *evolução* · *agenda* · *rotina* · *dieta* · *empresas* · *contas* · *cartões* · *projetos* · *notas*",
   "Pode mandar foto de recibo também. *entrar* manda o link do app.",
+  "Torvy, Rafael, Marina e Bruno são assistentes virtuais. Para falar com uma pessoa: *atendimento*.",
 ].join("\n");
 
 const ORDEM_REF = ["Café da manhã", "Almoço", "Lanche", "Jantar"];
@@ -126,6 +127,7 @@ export function torvy(S) {
 
   function interpretar(t, deIA) {
     const s = t.trim(); let m;
+    if (/^(atendimento|atendente|falar com (uma )?(pessoa|humano|atendente|algu[eé]m)|suporte|humano)[.!?]?$/i.test(s)) return "Eu sou um assistente automático. Para falar com uma pessoa da equipe do Torvy, escreva para torvy.app@outlook.com (respondemos em até 1 dia útil). Seus dados continuam aqui e você pode apagar tudo quando quiser com *apagar meus dados*.";
     if (/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s) && s.split(/\s+/).length <= 3) return AJUDA;
     // Cartões: cadastrar, ver saldo e acertar o saldo (antes de "saldo", que vira resumo)
     if ((m = s.match(RE_CARTAO_VER))) return verCartoes(m[1] || m[2]);
@@ -802,4 +804,4 @@ export function departamento(texto, acoes = []) {
   for (const [d, re] of DEP_TEXTO) if (re.test(String(texto || ""))) return d;
   return null;
 }
-export const assinatura = (d) => (d && EQUIPE[d] ? `*${EQUIPE[d].n} · ${EQUIPE[d].area}*\n` : "");
+export const assinatura = (d) => (d && EQUIPE[d] ? `*${EQUIPE[d].n} (IA) · ${EQUIPE[d].area}*\n` : "");

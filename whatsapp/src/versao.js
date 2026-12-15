@@ -1,6 +1,6 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
-// (WhatsApp dentro da janela de 24 h, notificação no celular, e-mail e conversa do app).
+// (notificação no celular, e-mail e conversa do app; nunca pelo WhatsApp, que é só para o que a pessoa pede).
 export const VERSAO = "1.21";
 export const NOVIDADES = {
   data: "15/12/2026",
@@ -52,7 +52,8 @@ export async function avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, 
         S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "versao" }); S.chat = S.chat.slice(-maxChat);
         if (await gravar(env, S, e.u, k)) break;
       }
-      const res = await dispararAviso(env, k, S, texto, agoraMs);
+      // Regras da Meta: aviso de versão não é pedido pela pessoa, então NÃO vai pelo WhatsApp (só app, notificação e e-mail)
+      const res = await dispararAviso(env, k, { ...S, cfg: { ...(S.cfg || {}), notif: { ...(S.cfg?.notif || {}), canal: "push" } } }, texto, agoraMs);
       let mail = 0;
       if (env.RESEND_API_KEY) for (const e of await destinosRelatorio(env, k, S, emailDaConta)) mail += (await enviarEmail(env, e, `Torvy atualizado: versão ${VERSAO}`, emailHtml(`Versão ${VERSAO} no ar`, texto.replace(/\*/g, ""), "Abrir o Torvy", (env.APP_URL || "https://torvy.com.br/").replace(/#.*$/, ""), ""), texto.replace(/\*/g, ""))) ? 1 : 0;
       feitos.push({ k, zap: res.zap, push: res.push, mail });
