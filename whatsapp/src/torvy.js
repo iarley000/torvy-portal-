@@ -13,10 +13,20 @@ const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0
 const uid = () => Math.random().toString(36).slice(2, 10);
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i };
+const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i, "Compras": /roupa|camis|cal[cç]a|t[eê]nis|sapato|loja|shopping|presente|celular|eletr[oô]nic|m[oó]vel|perfume|amazon|shopee|mercado livre|magalu/i };
 const CATN = [...Object.keys(CATS), "Outros"];
 export const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
-const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
+// Valor em reais escrito do jeito brasileiro: "1.200" = mil e duzentos, "1.250,50", "12,5", "12.50", "2 mil", "1,5 mil", "2k"
+export const num = (s) => {
+  s = String(s ?? "").toLowerCase().replace(/r\$\s*/, "").replace(/\s*reais?$/, "").trim();
+  const mil = s.match(/^([\d.,]+)\s*(mil|k)$/); if (mil) return Math.round(num(mil[1]) * 1000 * 100) / 100;
+  if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, "");
+  else s = s.replace(/,/g, "");
+  return parseFloat(s);
+};
+// Um valor dentro do texto: número com milhar/centavos e "mil" opcional
+const VALOR = "(?:r\\$\\s*)?(\\d[\\d.,]*(?:\\s*(?:mil|k)\\b)?)";
 // Cartões: só apelido e bandeira (nunca número, validade ou código). Saldo = valor do mês − gastos do ciclo.
 // Bandeiras que operam no Brasil: crédito/débito e benefícios (alimentação/refeição)
 export const BANDEIRAS_CREDITO = ["Visa", "Mastercard", "Elo", "American Express", "Hipercard", "Hiper", "Diners Club", "Discover", "JCB", "Cabal", "UnionPay", "Banescard", "Sorocred", "Credsystem", "Aura"];
@@ -65,16 +75,19 @@ const mesIdx = (x) => { const [a, b] = String(x).split("-"); return +a * 12 + (+
 export const parcelaNum = (c, mk) => mesIdx(mk) - mesIdx(c.ini || mk) + 1;
 export const parcelaOk = (c, mk) => !c.parc || (parcelaNum(c, mk) >= 1 && parcelaNum(c, mk) <= c.parc);
 
+const ORC_EXEMPLO = JSON.stringify({ "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 });
 export function estadoVazio() {
-  return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
-    cfg: { nome: "", ini: "18:00", fim: "22:00", fds: true, curto: true }, emps: [], contas: [], cartoes: [], mem: [], tx: [], ev: [], hab: [], tasks: [], meals: [], notes: [],
+  return { v: 1, exemplo: false, metaKcal: 2200, orc: {},
+    cfg: { nome: "", ini: "18:00", fim: "22:00", fds: true, curto: true }, emps: [], contas: [], receber: [], cartoes: [], mem: [], tx: [], ev: [], hab: [], tasks: [], meals: [], notes: [],
     chat: [{ w: "bot", x: AJUDA, ts: Date.now() }], u: 0 };
 }
 
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
-  for (const k of ["emps", "contas", "cartoes", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
-  S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
+  for (const k of ["emps", "contas", "receber", "cartoes", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
+  S.orc = S.orc || {}; S.cfg = S.cfg || {};
+  // Tetos de exemplo que vinham no estado novo e a pessoa nunca definiu: geravam avisos de "passou do teto" sem sentido
+  if (JSON.stringify(S.orc) === ORC_EXEMPLO) S.orc = {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
   const EMPS = () => S.emps, CONTAS = () => S.contas.filter((c) => parcelaOk(c, ymd(agora()).slice(0, 7))), MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
   const achaEmp = (t) => { const l = t.toLowerCase(); return EMPS().find((e) => e.n.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !/^(de|da|do)$/.test(w)).some((w) => l.includes(w)) || l.includes(e.n.toLowerCase())); };
@@ -158,19 +171,31 @@ export function torvy(S) {
     if (/^(contas|boletos|vencimentos)\b/i.test(s)) { const l = CONTAS(); return l.length ? "Contas do mês:\n" + l.map((c) => `• dia ${c.dia} ${c.n} ${brl(+c.val)}${c.parc ? ` (parcela ${parcelaNum(c, ymd(agora()).slice(0, 7))} de ${c.parc})` : ""}: ${contaSt(c).txt.toLowerCase()}`).join("\n") : "Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10"; }
     if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i))) { const v = num(m[2]), d = +m[3], pc = +m[4] || 0; if (!(v > 0) || d < 1 || d > 31 || (pc && (pc < 2 || pc > 120))) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {}, ...(pc ? { parc: pc, ini: ymd(agora()).slice(0, 7) } : {}) }; S.contas.push(c); return pc ? `Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
     if ((m = s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i))) { const c = achaConta(m[1]); if (c) { if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter((x) => contaSt(x).k !== "ok").length} conta(s) em aberto no mês.`; } }
-    if ((m = s.match(/^(gastei|paguei|comprei)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:em|no|na|de|com|pro|pra)?\s*(.*)$/i))) {
-      const v = num(m[3]); let desc = (m[5] || "Gasto").trim() || "Gasto"; if (!(v > 0)) return null;
-      const ct = cartaoNoTexto(desc);
-      if (ct?.ambiguo) return `Qual cartão: ${ct.ambiguo.map((c) => c.n).join(" ou ")}? Ex.: gastei ${m[3]} no cartão ${ct.ambiguo[0].n}`;
-      if (ct?.c) return gastoCartao(ct.c, v, ct.resto);
-      if (ct?.falta) return gastoSemCartao(v, ct.resto || "Compra no cartão " + (ct.nome || ""), ct.nome);
-      const emp = achaEmp(desc); if (emp) { S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat: "Despesas", val: v, tipo: "saida", emp: emp.id }); const t = empTot(emp.id); return `Despesa anotada em ${emp.n}: − ${brl(v)}.\nLucro da empresa no mês: ${brl(t.l)}.`; }
-      const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat, val: v, tipo: "saida" });
-      const lim = +S.orc[cat] || 0, gasto = mesTx().filter((x) => x.tipo === "saida" && x.cat === cat).reduce((a, x) => a + x.val, 0);
-      return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim ? ` de ${brl(lim)} (${Math.round((gasto / lim) * 100)}%)` : ""}.` + conselhoGasto(cat);
+    // Gasto e entrada escritos de um jeito simples. Qualquer número que sobrar (outro valor, quantidade) vai para a IA.
+    if ((m = s.match(new RegExp("^(gastei|paguei|comprei|gasto|gastos?\\s+de)\\s+" + VALOR + "\\s*(?:reais)?\\s*(.*)$", "i")))) {
+      const v = num(m[2]); if (!(v > 0)) return null;
+      const x = lerGastoTexto(m[3] || ""), desc = x.r.replace(/^(?:em|no|na|de|com|pro|pra|num|numa)\s+/i, "").replace(/[.!]+$/, "").trim();
+      if (/\d/.test(desc.replace(/\bcart(?:[aã]o|ao)\b.*$/i, "")) || /\b(e|mais|tamb[eé]m)\s+(?:r\$\s*)?\d/i.test(m[3] || "")) return null;
+      if (/^paguei$/i.test(m[1]) && !x.parc) { const c = desc && achaConta(desc); if (c && contaSt(c).k !== "ok") { const ant = +c.val; c.val = v; pagar(c); c.val = ant; S.tx.at(-1).val = v; S.tx.at(-1).ts = marca(); if (x.d) S.tx.at(-1).d = x.d; return `${c.n} marcada como paga (${brl(v)}). ${CONTAS().filter((y) => contaSt(y).k !== "ok").length} conta(s) em aberto no mês.`; } }
+      const emp = achaEmp(desc); if (emp && !/\bcart(?:[aã]o|ao)\b/i.test(desc)) { S.tx.push({ id: uid(), d: x.d || hoje(), desc: cap(desc), cat: "Despesas", val: v, tipo: "saida", emp: emp.id, ts: marca() }); const t = empTot(emp.id); return `Despesa anotada em ${emp.n}: − ${brl(v)}.\nLucro da empresa no mês: ${brl(t.l)}.`; }
+      return novoGasto({ valor: v, parcelas: x.parc, texto: desc, data: x.d, forcar: /\b(outro|outra|de novo|mais um)\b/i.test(s) });
     }
-    if ((m = s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i))) {
-      const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
+    if ((m = s.match(/^recebi\s+(?:o\s+|a\s+)?([^\d].{1,50}?)[.!]?$/i)) && S.receber.some((r) => parecido(norm(r.n), norm(m[1])))) return novaEntrada({ valor: 0, texto: m[1] });
+    if ((m = s.match(new RegExp("^(?:o\\s+)?limite\\s+(?:do|no|de|da)\\s+(?:meu\\s+|minha\\s+)?(.+?)\\s+(?:[eé]|=|:|de|agora\\s+[eé]|ficou(?:\\s+em)?)\\s+" + VALOR + "\\s*(?:reais)?[.!]?$", "i")))) {
+      const v = num(m[2]); if (!(v > 0)) return null; const nome = m[1].replace(/^cart(?:[aã]o|ao)\s+/i, "");
+      let c = achaCartao(nome); if (c?.ambiguo) return `Qual cartão: ${c.ambiguo.map((x) => x.n).join(" ou ")}?`; if (!c) c = cartaoAuto(nome); if (!c) return null;
+      c.lim = v; if (!c.tipo) c.tipo = "credito"; delete c.auto; return `Limite do ${c.n}: ${brl(v)}.\n` + linhaCartao(c);
+    }
+    if ((m = s.match(new RegExp("^(comprei|paguei|gastei\\s+com)\\s+([^\\d]{2,60}?)\\s+(?:por\\s+|de\\s+)?" + VALOR + "\\s*(?:reais)?\\s*(.*)$", "i"))) && !/^(?:a|o)?\s*conta\b/i.test(m[2])) {
+      const v = num(m[3]); if (!(v > 0)) return null; const x = lerGastoTexto(m[4] || ""), y = lerGastoTexto(m[2]);
+      if (/\d/.test(x.r.replace(/\bcart(?:[aã]o|ao)\b.*$/i, ""))) return null;
+      return novoGasto({ valor: v, parcelas: x.parc || y.parc, texto: (y.r + " " + x.r).trim(), data: x.d || y.d, forcar: /\b(outro|outra|de novo|mais um)\b/i.test(s) });
+    }
+    if ((m = s.match(new RegExp("^(recebi|ganhei|entrou|entraram|caiu)\\s+" + VALOR + "\\s*(?:reais)?\\s*(.*)$", "i")))) {
+      const v = num(m[2]); if (!(v > 0)) return null;
+      const x = lerGastoTexto(m[3] || ""), desc = x.r.replace(/^(?:de|do|da|com|no|na|em)\s+/i, "").replace(/[.!]+$/, "").trim();
+      if (/\d/.test(desc) || x.parc) return null;
+      return novaEntrada({ valor: v, texto: desc, data: x.d, forcar: /\b(outro|outra|de novo|mais um)\b/i.test(s) });
     }
     if ((m = s.match(/^(agend[ae]r?|marc[ae]r?|marque)\s*:?\s*(.*)$/i))) {
       const x = lerData(m[2]); if (!x.r) return "Me diga o compromisso, por exemplo: agenda sexta 10h reunião";
@@ -206,8 +231,10 @@ export function torvy(S) {
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
-      `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0)) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
+      `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)), pc = S.tx.filter((x) => x.parc && x.tipo === "saida" && x.d.startsWith(mk)).reduce((t, x) => t + (+x.val || 0), 0); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0) + pc) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
       `cartões (só apelido e bandeira): ${S.cartoes.map((c) => c.n + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
+      `a receber: ${S.receber.map((r) => r.n + " " + brl(+r.val) + " dia " + r.dia + (r.fixo ? " todo mês" : " (" + r.mes + ")") + ((r.recebidos || {})[h.slice(0, 7)] ? " (já recebido este mês)" : "")).join("; ") || "nada"}`,
+      `últimos lançamentos (não registre de novo): ${S.tx.filter((x) => x.d <= h).slice(-8).map((x) => x.d + " " + (x.tipo === "entrada" ? "+" : "-") + brl(+x.val) + " " + x.desc).join("; ") || "nenhum"}`,
       `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
@@ -365,23 +392,122 @@ export function torvy(S) {
   // tira "no cartão Pluxee" / "com o BB Visa" da descrição e deixa o resto ("mercado")
   function tirarCartao(t, c) {
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const toks = c ? [...new Set([...palavrasCartao(c.n), ...(APELIDO_BAND[c.band] || []).flatMap((a) => a.split(" "))])].map(esc) : [];
+    const toks = c ? [...new Set([...palavrasCartao(c.n), ...String(c.n).toLowerCase().split(/\s+/).filter((w) => w.length > 1 && !/^(de|do|da)$/.test(w)), ...(APELIDO_BAND[c.band] || []).flatMap((a) => a.split(" "))])].map(esc) : [];
     const prep = "(?:\\b(?:no|na|com|pelo|pela|usando|via|em)\\s+(?:o\\s+|a\\s+|meu\\s+|minha\\s+)?)?";
     const tipo = "(?:\\s+(?:de|do|da)\\s+(?:alimenta[cç][aã]o|refei[cç][aã]o|cr[eé]dito|d[eé]bito|benef[ií]cio))?(?:\\s+(?:de|do|da|bandeira))*";
     let r = String(t);
-    if (/\bcart(?:[aã]o|ao)\b/i.test(r)) r = r.replace(new RegExp(prep + "\\bcart(?:[aã]o|ao)\\b" + tipo + (toks.length ? "(?:\\s+(?:" + toks.join("|") + ")\\b)*" : "(?:\\s+\\S+){0,2}\\s*$"), "i"), " ");
+    if (/\bcart(?:[aã]o|ao)\b/i.test(r)) r = r.replace(new RegExp(prep + "\\bcart(?:[aã]o|ao)\\b" + tipo + (toks.length ? "(?:\\s+(?:(?:de|do|da)\\s+)?(?:" + toks.join("|") + ")(?![\\wà-ú]))*" : "(?:\\s+\\S+){0,2}\\s*$"), "i"), " ");
     else if (toks.length) r = r.replace(new RegExp(prep + "\\b(?:" + toks.join("|") + ")(?:\\s+(?:" + toks.join("|") + "))*\\b", "i"), " ");
     return r.replace(/\s+/g, " ").replace(/^(?:em|no|na|de|com|pro|pra)\s+/i, "").trim();
   }
   const achaCartao = (n) => { if (!n) return null; const r = cartaoNoTexto(/cart/i.test(n) ? n : "cartão " + n); return r?.c || (r?.ambiguo ? r : null); };
-  function gastoCartao(c, v, desc, d) {
-    const g = guessCat(desc || ""), cat = g !== "Outros" ? g : c.tipo === "beneficio" ? "Alimentação" : "Outros";
-    S.tx.push({ id: uid(), d: d || hoje(), desc: cap(desc) || "Compra no " + c.n, cat, val: v, tipo: "saida", cartao: c.id, ts: marca() });
-    return `Anotado: − ${brl(v)} no cartão ${c.n} (${cat}).\n` + linhaCartao(c);
+  // ---------- gasto único para WhatsApp, app e IA: um caminho só, os mesmos dados ----------
+  const mesesPt = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const r2 = (v) => Math.round((+v || 0) * 100) / 100;
+  const maisMeses = (ds, n) => { const [y, m, d] = ds.split("-").map(Number), t = new Date(y, m - 1 + n, 1); return ymd(new Date(t.getFullYear(), t.getMonth(), Math.min(d, diasMes(t.getFullYear(), t.getMonth())))); };
+  const mesCurto = (ds) => mesesPt[+ds.slice(5, 7) - 1] + "/" + ds.slice(2, 4);
+  const quandoGasto = (ds) => { const h = hoje(); if (ds === h) return ""; if (ds === ymd(addD(agora(), -1))) return " (ontem)"; return ` (${ds.slice(8, 10)}/${ds.slice(5, 7)})`; };
+  // nome do cartão como a pessoa falou: "no cartão Visa de João" -> "Visa de João"
+  const PARA_CARTAO = /^(em|no|na|nos|nas|para|pra|pro|hoje|ontem|anteontem|e|com|que|foi|por|parcelad[oa]|parcelas?|vezes|dia|semana|reais|real)$/i;
+  function nomeCartaoFalado(t) {
+    const m = String(t || "").match(/\bcart(?:[aã]o|ao)\s+(.+)$/i); if (!m) return "";
+    const w = m[1].replace(/[.,;!?]+/g, " ").split(/\s+/).filter(Boolean), out = [];
+    let i = 0; while (i < w.length && /^(de|do|da)$/i.test(w[i]) && /^(cr[eé]dito|d[eé]bito|alimenta[cç][aã]o|refei[cç][aã]o|benef[ií]cio)$/i.test(w[i + 1] || "")) i += 2;
+    for (; i < w.length && out.length < 5; i++) {
+      if (PARA_CARTAO.test(w[i]) || /\d/.test(w[i])) break;
+      if (/^(de|do|da)$/i.test(w[i]) && (!w[i + 1] || PARA_CARTAO.test(w[i + 1]) || /\d/.test(w[i + 1]))) break;
+      out.push(w[i]);
+    }
+    const n = out.join(" ").replace(/\s+(de|do|da)$/i, "");
+    return n ? n.split(" ").map((x, j) => (j && /^(de|do|da)$/i.test(x) ? x.toLowerCase() : x[0].toUpperCase() + x.slice(1))).join(" ") : "";
   }
-  function gastoSemCartao(v, desc, nome) {
-    const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: cap(desc), cat, val: v, tipo: "saida" });
-    return `Anotado: − ${brl(v)} em ${cat}. Não achei ${nome ? `o cartão "${nome}"` : "esse cartão"} nos seus cartões, então não abati de nenhum.` + (S.cartoes.length ? ` Seus cartões: ${S.cartoes.map((c) => c.n).join(", ")}.` : ` Para abater, cadastre: cartão ${nome || "Pluxee"} 300 por mês`);
+  // Cartão citado e ainda não guardado: guarda sozinho, só com o nome e a bandeira que a pessoa falou
+  function cartaoAuto(nome, bandeira) {
+    let n = cap(String(nome || "").trim()).slice(0, 40); if (!n || temNumeroCartao(n)) return null;
+    const so = BANDEIRAS.find((b) => APELIDO_BAND[b].includes(palavrasCartao(n).join(" ")));
+    if (so) n = so; else if (!palavrasCartao(n).length) n = /d[eé]bito/i.test(n) ? "Cartão de débito" : /aliment|refei|benef|vale/i.test(n) ? "Cartão de alimentação" : "Cartão de crédito";
+    const ja = S.cartoes.find((c) => norm(c.n) === norm(n)); if (ja) return ja;
+    const band = BANDEIRAS.find((b) => norm(b) === norm(bandeira)) || bandeiraDe(n) || so || "";
+    const c = { id: uid(), n, band, tipo: tipoCartaoDe(n, band), lim: 0, dia: 1, auto: true }; S.cartoes.push(c); return c;
+  }
+  // Mesmo gasto mandado duas vezes (print + texto, áudio repetido): não duplica
+  function repetido(tipo, val, d, desc, cartaoId) {
+    const agoraMs = Date.now();
+    return S.tx.find((x) => x.tipo === tipo && Math.abs((+x.val || 0) - val) < 0.01 && x.d === d && agoraMs - (+x.ts || 0) < 20 * 60000 &&
+      ((cartaoId && x.cartao === cartaoId) || parecido(norm(String(x.desc || "").replace(/\s*\(\d+\/\d+\)$/, "")), norm(desc)) || !desc));
+  }
+  // o: { valor (total), valorParcela, parcelas, parcelaAtual, texto, categoria, cartao, bandeira, data, forcar }
+  function novoGasto(o) {
+    let desc = String(o.texto || "").trim(), cartao = null, novoCartao = false;
+    const pedidoCartao = String(o.cartao || "").trim();
+    if (pedidoCartao) {
+      const r = achaCartao(pedidoCartao);
+      if (r?.ambiguo) return `Qual cartão: ${r.ambiguo.map((x) => x.n).join(" ou ")}? Não anotei; repita dizendo o cartão.`;
+      cartao = r || null;
+      if (!cartao) { cartao = cartaoAuto(/cart/i.test(pedidoCartao) ? nomeCartaoFalado(pedidoCartao) || pedidoCartao.replace(/^.*?cart(?:[aã]o|ao)\s*/i, "") : pedidoCartao, o.bandeira); novoCartao = !!cartao; }
+      if (cartao) desc = tirarCartao(desc, cartao) || desc;
+    } else if (/\bcart(?:[aã]o|ao)\b/i.test(desc)) {
+      const ct = cartaoNoTexto(desc);
+      if (ct?.ambiguo) return `Qual cartão: ${ct.ambiguo.map((c) => c.n).join(" ou ")}? Ex.: gastei ${brl(+o.valor || +o.valorParcela || 0).replace("R$ ", "")} no cartão ${ct.ambiguo[0].n}`;
+      if (ct?.c) { cartao = ct.c; desc = ct.resto; }
+      else { const nome = nomeCartaoFalado(desc); cartao = cartaoAuto(nome || "cartão de crédito"); novoCartao = !!cartao; desc = desc.replace(new RegExp("\\s*(?:no|na|com|pelo|pela)?\\s*(?:o\\s+|meu\\s+)?cart(?:[aã]o|ao)\\s*" + (nome ? nome.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") : "(?:de\\s+(?:cr[eé]dito|d[eé]bito))?"), "i"), " ").trim(); }
+    }
+    desc = cap(desc.replace(/\b(?:outro|outra|de novo|mais um|mais uma)\b/gi, " ").replace(/\s+/g, " ").replace(/^(?:em|no|na|de|com|pro|pra)\s+/i, "").replace(/^(?:um|uma|uns|umas|o|a|os|as)\s+(?=\S)/i, "").trim());
+    const n = Math.round(+o.parcelas || 0), parc = n >= 2 && n <= 72 ? n : 0, k = parc ? Math.min(Math.max(Math.round(+o.parcelaAtual || 1), 1), parc) : 1;
+    let vp = r2(o.valorParcela), total = r2(o.valor);
+    if (parc) { if (!(vp > 0) && total > 0) vp = r2(total / parc); if (!(total > 0)) total = r2(vp * parc); }
+    const v1 = parc ? vp : total; if (!(v1 > 0)) return `Faltou o valor${desc ? ` de "${desc}"` : ""}. Mande de novo com o valor, ex.: gastei 30 no almoço.`;
+    const d = dataOk(o.data), g = guessCat(desc), cat = CATS_OK.includes(o.categoria) && o.categoria !== "Outros" ? o.categoria : g !== "Outros" ? g : cartao?.tipo === "beneficio" ? "Alimentação" : CATS_OK.includes(o.categoria) ? o.categoria : "Outros";
+    if (!o.forcar) { const rep = repetido("saida", v1, d, desc, cartao?.id); if (rep && novoCartao) S.cartoes = S.cartoes.filter((c) => c !== cartao); if (rep) return `Esse gasto já estava anotado: ${rep.desc}, ${brl(+rep.val)}${quandoGasto(rep.d)}. Não repeti. Se foi outro, mande de novo com "outro".`; }
+    const nome = desc || (cartao ? "Compra no " + cartao.n : "Gasto");
+    if (!parc) {
+      S.tx.push({ id: uid(), d, desc: nome, cat, val: v1, tipo: "saida", ...(cartao ? { cartao: cartao.id } : {}), ts: marca() });
+    } else {
+      const grp = uid();
+      for (let i = k; i <= parc; i++) {
+        const val = i === parc && k === 1 ? r2(total - vp * (parc - 1)) : vp;
+        S.tx.push({ id: uid(), d: maisMeses(d, i - k), desc: `${nome} (${i}/${parc})`, cat, val, tipo: "saida", parc: { i, n: parc, g: grp }, ...(cartao ? { cartao: cartao.id } : {}), ts: marca() });
+      }
+    }
+    let r = parc
+      ? `Anotado: ${nome}, ${brl(total)} em ${parc}x de ${brl(vp)} (${cat})${quandoGasto(d)}${cartao ? `, no cartão ${cartao.n}` : ""}.\nParcelas ${k === 1 ? "" : `${k} a ${parc} `}em ${mesCurto(d)}${parc - k >= 1 ? ` até ${mesCurto(maisMeses(d, parc - k))}` : ""}. Este mês: ${brl(vp)}.`
+      : `Anotado: − ${brl(v1)} em ${cat} (${nome})${quandoGasto(d)}${cartao ? `, no cartão ${cartao.n}` : ""}.`;
+    if (novoCartao) r += `\nCartão novo guardado: ${cartao.n}${cartao.band && norm(cartao.band) !== norm(cartao.n) ? ` (${cartao.band})` : ""}. Se quiser controlar o limite: "limite do ${cartao.n} é 2000".`;
+    else if (cartao) r += "\n" + linhaCartao(cartao);
+    if (!cartao) r += conselhoGasto(cat);
+    return r;
+  }
+  // Entrada: se bate com algo "a receber" do mês, marca como recebido em vez de duplicar
+  function novaEntrada(o) {
+    let v = r2(o.valor); const desc = cap(String(o.texto || "").trim()) || "Entrada", d = dataOk(o.data);
+    const mk = d.slice(0, 7), rc = S.receber.find((r) => (r.fixo ? (r.ini || mk) <= mk : r.mes === mk) && !(r.recebidos || {})[mk] && desc !== "Entrada" && parecido(norm(r.n), norm(desc)));
+    if (!(v > 0) && rc) v = r2(rc.val);
+    if (!(v > 0) && desc !== "Entrada") { const ja = S.receber.find((r) => parecido(norm(r.n), norm(desc)) && (r.recebidos || {})[mk]); if (ja) return `${ja.n} já está marcado como recebido este mês.`; }
+    if (!(v > 0)) return `Faltou o valor${o.texto ? ` de "${o.texto}"` : ""}. Ex.: recebi 300 de freela.`;
+    if (!o.forcar) { const rep = repetido("entrada", v, d, desc); if (rep) return `Essa entrada já estava anotada: ${rep.desc}, ${brl(+rep.val)}. Não repeti. Se foi outra, mande de novo com "outra".`; }
+    if (rc) { rc.recebidos = rc.recebidos || {}; rc.recebidos[mk] = 1; S.tx.push({ id: uid(), rec: rc.id + mk, d, desc: rc.n, cat: "Outros", val: v, tipo: "entrada", ts: marca() }); return `Recebido: ${rc.n}, + ${brl(v)}${quandoGasto(d)}. Saldo do mês: ${brl(totais().b)}.`; }
+    S.tx.push({ id: uid(), d, desc, cat: "Outros", val: v, tipo: "entrada", ts: marca() });
+    return `Anotado: + ${brl(v)} (${desc})${quandoGasto(d)}. Saldo do mês: ${brl(totais().b)}.`;
+  }
+  function novoReceber(a) {
+    const t = cap(String(a.texto || "").trim()).slice(0, 60), v = r2(a.valor), dia = Math.round(+a.dia || 0) || agora().getDate();
+    if (!t || !(v > 0) || dia < 1 || dia > 31) return `Para guardar o que vai entrar, diga o quê, quanto e o dia. Ex.: vou receber 3000 de salário todo dia 5.`;
+    const mk = hoje().slice(0, 7), fixo = !/^(uma vez|este m[eê]s|s[óo] este|mes que vem|m[eê]s que vem|pr[óo]ximo m[eê]s)/i.test(String(a.repetir || "todo mês")), mes = /que vem|pr[óo]ximo/i.test(String(a.repetir || "")) ? maisMeses(hoje(), 1).slice(0, 7) : mk;
+    const ja = S.receber.find((r) => norm(r.n) === norm(t)); if (ja) { ja.val = v; ja.dia = dia; return `Atualizado em A receber: ${ja.n}, ${brl(v)}, dia ${dia}.`; }
+    S.receber.push({ id: uid(), n: t, val: v, dia, ...(fixo ? { fixo: true, ini: mk } : { mes }), recebidos: {} });
+    return `Anotado em A receber: ${t}, ${brl(v)}, ${fixo ? "todo dia " + dia : "dia " + dia + " (uma vez)"}. Quando cair, mande "recebi ${t.toLowerCase()}".`;
+  }
+  // "gastei 30 no uber ontem", "comprei tênis 300 em 3x", "gastei 1.200 dia 12": tira data e parcelas do texto
+  function lerGastoTexto(t) {
+    let r = " " + t + " ", d = null, parc = 0, m; const n = agora();
+    const take = (re) => { const x = r.match(re); if (x) r = r.replace(x[0], " "); return x; };
+    if (take(/\s(?:de\s+)?anteontem(?=\s)/i)) d = ymd(addD(n, -2));
+    else if (take(/\s(?:de\s+)?ontem(?=\s)/i)) d = ymd(addD(n, -1));
+    else if (take(/\s(?:de\s+)?hoje(?=\s)/i)) d = hoje();
+    else if ((m = take(/\s(?:no\s+dia\s+|dia\s+|em\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/i))) { const y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : n.getFullYear(); let x = new Date(y, +m[2] - 1, +m[1]); if (!m[3] && x > addD(n, 1)) x = new Date(y - 1, +m[2] - 1, +m[1]); if (+m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) d = ymd(x); }
+    else if ((m = take(/\s(?:no\s+)?dia\s+(\d{1,2})(?=\s)/i)) && +m[1] >= 1 && +m[1] <= 31) { let x = new Date(n.getFullYear(), n.getMonth(), Math.min(+m[1], diasMes(n.getFullYear(), n.getMonth()))); if (x > n) x = new Date(n.getFullYear(), n.getMonth() - 1, Math.min(+m[1], diasMes(n.getFullYear(), n.getMonth() - 1))); d = ymd(x); }
+    if ((m = take(/\s(?:(?:parcelad[oa]|dividid[oa])\s+)?(?:em|de|no)?\s*(\d{1,2})\s*(?:x|vezes|parcelas?)(?:\s+(?:sem|s\/)\s+juros)?(?=\s)/i)) || (m = take(/\s(?:parcelad[oa]|dividid[oa])\s+em\s+(\d{1,2})(?=\s)/i))) parc = +m[1];
+    return { d, parc, r: r.replace(/\s+/g, " ").trim() };
   }
   function criarCartao(a) {
     let bruto = String(a.texto || "").trim();
@@ -492,10 +618,13 @@ export function torvy(S) {
   }
 
   // Aplica as ações e devolve uma linha de confirmação para cada uma
-  function aplicar(acoes) {
+  function aplicar(acoes) { return aplicarPorDep(acoes).map((x) => x.txt); }
+  // Cada ação vai para o departamento dono dela; a resposta sai separada por responsável
+  function aplicarPorDep(acoes) {
     const out = [];
-    for (const a of (Array.isArray(acoes) ? acoes : []).slice(0, 10)) {
-      try { const r = aplicarUma(a); if (r) out.push(r); } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
+    for (const a of (Array.isArray(acoes) ? acoes : []).slice(0, 15)) {
+      const dep = depDaAcao(a);
+      try { const r = aplicarUma(a); if (r) out.push({ dep, txt: r }); } catch (e) { out.push({ dep, txt: "Não consegui fazer uma das partes. Pode repetir só ela?" }); }
     }
     return out;
   }
@@ -503,20 +632,17 @@ export function torvy(S) {
     const t = String(a.texto || "").trim(), v = +a.valor || 0, d = dataOk(a.data);
     switch (a.tipo) {
       case "gasto": case "receita": {
-        if (!(v > 0)) return null;
-        if (a.tipo === "gasto" && a.cartao && !a.empresa) {
-          const c = achaCartao(a.cartao);
-          if (c?.ambiguo) return `Qual cartão: ${c.ambiguo.map((x) => x.n).join(" ou ")}? Não anotei os ${brl(v)}; repita dizendo o cartão.`;
-          if (c) return gastoCartao(c, v, tirarCartao(t, c), d);
-          const r = aplicarUma({ ...a, cartao: "" }); return r + ` (Não achei o cartão "${a.cartao}", então não abati de nenhum.)`;
-        }
         const emp = a.empresa ? empPorNome(a.empresa) : null;
         if (a.empresa && !emp) return `Não achei a empresa "${a.empresa}". Crie primeiro: criar empresa ${a.empresa}`;
+        if (!emp) return a.tipo === "gasto"
+          ? novoGasto({ valor: v, valorParcela: +a.valor_parcela || 0, parcelas: a.parcelas, parcelaAtual: a.parcela_atual, texto: t, categoria: catOk(a.categoria, t), cartao: a.cartao, bandeira: a.bandeira, data: a.data, forcar: !!a.outro })
+          : novaEntrada({ valor: v, texto: t, data: a.data, forcar: !!a.outro });
+        if (!(v > 0)) return `Faltou o valor${t ? ` de "${t}"` : ""}.`;
         const entrada = a.tipo === "receita";
-        S.tx.push({ id: uid(), d, desc: cap(t) || (entrada ? "Entrada" : "Gasto"), cat: emp ? (entrada ? "Vendas" : "Despesas") : entrada ? "Outros" : catOk(a.categoria, t), val: v, tipo: entrada ? "entrada" : "saida", emp: emp?.id });
-        if (emp) { const x = empTot(emp.id); return `${entrada ? "Entrada" : "Despesa"} anotada em ${emp.n}: ${entrada ? "+" : "−"} ${brl(v)}. Lucro no mês: ${brl(x.l)}.`; }
-        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${cap(t) || "Gasto"}).` + conselhoGasto(S.tx.at(-1).cat);
+        S.tx.push({ id: uid(), d, desc: cap(t) || (entrada ? "Entrada" : "Gasto"), cat: entrada ? "Vendas" : "Despesas", val: v, tipo: entrada ? "entrada" : "saida", emp: emp.id, ts: marca() });
+        const x = empTot(emp.id); return `${entrada ? "Entrada" : "Despesa"} anotada em ${emp.n}: ${entrada ? "+" : "−"} ${brl(v)}. Lucro no mês: ${brl(x.l)}.`;
       }
+      case "a_receber": return novoReceber(a);
       case "criar_empresa": {
         if (!t) return null; if (empPorNome(t)) return `A empresa ${empPorNome(t).n} já existe.`;
         EMPS().push({ id: uid(), n: cap(t), meta: v > 0 ? v : 0 }); return `Empresa criada: ${cap(t)}${v > 0 ? `, meta de ${brl(v)} por mês` : ""}.`;
@@ -536,7 +662,7 @@ export function torvy(S) {
       case "concluir_tarefa": { const x = S.tasks.find((k) => !k.ok && parecido(k.t, t)); if (!x) return `Não achei a tarefa "${t}".`; x.ok = true; return `Tarefa concluída: ${x.t}. ✅`; }
       case "refeicao": {
         if (!saudeOk()) return DIETA_OFF;
-        const k = Math.round(+a.kcal || 0); if (!(k > 0)) return null;
+        const k = Math.round(+a.kcal || 0); if (!(k > 0)) return t ? `Faltou a estimativa de calorias de "${cap(t)}". Mande de novo com as kcal, ex.: comi ${t.toLowerCase()} 500 kcal.` : null;
         const ref = ["Café da manhã", "Almoço", "Jantar", "Lanche"].find((r) => r.toLowerCase() === String(a.refeicao || "").toLowerCase()) || refPelaHora();
         S.meals.push({ id: uid(), d, ref, desc: cap(t) || ref, kcal: k, prot: Math.round(+a.proteina || 0) });
         return `Registrado no ${ref.toLowerCase()}: ${cap(t) || ref}, ${k} kcal. Hoje: ${kcalHoje().k} de ${S.metaKcal} kcal.`;
@@ -555,7 +681,7 @@ export function torvy(S) {
       }
       case "memoria": { if (!t) return null; MEM().push({ id: uid(), x: cap(t), ts: Date.now() }); return `Guardado na memória: "${cap(t)}".`; }
       case "conta_criar": {
-        const dia = Math.round(+a.dia || 0); if (!t || !(v > 0) || dia < 1 || dia > 31) return null;
+        const dia = Math.round(+a.dia || 0) || agora().getDate(); if (!t || dia < 1 || dia > 31) return null; if (!(v > 0)) return `Faltou o valor da conta "${cap(t)}". Ex.: conta ${t.toLowerCase()} 150 dia ${dia}.`;
         const pc = Math.round(+a.parcelas || 0), parc = pc >= 2 && pc <= 120 ? pc : 0;
         const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini: ymd(agora()).slice(0, 7) } : {}) });
         return parc ? `Conta parcelada criada: ${cap(t)}, ${parc}x de ${brl(v)}, todo dia ${dia}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
@@ -620,35 +746,43 @@ export function torvy(S) {
   function autorizarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = true; S.consent.saudeTs = Date.now(); return "Dieta ligada. ✅ Agora posso registrar suas refeições e calorias. Para desligar, escreva *desligar dieta* (ou use Ajustes no app)."; }
   function desligarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = false; S.consent.saudeTs = Date.now(); return "Dieta desligada. Não vou mais registrar refeições."; }
 
-  return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
+  return { interpretar, resumo, contexto, aplicar, aplicarPorDep, consultar, autorizarDieta, desligarDieta, evolucao };
 }
 
-// ---------- equipe do Torvy: cada assunto tem um responsável (personagens fictícios) ----------
+// ---------- equipe do Torvy: cada departamento tem um responsável e cuida só dos próprios dados ----------
+// Quem grava o quê está em whatsapp/EQUIPE.md. Toda gravação passa por aplicar() aqui, no servidor, com a versão
+// do banco conferida (gravar() em index.js): WhatsApp e app usam o mesmo caminho, então não há dois jeitos de anotar.
 export const EQUIPE = {
-  fin: { n: "Torvy", area: "Finanças" },
-  rot: { n: "Rafael", area: "Rotina e treino" },
-  die: { n: "Marina", area: "Dieta" },
-  ag: { n: "Bruno", area: "Agenda e projetos" },
+  fin: { n: "Torvy", area: "Finanças", papel: "seu assessor financeiro pessoal" },
+  rot: { n: "Rafael", area: "Treino", papel: "seu personal de treino" },
+  die: { n: "Marina", area: "Dieta", papel: "sua nutricionista de bolso" },
+  ag: { n: "Bruno", area: "Rotina e agenda", papel: "seu organizador de rotina" },
 };
-const DEP_ACAO = { gasto: "fin", receita: "fin", criar_empresa: "fin", meta_empresa: "fin", conta_criar: "fin", conta_paga: "fin", orcamento: "fin", cartao_criar: "fin", cartao_saldo: "fin",
-  criar_habito: "rot", habito_feito: "rot", peso: "rot", meta_peso: "rot",
+const DEP_ACAO = { gasto: "fin", receita: "fin", a_receber: "fin", criar_empresa: "fin", meta_empresa: "fin", conta_criar: "fin", conta_paga: "fin", orcamento: "fin", cartao_criar: "fin", cartao_saldo: "fin",
+  peso: "rot", meta_peso: "rot",
   refeicao: "die", meta_kcal: "die",
-  agendar: "ag", desmarcar: "ag", tarefa: "ag", concluir_tarefa: "ag", criar_projeto: "ag", projeto_nota: "ag", projeto_status: "ag", projeto_etapa: "ag", projeto_etapa_ok: "ag", projeto_prazo: "ag", lembrete: "ag" };
-const DEP_AREA = { cartao: "fin", gasto: "fin", lancamento: "fin", entrada: "fin", conta: "fin", contas: "fin", treino: "rot", habito: "rot", rotina: "rot", peso: "rot", refeicao: "die", dieta: "die", compromisso: "ag", agenda: "ag", tarefa: "ag", projeto: "ag", lembrete: "ag" };
+  criar_habito: "ag", habito_feito: "ag", agendar: "ag", desmarcar: "ag", tarefa: "ag", concluir_tarefa: "ag", criar_projeto: "ag", projeto_nota: "ag", projeto_status: "ag", projeto_etapa: "ag", projeto_etapa_ok: "ag", projeto_prazo: "ag", lembrete: "ag", apagar_lembrete: "ag" };
+const DEP_AREA = { cartao: "fin", gasto: "fin", lancamento: "fin", entrada: "fin", conta: "fin", contas: "fin", treino: "rot", peso: "rot", refeicao: "die", dieta: "die", habito: "ag", rotina: "ag", compromisso: "ag", agenda: "ag", tarefa: "ag", projeto: "ag", lembrete: "ag" };
+const TREINO = /trein|academia|muscula|corrid|corri\b|pedal|nata[cç]|crossfit|perna|bra[cç]o|cardio|exerc[ií]c|caminhad|alongament/i;
+// Departamento de uma ação (null = assunto geral, responde o Torvy como equipe)
+export function depDaAcao(a) {
+  if (!a || typeof a !== "object") return null;
+  if (a.tipo === "nota") return /dieta|card[aá]pio|refei/i.test(a.titulo || "") ? "die" : /treino/i.test(a.titulo || "") ? "rot" : /rotina|plano|projeto/i.test(a.titulo || "") ? "ag" : null;
+  if ((a.tipo === "criar_habito" || a.tipo === "habito_feito") && TREINO.test(String(a.texto || ""))) return "rot";
+  if (a.tipo === "lembrete" && /refei|almo|jantar|[aá]gua|suplement|creatina|whey/i.test(String(a.categoria || "") + " " + String(a.texto || ""))) return "die";
+  if (a.tipo === "consultar") { const o = String(a.texto || "").toLowerCase(); return /cart|conta|gasto|financ|extrato|empresa|receb/.test(o) ? "fin" : /dieta|caloria|refei/.test(o) ? "die" : /peso|evolu|treino/.test(o) ? "rot" : /agenda|tarefa|rotina|h[aá]bito|projeto|lembrete|nota/.test(o) ? "ag" : null; }
+  return DEP_ACAO[a.tipo] || DEP_AREA[String(a.categoria || a.campo || "").toLowerCase()] || null;
+}
 const DEP_TEXTO = [
-  ["fin", /\b(gast|pagu?ei|paguei|comprei|recebi|sal[aá]rio|dinheiro|saldo|(?<!(?:me|te|nos) )contas?\b|boleto|pix|cart[aã]o|or[cç]amento|empresa|faturei|vendi|investi|reais|r\$|extrato|fatura|parcela|banco|nubank|ita[uú]|bradesco|santander|inter\b|c6|picpay|mercado ?pago|ofx)/i],
-  ["rot", /\b(treino|treinar|treinei|academia|muscula[cç]|corrida|correr|h[aá]bito|rotina|peso|exerc[ií]cio|perna|bra[cç]o|cardio)/i],
+  ["fin", /\b(gast|pagu?ei|paguei|comprei|recebi|sal[aá]rio|dinheiro|saldo|(?<!(?:me|te|nos) )contas?\b|boleto|pix|cart[aã]o|or[cç]amento|empresa|faturei|vendi|investi|reais|r\$|extrato|fatura|parcela|banco|nubank|ita[uú]|bradesco|santander|inter\b|c6|picpay|mercado ?pago|ofx|receber)/i],
+  ["rot", /\b(treino|treinar|treinei|academia|muscula[cç]|corrida|correr|peso|pesei|exerc[ií]cio|perna|bra[cç]o|cardio|personal)/i],
   ["die", /\b(dieta|caloria|kcal|prote[ií]na|refei[cç]|comi\b|almocei|jantei|lanchei|caf[eé] da manh[ãa]|carboidrato|card[aá]pio|nutri)/i],
-  ["ag", /\b(agenda|reuni[aã]o|compromisso|marcar|desmarc|amanh[aã] [àa]s|tarefa|projeto|prazo|lembr)/i],
+  ["ag", /\b(agenda|reuni[aã]o|compromisso|marcar|desmarc|amanh[aã] [àa]s|tarefa|projeto|prazo|lembr|h[aá]bito|rotina)/i],
 ];
 // Quem responde: pela maioria das ações; sem ações, pelo assunto do texto. null = o Torvy responde como equipe.
 export function departamento(texto, acoes = []) {
   const n = {};
-  for (const a of acoes || []) {
-    let d = DEP_ACAO[a?.tipo] || DEP_AREA[String(a?.categoria || a?.campo || "").toLowerCase()] || null;
-    if (a?.tipo === "nota") d = /dieta/i.test(a.titulo || "") ? "die" : /treino|rotina/i.test(a.titulo || "") ? "rot" : null;
-    if (d) n[d] = (n[d] || 0) + 1;
-  }
+  for (const a of acoes || []) { const d = depDaAcao(a); if (d) n[d] = (n[d] || 0) + 1; }
   const top = Object.entries(n).sort((a, b) => b[1] - a[1]);
   if (top.length && (top.length === 1 || top[0][1] > top[1][1])) return top[0][0];
   if (top.length > 1) return null; // vários assuntos na mesma mensagem: responde o Torvy

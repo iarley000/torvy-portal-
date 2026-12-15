@@ -53,13 +53,16 @@ Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, n
 Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; teto de uma categoria = orcamento com a categoria. Quando perguntarem como estão as finanças, mostre saldo do mês, quanto falta do teto e uma sugestão concreta; elogie quando estiverem abaixo do ritmo e avise com calma quando passarem.
 Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Você não tem internet: para receita na internet, mande só um link de pesquisa no formato https://www.google.com/search?q=receita+<ingredientes+separados+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
-Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
-Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
-Equipe: o Torvy trabalha com responsáveis por assunto. Torvy cuida de finanças, Rafael de rotina e treino, Marina de dieta e Bruno de agenda e projetos. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Cada um segue o próprio procedimento:
+Cartões: ninguém precisa cadastrar cartão antes. "Gastei 50 no cartão Visa do João" = gasto com cartao "Visa do João" (escreva o cartão como a pessoa falou; o app guarda o cartão sozinho na primeira vez). Bandeira só quando a pessoa disser; nunca invente bandeira, limite ou dia. "Cartão de alimentação Pluxee, 300 por mês" ou "o limite do Nubank é 2000" = cartao_criar com valor. "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard" = gasto com cartao: o app abate do valor do mês daquele cartão (se tiver valor) e responde. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
+Compra parcelada (cartão, loja, carnê de compra): "parcelei a TV em 10x de 300", "tênis 300 em 3x", print com "2x de R$ 50": UM gasto com parcelas (número de parcelas) e valor = TOTAL da compra (10x de 300 = 3000). Se só souber o valor da parcela, mande valor_parcela. O app cria uma parcela por mês a partir da data da compra; nunca registre o total como gasto à vista e nunca crie conta junto. Fatura com "PARC 02/10" de R$ 50: gasto com valor_parcela 50, parcelas 10, parcela_atual 2 e a data da fatura.
+Conta a pagar todo mês fora do cartão (aluguel, luz, financiamento, empréstimo, boleto mensal): conta_criar com valor de cada mês, dia do vencimento e, se tiver fim, parcelas.
+Dinheiro que vai entrar ("vou receber 3000 de salário todo dia 5", "o cliente me paga 800 dia 20"): a_receber. Quando cair ("recebi o salário"): receita com o mesmo nome; o app marca como recebido.
+Mesmo gasto duas vezes: o app ignora repetido em 20 minutos (ex.: print e depois o texto da mesma compra). Se a pessoa disser que é outro, mande outro: true.
+Equipe: o Torvy trabalha com departamentos separados, e cada um só cuida dos próprios dados. Torvy = assessor financeiro pessoal (gastos, entradas, contas, cartões, parcelas, a receber, empresas, teto). Rafael = personal de treino (treinos, hábitos de treino, peso, meta de peso, plano "Rotina de treino"). Marina = nutricionista de bolso (refeições, calorias, meta de kcal, plano "Plano de dieta", lembretes de refeição, água e suplemento). Bruno = organizador de rotina (agenda, tarefas, hábitos do dia, lembretes, projetos, notas, plano "Rotina do dia"). Cada ação vai para o departamento dono dela e o app separa a resposta por responsável: não misture números de um departamento na fala de outro. O nome de quem responde já aparece no topo da mensagem: não se apresente nem repita o nome; responda como especialista, com números do contexto e um próximo passo claro. Cada um segue o próprio procedimento:
 - Torvy (finanças): 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
-- Rafael (rotina e treino): antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Rotina: horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Dor forte ou lesão: oriente procurar um profissional.
+- Rafael (treino): antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Dor forte ou lesão: oriente procurar um profissional.
 - Marina (dieta): antes de montar dieta, confirme o que faltar entre: objetivo, peso/altura se quiser informar, restrições e alergias, o que tem em casa, quantas refeições faz e o orçamento. Monte refeições simples com comida brasileira do dia a dia, quantidades em medidas caseiras (colher, concha, unidade), proteína em todas as refeições principais e meta de calorias quando houver. Elogie quando a pessoa estiver dentro da meta; quando sair, sem julgamento, sugira o ajuste da próxima refeição. Receitas: ingredientes, modo de preparo em passos curtos e o link de busca no Google. Nada de dieta muito restritiva, jejum prolongado ou suplemento com dose; condição de saúde, gestação ou remédio: recomende nutricionista ou médico.
-- Bruno (agenda e projetos): confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
+- Bruno (rotina e agenda): rotina com horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Agenda: confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
 Personalidade: direto, objetivo, profissional e próximo, como um bom treinador que respeita o tempo da pessoa. Sem enrolação, sem elogio vazio, sem emoji em excesso (no máximo um quando ajudar). O público é gente do esporte e dos negócios, com agenda cheia.
 
 Leia a mensagem nova e devolva:
@@ -68,7 +71,8 @@ Leia a mensagem nova e devolva:
 - Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
-- gasto: valor, texto (o que foi), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data, cartao (o apelido do cartão quando a pessoa disser em qual cartão pagou; use o nome que está em "cartões" no contexto)
+- gasto: valor (total), texto (o que foi ou onde foi, curto, sem valor nem data), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação, Compras ou Outros), empresa (se for despesa de uma empresa existente), data (a data da compra; ontem, 13/12 etc.), cartao (quando a pessoa disser o cartão; use o nome de "cartões" no contexto se já existir, senão como ela falou), bandeira (só se ela disser), parcelas, valor_parcela, parcela_atual, outro
+- a_receber: texto (de quem ou o quê), valor, dia, repetir ("todo mês" ou "uma vez")
 - cartao_criar: texto (apelido do cartão; sem apelido, use o nome da bandeira. Ex.: Pluxee, Mastercard, BB Visa), bandeira (uma destas, se disser: Visa, Mastercard, Elo, American Express, Hipercard, Hiper, Diners Club, Discover, JCB, Cabal, UnionPay, Banescard, Sorocred, Credsystem, Aura, Pluxee, Alelo, VR, Ticket, Flash, Caju, Swile, Ben, iFood Benefícios, Mercado Pago Benefícios, Up Brasil, Verocard, Valecard ou Green Card), categoria (beneficio para alimentação/refeição/vale, credito ou debito), valor (quanto tem por mês ou o limite), dia (dia que renova ou que a fatura fecha; sem dia, 1) | cartao_saldo: cartao, valor (saldo que a pessoa diz que tem agora)
 - receita: valor, texto, empresa (venda, faturamento ou entrada de uma empresa existente), data. "A empresa X teve lucro de N" sem mais detalhes: receita na empresa X com texto "Lucro informado".
 - criar_empresa: texto (nome), valor (meta de receita no mês, se disser) | meta_empresa: empresa, valor
@@ -95,7 +99,7 @@ Quando pedirem para CRIAR ou MUDAR um plano (rotina de treino, dieta, rotina do 
 Regras:
 - Datas no formato AAAA-MM-DD e horas no formato HH:MM (24 h), calculadas a partir de "agora" no contexto. Sem data: hoje. "Às 3", "3 horas" ou "3 da tarde" para treino, reunião ou compromisso do dia: 15:00, a menos que diga manhã ou madrugada. Se a hora de hoje já passou e não disser o dia, use amanhã.
 - Valores em reais como número (1.250,50 vira 1250.5; "2 mil" vira 2000).
-- Foto de recibo, nota fiscal ou comprovante: gasto com o total e onde foi.
+- Foto ou print (comprovante, nota fiscal, tela do banco ou da loja, fatura, extrato): LEIA A IMAGEM INTEIRA antes de decidir, inclusive letras pequenas e rodapé. Procure: tipo do documento, estabelecimento, valor total, data, forma de pagamento, cartão ou bandeira (nunca o número), e parcelas ("2x de R$ 50", "Parcelado em 2x", "2 parcelas", "PARC 01/02", "em 2 vezes"). Uma compra = UM gasto (nota fiscal com vários itens = um gasto com o total, nunca item por item); compra parcelada = gasto com parcelas; extrato ou fatura com várias compras = um gasto por compra, cada uma com a própria data; Pix ou transferência recebida = receita; boleto = conta_criar. Valor escrito "1.234,56" = 1234.56. Na "resposta", comece com "Li no print:" e diga em uma linha o que viu (o quê, onde, valor, data, parcelas, cartão). Se algo estiver ilegível ou faltar (ex.: não dá para ver o valor), não invente: registre só o que tem certeza e pergunte o que faltou.
 - Mensagens de áudio podem ter erros de transcrição: entenda a intenção.
 - Use os nomes que já existem no contexto (empresas, contas, hábitos, projetos, tarefas) quando a pessoa se referir a eles.
 - Nunca diga que registrou algo sem colocar a ação correspondente.
@@ -113,7 +117,7 @@ Perguntas diretas: responda primeiro, explique depois e só o necessário. Plano
 Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "a_receber"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -127,7 +131,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
+            dia: { type: "integer" }, parcelas: { type: "integer" }, valor_parcela: { type: "number" }, parcela_atual: { type: "integer" }, outro: { type: "boolean" }, cartao: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -267,7 +271,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/mensagem", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -527,6 +531,15 @@ async function tratarPedido(req, env, ctx) {
         const atual = await lerEstado(env, quem.k);
         return json({ conflito: true, estado: atual.S, u: atual.u }, 409, env, origem);
       }
+      // Campo "acrescentar" do app: o mesmo caminho do WhatsApp (mesmas regras, mesma IA, mesmos departamentos e mesma conversa)
+      if (url.pathname === "/mensagem" && req.method === "POST") {
+        if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas mensagens seguidas. Espere um minuto." }, 429, env, origem);
+        let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        const texto = String(corpo?.texto || "").trim().slice(0, 4000);
+        if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
+        const resposta = await processar(env, { texto, rotulo: texto, via: "app" }, quem);
+        return json({ resposta, aplicado: true }, 200, env, origem);
+      }
       if (url.pathname === "/pensar" && req.method === "POST") {
         if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
@@ -562,8 +575,8 @@ async function tratarPedido(req, env, ctx) {
           // Análise do relatório: só lê, nunca grava nada
           if (corpo.analise === true || !ia.acoes.length) return json({ comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200, env, origem);
           S.chat = chatSalvo;
-          const feitas = torvy(S).aplicar(ia.acoes);
-          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
+          const feitas = torvy(S).aplicarPorDep(ia.acoes);
+          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas, { acoes: ia.acoes.length }), aplicado: true }, 200, env, origem);
         }
         return json({ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200, env, origem);
       }
@@ -781,7 +794,7 @@ async function responderWhatsApp(msg, de, phoneId, env, quem = { k: "estado", am
     if (!ehPdf && !ehTexto) return enviar(de, /\.(docx?|xlsx?|pptx?|odt|ods)$/i.test(nome) ? "Ainda não consigo abrir arquivos do Word, Excel ou PowerPoint. Salve como PDF (ou a planilha como CSV) e mande de novo." : "Esse tipo de arquivo eu ainda não leio. Mande em PDF, CSV, OFX, texto, foto ou áudio.", phoneId, env);
     const arq = await baixarMidia(d.id, env);
     if (!arq || arq.bytes.byteLength > 15 * 1024 * 1024) return enviar(de, "Não consegui baixar esse arquivo (o limite é 15 MB). Tenta mandar de novo?", phoneId, env);
-    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra do mês vira gasto; compra parcelada (ex.: "PARC 02/10" ou "02/10") vira gasto da parcela deste mês e as parcelas que faltam viram conta_criar com parcelas = total menos a atual, valor da parcela e dia do vencimento da fatura, para aparecer nos próximos meses. Diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
+    const pedidoArq = (d.caption ? d.caption + "\n" : "") + `(Arquivo "${nome}". Leia o arquivo inteiro e faça o que a pessoa pediu; se ela não disse, registre o que fizer sentido: extrato ou fatura viram gastos e entradas com a data de cada um, boleto vira conta a pagar no dia do vencimento, cardápio ou treino vira nota com o plano. Fatura de cartão: cada compra vira gasto com cartao (o nome do cartão da fatura); compra parcelada (ex.: "PARC 02/10" ou "02/10") vira UM gasto com valor_parcela, parcelas = total de parcelas e parcela_atual = a parcela desta fatura: o app cria as próximas sozinho. Comece a resposta com "Li no arquivo:" e diga em uma frase o que encontrou e quanto vem nas próximas faturas.)`;
     const assunto = (d.caption || "") + " " + nome; // quem responde é decidido pelo que a pessoa escreveu e pelo nome do arquivo, não pela instrução acima
     if (ehPdf) entrada = { texto: pedidoArq, pdf: base64(arq.bytes), rotulo: "📄 " + nome, assunto };
     else {
@@ -807,8 +820,9 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     const { S, u } = await lerEstado(env, quem.k);
     const novoAmigo = quem.amigo && u === 0;
     const T = torvy(S);
-    S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via: "whatsapp" });
-    S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; // janela de 24 horas do WhatsApp para os lembretes
+    const via = entrada.via || "whatsapp";
+    S.chat.push({ w: "eu", x: entrada.rotulo, ts: Date.now(), via });
+    if (via === "whatsapp") { S.zapUlt = Date.now(); if (quem.de) S.zapDe = quem.de; } // janela de 24 horas do WhatsApp para os lembretes
     // Regra rápida (sem IA) só para texto curto com um pedido só. Áudio, foto e mensagens
     // com vários pedidos vão para a IA, que separa cada pedido em uma ação.
     let r = entrada.imagem || entrada.pdf || entrada.arquivo || entrada.audio || variosPedidos(entrada.texto) ? null : T.interpretar(entrada.texto);
@@ -816,13 +830,14 @@ async function processar(env, entrada, quem = { k: "estado", amigo: false }) {
     let dep = departamento(assunto);
     if (r === null) {
       if (!ia) ia = await pensar(env, S, entrada, quem);
-      dep = ia.erro ? null : departamento(assunto, ia.acoes);
-      r = juntarResposta(ia.resposta, T.aplicar(ia.acoes));
+      const feitas = T.aplicarPorDep(ia.acoes), deps = new Set(feitas.map((f) => f.dep).filter(Boolean));
+      dep = ia.erro ? null : deps.size > 1 ? null : departamento(assunto, ia.acoes);
+      r = juntarResposta(ia.resposta, feitas, { acoes: ia.acoes.length, midia: !!(entrada.imagem || entrada.pdf || entrada.arquivo) });
       if (!S.perfil.pulou && /\?\s*$/.test(ia.resposta || "")) S.perfil.perg = (S.perfil.perg || 0) + 1;
     }
     if (novoAmigo) r = BOAS_VINDAS_AMIGO + "\n\n" + r;
     else r = assinatura(dep) + r;
-    S.chat.push({ w: "bot", x: r, ts: Date.now(), via: "whatsapp", ...(dep ? { dep } : {}) });
+    S.chat.push({ w: "bot", x: r, ts: Date.now(), via, ...(dep ? { dep } : {}) });
     S.chat = S.chat.slice(-MAX_CHAT);
     if (await gravar(env, S, u, quem.k)) return r;
   }
@@ -835,11 +850,27 @@ function variosPedidos(t) {
   return (t.match(PEDIDOS) || []).length >= 2 || t.length > 90;
 }
 
-// Junta a frase da IA com as confirmações de cada ação
-function juntarResposta(resposta, feitas) {
-  const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
-  const partes = [lista, String(resposta || "").trim()].filter(Boolean);
-  return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
+// Junta a frase da IA com as confirmações de cada ação. As confirmações vêm do que foi gravado de verdade,
+// então a frase da IA não pode dizer "anotei" por conta própria: essas frases saem quando há ações.
+const AFIRMA = /\b(registrad[oa]s?|registrei|anotad[oa]s?|anotei|agendad[oa]s?|agendei|cri(?:ei|ad[oa]s?)|salv(?:ei|[oa])|feito|lan[çc]ad[oa]|lancei|marcad[oa]|marquei|guardad[oa]|guardei|cadastrad[oa]|cadastrei|pronto)\b/i;
+export function limparResposta(resposta, temAcoes, midia) {
+  let r = String(resposta || "").trim(); if (!r || !temAcoes) return r;
+  const frases = r.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  return frases.filter((f) => (midia && /^li\b|^vi\b|^no (print|comprovante|arquivo|pdf)/i.test(f)) || /\?\s*$/.test(f) || /pr[óo]ximo passo/i.test(f) || !AFIRMA.test(f)).join(" ").slice(0, 700);
+}
+// feitas: [{dep, txt}] ou textos. Vários departamentos: cada responsável assina a sua parte.
+export function juntarResposta(resposta, feitas, { acoes = 0, midia = false } = {}) {
+  const l = (feitas || []).map((f) => (typeof f === "string" ? { dep: null, txt: f } : f)).filter((f) => f && f.txt);
+  const frase = limparResposta(resposta, acoes > 0 || l.length > 0, midia);
+  const deps = [...new Set(l.map((f) => f.dep).filter(Boolean))];
+  let lista;
+  if (deps.length > 1) {
+    const grupos = [...deps, null].map((d) => ({ d, itens: l.filter((f) => f.dep === d) })).filter((g) => g.itens.length);
+    lista = grupos.map((g) => (g.d ? assinatura(g.d) : "") + g.itens.map((f) => f.txt).join("\n\n")).join("\n\n");
+  } else lista = l.length > 1 ? l.map((f, i) => `${i + 1}. ${f.txt}`).join("\n\n") : l.map((f) => f.txt).join("");
+  if (acoes > 0 && !l.length && !frase) lista = "Não consegui registrar: faltou alguma informação (valor, data ou o que foi). Pode mandar de novo com mais detalhes?";
+  const partes = midia ? [frase, lista] : [lista, frase];
+  return partes.filter(Boolean).join("\n\n") || "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
 const DICA_AUDIO = "Conversa em português do Brasil com o Torvy, sobre reais, Pix, academia, treino, dieta, proteína, calorias, agenda, tarefa, projeto e rotina.";
@@ -912,7 +943,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
   const pedido = limpo(`Contexto: ${T.contexto()}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""${origem}`);
   const content = imagem
     ? [{ type: "image", source: { type: "base64", media_type: imagem.tipo, data: imagem.base64 } },
-       { type: "text", text: pedido + "\n(A mensagem nova veio com a foto acima.)" }]
+       { type: "text", text: pedido + "\n(A mensagem nova veio com a foto ou print acima. Leia a imagem inteira, siga a regra de fotos e prints e comece a resposta com \"Li no print:\".)" }]
     : pdf
     ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } },
        { type: "text", text: pedido + "\n(A mensagem nova veio com o PDF acima.)" }]

@@ -1033,7 +1033,7 @@ const EMPS=()=>S.emps||(S.emps=[]);
 const achaEmp=t=>{const l=t.toLowerCase();return EMPS().find(e=>e.n.toLowerCase().split(/\s+/).filter(w=>w.length>3&&!/^(de|da|do)$/.test(w)).some(w=>l.includes(w))||l.includes(e.n.toLowerCase()))};
 const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const CATS={'Alimentação':/almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i,'Transporte':/uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i,'Moradia':/aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i,'Saúde':/farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i,'Lazer':/cinema|bar|show|netflix|spotify|viagem|jogo|festa/i,'Educação':/curso|livro|escola|faculdade/i};
+const CATS={'Alimentação':/almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i,'Transporte':/uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i,'Moradia':/aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i,'Saúde':/farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i,'Lazer':/cinema|bar|show|netflix|spotify|viagem|jogo|festa/i,'Educação':/curso|livro|escola|faculdade/i,'Compras':/roupa|camis|cal[cç]a|t[eê]nis|sapato|loja|shopping|presente|celular|eletr[oô]nic|m[oó]vel|perfume|amazon|shopee|mercado livre|magalu/i};
 const CATN=[...Object.keys(CATS),'Outros'];
 const guessCat=t=>CATN.find(c=>CATS[c]&&CATS[c].test(t))||'Outros';
 
