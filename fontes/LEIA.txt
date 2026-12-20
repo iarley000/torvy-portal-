@@ -1,0 +1,2 @@
+Inter e Inter Tight (Rasmus Andersson), SIL Open Font License 1.1. https://rsms.me/inter  https://openfontlicense.org
+Guardadas aqui para o app não depender do Google Fonts (privacidade e funciona sem internet).

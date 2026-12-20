@@ -1,4 +1,4 @@
-// Regras do Torvy: as mesmas do app (app/index.html), para o WhatsApp e o app
+// Regras do Torvy: as mesmas do app (app/index.html), para o servidor e o app
 // entenderem os mesmos comandos e mexerem nos mesmos dados.
 // Datas no horário de Brasília, mesmo com o servidor em outro fuso.
 

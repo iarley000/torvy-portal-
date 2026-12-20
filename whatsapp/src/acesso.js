@@ -1,7 +1,7 @@
 // Travas de acesso do Torvy
 // 1) Senha errada 3 vezes seguidas trava a conta: só entra de novo criando uma senha nova pelo e-mail
-//    confirmado (ou pelo link que o Torvy manda no WhatsApp da própria pessoa).
-// 2) Aparelho novo precisa ser confirmado: código de 6 números no e-mail confirmado e no WhatsApp da pessoa,
+//    confirmado.
+// 2) Aparelho novo precisa ser confirmado: código de 6 números no e-mail confirmado,
 //    ou aprovação no aparelho principal (Ajustes > Segurança). O primeiro aparelho vira o principal.
 // Cada aparelho cria no próprio navegador uma chave aleatória (256 bits) que nunca sai dele em texto: o servidor
 // guarda só um resumo (SHA-256) dela, e cada sessão fica presa a esse resumo.
@@ -16,7 +16,7 @@
 import { fechar, abrir } from "./cripto.js";
 import { assinaturas, enviarPush } from "./push.js";
 import {
-  sha256, tokenAleatorio, enviar, destinos, alertar, permitidosDe, chaveNumero, quemPelaChave, acessoDe, iguais,
+  sha256, tokenAleatorio, alertar, permitidosDe, chaveNumero, quemPelaChave, acessoDe, iguais,
   resumoSenha, b64, deB64, ITERACOES, normUsuario, mascararEmail, emailHtml, enviarEmail, paisDe, aparelhoDe, contatoVapid, convidadoBloqueado,
 } from "./index.js";
 
@@ -141,7 +141,7 @@ async function pedidosAtivos(env) {
 }
 // Usuário e senha certos, mas o aparelho é novo: manda o código e devolve o pedido para o app esperar.
 // Conta atômica no banco (um único comando): vários pedidos ao mesmo tempo não passam juntos do limite
-async function contar(env, k, janelaMs) {
+export async function contar(env, k, janelaMs) {
   const agora = Date.now();
   const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
       v = CASE WHEN u < ? THEN '1' ELSE CAST(CAST(v AS INTEGER) + 1 AS TEXT) END,
@@ -166,18 +166,13 @@ export async function pedirAparelho(env, conta, disp, req, base) {
       texto);
     if (ok) por.push("e-mail " + mascararEmail(email));
   }
-  const num = numeroDaConta(env, conta);
-  if (num && env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID) {
-    const r = await enviar(destinos(num), "🔐 " + texto.replace(cod, "*" + cod + "*"), env.PHONE_NUMBER_ID, env).catch(() => "erro");
-    if (r === undefined || r === "ok") por.push("WhatsApp com final " + num.slice(-4)); // fora da janela de 24 h a Meta recusa
-  }
   // Aviso no aparelho principal (se as notificações estiverem ligadas nele)
   const q = conta === "dono" ? { k: "estado" } : quemPelaChave(env, conta);
   if (q) {
     const subs = await assinaturas(env, q.k).catch(() => []);
     for (const sub of subs) await enviarPush(env, sub, { titulo: "Torvy: aparelho novo", texto: `${lugar(p)} quer entrar na sua conta. Para aprovar, abra Ajustes > Segurança no aparelho principal.`, tag: "aparelho" }, contatoVapid(env, base ? new URL(base) : null)).catch(() => {});
   }
-  if (conta === "dono" && !(num && env.WHATSAPP_TOKEN)) await alertar(env, "aparelho:" + disp, `Pedido de entrada na sua conta de dono por um aparelho novo: ${lugar(p)}. Se não foi você, crie uma senha nova.`);
+  if (conta === "dono") await alertar(env, "aparelho:" + disp, `Pedido de entrada na sua conta de dono por um aparelho novo: ${lugar(p)}. Se não foi você, crie uma senha nova.`);
   return { pedido: token, por, minutos: PEDIDO_MIN };
 }
 // Conclui o pedido (código certo ou aprovado no principal): libera o aparelho e cria a sessão
@@ -250,7 +245,7 @@ export async function mexerAparelhos(env, conta, disp, corpo) {
   return { erro: "Ação inválida.", st: 400 };
 }
 
-// "código" no WhatsApp: troca o código do pedido mais recente da conta e devolve o novo (o anterior para de valer)
+// Código novo: troca o código do pedido mais recente da conta e devolve o novo (o anterior para de valer)
 export async function reenviarCodigo(env, conta) {
   const p = (await pedidosAtivos(env)).filter((x) => x.c === conta && x.st === "esperando").sort((a, b) => b.ts - a.ts)[0];
   if (!p) return null;

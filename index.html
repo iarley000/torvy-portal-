@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
-<meta name="description" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças num lugar só, também pelo WhatsApp.">
+<meta name="description" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Calendário, contas, cartões, projetos e rotina num lugar só, com um assistente de IA.">
 <link rel="canonical" href="https://torvy.com.br/">
 <meta property="og:title" content="Torvy">
-<meta property="og:description" content="Treino, rotina, dieta, agenda, projetos e finanças num lugar só, também pelo WhatsApp.">
+<meta property="og:description" content="Calendário, contas, cartões, projetos e rotina num lugar só, com um assistente de IA.">
 <meta property="og:image" content="https://torvy.com.br/icon-512.png">
 <meta property="og:url" content="https://torvy.com.br/">
 <meta name="theme-color" content="#111111">
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Torvy</title>
-<meta name="claude:search" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Treino, rotina, dieta, agenda, projetos e finanças pessoais num lugar só, também pelo WhatsApp. Preto e branco, claro e escuro.">
+<meta name="claude:search" content="Torvy: app de vida pessoal para quem não tem tempo para perder tempo. Calendário, contas, cartões, projetos e rotina num lugar só, com assistente de IA. Paletas creme, branco e preto, com claro e escuro.">
 <script>/* endereço sem cadeado (http) vai para o com cadeado (https): o servidor só aceita o site seguro */if(location.protocol==='http:'&&/(^|\.)torvy\.com\.br$/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
 <script>/* política de segurança do conteúdo: só nos endereços do Torvy (no Claude quem cuida é o próprio Claude) */
 if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' https://www.googletagmanager.com; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https:; media-src \'self\' blob: data:; connect-src \'self\' https: http://localhost:*; worker-src \'self\'; manifest-src \'self\'; object-src \'none\'; base-uri \'none\'">')</script>
@@ -28,9 +28,15 @@ if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(loc
    COLOUR brand pair #111111 and #FFFFFF only; light and dark themes
    TYPE the device's own system font (fast, no download), 700 for titles and figures
    LAYOUT desktop: sidebar, page, chat panel; tablet: sidebar and page; phone: page with a bottom bar */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111111);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#ebebeb,#262626);--side:light-dark(#f6f6f6,#171717);--hov:light-dark(#efefef,#222222);--soft:light-dark(#f6f6f6,#1a1a1a);--inv:light-dark(#fff,#111111)}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fontes/inter.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:600 700;font-display:swap;src:url(fontes/inter-tight.woff2) format("woff2")}
+/* paletas: cada uma tem claro e escuro, que seguem o aparelho (ou o que a pessoa escolher em Ajustes) */
+:root{color-scheme:light dark;--r:16px;--ok:light-dark(#2F7D4F,#6CC08B);--okS:light-dark(#E3F0E6,#1C2E22);--warn:light-dark(#9A5A06,#F0B35A);--warnS:light-dark(#F6EAD3,#33271A)}
+:root,:root[data-pal=creme]{--bg:light-dark(#F4EFE6,#151210);--card:light-dark(#FFFDF8,#1F1B17);--ink:light-dark(#1F1D1A,#F1EAE0);--mut:light-dark(#6A645B,#A79D90);--line:light-dark(#E6DED0,#322B25);--side:light-dark(#EFE8DC,#110F0D);--hov:light-dark(#EAE1D2,#2A241E);--soft:light-dark(#F6E2D4,#2E2118);--inv:light-dark(#FFFDF8,#151210);--acc:light-dark(#C4501A,#F07D3E);--onacc:light-dark(#fff,#1A0D05);--nav:light-dark(#1F1D1A,#F1EAE0);--navInk:light-dark(#F4EFE6,#151210)}
+:root[data-pal=branco]{--bg:light-dark(#F2F2F0,#0F0F0F);--card:light-dark(#FFFFFF,#191919);--ink:light-dark(#111111,#F2F2F2);--mut:light-dark(#62625F,#A3A3A3);--line:light-dark(#E4E4E0,#2A2A2A);--side:light-dark(#EBEBE8,#0B0B0B);--hov:light-dark(#E6E6E2,#242424);--soft:light-dark(#EAEAE7,#222222);--inv:light-dark(#FFFFFF,#0F0F0F);--acc:light-dark(#111111,#F2F2F2);--onacc:light-dark(#FFFFFF,#111111);--nav:light-dark(#111111,#F2F2F2);--navInk:light-dark(#FFFFFF,#111111)}
+:root[data-pal=preto]{--bg:light-dark(#F6F4F1,#0E0E0D);--card:light-dark(#FFFFFF,#191918);--ink:light-dark(#0E0E0D,#F1ECE4);--mut:light-dark(#66625C,#A39D94);--line:light-dark(#E5E1DB,#2C2B29);--side:light-dark(#0E0E0D,#0A0A09);--hov:light-dark(#ECE8E2,#262523);--soft:light-dark(#FBE6D9,#3A2216);--inv:light-dark(#FFFFFF,#0E0E0D);--acc:light-dark(#B84A12,#F27C3C);--onacc:light-dark(#FFFFFF,#170C06);--nav:light-dark(#F27C3C,#F27C3C);--navInk:#170C06;--sideInk:#F1ECE4;--sideMut:#A39D94;--sideHov:#262523}
+:root[data-pal=cremepreto]{--bg:light-dark(#F4EFE6,#151210);--card:light-dark(#FFFDF8,#1F1B17);--ink:light-dark(#1F1D1A,#F1EAE0);--mut:light-dark(#6A645B,#A79D90);--line:light-dark(#E6DED0,#322B25);--side:light-dark(#EFE8DC,#110F0D);--hov:light-dark(#EAE1D2,#2A241E);--soft:light-dark(#ECE4D6,#2A241E);--inv:light-dark(#FFFDF8,#151210);--acc:light-dark(#1F1D1A,#F1EAE0);--onacc:light-dark(#F4EFE6,#151210);--nav:light-dark(#1F1D1A,#F1EAE0);--navInk:light-dark(#F4EFE6,#151210)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root{--acc:var(--ink);--onacc:var(--inv)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -436,6 +442,168 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .etapas li.ok span{text-decoration:line-through;color:var(--mut)}.etapas input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);flex:none}
 .etapas span{flex:1}.etapas .x{min-height:30px}
 .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tl li{position:relative;padding:6px 0 10px 10px}.tl li:before{content:"";position:absolute;left:-21px;top:12px;width:10px;height:10px;border-radius:99px;background:var(--bg);border:2px solid var(--ink)}
+
+/* ===== 2.0: layout novo (esboço aprovado em 20/12) ===== */
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;font-feature-settings:"cv11","ss01"}
+h2,.big,.lkFrase,.inH,.brand b,.lkWord{font-family:"Inter Tight",Inter,sans-serif}
+h2{font-size:clamp(26px,3.2vw,32px);letter-spacing:-.02em}
+main{background:var(--bg)}
+.sheet{max-width:1180px}
+.card,.dark{background:var(--card);border-radius:var(--r);padding:18px 20px}
+.side{background:var(--side);padding:16px 12px}
+.nav{border-radius:12px;padding:8px 12px;min-height:40px;opacity:.9}
+.nav:hover{background:var(--hov)}
+.nav[aria-current=true]{background:var(--nav);color:var(--navInk);font-weight:600}
+.nav[aria-current=true] svg{color:currentColor}
+.sideAdd{background:var(--acc);color:var(--onacc);border-radius:999px;padding:9px 14px;min-height:42px}
+.sideBusca{background:var(--card);border-radius:999px;padding:8px 14px}
+.btn{border-radius:999px;padding:9px 16px}
+.btn.ghost{background:var(--card)}
+input,select,textarea{background:var(--card);border-radius:12px}
+.seg{border-radius:999px;background:var(--card)}.seg button{border-radius:999px}
+.seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--nav);color:var(--navInk);box-shadow:none}
+.tabs button{background:var(--card);border-radius:999px}
+.st,.tag,.pill{border-radius:999px}
+.msgs{background:var(--bg)}.m.bot{background:var(--card)}
+.shBox{background:var(--card)}
+.tile{background:var(--bg);border-radius:16px}
+.expNum,.expDia,.expHoras div{background:var(--bg)}
+.lkSheet{background:var(--card)}
+:root[data-pal=preto] .side{color:var(--sideInk);border-color:#2C2B29}
+:root[data-pal=preto] .side .nav{color:var(--sideInk)}
+:root[data-pal=preto] .side .nav:hover{background:var(--sideHov)}
+:root[data-pal=preto] .side .nav[aria-current=true]{background:var(--nav);color:var(--navInk)}
+:root[data-pal=preto] .side :is(.grp,.sideFoot,.brand small,.navK){color:var(--sideMut)}
+:root[data-pal=preto] .side .brand svg{color:var(--sideInk)}
+:root[data-pal=preto] .side .sideBusca{background:#191918;border-color:#2C2B29;color:var(--sideMut)}
+:root[data-pal=preto] .side kbd{background:transparent;border-color:#3a3936;color:var(--sideMut)}
+/* paletas e cor livre */
+.temaBt{background:var(--card);border-radius:14px}
+.temaBt .sws i{width:20px;height:20px}
+.corBox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.corBox h4{margin:0 0 4px;font-size:15px}
+.corGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.corGrid{grid-template-columns:minmax(0,1fr)}}
+.corProntas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.corP{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--c);cursor:pointer;padding:0}
+.corP:hover{box-shadow:0 0 0 2px var(--ink)}
+.corSl{display:grid;grid-template-columns:18px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:6px 0;font-weight:600;font-size:13px;color:var(--mut)}
+.corSl input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:99px;border:1px solid var(--line);padding:0;min-height:0;background:linear-gradient(90deg,var(--ini,#000),var(--fim,#fff));cursor:pointer}
+.corSl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #111;box-shadow:0 1px 4px #0005}
+.corSl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #111}
+.corSl input[type=number]{min-height:36px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.corHexL{display:flex;gap:8px;align-items:center;margin-top:8px}.corHexL label{font-size:13px;color:var(--mut)}
+#corHex{width:7.5em;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
+#corNat{width:44px;height:40px;padding:2px;border-radius:10px;cursor:pointer}
+.corPrev{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;color:#111}
+.cpRel{background:var(--pc);color:var(--prt);display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:12px}
+.cpT{font:700 18px "Inter Tight",sans-serif}.cpT small{font-size:11px;opacity:.75}
+.cpBody{padding:14px 16px;background:var(--card);color:var(--ink);display:grid;gap:10px}
+.cpBar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.cpBar i{display:block;height:100%;background:var(--pa)}
+.cpRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cpBtn{background:var(--pa);color:var(--pt);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px}
+.cpChip{border:1px solid var(--pa);color:var(--pa);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.corAcoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+
+/* layout 2.0: menu, páginas, Torvy, Novo */
+.marcaNome{white-space:nowrap;background:none;border:0;padding:0;margin:0;font:700 19px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:inherit;cursor:pointer;display:block;line-height:1.1}
+.marcaNome small{display:inline;font-size:.62em;font-weight:600;opacity:.65;margin-left:1px}
+.marcaNome:hover{color:var(--acc)}
+.navK{margin-left:auto}
+.pgTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}.pgTop .btn{margin-top:6px}
+.pic{display:none}
+.icb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;font-size:20px;line-height:1;padding:0;flex:none}
+.icb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.icb:hover{background:var(--hov)}
+.vazio{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);font-size:14px}
+[data-card="die"],#pfSaudeSet{display:none!important}
+#fTx,#fConta,#fRec,#fCartao{display:none!important}
+.app{grid-template-columns:240px minmax(0,1fr)}
+@media(max-width:760px){.app,.app.lado{grid-template-columns:minmax(0,1fr)}}
+form[hidden]{display:none!important}
+.sideBusca,.sideAdd{white-space:nowrap}
+.brand>div{min-width:0}
+.app .chat{display:none}
+.app.lado{grid-template-columns:240px minmax(0,1fr) 380px}
+.app.lado .chat{display:flex;position:sticky;top:0;height:100vh}
+.chat.tela{display:flex!important;position:fixed;inset:0;z-index:55;border:0;background:var(--bg)}
+.chat.tela .phh{padding:14px max(16px,calc(50vw - 440px))}
+.chat.tela .msgs{padding:18px max(12px,calc(50vw - 440px))}
+.chat.tela .chips,.chat.tela .cin{padding-left:max(12px,calc(50vw - 440px));padding-right:max(12px,calc(50vw - 440px))}
+.chat.tela .cin{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.chat.tela .m{font-size:15.5px}
+body.tvTela{overflow:hidden}
+.phh{gap:8px}.phh .voz{margin-left:auto}.phh .voz[hidden]+.tvModo{margin-left:auto}.phh .icb{width:36px;height:36px}
+@media(prefers-reduced-motion:no-preference){.chat.tela{animation:tvIn .28s cubic-bezier(.2,.8,.2,1)}.app.lado .chat{animation:tvLado .28s cubic-bezier(.2,.8,.2,1)}}
+@keyframes tvIn{from{opacity:0;transform:scale(.985) translateY(10px)}}@keyframes tvLado{from{opacity:0;transform:translateX(24px)}}
+.fab{position:fixed;right:22px;bottom:24px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--nav);color:var(--navInk);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px -8px rgb(0 0 0/.45);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fab svg{width:28px;height:28px;color:inherit}
+.fab:hover{scale:1.06}.fab.arrasta{scale:1.12;box-shadow:0 18px 40px -10px rgb(0 0 0/.55);cursor:grabbing;transition:none!important}
+.fab[hidden]{display:none}
+@media(max-width:760px){.fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:16px;width:54px;height:54px}.toTop{right:auto;left:16px}}
+.app.lado~.fab{display:none}
+.ctx{position:fixed;z-index:90;min-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgb(0 0 0/.35);display:grid}
+.ctx[hidden]{display:none}
+.ctx button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:9px;cursor:pointer;color:inherit;font-size:14px}
+.ctx button:hover,.ctx button:focus-visible{background:var(--hov);outline:0}
+.ctx button.perigo{color:light-dark(#b3261e,#ff8a80)}
+/* Novo em tela cheia */
+.novoFull{align-items:stretch!important;justify-items:stretch!important;padding:0!important}
+.novoFull .shBox{width:100%!important;max-width:none;max-height:none;height:100%;min-height:100svh;border-radius:0!important;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,calc(50vw - 380px)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.nvTop{display:flex;align-items:center;gap:12px}.nvTop h3{margin:0;font:700 28px "Inter Tight",sans-serif;flex:1}
+.nvLinha{display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;align-items:center}
+.nvLinha input{flex:1;border:0;background:none;min-height:44px;font-size:17px;padding:0;outline:0}
+.nvOu{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}.nvOu:before,.nvOu:after{content:"";flex:1;height:1px;background:var(--line)}
+.nvTipos{display:flex;flex-wrap:wrap;gap:8px}
+.nvT{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--ink)}
+.nvT svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.nvT[aria-checked=true]{background:var(--nav);color:var(--navInk);border-color:transparent}.nvT[aria-checked=true] svg{color:currentColor}
+.nvForm{display:grid;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px}
+.nvCampos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.nvC{display:grid;gap:5px;font-size:13px;color:var(--mut)}.nvC.largo{grid-column:1/-1}
+.nvC input,.nvC select,.nvC textarea{width:100%;font-size:17px;min-height:48px;color:var(--ink)}
+.nvChk{display:flex;gap:8px;align-items:center;font-size:14px}.nvChk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.nvMais summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:36px;display:flex;align-items:center;gap:6px}
+.nvMais[open] summary{margin-bottom:10px}
+.nvAcoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.nvAcoes .btn{min-height:46px;padding:0 22px}
+#nvMsg:empty{display:none}#nvMsg{margin:0;color:light-dark(#b3261e,#ff8a80)}
+/* calendário */
+.calBar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.calNav{display:flex;align-items:center;gap:8px}.calNav b{font-size:16px;margin-left:6px;white-space:nowrap}
+.calM{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.calM .ch{padding:9px 10px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+.calM .cd{min-height:104px;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12.5px;cursor:default}
+.calM .cd:nth-child(7n){border-right:0}.calM .cd.fora{opacity:.45}
+.calM .cn{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:99px;font-weight:600;cursor:pointer}
+.calM .cn:hover{background:var(--hov)}.calM .cd.hj .cn{background:var(--acc);color:var(--onacc)}
+.calM ul,.calW ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}
+.ci{background:var(--soft);border-radius:7px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;border-left:3px solid var(--acc)}
+.ci.conta{border-left-color:var(--warn);background:var(--warnS)}.ci.mais{background:none;border:0;color:var(--mut)}.ci.vazio{background:none;border:0;color:var(--mut)}
+.calW{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.cw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-height:180px}
+.cw.hj{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cwh{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}.cwh span{font-size:12px;color:var(--mut);text-transform:uppercase}.cwh b{font:700 20px "Inter Tight",sans-serif}
+.calW .ci{white-space:normal;font-size:13px;padding:6px 8px}
+@media(max-width:760px){.calM .cd{min-height:64px;padding:4px}.calM .ci{font-size:0;height:6px;padding:0;border-left-width:0;background:var(--acc)}.calM .ci.conta{background:var(--warn)}.calM .ci.mais{font-size:11px;height:auto;background:none}.calW{grid-template-columns:minmax(0,1fr)}.cw{min-height:0}.calNav b{width:100%;margin:4px 0 0}}
+/* cartões */
+.carRail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:8px 0 6px;scrollbar-width:thin}
+.ccard{flex:0 0 min(300px,78vw);aspect-ratio:1.586;scroll-snap-align:center;border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:var(--nav);color:var(--navInk);border:0;text-align:left;cursor:pointer;font:inherit;opacity:.72;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.ccard.sel{opacity:1;transform:translateY(-3px);box-shadow:0 14px 30px -14px rgb(0 0 0/.5)}
+.ccTop{display:flex;justify-content:space-between;font-size:13px}.ccTop b{font-size:16px}
+.ccVal{font:700 28px "Inter Tight",sans-serif}
+.ccBot{display:flex;justify-content:space-between;align-items:end;font-size:12.5px;opacity:.85}.ccBot .band{font-weight:700;font-size:14px;opacity:1}
+.ccard.novoC{background:none;border:1.5px dashed var(--line);color:var(--mut);align-items:center;justify-content:center;gap:6px;opacity:1}.ccard.novoC span{font-size:30px}
+.fatTop{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+/* planejamento, importar, metas, perguntas */
+.umaLinha{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.umaLinha input{flex:1 1 240px}.umaLinha label{flex:1 1 240px;display:grid;gap:5px;font-size:14px}
+.chipsL{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.chipsL button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13.5px}
+.plaAcoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#progCard{margin-top:14px}
+.bancos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 14px;font-size:14px}
+.bancos .mono{width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;font:700 11px Inter;color:#fff;background:var(--m);margin-left:6px}
+.passos{margin:14px 0 0;padding-left:20px;line-height:1.8;color:var(--mut)}
+.metasG{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.perg{display:grid;gap:10px}.pergL{display:grid;gap:5px;font-size:14px}.perg form{margin:0}
 </style>
 </head>
 <body>
@@ -444,24 +612,25 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 </defs></svg>
 <div class="app" id="app">
 <nav class="side" aria-label="Páginas">
-  <div class="brand"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje" title="Voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b data-casa>Torvy</b><small id="sync">Salvo neste navegador</small></div></div>
-  <button class="sideAdd" type="button" data-novo aria-keyshortcuts="N"><span aria-hidden="true">+</span> Registrar <kbd>N</kbd></button>
+  <div class="brand"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje" title="Voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><button type="button" class="marcaNome" data-torvy title="Falar com o Torvy (C)">torvy<small>.AI</small></button><small id="sync">Salvo neste navegador</small></div></div>
+  <button class="sideAdd" type="button" data-novo aria-keyshortcuts="N"><span aria-hidden="true">+</span> Novo <kbd>N</kbd></button>
   <button class="sideBusca" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar função <kbd class="kK">Ctrl K</kbd></button>
-  <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Hoje</button>
-  <button class="nav" data-t="rot"><svg data-ic="rot"></svg>Treino e rotina</button>
-  <button class="nav" data-t="die"><svg data-ic="die"></svg>Dieta</button>
-  <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Agenda</button>
+  <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel<kbd class="navK">1</kbd></button>
+  <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Calendário<kbd class="navK">2</kbd></button>
+  <div class="grp">Dinheiro</div>
+  <button class="nav" data-t="fin"><svg data-ic="fin"></svg>Contas<kbd class="navK">3</kbd></button>
+  <button class="nav" data-t="car"><svg data-ic="car"></svg>Meus cartões<kbd class="navK">4</kbd></button>
+  <button class="nav" data-t="pla"><svg data-ic="pla"></svg>Planejamento<kbd class="navK">5</kbd></button>
+  <button class="nav" data-t="imp"><svg data-ic="imp"></svg>Importar<kbd class="navK">6</kbd></button>
   <div class="grp">Organização</div>
-  <button class="nav" data-t="proj"><svg data-ic="proj"></svg>Projetos</button>
-  <button class="nav" data-t="fin"><svg data-ic="fin"></svg>Finanças e contas</button>
-  <button class="nav" data-t="not"><svg data-ic="not"></svg>Notas e memória</button>
-  <button class="nav" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button>
+  <button class="nav" data-t="proj"><svg data-ic="proj"></svg>Projetos e metas<kbd class="navK">7</kbd></button>
+  <button class="nav" data-t="rot"><svg data-ic="rot"></svg>Rotina<kbd class="navK">8</kbd></button>
+  <button class="nav" data-t="not"><svg data-ic="not"></svg>Notas<kbd class="navK">9</kbd></button>
+  <button class="nav" data-t="rel"><svg data-ic="rel"></svg>Relatórios<kbd class="navK">0</kbd></button>
   <div class="grp">Negócios</div>
   <button class="nav" data-t="emp"><svg data-ic="emp"></svg>Empresas</button>
-  <div class="grp">Conectar</div>
-  <button class="nav" data-t="zap"><svg data-ic="zap"></svg>WhatsApp</button>
-  <button class="nav" data-t="plg"><svg data-ic="plg"></svg>Plugins</button>
   <div class="grp">Conta</div>
+  <button class="nav" data-t="plg"><svg data-ic="plg"></svg>Plugins</button>
   <button class="nav" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button>
   <button class="nav" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button>
   <div class="sideFoot">Avisos: <span id="sideHor">18:00 às 22:00</span> · <button type="button" class="lk" data-atalhos>Atalhos</button></div>
@@ -510,8 +679,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="fin">
     <div class="pic"><svg data-ic="fin"></svg></div>
-    <h2>Finanças e contas</h2><p class="sub">Anote o que entra e o que sai. O resto aparece quando você preencher.</p>
-    <div class="card" style="margin-bottom:16px" id="assCard" data-opc><h3>Assessor do mês</h3><div id="ass"></div></div>
+    <div class="pgTop"><div><h2>Contas</h2><p class="sub">O que entra, o que sai, o que vence e o que vai receber.</p></div><button class="btn" type="button" data-novo="saida">+ Novo</button></div>
     <form class="add" id="fTx">
       <input id="txDesc" placeholder="Descrição" required>
       <input id="txVal" inputmode="decimal" placeholder="Valor (R$)" required>
@@ -522,29 +690,54 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <select id="txCartao" aria-label="Cartão (opcional)" hidden></select>
       <button class="btn">Adicionar</button>
     </form>
-    <div class="finAdd" id="finAdd"><button type="button" class="btn ghost" data-abre="contasCard">+ Conta a pagar</button><button type="button" class="btn ghost" data-abre="recCard">+ A receber</button><button type="button" class="btn ghost" data-abre="cartoesCard">+ Cartão</button><button type="button" class="btn ghost" data-abre="impCard">Importar extrato</button></div>
+    
     <div class="card" style="margin-bottom:16px" id="contasCard" data-opc><h3>Contas a pagar</h3><div class="seg" id="contasSeg" aria-label="Mostrar" style="margin:0 0 10px"><button type="button" data-cf="todas" aria-pressed="true">Todas</button><button type="button" data-cf="fixas">Fixas</button><button type="button" data-cf="parc">Parceladas</button><button type="button" data-cf="cartao">Do cartão</button></div><p class="mut" style="margin:0 0 10px" id="contasRes"></p>
       <ul class="list" id="contas"></ul>
       <form class="add" id="fConta" style="margin:12px 0 0"><input id="cN" placeholder="Conta (ex.: Luz)" required><input id="cV" inputmode="decimal" placeholder="Valor (R$)" required><input id="cD" inputmode="numeric" placeholder="Dia do vencimento" required><input id="cP" inputmode="numeric" placeholder="Parcelas (opcional)" title="Deixe em branco para conta fixa todo mês. Ex.: 10 para 10 parcelas mensais."><select id="cE"></select><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cCart"> Parcela do cartão</label><button class="btn">Adicionar conta</button></form></div>
     <div class="card" style="margin-bottom:16px" id="recCard" data-opc><h3>Contas a receber</h3><p class="mut" style="margin:-6px 0 10px" id="recRes"></p>
       <ul class="list" id="receber"></ul>
       <form class="add" id="fRec" style="margin:12px 0 0"><input id="rN" placeholder="De quem ou o quê (ex.: Salário)" required maxlength="60"><input id="rV" inputmode="decimal" placeholder="Valor (R$)" required><input id="rD" inputmode="numeric" placeholder="Dia que cai" required><select id="rF" aria-label="Repete"><option value="fixo">Todo mês</option><option value="este">Só este mês</option><option value="prox">Só no mês que vem</option></select><button class="btn">Adicionar</button></form></div>
-    <div class="card" style="margin-bottom:16px" id="cartoesCard" data-opc><h3>Cartões</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão desconta do saldo do mês. Nunca coloque o número do cartão.</p>
-      <ul class="list" id="cartoes"></ul>
-      <form class="add" id="fCartao" style="margin:12px 0 0"><select id="caB" aria-label="Bandeira" required><option value="">Bandeira</option></select><input id="caV" inputmode="decimal" placeholder="Valor (R$)" title="Quanto o cartão tem por mês (alimentação) ou o limite (crédito). Ex.: 1000"><input id="caN" placeholder="Apelido (opcional)" title="Opcional. Ex.: Nubank, BB, Empresa. Nunca o número do cartão." maxlength="40" autocomplete="off"><select id="caT" aria-label="Tipo"><option value="credito">Crédito</option><option value="debito">Débito</option><option value="beneficio">Alimentação</option></select><input id="caD" inputmode="numeric" placeholder="Dia que renova" title="Dia do mês em que o saldo volta (ou a fatura fecha). Padrão: dia 1."><button class="btn">Adicionar cartão</button></form>
-      <p class="mut" id="caMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
-    <div class="card" style="margin-bottom:16px" id="progCard" data-opc><h3>Próximos meses</h3><div id="prog" class="prog"></div></div>
-    <div class="card" id="impCard" data-opc style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato</h3><span class="mut">OFX, CSV ou PDF do banco. Lido no seu aparelho; repetidos são ignorados.</span></div>
-      <label class="btn ghost" for="ofx" style="display:inline-grid;place-items:center">Escolher arquivo</label><input id="ofx" type="file" accept=".ofx,.csv,.txt,.pdf,application/pdf" hidden>
-      <span class="mut" id="ofxMsg" style="flex-basis:100%"></span>
-    </div>
     <div class="grid">
       <div class="card"><h3>Gastos por categoria</h3><div class="rows" id="cats"></div></div>
       <div class="card"><h3>Lançamentos do mês</h3><input id="txBusca" placeholder="Buscar" style="width:100%;margin-bottom:6px"><ul class="list" id="txs"></ul></div>
     </div>
   </section>
 
+
+  <section data-v="car">
+    <div class="pgTop"><div><h2>Meus cartões</h2><p class="sub">Cada cartão com a sua fatura. Nunca coloque o número do cartão.</p></div><button class="btn" type="button" data-novo="cartao">+ Novo cartão</button></div>
+    <div class="carRail" id="carRail" role="listbox" aria-label="Cartões"></div>
+    <div class="seg" id="fatSeg" style="margin:4px 0 14px"><button type="button" data-fat="um" aria-pressed="true">Fatura deste cartão</button><button type="button" data-fat="todas">Todas as faturas</button></div>
+    <div class="card" id="fatCard"></div>
+    <div style="margin-top:14px"><div class="card" style="margin-bottom:16px" id="cartoesCard"><h3>Cartões cadastrados</h3><p class="mut" style="margin:-6px 0 10px">Cada gasto no cartão desconta do saldo do mês. Nunca coloque o número do cartão.</p>
+      <ul class="list" id="cartoes"></ul>
+      <form class="add" id="fCartao" style="margin:12px 0 0"><select id="caB" aria-label="Bandeira" required><option value="">Bandeira</option></select><input id="caV" inputmode="decimal" placeholder="Valor (R$)" title="Quanto o cartão tem por mês (alimentação) ou o limite (crédito). Ex.: 1000"><input id="caN" placeholder="Apelido (opcional)" title="Opcional. Ex.: Nubank, BB, Empresa. Nunca o número do cartão." maxlength="40" autocomplete="off"><select id="caT" aria-label="Tipo"><option value="credito">Crédito</option><option value="debito">Débito</option><option value="beneficio">Alimentação</option></select><input id="caD" inputmode="numeric" placeholder="Dia que renova" title="Dia do mês em que o saldo volta (ou a fatura fecha). Padrão: dia 1."><button class="btn">Adicionar cartão</button></form>
+      <p class="mut" id="caMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
+    </div>
+  </section>
+  <section data-v="pla">
+    <div class="pgTop"><div><h2>Planejamento</h2><p class="sub">Qual é o seu objetivo? O Torvy monta o caminho com o que você já registrou.</p></div></div>
+    <div class="card plaObj"><h3>Qual é o seu objetivo?</h3>
+      <form class="umaLinha" id="fObj"><input id="objIn" maxlength="140" placeholder="Ex.: juntar R$ 10 mil até dezembro, sair do vermelho, viajar em julho" aria-label="Seu objetivo"><button class="btn">Salvar</button></form>
+      <div class="chipsL" id="objSug"><button type="button" data-obj="Sair do vermelho">Sair do vermelho</button><button type="button" data-obj="Juntar uma reserva de emergência">Reserva de emergência</button><button type="button" data-obj="Quitar as dívidas">Quitar dívidas</button><button type="button" data-obj="Guardar para uma viagem">Viagem</button></div>
+      <div class="plaAcoes"><button class="btn ghost" type="button" id="objTorvy">Falar com o Torvy sobre isso</button><span class="mut" id="objMsg" aria-live="polite"></span></div>
+    </div>
+    <div style="margin-top:14px"><div class="card" style="margin-bottom:16px" id="assCard"><h3>Assessor do mês</h3><div id="ass"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px" id="progCard"><h3>Próximos meses</h3><div id="prog" class="prog"></div></div>
+    
+  </section>
+  <section data-v="imp">
+    <div class="pgTop"><div><h2>Importar</h2><p class="sub">Extrato ou fatura do banco. O arquivo é lido no seu aparelho e você confere antes de salvar.</p></div></div>
+    <div class="bancos" aria-label="Bancos com leitura testada"><span class="mono" style="--m:#EC7000">it</span>Itaú<span class="mono" style="--m:#820AD1">nu</span>Nubank<span class="mono" style="--m:#00B1EA">mp</span>Mercado Pago<span class="mono" style="--m:#21C25E">pp</span>PicPay<span class="mono" style="--m:#0086FF">mg</span>Magalu</div>
+    <div class="card" id="impCard" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="flex:1 1 260px"><h3 style="margin:0 0 2px">Importar extrato</h3><span class="mut">OFX, CSV ou PDF do banco. Lido no seu aparelho; repetidos são ignorados.</span></div>
+      <label class="btn ghost" for="ofx" style="display:inline-grid;place-items:center">Escolher arquivo</label><input id="ofx" type="file" accept=".ofx,.csv,.txt,.pdf,application/pdf" hidden>
+      <span class="mut" id="ofxMsg" style="flex-basis:100%"></span>
+    </div>
+    
+    <ol class="passos"><li><b>Baixe</b> no app do banco o extrato ou a fatura (OFX, CSV ou PDF).</li><li><b>Escolha o arquivo</b> acima.</li><li><b>Pronto:</b> o Torvy separa por categoria e ignora o que já estava registrado. Se algo ficar errado, apague com o botão direito ou a tecla Del e use Desfazer.</li></ol>
+  </section>
   <section data-v="emp">
     <div class="pic"><svg data-ic="emp"></svg></div>
     <h2>Empresas</h2><p class="sub">Receita, despesas e lucro do mês de cada negócio, separados das suas contas pessoais.</p>
@@ -556,37 +749,44 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 
   <section data-v="proj">
     <div class="pic"><svg data-ic="proj"></svg></div>
-    <h2>Projetos</h2><p class="sub">Cada projeto com andamento, anotações e um chat de IA só dele, para planejar e decidir.</p>
-    <form class="add" id="fProj"><input id="projN" placeholder="Novo projeto (ex.: app de receitas)" required><button class="btn">Criar projeto</button></form>
+    <div class="pgTop"><div><h2>Projetos e metas</h2><p class="sub">Prazos, o que está em andamento e o que você já conquistou.</p></div><button class="btn" type="button" data-novo="meta">+ Nova meta</button></div>
+    <div class="grid metasG"><div class="card" id="metasCard"><h3>Metas</h3><ul class="list" id="metasL"></ul></div><div class="card" id="bookCard"><h3>Book de conquistas</h3><ul class="list" id="bookL"></ul></div></div>
+    <div class="card" id="perguntasCard" style="margin:14px 0"><h3>Para o Torvy te conhecer</h3><div id="perguntasL" class="perg"></div></div>
+    <h3 style="margin:18px 0 8px">Projetos</h3>
+    <form class="add" id="fProj" hidden><input id="projN" placeholder="Novo projeto (ex.: app de receitas)" required><button class="btn">Criar projeto</button></form>
     <div class="pjs">
       <div id="projList"></div>
       <div class="card" id="projDet"></div>
     </div>
-    <p class="mut">No WhatsApp: "novo projeto app de receitas", "no projeto app, terminei a tela de login", "projeto app de receitas" para ver.</p>
+    <p class="mut">Com o Torvy: "novo projeto app de receitas", "no projeto app, terminei a tela de login".</p>
   </section>
 
   <section data-v="ag">
-    <div class="pic"><svg data-ic="ag"></svg></div>
-    <h2>Agenda</h2><p class="sub">Seus compromissos dos próximos dias.</p>
-    <form class="add" id="fEv">
+    <div class="pgTop"><div><h2>Calendário</h2><p class="sub" id="calSub">Compromissos, contas que vencem e tarefas com data.</p></div><button class="btn" type="button" data-novo="compromisso">+ Novo</button></div>
+    <div class="calBar"><div class="seg" id="calVis" role="group" aria-label="Visão"><button type="button" data-cv="dia">Dia</button><button type="button" data-cv="semana">Semana</button><button type="button" data-cv="mes" aria-pressed="true">Mês</button><button type="button" data-cv="lista">Lista</button></div>
+      <div class="calNav"><button type="button" class="icb" id="calAnt" aria-label="Anterior">‹</button><button type="button" class="btn ghost" id="calHoje">Hoje</button><button type="button" class="icb" id="calProx" aria-label="Próximo">›</button><b id="calTit"></b></div></div>
+    <p class="avFaixa" id="agAviso" hidden></p>
+    <p class="avFaixa ruim" id="calConf" hidden></p>
+    <div id="calGrid"></div>
+    <div class="card" id="agenda" hidden></div>
+    <form class="add" id="fEv" hidden>
       <input id="evT" placeholder="Compromisso" required>
       <input id="evD" type="date" required>
       <input id="evH" type="time" required>
       <button class="btn">Agendar</button>
     </form>
-    <p class="avFaixa" id="agAviso" hidden></p>
-    <div class="card" id="agenda"></div>
-    <p class="mut" style="margin:8px 0 0;font-size:13px">⏰ em cada compromisso coloca no calendário do celular, com alarme na hora (funciona mesmo sem internet).</p>
+    <p class="mut" style="margin:10px 0 0;font-size:13px">Dica: dois cliques num dia (ou botão direito) cria um compromisso nele. ⏰ na lista põe no calendário do celular, com alarme.</p>
   </section>
 
   <section data-v="rot">
     <div class="pic"><svg data-ic="rot"></svg></div>
-    <h2>Rotina</h2><p class="sub">Marque os hábitos de cada dia e mantenha a lista de tarefas limpa.</p>
+    <div class="pgTop"><div><h2>Rotina</h2><p class="sub">Hábitos da semana e tarefas. Responda as perguntas e o Torvy ajusta a rotina ao seu dia.</p></div><button class="btn" type="button" data-novo="tarefa">+ Nova tarefa</button></div>
+    <div class="card" id="rotPergCard" style="margin-bottom:14px"><h3>Como é o seu dia?</h3><div id="rotPerg" class="perg"></div><div class="plaAcoes"><button class="btn ghost" type="button" id="rotTorvy">Montar minha rotina com o Torvy</button></div></div>
     <div class="grid">
       <div class="card"><h3>Hábitos da semana</h3><div class="week" id="week"></div>
         <form class="add" id="fHab" style="margin:16px 0 0"><input id="habN" placeholder="Novo hábito" required><button class="btn">Criar</button></form></div>
       <div class="card"><h3>Tarefas</h3>
-        <form class="add" id="fTar"><input id="tarT" placeholder="Nova tarefa" required><button class="btn">Adicionar</button></form>
+        <form class="add" id="fTar" hidden><input id="tarT" placeholder="Nova tarefa" required><button class="btn">Adicionar</button></form>
         <ul class="list" id="tars"></ul></div>
     </div>
   </section>
@@ -625,12 +825,32 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Aparência, perfil e seus dados. Lembretes e WhatsApp ficam em Plugins.</p>
+    <h2>Ajustes</h2><p class="sub">Aparência, sua cor, perfil e seus dados. Lembretes ficam em Plugins.</p>
     <p class="verInfo" id="verInfo" role="status"></p>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
-      <p class="mut" style="margin:-4px 0 10px">Claro, escuro ou igual ao aparelho. Vale só para você, no celular e no computador.<span class="soPc"> Atalho: tecla T.</span></p>
-      <div class="seg" id="temaSeg" role="radiogroup" aria-label="Tema"><button type="button" role="radio" data-modo="auto">Automático</button><button type="button" role="radio" data-modo="claro">Claro</button><button type="button" role="radio" data-modo="escuro">Escuro</button></div>
+      <p class="mut" style="margin:-4px 0 10px">Escolha a paleta. Cada uma tem versão clara e escura, que seguem o seu aparelho.<span class="soPc"> Atalho: tecla T troca claro e escuro.</span></p>
+      <div class="temas" id="palBox" role="group" aria-label="Paleta"></div>
+      <div class="seg" id="temaSeg" role="radiogroup" aria-label="Claro ou escuro"><button type="button" role="radio" data-modo="auto">Igual ao aparelho</button><button type="button" role="radio" data-modo="claro">Claro</button><button type="button" role="radio" data-modo="escuro">Escuro</button></div>
+      <div class="corBox" id="corBox">
+        <h4>Sua cor</h4>
+        <p class="mut" style="margin:0 0 10px">Escolha qualquer cor em RGB. Ela vai para os botões, ícones e para os seus relatórios. Fica salva na sua conta e vale em todos os aparelhos em que você entrar.</p>
+        <div class="corGrid">
+          <div class="corCtl">
+            <div class="corProntas" id="corProntas" role="group" aria-label="Cores prontas"></div>
+            <label class="corSl"><span>R</span><input type="range" id="corR" min="0" max="255" aria-label="Vermelho"><input type="number" id="corRn" min="0" max="255" aria-label="Vermelho, de 0 a 255"></label>
+            <label class="corSl"><span>G</span><input type="range" id="corG" min="0" max="255" aria-label="Verde"><input type="number" id="corGn" min="0" max="255" aria-label="Verde, de 0 a 255"></label>
+            <label class="corSl"><span>B</span><input type="range" id="corB" min="0" max="255" aria-label="Azul"><input type="number" id="corBn" min="0" max="255" aria-label="Azul, de 0 a 255"></label>
+            <div class="corHexL"><label for="corHex">Código</label><input id="corHex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#002855"><input type="color" id="corNat" aria-label="Escolher no seletor do aparelho"></div>
+          </div>
+          <div class="corPrev" id="corPrev" aria-label="Pré-visualização">
+            <div class="cpRel"><span class="cpT">torvy<small>.AI</small></span><span>Relatório mensal</span></div>
+            <div class="cpBody"><b>Prévia</b><div class="cpBar"><i style="width:62%"></i></div><div class="cpRow"><span class="cpBtn">Botão</span><span class="cpChip">Ícone ✓</span></div></div>
+          </div>
+        </div>
+        <p class="mut" id="corAj" style="font-size:13px;margin:8px 0 0" hidden>Nesta paleta, a cor aparece um pouco mais clara ou escura nos botões para dar para ler. No relatório ela sai exata.</p>
+        <div class="corAcoes"><button class="btn" type="button" id="corSalvar" disabled>Salvar cor</button><button class="btn ghost" type="button" id="corDesfaz">Desfazer prévia</button><button class="btn ghost" type="button" id="corPadrao" hidden>Usar a cor da paleta</button><span class="mut" id="corMsg" aria-live="polite"></span></div>
+      </div>
       <div class="set" style="margin-top:12px"><span>Introdução do app</span><button class="btn ghost" type="button" id="verIntro">Ver de novo</button></div>
       <div class="set soPc"><span>Atalhos do teclado e de acessibilidade</span><button class="btn ghost" type="button" data-atalhos>Ver atalhos</button></div>
     </div>
@@ -638,11 +858,11 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <h3>Segurança e convidados</h3>
       <div class="aviso" id="segCripto" hidden>Os dados no servidor ainda não estão criptografados. Para ligar, crie a CHAVE_MESTRA no Cloudflare (passo a passo no guia SEGURANCA.md, leva 2 minutos).</div>
       <p class="mut" id="segInfo" style="margin:4px 0 8px"></p>
-      <div id="apBox" hidden><h4 style="margin:10px 0 4px">Aparelhos</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="apInfo">O primeiro aparelho em que você entrou é o principal. Aparelho novo só entra com o código que chega no seu e-mail e no WhatsApp, ou com a sua aprovação aqui, no principal.</p><ul class="list" id="apPed" aria-live="polite"></ul><ul class="list" id="apList"></ul><span class="mut" id="apMsg" aria-live="polite"></span></div>
-      <details id="segAlertas" hidden style="margin:6px 0 10px"><summary><b>Alertas de segurança</b> <span class="mut" id="segAlN"></span></summary><p class="mut" style="font-size:14px;margin:6px 0">O Torvy vigia sozinho: muitas senhas erradas, entrada de outro país ou aparelho, volume fora do normal. Quando acontece, ele bloqueia na hora e avisa você aqui e no WhatsApp (escreva <b>alertas</b> lá para ver a lista).</p><ul class="list" id="segAlList"></ul></details>
-      <div id="meuAcesso" hidden><h4 style="margin:10px 0 4px">Seu usuário e senha</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="meuAcInfo">Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.</p><form class="add" id="fMeuAc" style="flex-wrap:wrap"><input id="maUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false" style="flex:1 1 140px"><input id="maSenha" type="password" placeholder="Senha nova (8 ou mais)" autocomplete="new-password" style="flex:1 1 160px"><button class="btn">Salvar</button></form><span class="mut" id="maMsg" aria-live="polite"></span></div>
-      <div id="convBox" hidden><div id="pacBox" hidden><h4 style="margin:10px 0 4px">Pedidos de acesso</h4><p class="mut" style="margin:0 0 6px;font-size:14px">Pessoas que acharam o site, confirmaram o e-mail e pediram para testar. Aprovar vira convidado e manda o convite por e-mail. Recusar apaga os dados na hora.</p><ul class="list" id="pacList"></ul><span class="mut" id="pacMsg" aria-live="polite"></span></div><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="WhatsApp com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="WhatsApp do convidado com DDD"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
-      <p class="mut" style="margin:0 0 6px;font-size:14px" id="cnDica"><span id="cnDica1">Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. </span>Enquanto o Torvy usa o número de teste da Meta, coloque o número também na lista "Para" do painel da Meta (até 5 pessoas), para o WhatsApp responder a ela. Bloquear tira a pessoa de todos os aparelhos na hora e o Torvy para de responder a ela. Os dados dela ficam guardados, criptografados e separados, até ela pedir para apagar.</p><ul class="list" id="convList"></ul><span class="mut" id="convMsg" aria-live="polite"></span></div>
+      <div id="apBox" hidden><h4 style="margin:10px 0 4px">Aparelhos</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="apInfo">O primeiro aparelho em que você entrou é o principal. Aparelho novo só entra com o código que chega no seu e-mail, ou com a sua aprovação aqui, no principal.</p><ul class="list" id="apPed" aria-live="polite"></ul><ul class="list" id="apList"></ul><span class="mut" id="apMsg" aria-live="polite"></span></div>
+      <details id="segAlertas" hidden style="margin:6px 0 10px"><summary><b>Alertas de segurança</b> <span class="mut" id="segAlN"></span></summary><p class="mut" style="font-size:14px;margin:6px 0">O Torvy vigia sozinho: muitas senhas erradas, entrada de outro país ou aparelho, volume fora do normal. Quando acontece, ele bloqueia na hora e avisa você aqui, por notificação e por e-mail.</p><ul class="list" id="segAlList"></ul></details>
+      <div id="meuAcesso" hidden><h4 style="margin:10px 0 4px">Seu usuário e senha</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="meuAcInfo">Crie um usuário e uma senha para entrar.</p><form class="add" id="fMeuAc" style="flex-wrap:wrap"><input id="maUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false" style="flex:1 1 140px"><input id="maSenha" type="password" placeholder="Senha nova (8 ou mais)" autocomplete="new-password" style="flex:1 1 160px"><button class="btn">Salvar</button></form><span class="mut" id="maMsg" aria-live="polite"></span></div>
+      <div id="convBox" hidden><div id="pacBox" hidden><h4 style="margin:10px 0 4px">Pedidos de acesso</h4><p class="mut" style="margin:0 0 6px;font-size:14px">Pessoas que acharam o site, confirmaram o e-mail e pediram para testar. Aprovar vira convidado e manda o convite por e-mail. Recusar apaga os dados na hora.</p><ul class="list" id="pacList"></ul><span class="mut" id="pacMsg" aria-live="polite"></span></div><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="Celular com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="Celular do convidado com DDD (identifica a conta)"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
+      <p class="mut" style="margin:0 0 6px;font-size:14px" id="cnDica"><span id="cnDica1">Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. </span>O celular só identifica a conta: o Torvy não manda mensagem para ele. Bloquear tira a pessoa de todos os aparelhos na hora. Os dados dela ficam guardados, criptografados e separados, até ela pedir para apagar.</p><ul class="list" id="convList"></ul><span class="mut" id="convMsg" aria-live="polite"></span></div>
     </div>
     <div class="card" id="perfilCard" style="margin-top:14px">
       <h3>Seu perfil</h3>
@@ -665,7 +885,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <div class="set"><label for="prFonte">Tamanho do texto</label><select id="prFonte"><option value="">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></div>
       <div class="set"><label for="prTreinos">Meta de treinos por semana</label><input id="prTreinos" inputmode="numeric" style="width:6em" placeholder="Ex.: 4"><p>Aparece no feedback de Relatórios.</p></div>
       <div class="set"><label for="prEcon">Quanto quer guardar por mês</label><input id="prEcon" inputmode="decimal" style="width:8em" placeholder="Ex.: 500"><p>O Torvy compara com o saldo do mês.</p></div>
-      <div class="set"><span>Aparelhos conectados<br><span class="mut" style="font-size:13.5px">Saia de todos os celulares e computadores onde você entrou pelo link do WhatsApp.</span></span><button class="btn ghost" type="button" id="prSairTodos">Sair de todos</button><span class="mut" id="prMsg" style="grid-column:1/-1"></span></div>
+      <div class="set"><span>Aparelhos conectados<br><span class="mut" style="font-size:13.5px">Saia de todos os celulares e computadores onde você entrou por link.</span></span><button class="btn ghost" type="button" id="prSairTodos">Sair de todos</button><span class="mut" id="prMsg" style="grid-column:1/-1"></span></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h3>Modo discreto</h3>
@@ -699,14 +919,14 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <label class="btn ghost" for="bkFile" style="display:inline-grid;place-items:center">Restaurar backup</label><input id="bkFile" type="file" accept=".json,application/json" hidden>
     <span class="mut" id="bkMsg" style="flex-basis:100%"></span>
   </div>
-    <p class="foot" id="zapFoot">WhatsApp: ainda não conectado. Conecte em Plugins.</p>
+    <p class="foot" id="zapFoot"></p>
   </section>
   <section data-v="plg">
     <div class="pic"><svg data-ic="plg"></svg></div>
     <h2>Plugins</h2><p class="sub">Ligue só o que quiser. Tudo é grátis e cada pessoa liga os próprios, com os próprios dados.</p>
     <div class="card" id="lemCard">
       <h3>Lembretes e notificações</h3>
-      <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa antes e na hora dos compromissos, e no dia das contas. Chega por notificação no celular e pelo WhatsApp (o WhatsApp só deixa até 24 horas depois da sua última mensagem para o Torvy).</p>
+      <p class="mut" style="margin:-4px 0 8px">Água, refeições, suplementos, remédios e o que você pedir ("me lembra de comprar água às 18h"). Também avisa antes e na hora dos compromissos, e no dia das contas. Chega por notificação do app instalado e por e-mail.</p>
       <div class="avBox" id="ntStatus" aria-live="polite"></div>
       <details id="tickBox" style="margin:4px 0 8px"><summary style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14.5px">Agendador reserva (grátis, cron-job.org)</summary>
         <p class="mut" style="font-size:14px;margin:4px 0 8px">Garante os lembretes mesmo se o Cron do Cloudflare sumir ou parar. Um site grátis chama o seu Torvy a cada minuto. Só o dono liga.</p>
@@ -714,7 +934,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="tickLink">Gerar link do agendador</button><button class="btn ghost" type="button" id="tickCopia" hidden>Copiar</button></div>
         <p class="mut" id="tickUrl" style="word-break:break-all;margin:8px 0 0;font-size:13px"></p></details>
       <div class="set"><label for="ntLig">Lembretes ligados</label><input type="checkbox" class="sw" id="ntLig"></div>
-      <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">WhatsApp e notificação</option><option value="push">Só notificação</option><option value="zap">Só WhatsApp</option></select><p style="grid-column:1/-1">Manda por todos os canais prontos. Se um falhar, o outro avisa.</p></div>
+      <div class="set"><label for="ntCanal">Por onde avisar</label><select id="ntCanal"><option value="auto">Notificação e e-mail</option><option value="push">Só notificação</option><option value="email">Só e-mail</option></select><p style="grid-column:1/-1">Manda por todos os canais prontos. Se um falhar, o outro avisa.</p></div>
       <div class="set"><label for="ntAntes">Aviso antes dos compromissos</label><select id="ntAntes"><option value="0">Só na hora</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option></select><p style="grid-column:1/-1">Sempre avisa também na hora marcada.</p></div>
       <div class="set"><span>O que avisar</span><span></span><div id="ntTipos" class="tabs" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div></div>
       <div class="set"><label for="ntContas">Horário do aviso de contas</label><input id="ntContas" type="time"></div>
@@ -733,13 +953,12 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut" style="margin:8px 0 0;font-size:12.5px">⏰ coloca o lembrete no calendário do celular, com alarme e repetição. Assim ele toca mesmo sem internet. Remédios: o Torvy só lembra no horário que você definir. Dose e uso, sempre com o seu médico.</p>
     </div>
     <div class="card" style="margin-top:14px" id="zapCard">
-      <h3>WhatsApp</h3>
-      <p class="mut" style="margin:-4px 0 8px">Converse com o Torvy pelo WhatsApp, por texto, áudio ou foto. O que você registrar lá aparece aqui, e o que mudar aqui o Torvy já sabe lá. Também é o que liga os lembretes, a agenda no celular e a Siri.</p>
+      <h3>Servidor do Torvy</h3>
+      <p class="mut" style="margin:-4px 0 8px">Onde ficam os seus dados criptografados, a IA, os avisos e os e-mails. Normalmente já vem ligado quando você entra com usuário e senha.</p>
       <div class="set" id="zapSet" style="border:0;padding-bottom:0"><span>Este aparelho</span><span class="pill off" id="zapPill">Desligado</span>
         <form id="fSrv" style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:6px"><input id="srvUrl" type="url" placeholder="Endereço do Torvy no Cloudflare (https://…workers.dev)" style="flex:2 1 260px" autocomplete="off"><input id="srvUser" placeholder="Usuário" style="flex:1 1 120px" autocomplete="username" autocapitalize="none"><input id="srvSenha" type="password" placeholder="Senha" style="flex:1 1 140px" autocomplete="current-password"><button class="btn" id="srvBtn">Conectar</button><button class="btn ghost" type="button" id="srvSair">Sair deste aparelho</button></form>
         <span class="mut" id="srvMsg" style="grid-column:1/-1"></span></div>
-      <p class="mut" style="margin:8px 0 0;font-size:13.5px">Amigos entram mandando <b>entrar</b> para o Torvy no WhatsApp e tocando no link. Cada um vê só os próprios dados.</p>
-    </div>
+      </div>
     <div class="card" style="margin-top:14px" id="calCard">
       <h3>Agenda no calendário do celular</h3>
       <p class="mut" style="margin:-4px 0 8px">Seus compromissos e o vencimento das contas aparecem sozinhos no Calendário do iPhone, no Google Agenda ou no Outlook, e atualizam a cada hora.</p>
@@ -818,7 +1037,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
-  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">WhatsApp · simulação</small></div><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button></div>
+  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">Assistente de IA</small></div><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button><button type="button" class="icb tvModo" id="tvModo" aria-label="Fixar ao lado" title="Fixar ao lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button><button type="button" class="icb" id="tvFecha" aria-label="Fechar o Torvy (Esc)" title="Fechar · Esc">×</button></div>
   <div class="msgs" id="msgs"></div>
   <div class="chips" id="chips"></div>
   <form class="cin" id="fChat"><button type="button" class="mic" id="mic" aria-label="Falar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="cIn" placeholder="Mensagem" autocomplete="off"><button class="btn">Enviar</button></form>
@@ -854,7 +1073,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="lkHero">
       <div class="lkTop"><svg aria-hidden="true" class="lkMark"><use href="#logo"/></svg><span class="lkWord">torvy<small>.AI</small></span></div>
       <p class="lkFrase">Para quem não tem tempo para perder tempo.</p>
-      <p class="lkSub">Treino, rotina, dieta, agenda e projetos num lugar só. Pelo app ou pelo WhatsApp.</p>
+      <p class="lkSub">Calendário, contas, cartões, projetos e rotina num lugar só, com um assistente de IA.</p>
     </div>
     <form class="lkSheet" id="fLock" novalidate>
       <h2 id="lockT">Entrar</h2>
@@ -865,9 +1084,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <button type="button" class="lk mut lkEsq" id="lockEsq">Esqueci a senha</button>
       <button class="btn lkBtn">Entrar</button>
       <p class="mut" id="lockMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
-      <div class="lkOu"><span>ou</span></div>
-      <button type="button" class="btn ghost lkBtn" id="lockZap" aria-expanded="false" aria-controls="lockZapTxt">Entrar pelo WhatsApp</button>
-      <p class="mut" id="lockZapTxt" hidden style="font-size:14px;margin:8px 0 0">Ainda não tem usuário e senha, ou esqueceu a senha? Mande <b>entrar</b> para o Torvy no WhatsApp e toque no link que ele responder. O link vale 15 minutos e funciona uma vez.</p>
+
       <p class="mut" style="font-size:14px;margin:14px 0 0">Ainda não tem convite? <button type="button" class="lk" id="lockPedir">Pedir acesso</button></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="lockTroca">Trocar o servidor</button><button type="button" class="lk mut" id="lockIntro">Ver a introdução</button></div>
       <p class="lkResp mut">Torvy · Responsável: Iarley Assis · Contato: <a href="mailto:torvy.app@outlook.com">torvy.app@outlook.com</a></p>
@@ -888,10 +1105,10 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
       <p class="mut lkDica">O Torvy está em fase de teste e só entra quem tem convite. Deixe seus dados: você confirma o e-mail e o responsável analisa o pedido e fala com você.</p>
       <label for="pdNome">Seu nome</label><input id="pdNome" autocomplete="name" maxlength="60" required>
       <label for="pdMail">E-mail</label><input id="pdMail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
-      <label for="pdNum">WhatsApp com DDD</label><input id="pdNum" inputmode="tel" autocomplete="tel" placeholder="(11) 98888-7777" maxlength="20" required>
+      <label for="pdNum">Celular com DDD</label><input id="pdNum" inputmode="tel" autocomplete="tel" placeholder="(11) 98888-7777" maxlength="20" required>
       <label for="pdMsg">Por que quer testar? <span class="mut">(opcional)</span></label><input id="pdMsg" maxlength="300">
       <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="pdSite">Site</label><input id="pdSite" tabindex="-1" autocomplete="off"></div>
-      <label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px"><input type="checkbox" id="pdAceite" style="width:auto;min-height:0;margin:3px 0 0"><span>Concordo que o Torvy use meu nome, e-mail e WhatsApp só para analisar este pedido. Se não for aprovado, tudo é apagado em até 30 dias.</span></label>
+      <label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px"><input type="checkbox" id="pdAceite" style="width:auto;min-height:0;margin:3px 0 0"><span>Concordo que o Torvy use meu nome, e-mail e celular só para analisar este pedido. Se não for aprovado, tudo é apagado em até 30 dias.</span></label>
       <button class="btn lkBtn" id="pdBtn">Enviar pedido</button>
       <p class="mut" id="pdMsgL" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="pdVoltar">Voltar</button></div>
@@ -914,22 +1131,24 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <div class="inMain">
     <div class="inTop"><svg aria-hidden="true" class="inMini"><use href="#logo"/></svg><button type="button" class="inPular" id="inPular">Pular</button></div>
     <div class="inSlides" id="inSlides">
-      <section class="inS on" aria-label="1 de 3"><p class="inK">Torvy</p><h2 class="inH">Para quem não tem tempo para perder tempo.</h2><p class="inP">Treino, rotina, dieta, agenda e projetos num lugar só. Pelo app ou pelo WhatsApp, do jeito mais rápido.</p></section>
+      <section class="inS on" aria-label="1 de 3"><p class="inK">Torvy</p><h2 class="inH">Para quem não tem tempo para perder tempo.</h2><p class="inP">Calendário, contas, cartões, projetos e rotina num lugar só. No computador e no celular.</p></section>
       <section class="inS" aria-label="2 de 3"><p class="inK">Fale do seu jeito</p><h2 class="inH">Um áudio. Tudo registrado.</h2><p class="inP">Mande vários pedidos de uma vez. O Torvy registra cada um e mostra o próximo passo.</p>
         <div class="inChat" aria-hidden="true"><div class="inB eu">treinei perna, almocei frango com arroz e me lembra da creatina às 7</div><div class="inB">✓ Treino de perna marcado</div><div class="inB">✓ Almoço: 650 kcal</div><div class="inB">✓ Lembrete amanhã às 07:00</div></div></section>
       <section class="inS" aria-label="3 de 3"><p class="inK">Seus dados são seus</p><h2 class="inH">Você manda nos seus dados.</h2>
-        <ul class="inL"><li>Ver e baixar tudo quando quiser</li><li>Corrigir ou apagar a qualquer momento</li><li>Retirar o consentimento, inclusive dos dados de saúde</li><li>Saber com quem compartilhamos: IA (Anthropic, EUA), servidor (Cloudflare) e WhatsApp (Meta)</li><li>Reclamar à ANPD, se precisar</li></ul>
+        <ul class="inL"><li>Ver e baixar tudo quando quiser</li><li>Corrigir ou apagar a qualquer momento</li><li>Retirar o consentimento, inclusive dos dados de saúde</li><li>Saber com quem compartilhamos: IA (Anthropic, EUA), servidor (Cloudflare) e e-mail (Resend)</li><li>Reclamar à ANPD, se precisar</li></ul>
         <p class="inP" style="font-size:14px">Direitos da LGPD (Lei 13.709/2018, art. 18). Dados criptografados no servidor. Sem anúncios e sem venda de dados.</p></section>
     </div>
     <div class="inBot"><div class="inDots" id="inDots" role="tablist" aria-label="Telas"><button type="button" role="tab" aria-label="Tela 1 de 3" aria-selected="true"></button><button type="button" role="tab" aria-label="Tela 2 de 3" aria-selected="false"></button><button type="button" role="tab" aria-label="Tela 3 de 3" aria-selected="false"></button></div><button type="button" class="inNext" id="inNext">Próximo</button></div>
   </div>
 </div>
 <div id="tip" role="tooltip" hidden></div>
+<button type="button" class="fab" id="fab" aria-label="Falar com o Torvy (C). Segure e arraste para mudar de lugar" title="Torvy · segure para arrastar"><svg aria-hidden="true"><use href="#logo"/></svg></button>
+<div class="ctx" id="ctx" role="menu" hidden></div>
 <nav class="bb" aria-label="Menu principal">
-  <button data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Hoje</button>
-  <button data-t="rot"><svg data-ic="rot"></svg>Treino</button>
-  <button class="bbAdd" type="button" data-novo aria-label="Registrar" aria-haspopup="dialog" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-t="die"><svg data-ic="die"></svg>Dieta</button>
+  <button data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel</button>
+  <button data-t="ag"><svg data-ic="ag"></svg>Calendário</button>
+  <button class="bbAdd" type="button" data-novo aria-label="Novo" aria-haspopup="dialog" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-t="fin"><svg data-ic="fin"></svg>Contas</button>
   <button data-mais type="button" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="M"><svg data-ic="mais"></svg>Mais</button>
 </nav>
 <button type="button" class="toTop" id="toTop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -938,24 +1157,28 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
     <div class="shHead"><h3>Menu</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <div class="blk"><h4>Dia a dia</h4><div class="tiles">
-      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Hoje</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Treino e rotina</button><button class="tile" data-t="die"><svg data-ic="die"></svg>Dieta</button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Agenda</button></div></div>
+      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
+    <div class="blk"><h4>Dinheiro</h4><div class="tiles">
+      <button class="tile" data-t="fin"><svg data-ic="fin"></svg>Contas</button><button class="tile" data-t="car"><svg data-ic="car"></svg>Meus cartões</button><button class="tile" data-t="pla"><svg data-ic="pla"></svg>Planejamento</button><button class="tile" data-t="imp"><svg data-ic="imp"></svg>Importar</button></div></div>
     <div class="blk"><h4>Organização</h4><div class="tiles">
-      <button class="tile" data-t="proj"><svg data-ic="proj"></svg>Projetos</button><button class="tile" data-t="fin"><svg data-ic="fin"></svg>Finanças e contas</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas e memória</button><button class="tile" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button><button class="tile" data-t="emp"><svg data-ic="emp"></svg>Empresas</button></div></div>
-    <div class="blk"><h4>Conectar</h4><div class="tiles">
-      <button class="tile" data-t="zap"><svg data-ic="zap"></svg>WhatsApp</button><button class="tile" data-t="plg"><svg data-ic="plg"></svg>Plugins</button></div></div>
+      <button class="tile" data-t="proj"><svg data-ic="proj"></svg>Projetos e metas</button><button class="tile" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button><button class="tile" data-t="emp"><svg data-ic="emp"></svg>Empresas</button><button class="tile" data-t="plg"><svg data-ic="plg"></svg>Plugins</button></div></div>
     <div class="blk"><h4>Conta</h4><div class="tiles">
       <button class="tile" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button><button class="tile" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button><button class="tile soPc" type="button" data-atalhos><svg data-ic="kbd"></svg>Atalhos</button></div></div>
   </div>
 </div>
-<div class="shv" id="novo" role="dialog" aria-modal="true" aria-label="Registrar" hidden>
+<div class="shv novoFull" id="novo" role="dialog" aria-modal="true" aria-labelledby="novoT" hidden>
   <div class="shBack" data-fecha></div>
-  <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
-    <div class="shHead"><h3>Registrar</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
-    <p class="mut" style="margin:-4px 0 12px;font-size:14px">Escolha e complete a frase. Ou fale tudo de uma vez com o Torvy.</p>
-    <div class="tiles">
-      <button class="tile" data-pre="treinei "><svg data-ic="rot"></svg>Treino feito</button><button class="tile" data-pre="almocei "><svg data-ic="die"></svg>Refeição</button><button class="tile" data-pre="gastei "><svg data-ic="fin"></svg>Gasto</button><button class="tile" data-pre="pesei "><svg data-ic="rel"></svg>Peso</button>
-      <button class="tile" data-pre="me lembra de "><svg data-ic="sino"></svg>Lembrete</button><button class="tile" data-pre="marca "><svg data-ic="ag"></svg>Compromisso</button><button class="tile" data-pre="anota "><svg data-ic="not"></svg>Nota</button><button class="tile" data-pre=""><svg data-ic="zap"></svg>Falar com o Torvy</button>
-    </div>
+  <div class="shBox" tabindex="-1">
+    <div class="nvTop"><h3 id="novoT">Novo</h3><span class="mut soPc" style="font-size:13px"><kbd>Esc</kbd> fecha · <kbd>Enter</kbd> salva</span><button type="button" class="icb" data-fecha aria-label="Fechar">×</button></div>
+    <form class="nvLinha" id="nvFrase" autocomplete="off"><input id="nvFraseIn" maxlength="300" placeholder="Escreva do seu jeito: gastei 32 no almoço, dentista sexta 15h…" aria-label="Escreva do seu jeito e o Torvy registra"><button class="btn">Torvy registra</button></form>
+    <p class="nvOu"><span>ou escolha o que criar</span></p>
+    <div class="nvTipos" id="nvTipos" role="radiogroup" aria-label="O que criar"></div>
+    <form class="nvForm" id="nvForm" autocomplete="off" novalidate>
+      <div class="nvCampos" id="nvCampos"></div>
+      <details class="nvMais" id="nvMaisBox"><summary>Mais detalhes</summary><div class="nvCampos" id="nvMais"></div></details>
+      <p class="mut" id="nvMsg" role="status" aria-live="polite"></p>
+      <div class="nvAcoes"><button type="button" class="btn ghost" data-fecha>Cancelar</button><button class="btn" id="nvSalvar">Salvar</button></div>
+    </form>
   </div>
 </div>
 <div class="shv" id="atalhos" role="dialog" aria-modal="true" aria-labelledby="atT" hidden>
@@ -964,12 +1187,13 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
     <div class="shHead"><h3 id="atT">Atalhos</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <dl class="kbl">
       <h4>Ir para</h4>
-      <dt><kbd>1</kbd>…<kbd>7</kbd></dt><dd>Hoje, Treino, Dieta, Agenda, Projetos, Finanças, Notas</dd>
+      <dt><kbd>1</kbd>…<kbd>9</kbd> <kbd>0</kbd></dt><dd>Painel, Calendário, Contas, Cartões, Planejamento, Importar, Projetos e metas, Rotina, Notas e Relatórios</dd>
       <dt><kbd>/</kbd> ou <kbd>B</kbd> ou <kbd class="kK">Ctrl K</kbd></dt><dd>Buscar qualquer função (<kbd class="kK">Ctrl K</kbd> funciona até dentro de um campo); <kbd>↑</kbd> <kbd>↓</kbd> escolhem e <kbd>Enter</kbd> abre</dd>
       <dt><kbd>M</kbd></dt><dd>Abrir o menu com todas as áreas</dd>
       <h4>Fazer</h4>
-      <dt><kbd>N</kbd></dt><dd>Registrar (treino, refeição, gasto…)</dd>
-      <dt><kbd>C</kbd></dt><dd>Escrever para o Torvy</dd>
+      <dt><kbd>N</kbd></dt><dd>Novo (gasto, conta, compromisso, tarefa, meta, cartão…), em tela cheia</dd>
+      <dt><kbd>C</kbd></dt><dd>Abrir o Torvy (tela cheia ou fixo ao lado). O botão flutuante também abre; segure e arraste para mudar de lugar</dd>
+      <dt>Botão direito</dt><dd>Menu rápido: Novo, Torvy e Apagar (com Desfazer). No calendário, cria compromisso no dia</dd>
       <dt><kbd>Enter</kbd></dt><dd>Enviar a mensagem, salvar o formulário ou escolher a opção marcada</dd>
       <h4>Andar pelo site</h4>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Ir para o item de cima ou de baixo (na barra lateral ou no conteúdo)</dd>
@@ -1013,7 +1237,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
   </div>
 </div>
 <script>
-// Convite do WhatsApp (#convite=...&s=...): lê e tira do endereço antes de tudo
+// Convite por link (#convite=...&s=...): lê e tira do endereço antes de tudo
 function lerConvite(){const m=location.hash.match(/^#convite=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
 const CONVITE=lerConvite();
 // Link do e-mail (#criar=... convite, #senha=... senha nova): lê e tira do endereço
@@ -1038,45 +1262,44 @@ const CATN=[...Object.keys(CATS),'Outros'];
 const guessCat=t=>CATN.find(c=>CATS[c]&&CATS[c].test(t))||'Outros';
 
 function exemplo(){
-  return {v:1,exemplo:true,metaKcal:2200,orc:{},emps:[],contas:[],receber:[],cartoes:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],peso:[],projetos:[],cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true},
+  return {v:1,exemplo:true,metaKcal:2200,orc:{},emps:[],metas:[],contas:[],receber:[],cartoes:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],peso:[],projetos:[],cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true},
   chat:[{w:'bot',x:'Oi! Sou o Torvy. Me mande coisas como:\n• gastei 32 no almoço\n• recebi 650 freela\n• agenda amanhã 15h dentista\n• comi 2 ovos 160 kcal\n• tarefa pagar boleto\n• conta luz 180 dia 10 / paguei luz\n• lembre que meu cartão fecha dia 3\n• vendi 197 curso\n• empresas (resumo dos negócios)\n• resumo',ts:Date.now()}]};
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
-const VERSAO='1.20'; /* igual a whatsapp/src/versao.js */
+const VERSAO='2.0'; /* igual a whatsapp/src/versao.js */
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
-const TEMAS={padrao:{n:'Torvy'},claro:{n:'Claro',bg:'#ffffff',card:'#f7f7f5',ink:'#191919',acc:'#191919'},escuro:{n:'Escuro',bg:'#191919',card:'#232323',ink:'#ebebea',acc:'#ebebea'},
-  grafite:{n:'Grafite e azul',bg:'#2a2c30',card:'#33363b',ink:'#e6e7ea',acc:'#4c8dff'},gx:{n:'GX vermelho',bg:'#120f17',card:'#1c1722',ink:'#f1eef5',acc:'#fa1e4e'},
-  verde:{n:'Verde neon',bg:'#0e1511',card:'#16211a',ink:'#e7f3ea',acc:'#2fd16b'},roxo:{n:'Roxo',bg:'#16121f',card:'#211a2e',ink:'#efeaf7',acc:'#a970ff'},
-  oceano:{n:'Oceano',bg:'#0d1b26',card:'#142735',ink:'#e4f0f7',acc:'#22b8cf'},azul:{n:'Azul claro',bg:'#ffffff',card:'#f3f6fb',ink:'#14213d',acc:'#2563eb'},
-  areia:{n:'Areia',bg:'#faf7f2',card:'#f1ebe1',ink:'#2b2118',acc:'#a4561a'},rosa:{n:'Rosa',bg:'#fff7fa',card:'#fdebf1',ink:'#3a1424',acc:'#c2255c'}};
+let temaT=null,corEd=null;
+const PALETAS={creme:{n:'Creme e laranja',bg:['#F4EFE6','#151210'],card:['#FFFDF8','#1F1B17'],acc:['#C4501A','#F07D3E']},
+  branco:{n:'Branco e preto',bg:['#F2F2F0','#0F0F0F'],card:['#FFFFFF','#191919'],acc:['#111111','#F2F2F2']},
+  preto:{n:'Preto e laranja',bg:['#F6F4F1','#0E0E0D'],card:['#FFFFFF','#191918'],acc:["#B84A12","#F27C3C"]},
+  cremepreto:{n:'Creme e preto',bg:['#F4EFE6','#151210'],card:['#FFFDF8','#1F1B17'],acc:['#1F1D1A','#F1EAE0']}};
 const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'');
 const rgbDe=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const hexDe=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
 const misturar=(a,b,t)=>{const x=rgbDe(a),y=rgbDe(b);return hexDe(x.map((v,i)=>v+(y[i]-v)*t))};
 const luz=h=>{const [r,g,b]=rgbDe(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
 const contraste=(a,b)=>{const x=luz(a),y=luz(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const TEMA=()=>{const c=S.cfg||(S.cfg={});return c.tema||(c.tema={id:'padrao',modo:'auto'})};
-function coresTema(){return null;const t=TEMA();if(t.id==='padrao')return null;const c=t.cores||TEMAS[t.id]||null;return c&&['bg','card','ink','acc'].every(k=>hexOk(c[k]))?c:null}
-function temaAplicar(){const r=document.documentElement,st=r.style,t=TEMA(),c=coresTema();
-  for(const k of ['--bg','--ink','--mut','--line','--side','--hov','--soft','--inv','--acc','--onacc','--card'])st.removeProperty(k);
-  if(!c){r.dataset.theme=t.modo==='claro'?'light':t.modo==='escuro'?'dark':'';if(!r.dataset.theme)delete r.dataset.theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',matchMedia('(prefers-color-scheme: dark)').matches&&t.modo!=='claro'||t.modo==='escuro'?'#111111':'#ffffff');return}
-  const esc=luz(c.bg)<.35;r.dataset.theme=esc?'dark':'light';
-  const v={'--bg':c.bg,'--ink':c.ink,'--mut':misturar(c.ink,c.bg,.42),'--line':misturar(c.ink,c.bg,esc?.84:.9),'--side':c.card,'--hov':misturar(c.ink,c.card,esc?.88:.93),'--soft':c.card,'--card':c.bg,'--inv':c.bg,'--acc':c.acc,'--onacc':contraste(c.acc,'#ffffff')>=contraste(c.acc,'#111111')?'#ffffff':'#111111'};
-  for(const k in v)st.setProperty(k,v[k]);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg)}
-function temaProblemas(c){const p=[];if(!c)return p;
-  if(contraste(c.ink,c.bg)<4.5)p.push('o texto está difícil de ler sobre o fundo');
-  if(contraste(c.ink,c.card)<4.5)p.push('o texto está difícil de ler nos cartões');
-  if(contraste(c.acc,c.bg)<3)p.push('os ícones e botões quase somem no fundo');return p}
-function temaCorrigir(c){c={...c};
-  if(contraste(c.ink,c.bg)<4.5||contraste(c.ink,c.card)<4.5)c.ink=contraste('#111111',c.bg)>contraste('#f5f5f5',c.bg)?'#111111':'#f5f5f5';
-  if(contraste(c.ink,c.card)<4.5)c.card=misturar(c.card,c.bg,.6);
-  for(let i=0;i<20&&contraste(c.acc,c.bg)<3;i++)c.acc=misturar(c.acc,luz(c.bg)<.35?'#ffffff':'#000000',.12);return c}
+const TEMA=()=>{const c=S.cfg||(S.cfg={});const t=c.tema||(c.tema={id:'creme',modo:'auto'});if(!PALETAS[t.id])t.id='creme';return t};
+/* cor livre da pessoa (Ajustes > Sua cor). Fica na conta: vale em todo aparelho e é a cor dos relatórios */
+const corConta=()=>hexOk(S.cfg?.cor)?S.cfg.cor.toLowerCase():'';
+const escuroAgora=()=>{const m=TEMA().modo;return m==='escuro'||(m!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+/* deixa a cor legível sobre o fundo (ícones e botões); o relatório usa a cor exata */
+function corLegivel(cor,bg){let c=cor;const clarear=luz(bg)<.35;for(let i=0;i<24&&contraste(c,bg)<3;i++)c=misturar(c,clarear?'#ffffff':'#000000',.1);return c}
+const textoSobre=c=>contraste(c,'#ffffff')>=contraste(c,'#111111')?'#ffffff':'#111111';
+/* cor dos relatórios: a escolhida pela pessoa, senão a da paleta (versão clara, que vai no papel) */
+const corRelatorio=()=>corConta()||PALETAS[TEMA().id].acc[0];
+function temaAplicar(corTeste){const r=document.documentElement,st=r.style,t=TEMA(),P=PALETAS[t.id],esc=escuroAgora(),i=esc?1:0;
+  r.dataset.pal=t.id;r.dataset.theme=t.modo==='claro'?'light':t.modo==='escuro'?'dark':'';if(!r.dataset.theme)delete r.dataset.theme;
+  for(const k of ['--acc','--onacc','--soft','--nav','--navInk'])st.removeProperty(k);
+  const cor=hexOk(corTeste)?corTeste.toLowerCase():corConta();
+  if(cor){const a=corLegivel(cor,P.bg[i]),on=textoSobre(a);st.setProperty('--acc',a);st.setProperty('--onacc',on);st.setProperty('--soft',misturar(a,P.card[i],esc?.78:.86));
+    if(t.id==='preto'){st.setProperty('--nav',a);st.setProperty('--navInk',on)}}
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.id==='preto'&&!esc?'#0E0E0D':P.bg[i])}
 temaAplicar();
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',temaAplicar);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{temaAplicar();try{renderTema()}catch(e){}});
 
 let tSave=null;
 function save(keep){
@@ -1187,7 +1410,7 @@ function renderAss(){const el=$('#ass');if(!el)return;const A=analiseMes(),nb=(a
 function assTexto(){const A=analiseMes();return `${A.titulo}. ${A.txt}`+(A.k==='semRenda'?'':`\nEntra ${brl(A.entra)} · sai ${brl(A.s+A.falta+A.projVar)} (previsto) · fim do mês ${brl(A.fim)}.`)+(A.P.length?'\n'+A.P.slice(0,5).map(([,x])=>'• '+x).join('\n'):'')}
 var finAberto=new Set();
 function renderFinVis(){const pes=S.tx.some(x=>!x.emp),nc=(S.contas||[]).length,nr=RECEBER().length;
-  const tem={assCard:pes||nc||nr,contasCard:nc,recCard:nr,cartoesCard:CARTOES().length,progCard:nc||nr,impCard:0};
+  const tem={contasCard:nc,recCard:nr};
   for(const[id,t]of Object.entries(tem)){const el=document.getElementById(id);if(!el)continue;const v=!!t||finAberto.has(id);el.hidden=!v;const b=document.querySelector(`#finAdd [data-abre="${id}"]`);if(b)b.hidden=v}}
 document.addEventListener('click',e=>{const b=e.target.closest('#finAdd [data-abre]');if(!b)return;const id=b.dataset.abre;finAberto.add(id);renderFinVis();const el=document.getElementById(id);el?.scrollIntoView({block:'nearest'});(el?.querySelector('form input,form select')||el?.querySelector('label.btn'))?.focus()});
 function renderFin(){renderProg();renderFinVis();
@@ -1336,7 +1559,7 @@ function renderNotes(){
 const EQUIPE={fin:['Torvy','Finanças'],rot:['Rafael','Rotina e treino'],die:['Marina','Dieta'],ag:['Bruno','Agenda e projetos']};
 function renderChat(){
   const box=$('#msgs');
-  box.innerHTML=S.chat.slice(-80).map(c=>`<div class="m ${c.w}">${esc(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x)}<small>${c.dep&&EQUIPE[c.dep]?`<i class="av" aria-hidden="true">${EQUIPE[c.dep][0][0]}</i>${EQUIPE[c.dep][0]} · ${EQUIPE[c.dep][1]} · `:''}${c.via==='whatsapp'?'WhatsApp · ':''}${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')+(lembrete()?`<div class="m bot">${esc(lembrete())}<small>agora</small></div>`:'')+(busy?'<div class="m bot">digitando…</div>':'');
+  box.innerHTML=S.chat.slice(-80).map(c=>`<div class="m ${c.w}">${esc(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x)}<small>${c.dep&&EQUIPE[c.dep]?`<i class="av" aria-hidden="true">${EQUIPE[c.dep][0][0]}</i>${EQUIPE[c.dep][0]} · ${EQUIPE[c.dep][1]} · `:''}${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')+(lembrete()?`<div class="m bot">${esc(lembrete())}<small>agora</small></div>`:'')+(busy?'<div class="m bot">digitando…</div>':'');
   box.scrollTop=box.scrollHeight;
 }
 /* ---------- projetos ---------- */
@@ -1405,9 +1628,9 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();renderDie();renderNotes();renderChat();renderLeg();}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();}
 
-/* ---------- chat assistant (understands WhatsApp-style messages) ---------- */
+/* ---------- chat assistant (entende frases do dia a dia) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
 const DSEM={domingo:0,segunda:1,'terça':2,terca:2,quarta:3,quinta:4,sexta:5,'sábado':6,sabado:6};
 function lerData(t){
@@ -1484,7 +1707,7 @@ let samplePr=null;
 async function pensar(t){
   let sample=null;try{samplePr=samplePr||window.claude?.use?.('sample');sample=await samplePr}catch(e){}
   if(!sample){const r=await pensarSrv(t);if(r){if(r.aplicado){setTimeout(srvSync,400);setTimeout(srvSync,2500)}if(r.comando){const out=interpretar(r.comando,true);if(out)return out}return r.resposta||'Não entendi, pode reformular?'}
-    return 'Não entendi. Tente: "gastei 25 no uber", "agenda sexta 10h reunião", "comi salada 300 kcal", "tarefa ligar pro banco" ou "resumo".'+(SRV()?'':' Para eu entender qualquer frase, conecte o WhatsApp em Ajustes.')}
+    return 'Não entendi. Tente: "gastei 25 no uber", "agenda sexta 10h reunião", "comi salada 300 kcal", "tarefa ligar pro banco" ou "resumo".'+(SRV()?'':' Para eu entender qualquer frase, entre com o seu usuário e senha.')}
   try{
     const r=await sample.json(`Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. Direto e objetivo. Converta a mensagem do usuário em UMA linha de comando no formato exato de um destes exemplos, ou responda em texto curto se for só conversa/pergunta.
 Formatos: "gastei 25 no uber" | "recebi 300 de freela" | "vendi 197 <nome da empresa>" | "gastei 300 anúncio <nome da empresa>" | "empresas" | "agenda amanhã 15h dentista" | "tarefa ligar pro banco" | "comi arroz e frango 600 kcal" (estime kcal se faltar) | "nota texto" | "resumo" | "conta <nome> <valor> dia <n>" | "paguei <nome da conta>" | "lembre que <fato>" | "contas" | "cartão <bandeira ou apelido> <valor> por mês" | "gastei 20 no cartão <apelido>" (Plus/Pluxe/Plux no áudio = Pluxee) | "cartões".
@@ -1620,7 +1843,7 @@ $('#rmMail').onchange=()=>{const v=$('#rmMail').value.trim().toLowerCase();S.cfg
   if(v&&!EMAIL_RE.test(v)){$('#rmMsg').textContent='Esse e-mail parece errado. Confira e tente de novo.';return}
   if(v)S.cfg.emailAlt=v;else delete S.cfg.emailAlt;$('#rmMsg').textContent=v?'E-mail alternativo salvo.':'E-mail alternativo removido.';save()};
 $('#rmTeste').onclick=async()=>{const b=$('#rmTeste'),m=$('#rmMsg');
-  if(!SRV()){m.textContent='O envio por e-mail funciona com o app conectado ao servidor (entre pelo link do WhatsApp ou com usuário e senha).';return}
+  if(!SRV()){m.textContent='O envio por e-mail funciona com o app conectado ao servidor (entre com usuário e senha).';return}
   $('#rmMail').dispatchEvent(new Event('change'));if(/parece errado/.test(m.textContent))return;
   b.disabled=true;m.textContent='Enviando…';
   try{clearTimeout(tSave);try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
@@ -1710,23 +1933,23 @@ document.addEventListener('click',e=>{
 /* ---------- privacy, terms and consent (LGPD) ---------- */
 const LEGAL_V=3,LEGAL_DATA='13/12/2026',APP='Torvy';
 /* quem responde pelo Torvy: aparece no rodapé, nos termos e na política (Ajustes só substitui se preenchido) */
-const RESP_NOME='Iarley Assis',RESP_MAIL='torvy.app@outlook.com',RESP_CANAL='pelo WhatsApp do Torvy';
+const RESP_NOME='Iarley Assis',RESP_MAIL='torvy.app@outlook.com',RESP_CANAL='pelo e-mail torvy.app@outlook.com';
 const consOk=()=>(S.consent?.v||0)>=LEGAL_V;
 const saudeOk=()=>!!S.consent?.saude;
 let legTab='priv';
 const F=v=>v?esc(v):'<span class="falta">[preencha em Ajustes]</span>';
 function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c.doc):'',EM=c.mail||RESP_MAIL,M=EM?esc(EM):esc(RESP_CANAL),ME=EM?'pelo e-mail '+esc(EM):esc(RESP_CANAL);
  if(legTab==='termos')return `<h3 style="margin-top:8px">Termos de uso</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA} · responsável: ${R}${D}</p>
-<h4>1. O que é o ${APP}</h4><p>Um app de vida pessoal que organiza treino, rotina, dieta, peso, agenda, projetos, gastos, contas, notas e lembretes, pela tela, pelo WhatsApp ou pela Siri, com ajuda de inteligência artificial. Plugins opcionais (lembretes, agenda no celular, clima, câmbio, Open Finance) só funcionam se você ligar.</p>
+<h4>1. O que é o ${APP}</h4><p>Um app de vida pessoal que organiza treino, rotina, dieta, peso, agenda, projetos, gastos, contas, notas e lembretes, pela tela, por voz ou pela Siri, com ajuda de inteligência artificial. Plugins opcionais (lembretes, agenda no celular, clima, câmbio, Open Finance) só funcionam se você ligar.</p>
 <h4>2. Aceite</h4><p>Ao marcar a caixa de aceite e usar o ${APP}, você concorda com estes termos e com a Política de privacidade. Para usar, é preciso ter 18 anos ou mais.</p>
 <h4>3. O ${APP} não é consultoria</h4><p>Os números e as respostas servem para você se organizar. Não são consultoria financeira, contábil, jurídica, médica ou nutricional. Para decisões importantes, procure um profissional habilitado.</p>
-<h4>4. Respostas automáticas podem errar</h4><p>O ${APP} entende as mensagens com regras próprias e com inteligência artificial, que também pode montar planos (treino, dieta, finanças) e registrar o que você pediu. Confira valores, datas, planos e lembretes importantes. Planos de treino e dieta são sugestões gerais, não prescrição. Os avisos dependem do celular, da internet, do WhatsApp e dos serviços de notificação: não use o ${APP} como único lembrete de algo crítico, como remédio ou prazo legal. O ${APP} só lembra do remédio no horário que você definir; dose e uso são sempre com o seu médico.</p>
+<h4>4. Respostas automáticas podem errar</h4><p>O ${APP} entende as mensagens com regras próprias e com inteligência artificial, que também pode montar planos (treino, dieta, finanças) e registrar o que você pediu. Confira valores, datas, planos e lembretes importantes. Planos de treino e dieta são sugestões gerais, não prescrição. Os avisos dependem do celular, da internet, do e-mail e dos serviços de notificação: não use o ${APP} como único lembrete de algo crítico, como remédio ou prazo legal. O ${APP} só lembra do remédio no horário que você definir; dose e uso são sempre com o seu médico.</p>
 <h4>5. Seus dados e seu conteúdo</h4><p>O que você registra é seu. Você autoriza o ${APP} a tratar esse conteúdo só para prestar o serviço, como descrito na Política de privacidade. Você responde pelo que registra e pode baixar um backup quando quiser.</p>
 <h4>6. Uso permitido</h4><ul><li>Não use o ${APP} para atividade ilegal.</li><li>Não tente acessar dados de outras pessoas nem burlar a segurança.</li><li>Não sobrecarregue, copie ou revenda o serviço.</li><li>Não registre dados de outras pessoas sem autorização delas.</li><li>Seus links pessoais (convite, agenda e atalho da Siri) são só seus: não repasse. Se vazar, gere outro em Plugins.</li></ul>
-<h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Meta (WhatsApp), Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio) e Pluggy (Open Finance). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro.</p>
+<h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio) e Pluggy (Open Finance). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro.</p>
 <h4>7. Preço, renovação e cancelamento</h4><p>Hoje o ${APP} é gratuito. Se houver plano pago:</p><ul><li>o preço, o que está incluído e a data de renovação aparecem antes da compra;</li><li>a renovação só é automática se você escolher assim, e você recebe um aviso antes de cada cobrança;</li><li>você pode cancelar quando quiser, sem multa, pelo app ou ${ME}, e o acesso pago segue até o fim do período já pago;</li><li>em compra online, você pode desistir em até 7 dias depois de contratar e recebe todo o valor de volta (art. 49 do Código de Defesa do Consumidor).</li></ul>
 <h4>8. Mudanças no serviço</h4><p>O ${APP} pode passar por manutenção e ganhar ou perder funções. Mudanças importantes nestes termos são avisadas antes e pedem um novo aceite.</p>
-<h4>9. Responsabilidade</h4><p>Dentro do que a lei permite, o ${APP} não responde por perdas causadas por informação registrada errada, por falhas de terceiros (internet, operadora, WhatsApp) ou por decisões tomadas só com base nas respostas do app. Nada nestes termos limita os direitos que o Código de Defesa do Consumidor garante a você.</p>
+<h4>9. Responsabilidade</h4><p>Dentro do que a lei permite, o ${APP} não responde por perdas causadas por informação registrada errada, por falhas de terceiros (internet, operadora, e-mail) ou por decisões tomadas só com base nas respostas do app. Nada nestes termos limita os direitos que o Código de Defesa do Consumidor garante a você.</p>
 <h4>10. Encerramento</h4><p>Você pode parar de usar e apagar os seus dados a qualquer momento, em Ajustes. O ${APP} pode suspender o acesso de quem violar estes termos, com aviso.</p>
 <h4>11. Lei e foro</h4><p>Valem as leis do Brasil. Eventuais disputas são resolvidas no foro do seu domicílio.</p>
 <h4>12. Contato</h4><p>${M}</p>`;
@@ -1734,11 +1957,11 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <h4>Como cancelo?</h4><p>Hoje o ${APP} é gratuito e não tem nada para cancelar. Quando houver plano pago, o cancelamento fica em Ajustes e também pode ser pedido ${ME}, sem multa. O acesso segue até o fim do período já pago.</p>
 <h4>Tenho direito a reembolso?</h4><p>Sim. Em até 7 dias depois de contratar, você desiste e recebe todo o valor de volta. Depois desse prazo, o cancelamento interrompe as próximas cobranças. Se o serviço falhar por culpa do ${APP}, escreva para o e-mail de contato.</p>
 <h4>Como baixo os meus dados?</h4><p>Em Ajustes &gt; Backup dos seus dados &gt; Baixar backup. É um arquivo aberto (JSON) com tudo o que o ${APP} guarda sobre você.</p>
-<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links e chaves do Pluggy. Convidados também podem mandar <b>apagar meus dados</b> no WhatsApp.</p>
+<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links e chaves do Pluggy.</p>
 <h4>Como paro os lembretes e as notificações?</h4><p>Em Plugins &gt; Lembretes: desligue tudo, um tipo (água, remédios, contas…) ou um lembrete. Para parar só neste aparelho, toque em Desativar neste aparelho.</p>
 <h4>O ${APP} pesquisa sobre mim?</h4><p>Não. O perfil é só o que você responde, e tudo é opcional e editável em Ajustes &gt; Seu perfil.</p>
 <h4>O ${APP} vende ou usa os meus dados para anúncios?</h4><p>Não. Não há venda, publicidade nem rastreamento.</p>
-<h4>Quem vê os meus dados?</h4><p>Você. Com o WhatsApp ligado, os dados ficam também no servidor do ${APP}, numa área só sua; o responsável só abre para manter o serviço ou a seu pedido. A inteligência artificial (Anthropic, nos EUA) recebe a mensagem e um resumo do contexto para responder, e não usa para treinar modelos.</p>
+<h4>Quem vê os meus dados?</h4><p>Você. Com o servidor ligado, os dados ficam também no servidor do ${APP}, numa área só sua; o responsável só abre para manter o serviço ou a seu pedido. A inteligência artificial (Anthropic, nos EUA) recebe a mensagem e um resumo do contexto para responder, e não usa para treinar modelos.</p>
 <h4>Posso usar sem a Dieta?</h4><p>Pode. Dieta, peso e lembretes de remédio só funcionam se você autorizar o uso de dados de saúde, e dá para ligar ou desligar em Ajustes.</p>
 <h4>Falar com o responsável</h4><p>${R}${D} · ${M}</p>`;
  return `<h3 style="margin-top:8px">Política de privacidade</h3><p class="ver">Versão ${LEGAL_V} · vigente desde ${LEGAL_DATA}</p>
@@ -1749,30 +1972,30 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Organização</b>: agenda, hábitos, tarefas, projetos, notas, o que você pede para o ${APP} lembrar e os lembretes que você criar.</li>
 <li><b>Saúde</b> (dados sensíveis), só com a sua autorização específica: refeições, calorias, proteína, peso, meta de saúde e lembretes de remédio.</li>
 <li><b>Mensagens</b> trocadas com o ${APP} (as 200 mais recentes). Quando você manda áudio, a voz vira texto e o ${APP} guarda só o texto. Fotos são lidas para registrar o pedido e não ficam guardadas.</li>
-<li><b>WhatsApp</b>, quando ligado: seu número de telefone e a hora da sua última mensagem (para respeitar a janela de 24 horas do WhatsApp).</li>
-<li><b>Aparelhos</b>: o endereço de notificação de até 5 aparelhos em que você ativou as notificações, e as entradas pelo link do WhatsApp (guardadas só como código embaralhado, valem 180 dias).</li>
+<li><b>Celular</b> (convidados): o número só identifica a conta; o ${APP} não manda mensagem para ele.</li>
+<li><b>Aparelhos</b>: o endereço de notificação de até 5 aparelhos em que você ativou as notificações, e as entradas por link (guardadas só como código embaralhado, valem 180 dias).</li>
 <li><b>Plugins</b>, quando você liga: a cidade do clima (com coordenadas aproximadas), as moedas do câmbio e, no Meu Pluggy, suas chaves, guardadas criptografadas.</li></ul>
 <p>O ${APP} não pede CPF, senha de banco nem dados de cartão.</p>
 <h4>3. Para que os dados são usados</h4><ul><li>Mostrar os seus números, relatórios e gráficos, responder às suas mensagens e registrar o que você pede.</li><li>Personalizar respostas, metas e planos com base no seu perfil.</li><li>Mandar os lembretes e avisos que você ligou, no horário e pelo canal que você escolheu.</li><li>Nada é vendido, nada é usado para anúncios e não é feito perfil de marketing.</li></ul>
 <h4>4. Base legal</h4><ul><li>Execução do serviço que você pediu (art. 7º, V), para os dados em geral, inclusive perfil, finanças, lembretes e plugins.</li><li>Consentimento específico e destacado (art. 11, I), para os dados de saúde. Você retira quando quiser.</li><li>Cumprimento de obrigação legal (art. 7º, II), quando a lei exigir guardar algum registro.</li></ul>
 <h4>5. Onde os dados ficam e quem mais tem acesso</h4><ul>
 <li><b>Neste aparelho</b>, no armazenamento do navegador.</li>
-<li><b>No servidor do ${APP}</b> (Cloudflare Workers, com o banco D1), quando o WhatsApp ou o servidor estiver ligado. Cada pessoa tem a própria área, criptografada com uma chave só dela: um convidado não vê os dados de outro. Quem convida informa só o nome, o WhatsApp e, se quiser, o e-mail do convidado, que ficam criptografados e servem só para liberar o acesso e mandar o convite; remover o convidado apaga tudo dele. O responsável administra o servidor e só abre dados de alguém para manter o serviço funcionando ou a seu pedido.</li>
+<li><b>No servidor do ${APP}</b> (Cloudflare Workers, com o banco D1), quando o servidor estiver ligado. Cada pessoa tem a própria área, criptografada com uma chave só dela: um convidado não vê os dados de outro. Quem convida informa só o nome, o celular e, se quiser, o e-mail do convidado, que ficam criptografados e servem só para liberar o acesso e mandar o convite; remover o convidado apaga tudo dele. O responsável administra o servidor e só abre dados de alguém para manter o serviço funcionando ou a seu pedido.</li>
 <li><b>Inteligência artificial (Anthropic, Claude, nos EUA)</b>: recebe o texto ou a foto que você mandou e um resumo do contexto (data, perfil, fatos da memória, nomes de contas, empresas, projetos e lembretes, saldo do mês e, se a Dieta estiver autorizada, as calorias do dia), só para entender o pedido e responder. A Anthropic não usa esses dados para treinar modelos pela API.</li>
-<li><b>Voz</b>: o áudio do WhatsApp e do microfone do app vira texto na própria Cloudflare (Workers AI) e não fica guardado.</li>
-<li><b>WhatsApp (Meta)</b>: as mensagens passam pela Meta, que segue as regras dela.</li>
+<li><b>Voz</b>: o áudio do microfone do app vira texto na própria Cloudflare (Workers AI) e não fica guardado.</li>
+
 <li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
 <li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
 <li><b>Meu Pluggy</b>, se você ligar: o servidor usa as suas chaves para ler o extrato na Pluggy, uma vez por dia ou quando você pedir.</li>
 <li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha. Relatório mensal: todo dia 2, o Resend recebe o resumo dos seus gastos do mês para entregar no e-mail da sua conta e no e-mail alternativo que você puser em Ajustes; dá para desligar lá a qualquer momento.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
-<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Meta, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
+<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
 <h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade nem pixel. Usa o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. A medição de visitas com o Google Analytics é opcional e só liga se você aceitar no aviso ou em Ajustes &gt; Privacidade e seus dados: ela conta visitas e telas abertas (com endereço de IP tratado pelo Google, que fica nos Estados Unidos), sem nome, sem dados do app, sem os links de acesso e sem anúncios. Você pode desligar quando quiser.</p>
 <h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
 <h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
 <li>ter acesso e levar os seus dados (Ajustes &gt; Baixar backup, um arquivo aberto);</li>
 <li>corrigir, editando direto no app ou em Ajustes &gt; Seu perfil;</li>
-<li>apagar tudo (Ajustes &gt; Apagar todos os meus dados), o que apaga também no servidor: dados, aparelhos de notificação, links e chaves do Pluggy. No WhatsApp, convidados podem mandar <b>apagar meus dados</b>;</li>
+<li>apagar tudo (Ajustes &gt; Apagar todos os meus dados), o que apaga também no servidor: dados, aparelhos de notificação, links e chaves do Pluggy.;</li>
 <li>retirar consentimentos e desligar o que quiser: dados de saúde (Ajustes), perfil (Apagar meu perfil), lembretes, notificações, links e plugins (Plugins), e sair de todos os aparelhos (Ajustes);</li>
 <li>pedir revisão de uma resposta ou registro feito pela IA (art. 20): é só corrigir no app ou escrever para o contato;</li>
 <li>saber com quem os dados são compartilhados (item 5);</li>
@@ -1836,20 +2059,21 @@ const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
  aj:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  leg:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  kbd:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h1M10.5 10h1M14.5 10h1M7 14h10"/>',sino:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ car:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',pla:'<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>',imp:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2.5h16V17"/>',
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
 let shAberta=null,shVolta=null;
-const VIEWS=['hoje','rel','fin','emp','proj','ag','rot','die','not','zap','plg','aj','leg'];
+const VIEWS=['hoje','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg'];
+const TECLAS_={'1':'hoje','2':'ag','3':'fin','4':'car','5':'pla','6':'imp','7':'proj','8':'rot','9':'not','0':'rel'};
 const wide=matchMedia('(min-width:1241px)');
 let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
-  if(v==='zap'&&wide.matches)v='hoje';
-  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===(location.hash.slice(1)==='zap'?'zap':v)));
+  if(v==='zap'){setTimeout(()=>tvAbre());v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
+  if(v==='die')v='hoje';if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===v));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  const z=location.hash.slice(1)==='zap'&&!wide.matches;
-  $('#phone').classList.toggle('on',z);$('#app').classList.toggle('chatv',z);
   shFecha(true);
-  if(z)renderChat();else{document.querySelector('main').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0)}document.querySelector('.bb')?.classList.remove('esconde');if(v==='aj')setTimeout(segCarrega,50);if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
+  {document.querySelector('main').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0)}document.querySelector('.bb')?.classList.remove('esconde');if(v==='aj')setTimeout(segCarrega,50);if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
 /* ---------- expandir os cartões da tela Hoje ---------- */
 const EXP=[['resumo','Resumo do dia','R',null],['clima','Previsão do tempo','P','plg'],['saldo','Saldo pessoal','S','fin'],['contas','Contas a pagar','C','fin'],['agenda','Agenda','A','ag'],['proj','Projetos','O','proj'],['hab','Hábitos','H','rot'],['tar','Tarefas','F','rot'],['die','Dieta','D','die']];
 function EXPBT(k){const e=EXP.find(x=>x[0]===k);return `<button type="button" class="expBt" data-exp="${k}" aria-label="Expandir ${e[1].toLowerCase()} (Shift+${e[2]})" title="Expandir · Shift+${e[2]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`}
@@ -1891,7 +2115,7 @@ const EXPV={
   contas(){const l=[...CONTAS()].sort((a,b)=>contaSt(a).dif-contaSt(b).dif||a.dia-b.dia),pend=l.filter(c=>contaSt(c).k!=='ok'),late=pend.filter(c=>contaSt(c).k==='late'),pagas=l.length-pend.length;
     return `<div class="expGrid">${numBox('Falta pagar',brl(pend.reduce((a,c)=>a+ +c.val,0)))}${numBox('Vencidas ou hoje',late.length)}${numBox('Pagas no mês',pagas+' de '+l.length)}</div><ul class="list">${l.length?l.map(c=>contaLi(c,true)).join(''):'<li class="empty">Cadastre aluguel, luz, cartão e outras contas fixas em Finanças.</li>'}</ul>`},
   agenda(){const h=hoje(),lim=ymd(new Date(Date.now()+30*864e5)),l=S.ev.filter(e=>e.d>=h&&e.d<=lim).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)),g={};l.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
-    return `<p class="mut" style="margin:0 0 4px">Próximos 30 dias · ${l.length} compromisso(s)</p>${Object.keys(g).length?Object.entries(g).map(([d,es])=>`<h4 class="expDiaT">${esc(quando(d))}</h4><ul class="list">${es.map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`).join(''):'<p class="empty">Nada agendado. Diga "marca dentista sexta 15h" no chat ou no WhatsApp.</p>'}`},
+    return `<p class="mut" style="margin:0 0 4px">Próximos 30 dias · ${l.length} compromisso(s)</p>${Object.keys(g).length?Object.entries(g).map(([d,es])=>`<h4 class="expDiaT">${esc(quando(d))}</h4><ul class="list">${es.map(x=>`<li><span class="time">${esc(x.h)}</span><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`).join(''):'<p class="empty">Nada agendado. Diga "marca dentista sexta 15h" para o Torvy.</p>'}`},
   proj(){const l=PROJ().map(p=>({p,i:projInfo(p)})).sort((a,b)=>(a.p.st==='ativo'?0:1)-(b.p.st==='ativo'?0:1)||(a.i.dias??9999)-(b.i.dias??9999));
     return l.length?`<ul class="list">${l.map(({p,i})=>`<li style="flex-wrap:wrap"><button type="button" class="lnk grow" data-abreproj="${esc(p.id)}"><b>${esc(p.n)}</b> <span class="mut">· ${esc(p.st)}${i.dias!==null?' · '+prazoTxt(i.dias):''}</span><br><span class="mut">${i.prox?'Próximo passo: '+esc(i.prox.t):i.tot?'Todas as etapas feitas':'Sem etapas ainda'}</span></button><span class="num">${i.tot?i.f+' de '+i.tot:''}</span><span class="pjBar" aria-hidden="true" style="flex-basis:100%"><span style="width:${i.pct}%"></span></span></li>`).join('')}</ul>`:'<p class="empty">Nenhum projeto. Crie em Projetos.</p>'},
   hab(){const h=hoje(),dias=[...Array(7)].map((_,i)=>ymd(new Date(Date.now()-(6-i)*864e5)));
@@ -1923,7 +2147,7 @@ $('#exp').addEventListener('keydown',e=>{if(e.target.closest('input,select,texta
 /* ---------- menu, folhas, registrar, busca, atalhos e rolagem ---------- */
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 document.querySelectorAll('.kK').forEach(k=>k.textContent=MAC?'⌘ K':'Ctrl K');
-for(const[n,v]of Object.entries({'1':'hoje','2':'rot','3':'die','4':'ag','5':'proj','6':'fin','7':'not'})){const b=document.querySelector('.side .nav[data-t="'+v+'"]');if(b&&!b.querySelector('.navK')){b.insertAdjacentHTML('beforeend','<kbd class="navK" aria-hidden="true">'+n+'</kbd>');b.setAttribute('aria-keyshortcuts',n)}}
+for(const[n,v]of Object.entries(TECLAS_)){const b=document.querySelector('.side .nav[data-t="'+v+'"]');if(b){b.querySelector('.navK')?.setAttribute('aria-hidden','true');b.setAttribute('aria-keyshortcuts',n)}}
 function shAbre(id,de){const el=$('#'+id);if(!el)return;if(shAberta&&shAberta!==el)shFecha(true);shVolta=de||document.activeElement;el.hidden=false;shAberta=el;
   document.querySelectorAll('[data-mais]').forEach(b=>b.setAttribute('aria-expanded',id==='more'));
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
@@ -1933,13 +2157,12 @@ function shFecha(rapido){const el=shAberta;if(!el)return;shAberta=null;el.classL
   if(!rapido&&shVolta&&document.contains(shVolta))try{shVolta.focus({preventScroll:true})}catch(e){}}
 document.addEventListener('keydown',e=>{if(!shAberta||e.key!=='Tab')return;const f=[...shAberta.querySelectorAll('button,input,[href],select,textarea')].filter(x=>!x.hidden&&x.offsetParent!==null);if(!f.length)return;
   const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
-function abreChat(txt){if(!wide.matches){location.hash='zap';show('zap')}
-  setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},80)}
+function abreChat(txt){tvAbre(txt)}
 function irPara(v){location.hash=v;show(v)}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-fecha]')){shFecha();return}
   const m=e.target.closest('[data-mais]');if(m){shAberta?.id==='more'?shFecha():shAbre('more',m);return}
-  const n=e.target.closest('[data-novo]');if(n){shAbre('novo',n);return}
+  const n=e.target.closest('[data-novo]');if(n){novoAbre(n.dataset.novo||undefined);return}
   if(e.target.closest('[data-cmdk]')){shAbre('cmdk');return}
   if(e.target.closest('[data-casa]')){shFecha(true);const na=document.querySelector('section[data-v].on')?.dataset.v;if(na==='hoje'&&location.hash.slice(1)!=='zap')topo();else irPara('hoje');return}
   if(e.target.closest('[data-atalhos]')){shAbre('atalhos');return}
@@ -1949,9 +2172,9 @@ document.addEventListener('click',e=>{
     shFecha(true);irPara(v);return}
 });
 /* busca de funções (Ctrl K / ⌘ K) */
-const CMD=[['hoje','Hoje','hoje'],['rot','Treino e rotina','rot'],['die','Dieta','die'],['ag','Agenda','ag'],['proj','Projetos','proj'],['fin','Finanças e contas','fin'],['not','Notas e memória','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','WhatsApp e chat','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
-  ['#treinei ','Registrar treino feito','rot'],['#almocei ','Registrar refeição','die'],['#gastei ','Registrar gasto','fin'],['#pesei ','Registrar peso','rel'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
-  ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],['!exp:die','Expandir dieta','die'],
+const CMD=[['hoje','Painel','hoje'],['ag','Calendário','ag'],['fin','Contas','fin'],['car','Meus cartões','car'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
+  ['!novo:saida','Novo gasto','fin'],['!novo:pagar','Nova conta a pagar','fin'],['!novo:receber','Novo a receber','fin'],['!novo:compromisso','Novo compromisso','ag'],['!novo:tarefa','Nova tarefa','rot'],['!novo:meta','Nova meta','proj'],['!novo:cartao','Novo cartão','car'],['!novo:nota','Nova nota','not'],['!cor','Escolher a minha cor (RGB)','aj'],['#gastei ','Falar: gastei…','fin'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
+  ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],
   ['!tema','Trocar entre claro e escuro','aj'],['!intro','Ver a introdução','hoje'],['!atalhos','Ver atalhos do teclado','kbd'],['!backup','Baixar backup dos dados','aj']];
 const semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let cmdSel=0,cmdRes=[];
@@ -1960,17 +2183,17 @@ function cmdRender(){const q=semAc($('#cmdkIn').value.trim());cmdRes=CMD.filter(
   $('#cmdkIn').setAttribute('aria-activedescendant',cmdRes.length?'cmd'+cmdSel:'');$('#cmd'+cmdSel)?.scrollIntoView({block:'nearest'})}
 function cmdExec(c){const q=$('#cmdkIn').value.trim();shFecha(true);$('#cmdkIn').value='';
   if(!c){if(q)abreChat(q);return}
-  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else if(k.startsWith('!exp:'))expAbre(k.slice(5));else irPara(k)}
+  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else if(k.startsWith('!exp:'))expAbre(k.slice(5));else if(k.startsWith('!novo:'))novoAbre(k.slice(6));else if(k==='!cor'){irPara('aj');setTimeout(()=>{$('#corBox').scrollIntoView({block:'center'});$('#corHex').focus()},150)}else irPara(k)}
 let cmdT=0;$('#cmdkIn').addEventListener('input',()=>{cmdSel=0;clearTimeout(cmdT);cmdT=setTimeout(cmdRender,60)});
 $('#cmdkIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+cmdRes.length)%Math.max(1,cmdRes.length);cmdRender()}else if(e.key==='Enter'){e.preventDefault();clearTimeout(cmdT);cmdRender();cmdExec(cmdRes[cmdSel])}});
 $('#cmdkList').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)cmdExec(cmdRes[+li.dataset.i])});
 new MutationObserver(()=>{if(!$('#cmdk').hidden)cmdRender()}).observe($('#cmdk'),{attributes:true,attributeFilter:['hidden']});
-function temaAlterna(){const esc=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);temaMudar({id:'padrao',modo:esc?'claro':'escuro'})}
+function temaAlterna(){const esc=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);temaMudar({modo:esc?'claro':'escuro'})}
 /* teclado */
-const TECLAS={'1':'hoje','2':'rot','3':'die','4':'ag','5':'proj','6':'fin','7':'not'};
+const TECLAS=TECLAS_;
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){if(bloqueioTela())return;e.preventDefault();shAberta?.id==='cmdk'?shFecha():shAbre('cmdk');return}
-  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}const ti=e.target;if(ti&&ti!==document.body&&(ti.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ti.tagName))&&!bloqueioTela()){e.preventDefault();const ar=ti.closest('section[data-v].on,.side'),l=ar?itensDe(ar):[],j=l.indexOf(ti),nx=j<0?null:l.slice(j+1).find(x=>!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName));ti.blur();nx?nx.focus({preventScroll:true}):$('#conteudo').focus({preventScroll:true});dicaAtalho('Atalhos liberados. Aperte ? para ver a lista.');return}if(!$('#intro').hidden){introFecha();return}if(location.hash.slice(1)==='zap'&&!wide.matches){history.back();return}}
+  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}const ti=e.target;if(ti&&ti!==document.body&&(ti.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ti.tagName))&&!bloqueioTela()){e.preventDefault();const ar=ti.closest('section[data-v].on,.side'),l=ar?itensDe(ar):[],j=l.indexOf(ti),nx=j<0?null:l.slice(j+1).find(x=>!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName));ti.blur();nx?nx.focus({preventScroll:true}):$('#conteudo').focus({preventScroll:true});dicaAtalho('Atalhos liberados. Aperte ? para ver a lista.');return}if(!$('#intro').hidden){introFecha();return}if(tvAberto&&$('#phone').classList.contains('tela')){e.preventDefault();tvFecha();return}}
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(bloqueioTela())return;
@@ -1979,7 +2202,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key;
   if((k==='e'||k==='E')&&!e.shiftKey){const c=(document.activeElement?.closest('[data-card]')||document.querySelector('[data-card]:hover'));if(c){e.preventDefault();expAbre(c.dataset.card,document.activeElement);return}}
   if(TECLAS[k]){e.preventDefault();irPara(TECLAS[k])}
-  else if(k==='n'||k==='N'){e.preventDefault();shAbre('novo')}
+  else if(k==='n'||k==='N'){e.preventDefault();novoAbre()}
   else if(k==='/'||k==='b'||k==='B'){e.preventDefault();shAbre('cmdk')}
   else if(k==='c'||k==='C'){e.preventDefault();abreChat()}
   else if(k==='?'||k==='F1'||(e.code==='IntlRo'&&e.shiftKey)){e.preventDefault();shAbre('atalhos')}
@@ -2100,7 +2323,7 @@ $('#intro').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDef
 $('#verIntro').onclick=introAbre;$('#lockIntro').onclick=introAbre;
 let introVista=false;try{introVista=localStorage.getItem('torvy-intro')==='1'}catch(e){}
 if(!introVista&&!window.claude)introAbre();
-if(location.hash==='#novo'){history.replaceState(null,'','#hoje');setTimeout(()=>shAbre('novo'),300)}
+if(location.hash==='#novo'){history.replaceState(null,'','#hoje');setTimeout(()=>novoAbre(),300)}
 addEventListener('hashchange',()=>{if(location.hash!==ultHash)show(location.hash.slice(1))});
 wide.addEventListener('change',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
@@ -2126,7 +2349,7 @@ function renderAj(){renderVer();const c=CFG();
   $('#hojeData').textContent=DIAS[n.getDay()]+', '+n.getDate()+' de '+MESES[n.getMonth()]+(l?'':' · modo discreto ativo');
   const t=totais(),ab=CONTAS().filter(x=>contaSt(x).k!=='ok'),ev=proxEv(2),{k}=kcalHoje(),hb=S.hab.filter(x=>x.done[hoje()]).length;
   const lin=(a,b)=>`<div class="lin"><span>${a}</span><span>${esc(b)}</span></div>`;
-  $('#resumoDia').innerHTML=EXPBT('resumo')+'<h3 style="margin-bottom:6px">Resumo do dia</h3>'+lin('Saldo do mês',brl(t.b))+lin('Contas',ab.length?`${ab.length} em aberto, ${brl(ab.reduce((a,x)=>a+ +x.val,0))}`:'tudo pago')+lin('Próximo',ev.length?`${quando(ev[0].d).toLowerCase()} ${ev[0].h}, ${ev[0].t}`:'nada agendado')+lin('Rotina',`${hb} de ${S.hab.length} hábitos · ${S.tasks.filter(x=>!x.ok).length} tarefa(s)`)+(saudeOk()?lin('Dieta',`${k} de ${S.metaKcal} kcal`):'')+'<p class="mut" style="margin:8px 0 0">É isso que o Torvy manda no WhatsApp no fim do dia.</p>';
+  $('#resumoDia').innerHTML=EXPBT('resumo')+'<h3 style="margin-bottom:6px">Resumo do dia</h3>'+lin('Saldo do mês',brl(t.b))+lin('Contas',ab.length?`${ab.length} em aberto, ${brl(ab.reduce((a,x)=>a+ +x.val,0))}`:'tudo pago')+lin('Próximo',ev.length?`${quando(ev[0].d).toLowerCase()} ${ev[0].h}, ${ev[0].t}`:'nada agendado')+lin('Rotina',`${hb} de ${S.hab.length} hábitos · ${S.tasks.filter(x=>!x.ok).length} tarefa(s)`)+(saudeOk()?lin('Dieta',`${k} de ${S.metaKcal} kcal`):'')+'<p class="mut" style="margin:8px 0 0">É o resumo que o Torvy manda no fim do dia.</p>';
 }
 async function notificar(txt){try{const r=await navigator.serviceWorker?.getRegistration?.();if(r){await r.showNotification('Torvy',{body:txt,icon:'icon-192.png',tag:'assis-'+hoje()});return true}new Notification('Torvy',{body:txt});return true}catch(e){return false}}
 
@@ -2153,7 +2376,7 @@ function renderPeso(){
   const box=$('#pesoCard');if(!box)return;box.hidden=!saudeOk();if(!saudeOk())return;
   const P=pesosOrd(),ult=P.at(-1),pri=P[0],mp=+CFG().metaPeso||0;
   if(document.activeElement!==$('#metaPeso'))$('#metaPeso').value=mp?String(mp).replace('.',','):'';
-  $('#pesoRes').innerHTML=ult?`<div class="big" style="font-size:34px">${kgF(ult.kg)}</div><div class="mut">${P.length>1?'Desde '+dm2(pri.d)+' você '+mudou(ult.kg-pri.kg)+'. ':''}${mp?(Math.abs(ult.kg-mp)<0.05?'Meta alcançada!':'Faltam '+kgF(Math.abs(ult.kg-mp))+' para a meta de '+kgF(mp)+'.'):'Defina uma meta para ver quanto falta.'}</div>`:'<p class="empty">Nenhum peso registrado. Anote abaixo ou mande "pesei 82,5" no WhatsApp.</p>';
+  $('#pesoRes').innerHTML=ult?`<div class="big" style="font-size:34px">${kgF(ult.kg)}</div><div class="mut">${P.length>1?'Desde '+dm2(pri.d)+' você '+mudou(ult.kg-pri.kg)+'. ':''}${mp?(Math.abs(ult.kg-mp)<0.05?'Meta alcançada!':'Faltam '+kgF(Math.abs(ult.kg-mp))+' para a meta de '+kgF(mp)+'.'):'Defina uma meta para ver quanto falta.'}</div>`:'<p class="empty">Nenhum peso registrado. Anote abaixo ou diga "pesei 82,5" ao Torvy.</p>';
   $('#pesos').innerHTML=[...P].reverse().slice(0,5).map(x=>`<li><span class="grow">${esc(quando(x.d))}</span><span class="num">${kgF(x.kg)}</span><button class="x" data-delpeso="${esc(x.d)}" aria-label="Apagar peso de ${esc(x.d)}">×</button></li>`).join('');
 }
 
@@ -2193,7 +2416,7 @@ function eixoX(D,x,H,B){const ds=D.n<=7?D.dias:[D.dias[0],D.dias[Math.floor(D.di
 function eixoY(ticks,y,W,L,R,fmt){return ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join('')}
 function graficoPeso(D){
   const pts=D.pp,mp=+CFG().metaPeso||0;
-  if(pts.length<2)return `<p class="empty">${pts.length?'Registre o peso em mais um dia para ver a linha.':'Nenhum peso registrado no período. Mande "pesei 82,5" no WhatsApp ou anote na aba Dieta.'}</p>`;
+  if(pts.length<2)return `<p class="empty">${pts.length?'Registre o peso em mais um dia para ver a linha.':'Nenhum peso registrado no período. Diga "pesei 82,5" ao Torvy.'}</p>`;
   const W=relW(),H=210,L=44,R=mp?64:14,T=12,B=28,vs=pts.map(p=>p.kg).concat(mp?[mp]:[]),tk=niceTicks(Math.min(...vs)-0.5,Math.max(...vs)+0.5);
   const x=relX(D,W,L,R),y=v=>T+(H-T-B)*(1-(v-tk[0])/(tk.at(-1)-tk[0]||1));
   const path=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+' '+y(p.kg).toFixed(1)).join(' ');
@@ -2302,7 +2525,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-delpeso]')
 /* ---------- plugin Meu Pluggy ---------- */
 let plgInfo=null;
 function plgMostra(){const st=$('#plgSt');if(!st)return;
-  if(!SRV()){st.textContent='Para usar, entre no Torvy com o seu servidor (WhatsApp ligado).';$('#fPlg').style.display='none';return}
+  if(!SRV()){st.textContent='Para usar, entre no Torvy com o seu servidor (usuário e senha).';$('#fPlg').style.display='none';return}
   $('#fPlg').style.display='grid';const on=!!plgInfo?.ligado;
   ['#plgId','#plgSec','#plgItem','#plgOk'].forEach(s=>$(s).hidden=on);$('#plgSync').hidden=!on;$('#plgOff').hidden=!on;
   st.textContent=on?`Ligado. ${plgInfo.contas||0} conta(s) · ${plgInfo.importadas||0} transação(ões) importadas${plgInfo.ultima?' · última busca '+new Date(plgInfo.ultima).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}.${plgInfo.erro?' Atenção: '+plgInfo.erro:''}`:'Desligado.'}
@@ -2320,11 +2543,34 @@ $('#fPlg').onsubmit=async e=>{e.preventDefault();const b=$('#plgOk');if(b.disabl
 $('#plgSync').onclick=()=>plgSincroniza(false);
 $('#plgOff').onclick=async()=>{if(!confirm('Desligar o plugin e apagar suas chaves do Pluggy? As transações já importadas continuam.'))return;try{await srvReq('/pluggy',{method:'DELETE'})}catch(e){}plgInfo={ligado:false};plgMostra()};
 /* ---------- aparência: tela ---------- */
-function renderTema(){const g=$('#temaSeg');if(!g)return;const m=TEMA().modo||'auto';g.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.modo===m))}
-let temaT=null;
-function temaMudar(novo){const c=S.cfg||(S.cfg={});c.tema={id:'padrao',modo:novo.modo||'auto'};temaAplicar();renderTema();clearTimeout(temaT);temaT=setTimeout(()=>save(),400)}
+function renderTema(){const t=TEMA(),g=$('#temaSeg');if(!g)return;g.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.modo===(t.modo||'auto')));
+  const i=escuroAgora()?1:0,box=$('#palBox');
+  box.innerHTML=Object.entries(PALETAS).map(([id,P])=>`<button type="button" class="temaBt" data-pal="${id}" aria-pressed="${id===t.id}"><span class="sws"><i style="background:${P.bg[i]}"></i><i style="background:${P.card[i]}"></i><i style="background:${P.acc[i]}"></i></span><span>${P.n}</span></button>`).join('');
+  if(!corEd)corPinta(corConta()||PALETAS[t.id].acc[0],false)}
+function temaMudar(novo){const c=S.cfg||(S.cfg={}),t=TEMA();c.tema={id:PALETAS[novo.id]?novo.id:t.id,modo:novo.modo||t.modo||'auto'};temaAplicar(corEd||undefined);renderTema();clearTimeout(temaT);temaT=setTimeout(()=>save(),400)}
 $('#temaSeg').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(b)temaMudar({modo:b.dataset.modo})});
 $('#temaSeg').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const bs=[...$('#temaSeg').children],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];n.focus();n.click()});
+$('#palBox').addEventListener('click',e=>{const b=e.target.closest('[data-pal]');if(b)temaMudar({id:b.dataset.pal})});
+/* painel RGB: mexer mostra a prévia na hora (no app todo); Salvar grava na conta */
+const CORES_PRONTAS=[['#002855','Azul marinho'],['#0B3D91','Azul royal'],['#C4501A','Laranja Torvy'],['#B3261E','Vermelho'],['#2F7D4F','Verde'],['#7048C2','Roxo'],['#C2255C','Rosa'],['#111111','Preto']];
+$('#corProntas').innerHTML=CORES_PRONTAS.map(([c,n])=>`<button type="button" class="corP" data-cor="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+function corPinta(c,editando=true){if(!hexOk(c))return;c=c.toLowerCase();const [r,g,b]=rgbDe(c);
+  for(const [k,v] of [['R',r],['G',g],['B',b]]){$('#cor'+k).value=v;$('#cor'+k+'n').value=v;$('#cor'+k).style.setProperty('--fim',k==='R'?`rgb(255 ${g} ${b})`:k==='G'?`rgb(${r} 255 ${b})`:`rgb(${r} ${g} 255)`);$('#cor'+k).style.setProperty('--ini',k==='R'?`rgb(0 ${g} ${b})`:k==='G'?`rgb(${r} 0 ${b})`:`rgb(${r} ${g} 0)`)}
+  if(document.activeElement!==$('#corHex'))$('#corHex').value=c.toUpperCase();$('#corNat').value=c;
+  const P=PALETAS[TEMA().id],bg=P.bg[escuroAgora()?1:0],a=corLegivel(c,bg),tx=textoSobre(c);
+  const pv=$('#corPrev');pv.style.setProperty('--pc',c);pv.style.setProperty('--pa',a);pv.style.setProperty('--pt',textoSobre(a));pv.style.setProperty('--prt',tx);
+  $('#corAj').hidden=a===c;
+  if(editando){corEd=c;temaAplicar(c)}
+  const salva=corConta();$('#corSalvar').disabled=!editando||c===salva;$('#corMsg').textContent=editando&&c!==salva?'Prévia. Toque em Salvar para manter.':salva?'Sua cor está salva na conta.':'Usando a cor da paleta.';$('#corPadrao').hidden=!salva&&!corEd}
+$('#corProntas').addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(b)corPinta(b.dataset.cor)});
+for(const k of ['R','G','B']){$('#cor'+k).addEventListener('input',()=>corPinta(hexDe(['R','G','B'].map(x=>+$('#cor'+x).value))));
+  $('#cor'+k+'n').addEventListener('input',e=>{const v=Math.max(0,Math.min(255,parseInt(e.target.value)||0));$('#cor'+k).value=v;corPinta(hexDe(['R','G','B'].map(x=>+$('#cor'+x).value)))})}
+$('#corHex').addEventListener('input',e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(hexOk(v))corPinta(v)});
+$('#corHex').addEventListener('blur',()=>{$('#corHex').value=($('#corNat').value||'').toUpperCase()});
+$('#corNat').addEventListener('input',e=>corPinta(e.target.value));
+$('#corSalvar').addEventListener('click',()=>{if(!corEd)return;(S.cfg||(S.cfg={})).cor=corEd;corEd=null;temaAplicar();corPinta(corConta(),false);save();$('#corMsg').textContent='Cor salva. Vale em todos os seus aparelhos e nos relatórios.';dicaAtalho('Cor salva.')});
+$('#corPadrao').addEventListener('click',()=>{delete S.cfg.cor;corEd=null;temaAplicar();corPinta(PALETAS[TEMA().id].acc[0],false);save();$('#corMsg').textContent='Voltou para a cor da paleta.'});
+$('#corDesfaz').addEventListener('click',()=>{corEd=null;temaAplicar();corPinta(corConta()||PALETAS[TEMA().id].acc[0],false)});
 /* ---------- perfil, boas-vindas e preferências ---------- */
 const PERFIL=()=>S.perfil||(S.perfil={});
 const MODS=[['rel','Relatórios'],['die','Dieta'],['not','Notas'],['emp','Empresas'],['proj','Projetos']];
@@ -2352,7 +2598,7 @@ $('#prFonte').onchange=e=>{CFG().fonte=e.target.value;save()};
 $('#prTreinos').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=14)CFG().metaTreinos=v;else delete CFG().metaTreinos;pfSalva()});
 $('#prEcon').addEventListener('input',e=>{const v=num(e.target.value);if(v>0)CFG().metaEcon=Math.round(v*100)/100;else delete CFG().metaEcon;pfSalva()});
 $('#prSairTodos').onclick=async()=>{if(!SRV()){$('#prMsg').textContent='Só funciona com o servidor ligado.';return}
-  if(!confirm('Sair de todos os aparelhos que entraram pelo link do WhatsApp? Neste aparelho você continua, se entrou com usuário e senha.'))return;
+  if(!confirm('Sair de todos os aparelhos que entraram por link? Neste aparelho você continua, se entrou com usuário e senha.'))return;
   try{const r=await srvReq('/sair-todos',{method:'POST',body:'{}'});$('#prMsg').textContent=`Pronto: ${r?.j?.n||0} aparelho(s) desconectado(s).`;if(SRV()?.sessao)location.reload()}catch(e){$('#prMsg').textContent=e.message||'Não deu certo.'}};
 // boas-vindas: aparece uma vez, depois do aceite, para quem ainda não preencheu
 function boasUpd(){const b=$('#boas');if(!b)return;const p=PERFIL(),lk=typeof precisaEntrar==='function'&&precisaEntrar();
@@ -2379,7 +2625,7 @@ function addLembrete(t,h,rep,tipo){t=t.trim();if(!t||!/^\d{2}:\d{2}$/.test(h))re
   LEM().push({id:uid(),t,h,d,dias,tipo:tp,on:true,ts:Date.now()});return ''}
 const grupoLem=x=>[x.t,x.tipo,(x.dias||[]).join(),x.d||''].join('|');
 function renderLem(){if(!$('#lemCard'))return;const n=NOTIF();
-  $('#ntLig').checked=n.ligado!==false;$('#ntCanal').value=n.canal==='push'||n.canal==='zap'?n.canal:'auto';$('#ntAntes').value=String(n.antes??30);if(!$('#ntAntes').value)$('#ntAntes').value='30';if(document.activeElement!==$('#ntContas'))$('#ntContas').value=n.horaContas||'09:00';
+  $('#ntLig').checked=n.ligado!==false;$('#ntCanal').value=n.canal==='push'||n.canal==='email'?n.canal:'auto';$('#ntAntes').value=String(n.antes??30);if(!$('#ntAntes').value)$('#ntAntes').value='30';if(document.activeElement!==$('#ntContas'))$('#ntContas').value=n.horaContas||'09:00';
   $('#ntTipos').innerHTML=TIPOS_NT.map(([k,l])=>`<button type="button" data-ntt="${k}" aria-pressed="${(n.tipos||{})[k]!==false}">${l}</button>`).join('');
   const g=new Map();for(const x of [...LEM()].sort((a,b)=>a.h.localeCompare(b.h))){const k=grupoLem(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)}
   $('#lems').innerHTML=g.size?[...g.entries()].map(([k,l])=>{const x=l[0],on=l.some(y=>y.on!==false);
@@ -2410,24 +2656,24 @@ const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'==='.slic
 let swReg=null;
 /* estado dos avisos: agendador do servidor, canais prontos e último aviso */
 let avSt=null;try{avSt=JSON.parse(localStorage.getItem('torvy-avst')||'null')}catch(e){}
-const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='janela fechada'?'fechado (mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h)':v==='sem número'?'sem número cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':/131047/.test(v)?'recusado: passou de 24 h sem você escrever':/131030|131026/.test(v)?'recusado: número fora da lista da Meta':'falhou ('+v+')';
+const avTxt=v=>!v?'—':v==='desligado'?'desligado por você':v==='nenhum aparelho'?'nenhum aparelho ativado':v==='sem e-mail'?'sem e-mail cadastrado':/^ok/.test(v)?'✅ '+v.replace(/^ok ?/,'').replace(/[()]/g,'')||'✅':'falhou ('+v+')';
 async function avBusca(){if(!SRV())return;try{const r=await srvReq('/push');if(r?.j?.status){avSt=r.j.status;avSt.aparelhos=r.j.aparelhos;avSt.lido=Date.now();avMostra()}}catch(e){}}
 const avFresco=()=>avSt&&avSt.lido&&Date.now()-avSt.lido<3*60000;
 /* "automático" = Cron do Cloudflare ou reserva vivos: só eles mandam aviso com o app fechado (a carona só roda com o app aberto ou mensagem) */
 const avAuto=()=>avSt.cf===undefined?!!(avSt.cron&&avSt.agora-avSt.cron<12*60000):!!((avSt.cf&&avSt.agora-avSt.cf<5*60000)||(avSt.res&&avSt.agora-avSt.res<5*60000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avBusca()});setInterval(()=>{if(document.visibilityState==='visible')avBusca()},60000);
-function avProblemas(){const out=[];if(!SRV())return ['Conecte o app ao seu Torvy (Plugins > WhatsApp). Os avisos saem do servidor.'];if(!avFresco())return out;
+function avProblemas(){const out=[];if(!SRV())return ['Entre com o seu usuário e senha. Os avisos saem do servidor.'];if(!avFresco())return out;
   if(!avAuto())out.push('Os avisos automáticos estão desligados no servidor: com o app fechado nenhum lembrete sai sozinho.');
-  const n=NOTIF(),zap=n.canal!=='push'&&n.zap!==false&&avSt.zap&&(avSt.janela>Date.now()||avSt.modelo),push=n.canal!=='zap'&&n.push!==false&&avSt.aparelhos>0;
-  if(!zap&&!push)out.push('Nenhum canal pronto: ative a notificação neste celular ou mande uma mensagem ao Torvy no WhatsApp.');
+  const n=NOTIF(),mail=n.canal!=='push'&&n.email!==false,push=n.canal!=='email'&&n.push!==false&&avSt.aparelhos>0;
+  if(!mail&&!push)out.push('Nenhum canal pronto: ative a notificação neste aparelho ou escolha avisar por e-mail.');
   return out}
 function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}catch(e){}
   const b=$('#ntStatus');if(b&&avSt&&!avFresco()){b.innerHTML='<span class="mut">Conferindo o servidor…</span>'}else if(b&&avSt){const parado=!avAuto(),u=avSt.ultimo,hh=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     const cfOk=avSt.cf&&avSt.agora-avSt.cf<5*60000;
     b.innerHTML=[parado?`<span>❌ <b>Avisos automáticos desligados.</b> Com o app fechado nenhum lembrete sai sozinho (só o Testar funciona). Ligue um dos dois: <b>1)</b> no Cloudflare, Workers &gt; torvy &gt; Settings &gt; Trigger events &gt; Add &gt; Custom, cole <code>* * * * *</code> e salve (pode levar 15 min); <b>2)</b> o agendador reserva, logo abaixo (grátis, 2 minutos).</span>`:`<span>✅ Avisos automáticos ligados (${cfOk?'Cron do Cloudflare':'agendador reserva cron-job.org'}, última volta ${hh(cfOk?avSt.cf:avSt.res||avSt.cron)}).</span>`,
       `<span>${avSt.aparelhos?'✅':'⚠️'} Notificação: ${avSt.aparelhos?avSt.aparelhos+' aparelho(s) ativado(s)':'ainda não ligada neste celular. Toque em <b>Ativar neste aparelho</b> (logo abaixo) e depois em Permitir'}.</span>`,
-      `<span>${avSt.janela>Date.now()?'✅':avSt.modelo?'✅':'⚠️'} WhatsApp: ${!avSt.zap?'sem número':avSt.janela>Date.now()?'aberto até '+hh(avSt.janela)+(new Date(avSt.janela).getDate()!==new Date().getDate()?' de amanhã':''):avSt.modelo?'liga mesmo fora das 24 h (modelo aprovado)':'fechado. Mande qualquer mensagem ao Torvy no WhatsApp para abrir por 24 h'}.</span>`,
-      u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; WhatsApp ${esc(avTxt(u.zap))}.</span>`:''].join('')}
+      `<span>${NOTIF().email===false||NOTIF().canal==='push'?'⚪':'✅'} E-mail: ${NOTIF().email===false||NOTIF().canal==='push'?'desligado nos avisos':'os avisos também vão para o seu e-mail cadastrado'}.</span>`,
+      u?`<span class="mut">Último aviso ${hh(u.ts)}${u.teste?' (teste)':''}: notificação ${esc(avTxt(u.push))}; e-mail ${esc(avTxt(u.email))}.</span>`:''].join('')}
   const tb=$('#tickBox');if(tb&&avSt&&avFresco()&&!avAuto()&&!tb.dataset.aberto){tb.open=true;tb.dataset.aberto=1}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
@@ -2474,7 +2720,7 @@ async function swPronto(){if(!('serviceWorker' in navigator)||!isSecureContext||
 const nomeAparelho=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Navegador'};
 async function pushEstado(){const st=$('#pushSt');if(!st)return;avBusca();
   const sem=m=>{st.textContent=m;$('#pushOn').hidden=false;$('#pushOff').hidden=true;$('#pushTeste').hidden=!SRV()};
-  if(!SRV())return sem('Conecte o WhatsApp primeiro (cartão WhatsApp, abaixo). Os avisos saem do seu Torvy no Cloudflare.');
+  if(!SRV())return sem('Entre com o seu usuário e senha primeiro. Os avisos saem do servidor do Torvy.');
   if(!('PushManager' in window)||!('serviceWorker' in navigator))return sem(/iPhone|iPad/.test(navigator.userAgent)?'No iPhone, instale o Torvy na tela de início e abra por lá para ativar.':'Este navegador não recebe notificações.');
   const reg=await swPronto();if(!reg)return sem('Este navegador não recebe notificações aqui.');
   const sub=await reg.pushManager.getSubscription().catch(()=>null);
@@ -2492,7 +2738,7 @@ $('#pushOn').onclick=async()=>{const st=$('#pushSt');if(!SRV()){pushEstado();ret
     const n=NOTIF();if(n.push===false){n.push=true;save()}
     st.textContent='Ativado. Toque em Testar para ver chegar.';setTimeout(pushEstado,800)}catch(e){st.textContent='Não deu para ativar: '+(e.message||e)}};
 $('#pushTeste').onclick=async()=>{const st=$('#pushSt');st.textContent='Enviando…';try{const r=await srvReq('/push/teste',{method:'POST',body:'{}'});if(r?.j?.status){avSt=r.j.status;avMostra()}const x=r?.j?.resultado||{};
-  st.textContent=`Enviado agora. Notificação: ${avTxt(x.push)}. WhatsApp: ${avTxt(x.zap)}.`}catch(e){st.textContent=e.message||'Não deu certo.'}};
+  st.textContent=`Enviado agora. Notificação: ${avTxt(x.push)}. E-mail: ${avTxt(x.email)}.`}catch(e){st.textContent=e.message||'Não deu certo.'}};
 $('#pushOff').onclick=async()=>{const st=$('#pushSt');try{const reg=await swPronto();const sub=await reg?.pushManager.getSubscription();if(sub){await srvReq('/push',{method:'DELETE',body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}st.textContent='Desativado neste aparelho.'}catch(e){st.textContent=e.message||'Não deu certo.'}pushEstado()};
 
 /* links pessoais: agenda assinada (ICS) e atalho da Siri. O link fica só neste aparelho. */
@@ -2500,7 +2746,7 @@ const LINKK=t=>'torvy-link-'+t;
 function linkMostra(){const i=localStorage.getItem(LINKK('ics')),a=localStorage.getItem(LINKK('atalho'));
   $('#icsUrl').textContent=i||'';$('#icsCopia').hidden=!i;$('#icsLink').textContent=i?'Gerar outro link':'Gerar meu link';
   $('#siriUrl').textContent=a||'';$('#siriCopia').hidden=!a;$('#siriOff').hidden=!a;$('#siriLink').textContent=a?'Gerar outro link':'Gerar link do atalho'}
-async function linkGera(tipo,el){if(!SRV()){el.textContent='Conecte o WhatsApp primeiro (cartão WhatsApp, nesta página).';return}
+async function linkGera(tipo,el){if(!SRV()){el.textContent='Entre com o seu usuário e senha primeiro.';return}
   if(localStorage.getItem(LINKK(tipo))&&!confirm('Gerar outro link? O antigo para de funcionar e você precisa trocar no '+(tipo==='ics'?'calendário':'atalho')+'.'))return;
   el.textContent='Gerando…';try{const r=await srvReq('/links',{method:'POST',body:JSON.stringify({tipo})});if(!r?.j?.url)throw new Error('O servidor não respondeu.');localStorage.setItem(LINKK(tipo),r.j.url);linkMostra()}catch(e){el.textContent=e.message||'Não deu certo.'}}
 async function copiar(txt,el){try{await navigator.clipboard.writeText(txt);el.textContent='Copiado!'}catch(e){el.textContent='Selecione o link acima e copie.'}setTimeout(linkMostra,1800)}
@@ -2542,7 +2788,7 @@ $('#cbMoedas').addEventListener('click',e=>{const b=e.target.closest('[data-moed
 setInterval(()=>{if(!document.hidden){climaBusca();cambioBusca()}},15*60000);
 render();avisoDoDia();setTimeout(plgCarrega,1200);setTimeout(()=>{climaBusca();cambioBusca();swPronto()},600);
 
-/* ---------- WhatsApp: sincroniza com o Torvy no Cloudflare ---------- */
+/* ---------- servidor: sincroniza com o Torvy no Cloudflare ---------- */
 const LKS='torvy-servidor';
 // Chave deste aparelho: 256 bits aleatórios criados aqui e guardados só aqui. O servidor guarda só um resumo dela
 // e cada sessão fica presa a ela: uma sessão copiada para outro aparelho não abre.
@@ -2569,10 +2815,10 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   if(r.status===401)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
-const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','hab','meals','emps'];
-/* Junta o que está no aparelho com o que está no servidor (WhatsApp e outros aparelhos também gravam lá).
+const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','hab','meals','emps','metas'];
+/* Junta o que está no aparelho com o que está no servidor (o assistente e outros aparelhos também gravam lá).
    "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
-   item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o WhatsApp apagou);
+   item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o assistente apagou);
    item igual à foto no servidor = só o aparelho mexeu, vale o do aparelho; os dois mexeram = junta, o aparelho por cima. */
 const LKF='torvy-servidor-foto',CAMPOS_J=['cfg','orc','metaKcal','consent','perfil'];
 const hashJ=v=>{const t=JSON.stringify(v===undefined?null:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
@@ -2643,16 +2889,16 @@ async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;car
   $('#segCripto').hidden=srvInfo.cripto!==false;
   $('#segInfo').textContent=(s.sessao?'Você entrou com uma sessão segura: a senha não fica guardada neste aparelho. ':'')+(srvInfo.cripto?'Dados criptografados no servidor (AES-256), com uma chave separada para cada pessoa.':'');
   $('#meuAcesso').hidden=srvInfo.dono!==false;apCarrega();
-  if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar sem precisar do link do WhatsApp.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
+  if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
   srvReq('/alertas').then(r=>{if(r?.st!==200)return;const l=r.j.alertas||[];$('#segAlertas').hidden=false;$('#segAlN').textContent=l.length?'('+l.length+')':'· nenhum, tudo tranquilo';$('#segAlList').innerHTML=l.map(a=>`<li><span class="time">${new Date(a.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span class="grow">${esc(a.texto)}</span></li>`).join('')}).catch(()=>{});
-  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha, ou peça para a pessoa mandar entrar no WhatsApp. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
+  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
 let convEmail=false;
-function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> · ':''}WhatsApp com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):'<li class="empty">Nenhum convidado ainda. Adicione acima com o nome e o WhatsApp.</li>'}
+function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> · ':''}celular com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):'<li class="empty">Nenhum convidado ainda. Adicione acima com o nome e o celular.</li>'}
 const gerarSenha=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{4})(?!$)/g,'$1-')};
 $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-acform]');if(!f)return;e.preventDefault();const num=f.dataset.acform,usuario=f.querySelector('[name=u]').value.trim(),senha=f.querySelector('[name=s]').value;
   if(f.dataset.rem!=='1'&&senha.length<8){$('#convMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify(f.dataset.rem==='1'?{num,remover:true}:{num,usuario,senha})});
-    if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=f.dataset.rem==='1'?'Acesso removido. A pessoa ainda pode entrar pelo link do WhatsApp.':'Pronto. Mande para a pessoa, por mensagem: usuário "'+usuario.toLowerCase()+'" e senha "'+senha+'". A senha não aparece de novo; ela pode trocar depois em Ajustes.'}
+    if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=f.dataset.rem==='1'?'Acesso removido.':'Pronto. Mande para a pessoa, por mensagem: usuário "'+usuario.toLowerCase()+'" e senha "'+senha+'". A senha não aparece de novo; ela pode trocar depois em Ajustes.'}
     else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}});
 $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-mailform]');if(!f)return;e.preventDefault();const email=f.querySelector('[name=e]').value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('#convMsg').textContent='Digite um e-mail válido.';return}
@@ -2667,7 +2913,7 @@ $('#convList').addEventListener('click',e=>{const rm=e.target.closest('[data-acr
 $('#fMeuAc').onsubmit=async e=>{e.preventDefault();const usuario=$('#maUser').value.trim(),senha=$('#maSenha').value;if(senha.length<8){$('#maMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#maSenha').focus();return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify({usuario,senha})});if(r?.j?.ok){$('#maSenha').value='';$('#maMsg').textContent='Salvo. Da próxima vez, entre com o usuário "'+r.j.usuario+'" e essa senha.';localStorage.setItem('torvy-conta',r.j.usuario);segCarrega()}else $('#maMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#maMsg').textContent=err.message}};
 $('#fConvNovo').onsubmit=async e=>{e.preventDefault();const nome=$('#cnNome').value.trim(),num=$('#cnNum').value.trim(),email=convEmail?$('#cnMail').value.trim():'';
-  if(num.replace(/\D/g,'').length<10){$('#convMsg').textContent='Digite o WhatsApp com DDD, por exemplo (11) 98888-7777.';$('#cnNum').focus();return}
+  if(num.replace(/\D/g,'').length<10){$('#convMsg').textContent='Digite o celular com DDD, por exemplo (11) 98888-7777.';$('#cnNum').focus();return}
   const bt=e.target.querySelector('button');bt.disabled=true;$('#convMsg').textContent='Salvando…';
   try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({adicionar:{nome,num,email}})});
     if(r?.j?.convidados){convRender(r.j.convidados);for(const id of ['#cnNome','#cnNum','#cnMail'])$(id).value='';$('#convMsg').textContent=r.j.aviso||(r.j.enviado?'Convidado adicionado e convite enviado para '+email+'. O link vale 48 horas.':'Convidado adicionado. Agora toque em Criar acesso para dar usuário e senha.')}
@@ -2680,13 +2926,13 @@ $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[dat
   b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.conv,bloquear:bloq})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=bloq?'Convidado bloqueado.':'Convidado liberado.'}else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}b.disabled=false});
 async function pensarSrv(t){if(!SRV())return null;try{const r=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:t,chat:S.chat.slice(-13)})});return r?.j||null}catch(e){return null}}
 function renderZap(){const s=SRV(),on=!!s&&srvOk;
-  $('#zapSt').textContent=s?(on?'WhatsApp · conectado':'WhatsApp · sem conexão'):'WhatsApp · simulação';
+  $('#zapSt').textContent=s?(on?'Assistente de IA · conectado':'Sem conexão agora'):'Assistente (modo local)';
   $('#zapPill').textContent=on?'Conectado':s?'Sem conexão':'Desligado';$('#zapPill').classList.toggle('off',!on);
-  $('#zapFoot').textContent=s?(on?'WhatsApp conectado. Seus dados ficam guardados também no seu Torvy do Cloudflare.':'WhatsApp: sem conexão agora ('+srvErro+'). Seus dados estão salvos neste aparelho e vão quando a conexão voltar.'):'WhatsApp: ainda não conectado. Conecte em Plugins.';
+  $('#zapFoot').textContent=s?(on?'Conectado ao servidor. Seus dados ficam guardados também no servidor do Torvy, criptografados.':'Sem conexão agora ('+srvErro+'). Seus dados estão salvos neste aparelho e vão quando a conexão voltar.'):'Ainda não conectado ao servidor: os dados ficam só neste aparelho.';
   $('#srvSair').hidden=!s;$('#srvBtn').hidden=!!s;for(const id of ['#srvUrl','#srvUser','#srvSenha'])$(id).hidden=!!s;if(s&&document.activeElement!==$('#srvUrl'))$('#srvUrl').value=s.url;gateUpd()}
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
-  $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado. Agora é só conversar com o Torvy no WhatsApp.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
+  $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
 $('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
   if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
@@ -2694,7 +2940,6 @@ $('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{me
 function lockPrep(){const u=localStorage.getItem('torvy-servidor-url')||SRV_PADRAO;$('#lockUrl').value=u;$('#lockSrvBox').hidden=true}
 $('#lockTroca').onclick=()=>{const b=$('#lockSrvBox');b.hidden=!b.hidden;if(!b.hidden)$('#lockUrl').focus()};
 $('#lockVer').onclick=()=>{const i=$('#lockPass'),v=i.type==='password';i.type=v?'text':'password';$('#lockVer').textContent=v?'Esconder':'Mostrar';$('#lockVer').setAttribute('aria-pressed',v);i.focus()};
-$('#lockZap').onclick=()=>{const t=$('#lockZapTxt');t.hidden=!t.hidden;$('#lockZap').setAttribute('aria-expanded',!t.hidden)};
 $('#fLock').onsubmit=async e=>{e.preventDefault();const u=$('#lockUrl').value.trim();
   if(!urlOk(u)){$('#lockSrvBox').hidden=false;$('#lockMsg').textContent='O endereço do servidor começa com https://';$('#lockUrl').focus();return}
   if(!$('#lockUser').value.trim()){$('#lockMsg').textContent='Digite o usuário.';$('#lockUser').focus();return}
@@ -2705,10 +2950,10 @@ $('#fLock').onsubmit=async e=>{e.preventDefault();const u=$('#lockUrl').value.tr
 lockPrep();
 // Quem entrou com a versão antiga (senha guardada no aparelho) passa a usar sessão, sem precisar digitar de novo
 setTimeout(async()=>{const s=SRV();if(!s||s.sessao||!s.senha)return;const x=await pedirSessao(s.url.replace(/\/+$/,''),s.usuario,s.senha);if(x.sessao){localStorage.setItem(LKS,JSON.stringify({url:s.url,sessao:x.sessao}));srvSync()}},3000);
-// Entrar pelo link que o Torvy manda no WhatsApp (convidados e você)
+// Entrar por link de acesso (convidados e você)
 async function entrarConvite(c){
   if(!urlOk(c.s)){$('#lockMsg').textContent='Link de convite inválido.';return}
-  $('#lockMsg').textContent='Entrando com o link do WhatsApp…';
+  $('#lockMsg').textContent='Entrando pelo link…';
   try{const r=await srvFetch(c.s.replace(/\/+$/,'')+'/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convite:c.t,aparelho:APAR})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.sessao){$('#lockMsg').textContent=(j.erro||'Não deu para entrar com esse link.').replace(/\*/g,'');return}
     localStorage.setItem('torvy-conta','convite');
@@ -2742,7 +2987,7 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
 $('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
   if(!u){$('#lockMsg').textContent='Digite o seu usuário acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
   $('#lockMsg').textContent='Enviando…';try{const r=await srvFetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
-    $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Mande "entrar" para o Torvy no WhatsApp para entrar pelo link, ou peça uma senha nova ao dono do Torvy.'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
+    $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse usuário tiver e-mail confirmado, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Peça uma senha nova ao responsável pelo Torvy (torvy.app@outlook.com).'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
 // Pedir acesso (quem achou o site sem convite) e confirmação do e-mail pelo link #acesso=...
 function lerAcesso(){const m=location.hash.match(/^#acesso=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
 function abrirPedir(){$('#fLock').hidden=true;$('#fPedir').hidden=false;$('#pdMsgL').textContent='';gateUpd();$('#pdNome').focus()}
@@ -2751,7 +2996,7 @@ $('#lockPedir').onclick=abrirPedir;$('#pdVoltar').onclick=fecharPedir;
 $('#fPedir').onsubmit=async e=>{e.preventDefault();const nome=$('#pdNome').value.trim(),email=$('#pdMail').value.trim(),num=$('#pdNum').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
   if(nome.length<2){$('#pdMsgL').textContent='Escreva o seu nome.';$('#pdNome').focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){$('#pdMsgL').textContent='E-mail inválido.';$('#pdMail').focus();return}
-  if(num.replace(/\D/g,'').length<10){$('#pdMsgL').textContent='Digite o WhatsApp com DDD.';$('#pdNum').focus();return}
+  if(num.replace(/\D/g,'').length<10){$('#pdMsgL').textContent='Digite o celular com DDD.';$('#pdNum').focus();return}
   if(!$('#pdAceite').checked){$('#pdMsgL').textContent='Marque que concorda com o uso desses dados.';$('#pdAceite').focus();return}
   if(!urlOk(url)){$('#pdMsgL').textContent='Endereço do servidor inválido.';return}
   const bt=$('#pdBtn');bt.disabled=true;$('#pdMsgL').textContent='Enviando…';
@@ -2766,14 +3011,14 @@ confirmarAcesso(lerAcesso());
 addEventListener('hashchange',()=>{const a=lerAcesso();if(a)confirmarAcesso(a)});
 // Ajustes > Segurança > Pedidos de acesso (só o dono)
 async function pacCarrega(){try{const r=await srvReq('/pedidos-acesso');if(r?.st!==200){$('#pacBox').hidden=true;return}const l=r.j.pedidos||[];$('#pacBox').hidden=!l.length;
-  $('#pacList').innerHTML=l.map(p=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(p.nome)}</b> · ${esc(p.email)} · WhatsApp ${esc(p.num.replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'))}<br><span class="mut">Pediu em ${esc(new Date(p.ts).toLocaleDateString('pt-BR'))}${p.msg?' · "'+esc(p.msg)+'"':''}</span></span><button class="btn" type="button" data-pacok="${esc(p.id)}">Aprovar</button><button class="btn ghost" type="button" data-pacnao="${esc(p.id)}" data-nome="${esc(p.nome)}">Recusar</button></li>`).join('')}catch(e){$('#pacBox').hidden=true}}
+  $('#pacList').innerHTML=l.map(p=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(p.nome)}</b> · ${esc(p.email)} · celular ${esc(p.num.replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'))}<br><span class="mut">Pediu em ${esc(new Date(p.ts).toLocaleDateString('pt-BR'))}${p.msg?' · "'+esc(p.msg)+'"':''}</span></span><button class="btn" type="button" data-pacok="${esc(p.id)}">Aprovar</button><button class="btn ghost" type="button" data-pacnao="${esc(p.id)}" data-nome="${esc(p.nome)}">Recusar</button></li>`).join('')}catch(e){$('#pacBox').hidden=true}}
 $('#pacBox').addEventListener('click',async e=>{const b=e.target.closest('[data-pacok],[data-pacnao]');if(!b)return;const acao=b.dataset.pacok?'aprovar':'recusar',id=b.dataset.pacok||b.dataset.pacnao;
   if(acao==='recusar'&&!confirm('Recusar o pedido de '+b.dataset.nome+'? Os dados dele são apagados na hora.'))return;
   b.disabled=true;try{const r=await srvReq('/pedidos-acesso',{method:'POST',body:JSON.stringify({acao,id})});$('#pacMsg').textContent=r?.j?.erro||(acao==='aprovar'?(r.j.aviso||(r.j.enviado?'Aprovado. O convite foi para o e-mail da pessoa.':'Aprovado. A pessoa já está na lista de convidados.')):'Recusado e apagado.');segCarrega()}catch(err){b.disabled=false;$('#pacMsg').textContent=err.message}});
-// Aparelho novo: código de 6 números (e-mail e WhatsApp) ou aprovação no aparelho principal
+// Aparelho novo: código de 6 números (e-mail) ou aprovação no aparelho principal
 let APED=null,apT=null;
 function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fPedir').hidden=true;$('#fAparelho').hidden=false;gateUpd();
-  $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos. ':'')+'Não chegou? Mande "código" para o Torvy no WhatsApp e ele responde com um código novo.';
+  $('#apDica').textContent='Por segurança, um aparelho novo precisa de confirmação. '+(v.por?.length?'Mandamos um código de 6 números para: '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos. ':'')+'Não chegou? Veja o spam ou entre de novo para receber outro código.';
   $('#apCod').value='';$('#apMsgL').textContent='';$('#apCod').focus();clearInterval(apT);apT=setInterval(apSituacao,4000)}
 function fecharAparelho(){APED=null;clearInterval(apT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
 async function apEntrou(j){const v=APED;clearInterval(apT);contaNoAparelho(v.usuario,j.convidado);APED=null;
@@ -2791,7 +3036,7 @@ const paisNome=p=>p==='BR'?'Brasil':p||'';
 async function apCarrega(){try{const r=await srvReq('/aparelhos');if(r?.st!==200){$('#apBox').hidden=true;return}const j=r.j;$('#apBox').hidden=false;
   $('#apPed').innerHTML=j.pedidos.map(p=>`<li style="flex-wrap:wrap"><span class="grow"><b>Aparelho novo quer entrar:</b> ${esc(p.nome)}${p.pais?' · '+esc(paisNome(p.pais)):''} <span class="mut">às ${esc(new Date(p.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</span><br><span class="mut">Só aprove se foi você, agora.</span></span><button class="btn" type="button" data-apok="${esc(p.id)}">Aprovar</button><button class="btn ghost" type="button" data-apnao="${esc(p.id)}">Recusar</button></li>`).join('');
   $('#apList').innerHTML=j.aparelhos.map(a=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(a.nome)}</b>${a.principal?' <span class="tag">principal</span>':''}${a.este?' <span class="tag">este aparelho</span>':''}<br><span class="mut">${a.pais?esc(paisNome(a.pais))+' · ':''}liberado em ${esc(new Date(a.ts).toLocaleDateString('pt-BR'))}${a.ult&&a.ult!==a.ts?' · última entrada '+esc(new Date(a.ult).toLocaleDateString('pt-BR')):''}</span></span>${j.souPrincipal&&!a.principal?`<button class="btn ghost" type="button" data-apprin="${esc(a.id)}">Tornar principal</button><button class="btn ghost" type="button" data-aprem="${esc(a.id)}" data-nome="${esc(a.nome)}">Remover</button>`:''}</li>`).join('')||'<li class="empty">Nenhum aparelho ainda. Saia e entre de novo para registrar este.</li>';
-  $('#apInfo').textContent=j.souPrincipal?'Este é o aparelho principal. Aparelho novo só entra com o código que chega no seu e-mail e no WhatsApp, ou com a sua aprovação aqui.':'O aparelho principal aprova aparelhos novos, remove e troca o principal. Aparelho novo também entra com o código que chega no seu e-mail e no WhatsApp.'}catch(e){$('#apBox').hidden=true}}
+  $('#apInfo').textContent=j.souPrincipal?'Este é o aparelho principal. Aparelho novo só entra com o código que chega no seu e-mail, ou com a sua aprovação aqui.':'O aparelho principal aprova aparelhos novos, remove e troca o principal. Aparelho novo também entra com o código que chega no seu e-mail.'}catch(e){$('#apBox').hidden=true}}
 $('#apBox').addEventListener('click',async e=>{const b=e.target.closest('[data-apok],[data-apnao],[data-apprin],[data-aprem]');if(!b)return;
   const acao=b.dataset.apok?'aprovar':b.dataset.apnao?'recusar':b.dataset.apprin?'principal':'remover',id=b.dataset.apok||b.dataset.apnao||b.dataset.apprin||b.dataset.aprem;
   if(acao==='remover'&&!confirm('Remover '+b.dataset.nome+'? Ele sai na hora e, para voltar, precisa de código ou da sua aprovação.'))return;
@@ -2819,7 +3064,167 @@ renderZap();srvSync();
     if(!snap.exists&&!S.exemplo)save();
   }catch(e){canSave=true}
 })();
+/* ===================== 2.0: páginas novas, Novo em tela cheia, Torvy flutuante, botão direito ===================== */
+var novoPronto=false;
+const METAS=()=>S.metas||(S.metas=[]);
+const mesTit=d=>MESES[d.getMonth()].replace(/^./,c=>c.toUpperCase())+' de '+d.getFullYear();
+/* ---------- Calendário: dia, semana, mês e lista ---------- */
+let calV=localStorage.getItem('torvy-calv')||'mes',calRef=new Date();
+function calItens(d){const ds=ymd(d),out=S.ev.filter(e=>e.d===ds).map(e=>({k:'ev',id:e.id,h:e.h||'',t:e.t}));
+  for(const c of (S.contas||[])){const dia=Math.min(+c.dia||0,diasMes(d.getFullYear(),d.getMonth()));if(dia===d.getDate()&&contaNoMes(c,d))out.push({k:'conta',id:c.id,h:'',t:'Vence: '+c.n+(c.val?' · '+brl(+c.val):'')})}
+  return out.sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'))}
+function contaNoMes(c,d){if(!c.ini||!c.parc)return true;const [y,m]=c.ini.split('-').map(Number),n=(d.getFullYear()-y)*12+(d.getMonth()-(m-1));return n>=0&&n<(+c.parc||1)}
+const minDe=h=>{const m=/^(\d\d):(\d\d)/.exec(h||'');return m?+m[1]*60+ +m[2]:null};
+function calConflitos(){const out=[],h=hoje();const por={};for(const e of S.ev){if(e.d<h||minDe(e.h)===null)continue;(por[e.d]=por[e.d]||[]).push(e)}
+  for(const d in por){const l=por[d].sort((a,b)=>minDe(a.h)-minDe(b.h));for(let i=1;i<l.length;i++)if(minDe(l[i].h)-minDe(l[i-1].h)<60)out.push([d,l[i-1],l[i]])}return out}
+function renderCal(){const g=$('#calGrid');if(!g)return;
+  $('#calVis').querySelectorAll('[data-cv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cv===calV));
+  const lista=calV==='lista';$('#agenda').hidden=!lista;g.hidden=lista;$('.calNav').style.visibility=lista?'hidden':'';
+  const cf=calConflitos();const cc=$('#calConf');cc.hidden=!cf.length;if(cf.length)cc.innerHTML='⚠️ <b>Conflito de horário:</b> '+cf.slice(0,3).map(([d,a,b])=>`${esc(quando(d))}, ${esc(a.h)} ${esc(a.t)} e ${esc(b.h)} ${esc(b.t)}`).join('; ')+(cf.length>3?` e mais ${cf.length-3}.`:'.');
+  if(lista){$('#calTit').textContent='';return}
+  const hj=hoje(),item=x=>`<li class="ci ${x.k}" ${x.k==='ev'?`data-ctxev="${esc(x.id)}"`:''}>${x.h?`<b>${esc(x.h)}</b> `:''}${esc(x.t)}</li>`;
+  if(calV==='mes'){const y=calRef.getFullYear(),m=calRef.getMonth(),ini=new Date(y,m,1),off=(ini.getDay()+6)%7,tot=Math.ceil((off+diasMes(y,m))/7)*7;
+    $('#calTit').textContent=mesTit(calRef);let h='<div class="calM" role="grid" aria-label="'+esc(mesTit(calRef))+'">'+['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="ch" role="columnheader">${d}</div>`).join('');
+    for(let i=0;i<tot;i++){const d=new Date(y,m,1-off+i),ds=ymd(d),l=calItens(d);h+=`<div class="cd${d.getMonth()!==m?' fora':''}${ds===hj?' hj':''}" role="gridcell" tabindex="-1" data-dia="${ds}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${l.length?', '+l.length+' item(ns)':''}"><span class="cn">${d.getDate()}</span><ul>${l.slice(0,3).map(item).join('')}${l.length>3?`<li class="ci mais">+${l.length-3}</li>`:''}</ul></div>`}
+    g.innerHTML=h+'</div>';return}
+  const dias=calV==='dia'?[new Date(calRef)]:Array.from({length:7},(_,i)=>addD(calRef,i-((calRef.getDay()+6)%7)));
+  $('#calTit').textContent=calV==='dia'?quando(ymd(calRef))+', '+calRef.getDate()+' de '+MESES[calRef.getMonth()]:dias[0].getDate()+' a '+dias[6].getDate()+' de '+MESES[dias[6].getMonth()];
+  g.innerHTML=`<div class="calW" style="--n:${dias.length}">`+dias.map(d=>{const ds=ymd(d),l=calItens(d);return `<div class="cw${ds===hj?' hj':''}" data-dia="${ds}"><div class="cwh"><span>${DIAS[d.getDay()]}</span><b>${d.getDate()}</b></div><ul>${l.length?l.map(item).join(''):'<li class="ci vazio">Livre</li>'}</ul></div>`}).join('')+'</div>'}
+$('#calVis').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;calV=b.dataset.cv;try{localStorage.setItem('torvy-calv',calV)}catch(x){}renderCal()});
+$('#calAnt').onclick=()=>{calRef=calV==='mes'?new Date(calRef.getFullYear(),calRef.getMonth()-1,1):addD(calRef,calV==='dia'?-1:-7);renderCal()};
+$('#calProx').onclick=()=>{calRef=calV==='mes'?new Date(calRef.getFullYear(),calRef.getMonth()+1,1):addD(calRef,calV==='dia'?1:7);renderCal()};
+$('#calHoje').onclick=()=>{calRef=new Date();renderCal()};
+$('#calGrid').addEventListener('dblclick',e=>{const d=e.target.closest('[data-dia]');if(d)novoAbre('compromisso',{data:d.dataset.dia})});
+$('#calGrid').addEventListener('click',e=>{const d=e.target.closest('[data-dia]');if(d&&calV==='mes'&&e.target.closest('.cn')){calRef=parseD(d.dataset.dia);calV='dia';renderCal()}});
+/* ---------- Meus cartões: carrossel, fatura de cada um e todas juntas ---------- */
+let selCar=null,fatModo='um';
+function renderCar(){const r=$('#carRail');if(!r)return;const l=CARTOES();if(!l.find(c=>c.id===selCar))selCar=l[0]?.id||null;
+  r.innerHTML=l.map(c=>{const sc=saldoCartao(c);return `<button type="button" class="ccard${c.id===selCar?' sel':''}" role="option" aria-selected="${c.id===selCar}" data-car="${esc(c.id)}"><span class="ccTop"><b>${esc(c.n||c.band)}</b><span>${esc({credito:'Crédito',debito:'Débito',beneficio:'Alimentação'}[c.tipo]||'')}</span></span><span class="ccVal">${brl(sc.gasto)}</span><span class="ccBot"><span>${sc.tem?'Resta '+brl(sc.resta):'Sem limite informado'}</span><span class="band">${esc(c.band||'')}</span></span></button>`}).join('')+`<button type="button" class="ccard novoC" data-novo="cartao"><span>+</span>Novo cartão</button>`;
+  $('#fatSeg').querySelectorAll('[data-fat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fat===fatModo));
+  const f=$('#fatCard');if(!l.length){f.innerHTML='<div class="vazio">Nenhum cartão ainda. Toque em <b>+ Novo cartão</b>: só a bandeira e um apelido.</div>';return}
+  const linhas=cs=>{const tx=[];for(const c of cs){const sc=saldoCartao(c);S.tx.filter(x=>x.cartao===c.id&&x.tipo==='saida'&&x.d>=sc.ini&&x.d<sc.prox).forEach(x=>tx.push([c,x]))}
+    if(fatModo==='todas')for(const k of (S.contas||[]).filter(k=>k.cartao&&contaNoMes(k,new Date())))tx.push([{n:'parcelas do cartão'},{id:'p'+k.id,desc:k.n+' (parcela)',d:'',val:+k.val||0,cat:'Parcela'}]);
+    return tx.sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''))};
+  const cs=fatModo==='todas'?l:l.filter(c=>c.id===selCar),tx=linhas(cs),tot=tx.reduce((a,[,x])=>a+(+x.val||0),0),c0=cs[0],sc0=c0&&saldoCartao(c0);
+  f.innerHTML=`<div class="fatTop"><div><span class="mut">${fatModo==='todas'?'Todas as faturas abertas':'Fatura de '+esc(c0.n||c0.band)}</span><div class="big">${brl(tot)}</div>${fatModo==='um'?`<span class="mut">Ciclo de ${esc(sc0.ini.slice(8,10)+'/'+sc0.ini.slice(5,7))} a ${esc(sc0.prox.slice(8,10)+'/'+sc0.prox.slice(5,7))}${sc0.tem?' · resta '+brl(sc0.resta):''}</span>`:`<span class="mut">${l.length} cartão(ões)</span>`}</div></div>
+   <ul class="list">${tx.length?tx.map(([c,x])=>`<li><span class="grow">${esc(x.desc)}<br><span class="mut">${x.d?esc(quando(x.d))+' · ':''}${esc(x.cat||'')}${fatModo==='todas'?' · 💳 '+esc(c.n||c.band):''}</span></span><span class="num">${brl(+x.val||0)}</span>${/^p/.test(x.id)?'':`<button class="x" data-deltx="${esc(x.id)}" aria-label="Apagar">×</button>`}</li>`).join(''):'<li class="empty">Nenhum gasto neste ciclo.</li>'}</ul>`}
+$('#carRail').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;selCar=b.dataset.car;fatModo='um';renderCar();b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
+$('#carRail').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const bs=[...$('#carRail').querySelectorAll('[data-car]')],i=bs.findIndex(b=>b.dataset.car===selCar);if(i<0)return;e.preventDefault();const n=bs[Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)))];n.click();n.focus()});
+$('#fatSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fat]');if(b){fatModo=b.dataset.fat;renderCar()}});
+/* ---------- Planejamento ---------- */
+function renderPla(){const i=$('#objIn');if(!i)return;const o=PERFIL().objetivo||'';if(document.activeElement!==i)i.value=o;$('#objMsg').textContent=o?'Objetivo salvo: '+o:''}
+$('#fObj').onsubmit=e=>{e.preventDefault();PERFIL().objetivo=$('#objIn').value.trim().slice(0,140);save();renderPla()};
+$('#objSug').addEventListener('click',e=>{const b=e.target.closest('[data-obj]');if(b){$('#objIn').value=b.dataset.obj;$('#fObj').requestSubmit()}});
+$('#objTorvy').onclick=()=>abreChat('Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.');
+/* ---------- Projetos e metas, Book de conquistas, perguntas ---------- */
+const AREAS={dinheiro:'💰 Dinheiro',saude:'💪 Saúde',estudo:'📚 Estudo',trabalho:'💼 Trabalho',pessoal:'✨ Pessoal'};
+function renderMetas(){const l=$('#metasL');if(!l)return;const ms=METAS(),ab=ms.filter(m=>!m.feito).sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')),ft=ms.filter(m=>m.feito);
+  const dias=p=>p?Math.round((parseD(p)-parseD(hoje()))/864e5):null;
+  l.innerHTML=ab.length?ab.map(m=>{const d=dias(m.prazo);return `<li><button class="chk" type="button" data-metaok="${esc(m.id)}" aria-label="Concluir ${esc(m.t)}"></button><span class="grow">${esc(m.t)}<br><span class="mut">${esc(AREAS[m.area]||'')}${m.prazo?' · '+(d<0?'atrasada '+(-d)+' dia(s)':d===0?'prazo hoje':'faltam '+d+' dia(s)'):''}</span></span><button class="x" data-delmeta="${esc(m.id)}" aria-label="Apagar">×</button></li>`}).join(''):'<li class="empty">Nenhuma meta. Ex.: "diminuir o peso", "alimentação melhor", "guardar R$ 500 por mês".</li>';
+  const pj=PROJ().filter(p=>p.st==='concluído');
+  $('#bookL').innerHTML=ft.length||pj.length?[...ft.map(m=>`<li><span aria-hidden="true">🏆</span><span class="grow">${esc(m.t)}<br><span class="mut">${m.feito?'Conquistada em '+esc(new Date(m.feito).toLocaleDateString('pt-BR')):''}</span></span><button class="x" data-metavolta="${esc(m.id)}" aria-label="Voltar para andamento" title="Voltar para andamento">↺</button></li>`),...pj.map(p=>`<li><span aria-hidden="true">🚀</span><span class="grow">${esc(p.n)}<br><span class="mut">Projeto concluído</span></span></li>`)].join(''):'<li class="empty">Suas conquistas aparecem aqui quando você concluir uma meta ou um projeto.</li>';
+  const pf=PERFIL(),Q=[['objetivo','Qual é o seu objetivo principal agora?','Ex.: organizar o dinheiro'],['metaFin','Uma meta de dinheiro para este ano?','Ex.: juntar R$ 10 mil'],['funcao','O que você faz?','Profissão ou função']];
+  const falta=Q.filter(([k])=>!pf[k]);$('#perguntasCard').hidden=!falta.length;
+  $('#perguntasL').innerHTML=falta.map(([k,q,ph])=>`<form class="umaLinha" data-perg="${k}"><label>${q}<input maxlength="140" placeholder="${ph}"></label><button class="btn ghost">Salvar</button></form>`).join('')}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-perg]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;PERFIL()[f.dataset.perg]=v.slice(0,140);save()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-metaok],[data-delmeta],[data-metavolta]');if(!t)return;
+  if(t.dataset.metaok){const m=METAS().find(x=>x.id===t.dataset.metaok);if(m){m.feito=Date.now();save();dicaAtalho('🏆 Conquista guardada no Book.')}}
+  else if(t.dataset.metavolta){const m=METAS().find(x=>x.id===t.dataset.metavolta);if(m){delete m.feito;save()}}
+  else{const i=METAS().findIndex(x=>x.id===t.dataset.delmeta);if(i<0)return;const [m]=S.metas.splice(i,1);save();desfazerMostra('Meta apagada.',()=>{S.metas.splice(i,0,m);save()})}});
+function renderRotPerg(){const b=$('#rotPerg');if(!b)return;const pf=PERFIL(),Q=[['acorda','Que horas você acorda?','time'],['dorme','E dorme?','time'],['rotina','Como é o seu dia de trabalho ou estudo?','text']];
+  b.innerHTML=Q.map(([k,q,t])=>`<label class="pergL">${q}<input type="${t}" data-rotp="${k}" value="${esc(pf[k]||'')}" ${t==='text'?'maxlength="140" placeholder="Ex.: trabalho das 8h às 18h"':''}></label>`).join('')}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-rotp]');if(!i)return;PERFIL()[i.dataset.rotp]=i.value.trim().slice(0,140);save()});
+$('#rotTorvy').onclick=()=>{const pf=PERFIL();abreChat(`Monte uma rotina para mim. Acordo ${pf.acorda||'?'}, durmo ${pf.dorme||'?'}. ${pf.rotina||''}`.trim())};
+/* ---------- Novo em tela cheia: campos mínimos + Mais detalhes ---------- */
+const NV={
+  saida:{n:'Gasto',ic:'fin',c:[['desc','Descrição','text','Ex.: almoço'],['val','Valor (R$)','dec','0,00']],m:[['data','Data','date'],['cat','Categoria','sel:txCat'],['cartao','Cartão','sel:txCartao']]},
+  entrada:{n:'Entrada',ic:'fin',c:[['desc','Descrição','text','Ex.: freela'],['val','Valor (R$)','dec','0,00']],m:[['data','Data','date'],['cat','Categoria','sel:txCat']]},
+  pagar:{n:'Conta a pagar',ic:'sino',c:[['n','Conta','text','Ex.: luz'],['val','Valor (R$)','dec','0,00'],['dia','Dia do vencimento','int','10']],m:[['parc','Parcelas (vazio = todo mês)','int','Ex.: 10'],['cart','Parcela do cartão','chk']]},
+  receber:{n:'A receber',ic:'fin',c:[['n','De quem ou o quê','text','Ex.: salário'],['val','Valor (R$)','dec','0,00'],['dia','Dia que cai','int','5']],m:[['rep','Repete','opt:fixo=Todo mês|este=Só este mês|prox=Só no mês que vem']]},
+  compromisso:{n:'Compromisso',ic:'ag',c:[['t','O quê','text','Ex.: dentista'],['data','Dia','date'],['h','Hora','time']],m:[]},
+  tarefa:{n:'Tarefa',ic:'rot',c:[['t','Tarefa','text','Ex.: pagar boleto']],m:[]},
+  lembrete:{n:'Lembrete',ic:'sino',c:[['t','Do que lembrar','text','Ex.: tomar água'],['h','Hora','time']],m:[['rep','Repetir','opt:todo dia=Todo dia|dias úteis=Dias úteis|fim de semana=Fim de semana|=Só uma vez']]},
+  meta:{n:'Meta',ic:'proj',c:[['t','Meta','text','Ex.: diminuir o peso'],['prazo','Prazo','date']],m:[['area','Área','opt:pessoal=Pessoal|dinheiro=Dinheiro|saude=Saúde|estudo=Estudo|trabalho=Trabalho']]},
+  projeto:{n:'Projeto',ic:'proj',c:[['t','Nome do projeto','text','Ex.: app de receitas']],m:[]},
+  cartao:{n:'Cartão',ic:'car',c:[['band','Bandeira','sel:caB'],['n','Apelido','text','Ex.: Nubank']],m:[['val','Limite ou valor do mês (R$)','dec',''],['tipo','Tipo','opt:credito=Crédito|debito=Débito|beneficio=Alimentação'],['dia','Dia que fecha ou renova','int','1']]},
+  nota:{n:'Nota',ic:'not',c:[['t','Título','text','Ex.: ideias'],['b','Texto','area','Escreva aqui']],m:[]}};
+let nvTipo='saida';
+$('#nvTipos').innerHTML=Object.entries(NV).map(([k,x])=>`<button type="button" role="radio" class="nvT" data-nvt="${k}"><svg data-ic="${x.ic}" viewBox="0 0 24 24" aria-hidden="true">${IC[x.ic]||''}</svg>${x.n}</button>`).join('');
+function nvCampo([k,rot,tipo,ph=''],pre){const id='nv_'+k,v=pre[k]??'';
+  if(tipo==='chk')return `<label class="nvChk"><input type="checkbox" id="${id}"> ${rot}</label>`;
+  let inp;if(tipo.startsWith('sel:')){const o=document.getElementById(tipo.slice(4));inp=`<select id="${id}">${o?o.innerHTML:''}</select>`}
+  else if(tipo.startsWith('opt:'))inp=`<select id="${id}">${tipo.slice(4).split('|').map(p=>{const[a,b]=p.split('=');return `<option value="${esc(a)}">${esc(b)}</option>`}).join('')}</select>`;
+  else if(tipo==='area')inp=`<textarea id="${id}" rows="4" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
+  else inp=`<input id="${id}" ${tipo==='dec'?'inputmode="decimal"':tipo==='int'?'inputmode="numeric"':`type="${tipo}"`} placeholder="${esc(ph)}" value="${esc(v)}">`;
+  return `<label class="nvC${tipo==='area'?' largo':''}"><span>${rot}</span>${inp}</label>`}
+function nvMonta(k,pre={}){nvTipo=NV[k]?k:'saida';const x=NV[nvTipo];
+  $('#nvTipos').querySelectorAll('[data-nvt]').forEach(b=>b.setAttribute('aria-checked',b.dataset.nvt===nvTipo));
+  $('#nvCampos').innerHTML=x.c.map(c=>nvCampo(c,pre)).join('');$('#nvMais').innerHTML=x.m.map(c=>nvCampo(c,pre)).join('');$('#nvMaisBox').hidden=!x.m.length;$('#nvMaisBox').open=false;
+  if(nvTipo==='compromisso'&&!pre.data)$('#nv_data').value=hoje();$('#nvMsg').textContent='';$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
+function novoAbre(k,pre){shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
+$('#nvTipos').addEventListener('click',e=>{const b=e.target.closest('[data-nvt]');if(!b)return;nvMonta(b.dataset.nvt);$('#nvCampos').querySelector('input,select,textarea')?.focus()});
+$('#nvTipos').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const bs=[...$('#nvTipos').children],i=bs.findIndex(b=>b.dataset.nvt===nvTipo);e.preventDefault();const n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];n.click();n.focus()});
+$('#nvFrase').onsubmit=e=>{e.preventDefault();const v=$('#nvFraseIn').value.trim();if(!v)return;$('#nvFraseIn').value='';shFecha(true);abreChat();enviar(v)};
+const nvv=k=>{const el=document.getElementById('nv_'+k);return !el?'':el.type==='checkbox'?el.checked:el.value.trim()};
+function nvPreenche(form,map){for(const[id,v]of Object.entries(map)){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}document.getElementById(form).requestSubmit()}
+$('#nvForm').onsubmit=e=>{e.preventDefault();const k=nvTipo,msg=t=>{$('#nvMsg').textContent=t},obrig=NV[k].c.filter(c=>c[2]!=='area'&&c[2]!=='date'||k==='compromisso').map(c=>c[0]);
+  for(const c of obrig){if(!nvv(c)&&!(k==='cartao'&&c==='n')){msg('Preencha: '+NV[k].c.find(x=>x[0]===c)[1]+'.');document.getElementById('nv_'+c)?.focus();return}}
+  if('val' in Object.fromEntries(NV[k].c.map(c=>[c[0],1]))&&!(num(nvv('val'))>0)){msg('Valor inválido.');$('#nv_val').focus();return}
+  const antes=JSON.stringify(S).length;
+  if(k==='saida'||k==='entrada')nvPreenche('fTx',{txDesc:nvv('desc'),txVal:nvv('val'),txTipo:k,txData:nvv('data')||hoje(),txCat:nvv('cat')||$('#txCat').value,txCartao:k==='saida'?nvv('cartao'):''});
+  else if(k==='pagar')nvPreenche('fConta',{cN:nvv('n'),cV:nvv('val'),cD:nvv('dia'),cP:nvv('parc'),cCart:nvv('cart')});
+  else if(k==='receber')nvPreenche('fRec',{rN:nvv('n'),rV:nvv('val'),rD:nvv('dia'),rF:nvv('rep')||'fixo'});
+  else if(k==='compromisso'){const d=nvv('data'),h=nvv('h'),conf=S.ev.find(x=>x.d===d&&minDe(x.h)!==null&&Math.abs(minDe(x.h)-minDe(h))<60);nvPreenche('fEv',{evT:nvv('t'),evD:d,evH:h});if(conf)dicaAtalho('⚠️ Conflito com "'+conf.t+'" às '+conf.h)}
+  else if(k==='tarefa')nvPreenche('fTar',{tarT:nvv('t')});
+  else if(k==='lembrete')nvPreenche('fLem',{lemT:nvv('t'),lemH:nvv('h'),lemR:nvv('rep')});
+  else if(k==='projeto')nvPreenche('fProj',{projN:nvv('t')});
+  else if(k==='cartao')nvPreenche('fCartao',{caB:nvv('band'),caN:nvv('n'),caV:nvv('val'),caT:nvv('tipo')||'credito',caD:nvv('dia')});
+  else if(k==='meta'){METAS().push({id:uid(),t:nvv('t').slice(0,140),prazo:nvv('prazo')||'',area:nvv('area')||'pessoal',ts:Date.now()});save()}
+  else if(k==='nota'){const n={id:uid(),t:nvv('t'),b:$('#nv_b').value,u:Date.now()};S.notes.push(n);selNote=n.id;save()}
+  if(JSON.stringify(S).length===antes&&k!=='lembrete'){msg('Não deu para salvar. Confira os campos.');return}
+  shFecha();dicaAtalho(NV[k].n+' salvo.')};
+/* ---------- Torvy: botão flutuante arrastável, tela cheia ou fixo ao lado ---------- */
+const tvLadoOk=matchMedia('(min-width:1100px)');
+var tvModo=localStorage.getItem('torvy-tvmodo')==='lado'?'lado':'tela';var tvAberto=false;
+function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='lado'&&tvLadoOk.matches;
+  ph.classList.toggle('tela',tvAberto&&!lado);app.classList.toggle('lado',lado);ph.classList.toggle('aberto',tvAberto);ph.setAttribute('aria-hidden',!tvAberto);ph.inert=!tvAberto;
+  document.body.classList.toggle('tvTela',tvAberto&&!lado);$('#fab').hidden=tvAberto;
+  const b=$('#tvModo');b.hidden=!tvLadoOk.matches;const l=tvModo==='lado'&&lado;b.setAttribute('aria-label',l?'Abrir em tela cheia':'Fixar ao lado');b.title=b.getAttribute('aria-label')}
+function tvAbre(txt){const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}renderChat();
+  setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
+function tvFecha(){if(!tvAberto)return;const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
+addEventListener('popstate',()=>{if(tvAberto&&$('#phone').classList.contains('tela')){tvAberto=false;tvAplica()}});
+tvLadoOk.addEventListener?.('change',tvAplica);
+$('#tvFecha').onclick=tvFecha;
+$('#tvModo').onclick=()=>{const lado=$('#app').classList.contains('lado');tvModo=lado?'tela':'lado';try{localStorage.setItem('torvy-tvmodo',tvModo)}catch(e){}if(lado){tvAplica();try{history.pushState({torvy:1},'')}catch(e){}}else{if(history.state?.torvy)try{history.back()}catch(e){}tvAplica()}$('#cIn').focus()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-torvy]')){e.preventDefault();tvAbre()}});
+(()=>{const f=$('#fab');let pos=null;try{pos=JSON.parse(localStorage.getItem('torvy-fab')||'null')}catch(e){}
+  const poe=(x,y)=>{const w=f.offsetWidth||56;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-w-8,y));f.style.left=x+'px';f.style.top=y+'px';f.style.right='auto';f.style.bottom='auto';return{x,y}};
+  if(pos)requestAnimationFrame(()=>poe(pos.x,pos.y));addEventListener('resize',()=>{if(pos)pos=poe(pos.x,pos.y)});
+  let t=null,arr=false,ox=0,oy=0,ini=null;
+  f.addEventListener('pointerdown',e=>{if(e.button>0)return;ini={x:e.clientX,y:e.clientY};const r=f.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;arr=false;
+    t=setTimeout(()=>{arr=true;f.classList.add('arrasta');try{f.setPointerCapture(e.pointerId)}catch(x){}navigator.vibrate?.(15)},280)});
+  f.addEventListener('pointermove',e=>{if(!ini)return;if(!arr&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)>8){clearTimeout(t);ini=null;return}if(arr){e.preventDefault();pos=poe(e.clientX-ox,e.clientY-oy)}});
+  const fim=()=>{clearTimeout(t);if(arr){f.classList.remove('arrasta');try{localStorage.setItem('torvy-fab',JSON.stringify(pos))}catch(x){}f._arrastou=Date.now()}arr=false;ini=null};
+  f.addEventListener('pointerup',fim);f.addEventListener('pointercancel',fim);f.addEventListener('contextmenu',e=>e.preventDefault());
+  f.addEventListener('click',e=>{if(f._arrastou&&Date.now()-f._arrastou<400)return;tvAbre()})})();
+/* ---------- botão direito: menu com Novo, Torvy e Apagar (com Desfazer) ---------- */
+function ctxFecha(){const c=$('#ctx');if(!c.hidden){c.hidden=true;c.innerHTML=''}}
+document.addEventListener('contextmenu',e=>{if(e.shiftKey||e.target.closest('input,textarea,[contenteditable],.lock,.intro,a[href]'))return;
+  const ops=[],dia=e.target.closest('[data-dia]'),li=e.target.closest('li,.ccard,.pjCard'),del=li&&[...li.querySelectorAll('button')].find(b=>[...b.attributes].some(a=>/^data-del/.test(a.name))),ev=e.target.closest('[data-ctxev]');
+  if(dia)ops.push(['Novo compromisso neste dia',()=>novoAbre('compromisso',{data:dia.dataset.dia})]);
+  ops.push(['Novo…',()=>novoAbre()],['Falar com o Torvy',()=>tvAbre()]);
+  if(del)ops.push(['Apagar',()=>del.click(),'perigo']);else if(ev)ops.push(['Apagar compromisso',()=>{const i=S.ev.findIndex(x=>x.id===ev.dataset.ctxev);if(i<0)return;const [x]=S.ev.splice(i,1);save();desfazerMostra('Compromisso apagado.',()=>{S.ev.splice(i,0,x);save()})},'perigo']);
+  e.preventDefault();const c=$('#ctx');c.innerHTML=ops.map(([t,,k],i)=>`<button type="button" role="menuitem" data-ci="${i}" class="${k||''}">${esc(t)}</button>`).join('');c.hidden=false;c._ops=ops;
+  const w=c.offsetWidth,h=c.offsetHeight;c.style.left=Math.min(e.clientX,innerWidth-w-8)+'px';c.style.top=Math.min(e.clientY,innerHeight-h-8)+'px';c.querySelector('button').focus()});
+$('#ctx').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;const f=$('#ctx')._ops[+b.dataset.ci][1];ctxFecha();f()});
+$('#ctx').addEventListener('keydown',e=>{const bs=[...$('#ctx').children],i=bs.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();ctxFecha()}else if(/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))ctxFecha()});addEventListener('scroll',ctxFecha,true);addEventListener('blur',ctxFecha);
+novoPronto=true;try{renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
 }
+
+
+
 </script>
 </body>
 </html>
