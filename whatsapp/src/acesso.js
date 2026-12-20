@@ -148,7 +148,7 @@ export async function contar(env, k, janelaMs) {
       u = CASE WHEN u < ? THEN excluded.u ELSE u END RETURNING v`).bind(k, agora + janelaMs, agora, agora).first();
   return Number(r?.v || 0);
 }
-export async function pedirAparelho(env, conta, disp, req, base) {
+export async function pedirAparelho(env, conta, disp, req, base, { conhecido = false } = {}) {
   // no máximo 1 pedido por minuto por aparelho e 3 a cada 10 minutos por conta, contados antes de mandar qualquer código
   if ((await contar(env, "pedapd:" + conta + ":" + disp, 60000)) > 1) return { erro: "Acabei de mandar um código para este aparelho. Use esse código ou espere 1 minuto para pedir outro.", st: 429 };
   if ((await contar(env, "pedapn:" + conta, PEDIDO_MIN * 60000)) > 3) return { erro: "Muitos pedidos de aparelho novo agora. Espere 10 minutos.", st: 429 };
@@ -158,14 +158,15 @@ export async function pedirAparelho(env, conta, disp, req, base) {
   const p = { c: conta, d: disp, nome: nomeAparelho(req), tipo: aparelhoDe(req), pais: paisDe(req), ts: agora, h: await resumoCodigo(kp, cod), t: 0, st: "esperando" };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind(kp, await fechar(env, "pedap", JSON.stringify(p)), agora + PEDIDO_MIN * 60000).run();
 
-  const por = [], texto = `Código para liberar um aparelho novo no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova: alguém sabe a sua senha.`;
+  const por = [], texto = conhecido ? `Seu código para entrar no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova.` : `Código para liberar um aparelho novo no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova: alguém sabe a sua senha.`;
   const email = await emailDaConta(env, conta);
   if (email && env.RESEND_API_KEY) {
     const ok = await enviarEmail(env, email, "Código do Torvy: " + cod,
-      emailHtml("Seu código: " + cod, `Alguém entrou com o seu usuário e senha num aparelho novo (${lugar(p)}). Se foi você, digite o código ${cod} na tela do Torvy. Ele vale ${PEDIDO_MIN} minutos.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br"), "Se não foi você, não passe esse código para ninguém e crie uma senha nova em \"Esqueci a senha\": alguém sabe a sua senha."),
+      emailHtml("Seu código: " + cod, conhecido ? `Use o código ${cod} para entrar no Torvy (${lugar(p)}). Ele vale ${PEDIDO_MIN} minutos.` : `Alguém entrou com o seu e-mail e senha num aparelho novo (${lugar(p)}). Se foi você, digite o código ${cod} na tela do Torvy. Ele vale ${PEDIDO_MIN} minutos.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br"), "Se não foi você, não passe esse código para ninguém e crie uma senha nova em \"Esqueci a senha\": alguém sabe a sua senha."),
       texto);
     if (ok) por.push("e-mail " + mascararEmail(email));
   }
+  if (conhecido) return { pedido: token, por, minutos: PEDIDO_MIN };
   // Aviso no aparelho principal (se as notificações estiverem ligadas nele)
   const q = conta === "dono" ? { k: "estado" } : quemPelaChave(env, conta);
   if (q) {
@@ -186,18 +187,18 @@ async function concluir(env, p, req) {
 }
 export async function confirmarAparelho(env, corpo, req) {
   const p = await lerPedido(env, corpo.pedido), disp = await idAparelho(corpo.aparelho);
-  if (!p || !disp || p.d !== disp) return { erro: "Esse pedido venceu. Entre de novo com usuário e senha para receber outro código.", st: 401 };
+  if (!p || !disp || p.d !== disp) return { erro: "Esse pedido venceu. Entre de novo com e-mail e senha para receber outro código.", st: 401 };
   if (p.st === "nao") { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "A entrada deste aparelho foi recusada no aparelho principal.", st: 403 }; }
   const cod = String(corpo.codigo || "").replace(/\D/g, "");
   // tentativas contadas num comando só, antes de conferir: chutes em paralelo não passam de 5
   const tent = await contar(env, "pedapt:" + p.k.slice(6, 38), PEDIDO_MIN * 60000);
-  if (tent > MAX_TENTATIVAS) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "Código errado muitas vezes. Entre de novo com usuário e senha para receber outro.", st: 401 }; }
+  if (tent > MAX_TENTATIVAS) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { erro: "Código errado muitas vezes. Entre de novo com e-mail e senha para receber outro.", st: 401 }; }
   if (cod.length !== 6 || !iguais(await resumoCodigo(p.k, cod), p.h)) {
     p.t = tent;
     if (p.t >= MAX_TENTATIVAS) {
       await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
       await alertar(env, "codigo:" + p.c, `Erraram ${MAX_TENTATIVAS} vezes o código de aparelho novo da conta ${p.c === "dono" ? "de dono" : "do convidado final " + p.c.slice(-4)} (${lugar(p)}). Cancelei o pedido. Se não foi você, crie uma senha nova: alguém sabe a senha.`);
-      return { erro: "Código errado muitas vezes. Entre de novo com usuário e senha para receber outro.", st: 401 };
+      return { erro: "Código errado muitas vezes. Entre de novo com e-mail e senha para receber outro.", st: 401 };
     }
     return { erro: `Código errado. Mais ${MAX_TENTATIVAS - p.t} tentativa(s).`, st: 400 }; // a conta de tentativas fica no contador, sem regravar o pedido
   }
@@ -205,7 +206,7 @@ export async function confirmarAparelho(env, corpo, req) {
 }
 export async function situacaoAparelho(env, corpo, req) {
   const p = await lerPedido(env, corpo.pedido), disp = await idAparelho(corpo.aparelho);
-  if (!p || !disp || p.d !== disp) return { erro: "Esse pedido venceu. Entre de novo com usuário e senha.", st: 401 };
+  if (!p || !disp || p.d !== disp) return { erro: "Esse pedido venceu. Entre de novo com e-mail e senha.", st: 401 };
   if (p.st === "nao") { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run(); return { recusado: true, erro: "A entrada deste aparelho foi recusada no aparelho principal.", st: 403 }; }
   if (p.st === "ok") return concluir(env, p, req);
   return { esperando: true, ate: p.u };
