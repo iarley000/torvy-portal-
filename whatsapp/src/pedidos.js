@@ -4,7 +4,7 @@
 // 3) aprovar = vira convidado e recebe o convite por e-mail (o fluxo de convite de sempre); recusar = o pedido é apagado.
 // No banco: pacesso:<id> (criptografado, some em 30 dias), pactok:<resumo do link>, pacip:<resumo do IP> (limite por dia).
 import { fechar, abrir } from "./cripto.js";
-import { sha256, tokenAleatorio, alertar, mascararEmail, emailHtml, enviarEmail, numeroBR, EMAIL_OK, adicionarConvidado, permitidosDe, chaveNumero } from "./index.js";
+import { sha256, tokenAleatorio, alertar, mascararEmail, emailHtml, enviarEmail, numeroBR, EMAIL_OK, adicionarConvidado, permitidosDe, chaveNumero, registrarConvite } from "./index.js";
 
 const DIA = 86400000, MAX_ABERTOS = 30, MAX_IP_DIA = 3;
 const limpar = (t, n) => String(t || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -59,10 +59,10 @@ export async function confirmarPedido(env, token) {
   if (!p) return { erro: "Esse pedido não existe mais.", st: 404 };
   p.ok = true; p.conf = Date.now();
   await gravar(env, p);
-  await alertar(env, "pedido-acesso:" + p.id, `Novo pedido de acesso ao Torvy: ${p.nome}, e-mail ${mascararEmail(p.email)} (confirmado)${p.num ? ", celular com final " + p.num.slice(-4) : ""}. Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`);
+  await alertar(env, "pedido-acesso:" + p.id, `Novo pedido de acesso ao Torvy: ${p.nome}, e-mail ${mascararEmail(p.email)} (confirmado)${p.num ? ", celular com final " + p.num.slice(-4) : ""}. Aprove ou recuse no app, no Cérebro > Convidar usuário.`);
   if (env.EMAIL_DONO) await enviarEmail(env, String(env.EMAIL_DONO).trim(), "Novo pedido de acesso ao Torvy",
-    emailHtml("Novo pedido de acesso", `${p.nome} confirmou o e-mail e pediu acesso ao Torvy.${p.num ? " Celular com final " + p.num.slice(-4) + "." : ""}${p.msg ? " Mensagem: " + p.msg : ""} Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br") + "#aj", "Os dados do pedido somem sozinhos em 30 dias se você não aprovar."),
-    `${p.nome} pediu acesso ao Torvy. Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`);
+    emailHtml("Novo pedido de acesso", `${p.nome} confirmou o e-mail e pediu acesso ao Torvy.${p.num ? " Celular com final " + p.num.slice(-4) + "." : ""}${p.msg ? " Mensagem: " + p.msg : ""} Aprove ou recuse no app, no Cérebro > Convidar usuário.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br") + "#aj", "Os dados do pedido somem sozinhos em 30 dias se você não aprovar."),
+    `${p.nome} pediu acesso ao Torvy. Aprove ou recuse no app, no Cérebro > Convidar usuário.`);
   return { ok: true };
 }
 
@@ -76,6 +76,7 @@ export async function decidirPedido(env, corpo, base) {
   if (corpo.acao === "aprovar") {
     const r = await adicionarConvidado(env, { nome: p.nome, num: p.num, email: p.email }, base);
     if (r.erro) return { erro: r.erro, st: 400 };
+    await registrarConvite(env, "autorizado", { email: p.email, nome: p.nome });
     await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pacesso:" + p.id).run();
     return { ok: true, aviso: r.aviso, enviado: r.enviado };
   }
