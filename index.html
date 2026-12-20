@@ -116,6 +116,11 @@ li.done .grow{text-decoration:line-through;color:var(--mut)}
 .week .h{font-size:12.5px;color:var(--mut);text-align:center}
 .cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:6px;background:none;cursor:pointer;max-width:34px;justify-self:center;width:100%}
 .cell.on{background:var(--acc);border-color:var(--acc)}
+/* hábitos: a semana inteira sempre cabe no balão (domingo incluso) */
+.habCard{grid-column:1/-1;min-width:0}
+#week{grid-template-columns:minmax(0,1.6fr) repeat(7,minmax(0,1fr))!important;gap:6px 4px}
+#week>*{min-width:0}#week .h{overflow:hidden;text-overflow:clip;white-space:nowrap;line-height:1.3}#week .h.hj{color:var(--ink);font-weight:700}
+#week .grow{overflow-wrap:anywhere}
 .day{margin-top:16px}.day:first-child{margin-top:0}
 .day>p{font-weight:600;margin:0 0 4px;font-size:14.5px}
 .meter{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:10px 0 6px}
@@ -660,7 +665,7 @@ body.tvTela{overflow:hidden}
 .clBt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.clBt .btn{min-height:38px;padding:6px 14px}
 .avFaixa.clima{border-color:var(--warn);background:var(--warnS);color:var(--ink)}
 section[data-v] .card{box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 18px -14px rgb(0 0 0/.18)}
-section[data-v] .card::before{background:conic-gradient(from var(--ang),transparent 0 58%,color-mix(in srgb,var(--acc) 85%,transparent) 78%,transparent 92%)!important;padding:2px!important}
+section[data-v] .card::before{background:conic-gradient(from var(--ang),transparent 0 58%,color-mix(in srgb,color-mix(in srgb,var(--acc) 55%,#fff) 90%,transparent) 78%,transparent 92%)!important;padding:2px!important}
 
 /* 2.0: calendário, conversa por página, evolução, menu */
 .calBar{align-items:center}
@@ -675,7 +680,7 @@ section[data-v=fin][data-modo=ent] :is(#carRail,#fatSeg,#fatCard,#finTab){displa
 .modoOff{display:none!important}
 section[data-v=fin] .calBar{margin:0 0 12px}
 .cwh{position:relative;padding-right:28px;min-width:0}.cwh .calMais{top:50%;right:0;transform:translateY(-50%)}
-#calVis[hidden]{display:none!important}
+#calVis[hidden],#calHoje[hidden]{display:none!important}
 .cd.sel,.cw.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .calDia{margin-top:14px}
 .calDiaH{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -689,8 +694,39 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .pgcM .m.eu{align-self:flex-end;background:var(--acc);color:var(--onacc);border-bottom-right-radius:4px}
 .pgcM .m.bot{align-self:flex-start;background:var(--soft);color:var(--ink);border-bottom-left-radius:4px}
 .pgcV{margin:2px 0;font-size:13.5px}
-.pgcF{display:flex;gap:8px;margin-top:10px}
-.pgcF input{flex:1;min-width:0}
+.pgcF{display:flex;gap:8px;margin-top:10px;align-items:center}.pgcF .pgTxt{flex:1;min-width:0}
+.pgcF .icb,.pgcF .mic{flex:none}.pgcF .icb svg,.pgBig svg{width:18px;height:18px}.pgMic svg{width:18px;height:18px}
+.pgChat.grande .pgcM{max-height:min(70vh,720px);min-height:320px}.pgChat.grande{box-shadow:0 18px 50px rgb(0 0 0/.14)}
+.pgAnx{margin:6px 0 0;font-size:13px}
+.nav[hidden],.tile[hidden]{display:none!important}
+:root:not(.verAt) :is(.navK,.sideBusca kbd,.kbdTip){display:none!important}
+/* Cérebro: funil de agentes */
+.funil{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:relative;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.fn1{width:100%}.fn2{width:92%}.fn3{width:70%}.fn4{width:46%}
+.fn+.fn::before{content:"";position:absolute;top:-11px;left:50%;width:2px;height:10px;background:color-mix(in srgb,var(--acc) 40%,transparent)}
+.fnA{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.fnA span{font-size:20px}.fnA b{font-size:14px}.fnA small{font-size:11.5px;color:var(--mut);max-width:24ch}
+.fnA.on,.fnA:hover{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.fnA.ger{min-width:min(320px,100%)}.fnOrd{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.cerDep{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.cerDep h4{margin:0 0 6px}.cerDep textarea{width:100%}
+.cerTxt{white-space:pre-wrap;font-size:14.5px;line-height:1.5;margin-top:8px}.cerR details summary{cursor:pointer;list-style:none}.cerR{display:block!important}
+.cerKpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cerKpi div{display:flex;flex-direction:column;padding:10px;border-radius:12px;background:var(--bg)}.cerKpi b{font-size:17px}
+@media(max-width:700px){.fn2,.fn3,.fn4{width:100%}.fnA{min-width:96px}}
+.pergQ{display:block!important;padding:12px 0;border-top:1px solid var(--line)}.pergQ:first-of-type{border-top:0}
+.pergT{margin:0 0 8px;font-weight:600}.pergOps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:36px;cursor:pointer;font:inherit;font-size:14px}.chip:hover{border-color:var(--acc)}
+.pergLivre{display:flex;gap:8px;align-items:flex-end}.pergLivre textarea{flex:1;min-width:0;resize:vertical}
+.card:has(>.expG){position:relative}.card:has(>.expG)>h3{padding-right:40px}
+.card.cardG{position:fixed!important;inset:clamp(12px,5vh,48px) clamp(12px,8vw,160px);z-index:76;overflow:auto;margin:0!important;box-shadow:0 24px 70px rgb(0 0 0/.25);animation:surge .25s cubic-bezier(.2,.8,.2,1) both}
+.card.cardG .pgcM,.card.cardG .list{max-height:none}
+.expGFundo{position:fixed;inset:0;z-index:75;background:rgb(0 0 0/.35);backdrop-filter:blur(3px)}
+@media(max-width:700px){.card.cardG{inset:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}}
+/* a cor escolhida também nos títulos */
+section[data-v] .pgTop h2,section[data-v]>h2{color:color-mix(in srgb,var(--acc) 85%,var(--ink))}
+#calTit,.calDiaH b,#saud,section[data-v] .card>h3,section[data-v] .resumo>h3,.pgcH b{color:color-mix(in srgb,var(--acc) 78%,var(--ink))}
+.cartFig b,.big{color:color-mix(in srgb,var(--acc) 35%,var(--ink))}
+.pgTxt{flex:1;min-width:0}
 .pgMic[hidden]{display:none!important}
 .pgcF .mic{flex:none}
 .dig i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--mut);animation:dig 1s infinite}
@@ -753,6 +789,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <button class="nav" data-t="emp"><svg data-ic="emp"></svg>Empresas</button>
   <div class="grp">Conta</div>
   <button class="nav" data-t="plg"><svg data-ic="plg"></svg>Plugins</button>
+  <button class="nav" data-t="cer" hidden><svg data-ic="rel"></svg>Cérebro</button>
   <button class="nav" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button>
   <button class="nav" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button>
   <div class="sideFoot">Avisos: <span id="sideHor">18:00 às 22:00</span> · <button type="button" class="lk" data-atalhos>Atalhos</button></div>
@@ -880,7 +917,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <section data-v="ag">
     <div class="pgTop"><div><h2>Calendário</h2><p class="sub" id="calSub">Compromissos, contas que vencem e tarefas com data.</p></div><button class="btn" type="button" data-novo="compromisso">+ Novo</button></div>
     <div class="calBar"><button type="button" class="calVisBt" id="calVisBt" aria-haspopup="menu" aria-label="Escolher a visão do calendário"><i class="dot" aria-hidden="true"></i><span id="calVisTx">Mês</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="seg" id="calVis" role="group" aria-label="Visão" hidden><button type="button" data-cv="dia">Dia</button><button type="button" data-cv="semana">Semana</button><button type="button" data-cv="mes" aria-pressed="true">Mês</button><button type="button" data-cv="lista">Lista</button></div>
-      <div class="calNav"><button type="button" class="icb" id="calAnt" aria-label="Anterior">‹</button><button type="button" class="btn ghost" id="calHoje">Hoje</button><button type="button" class="icb" id="calProx" aria-label="Próximo">›</button><b id="calTit"></b></div></div>
+      <div class="calNav"><button type="button" class="icb" id="calAnt" aria-label="Anterior">‹</button><button type="button" class="btn ghost" id="calHoje" hidden>Hoje</button><button type="button" class="icb" id="calProx" aria-label="Próximo">›</button><b id="calTit"></b></div></div>
     <p class="avFaixa" id="agAviso" hidden></p>
     <p class="avFaixa ruim" id="calConf" hidden></p>
     <p class="avFaixa clima" id="calClima" hidden></p>
@@ -901,7 +938,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <div class="pgTop"><div><h2>Rotina</h2><p class="sub">Hábitos da semana e tarefas. Responda as perguntas e o Torvy ajusta a rotina ao seu dia.</p></div><button class="btn" type="button" data-novo="tarefa">+ Nova tarefa</button></div>
     <div class="card" id="rotPergCard" style="margin-bottom:14px"><h3>Como é o seu dia?</h3><div id="rotPerg" class="perg"></div><div class="plaAcoes"><button class="btn ghost" type="button" id="rotTorvy">Montar minha rotina com o Torvy</button></div></div>
     <div class="grid">
-      <div class="card"><h3>Hábitos da semana</h3><div class="week" id="week"></div>
+      <div class="card habCard"><h3>Hábitos da semana</h3><div class="week" id="week"></div>
         <form class="add" id="fHab" style="margin:16px 0 0"><input id="habN" placeholder="Novo hábito" required><button class="btn">Criar</button></form></div>
       <div class="card"><h3>Tarefas</h3>
         <form class="add" id="fTar" hidden><input id="tarT" placeholder="Nova tarefa" required><button class="btn">Adicionar</button></form>
@@ -937,9 +974,24 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <h2>Notas e memória</h2><p class="sub">Ideias, listas e planos, e o que o Torvy sabe sobre você.</p>
     <div class="notes">
       <div><div style="display:flex;gap:8px;margin-bottom:8px"><input id="nBusca" placeholder="Buscar" style="flex:1"><button class="btn" id="nNova">Nova</button></div><ul class="list" id="nList"></ul>
-        <div class="card" style="margin-top:16px"><h3>Memória do Torvy</h3><p class="mut" style="margin:-6px 0 6px">O que ele sabe sobre você e usa nas respostas. No chat: "lembre que…"</p><ul class="list" id="mem"></ul><form class="add" id="fMem" style="margin:8px 0 0"><input id="memX" placeholder="Novo fato" required><button class="btn">Guardar</button></form></div></div>
-      <div class="card ed" id="ed"><input id="nT" placeholder="Título"><textarea id="nB" placeholder="Escreva aqui"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" id="nInfo"></span><button class="btn ghost" id="nDel">Apagar nota</button></div></div>
+        <div class="card" style="margin-top:16px"><h3>Memória do Torvy</h3><p class="mut" style="margin:-6px 0 6px">O que ele sabe sobre você e usa nas respostas. No chat: "lembre que…"</p><ul class="list" id="mem"></ul><form class="add" id="fMem" style="margin:8px 0 0"><input id="memX" placeholder="Novo fato (escreva ou fale)" required><button type="button" class="mic micF" data-fmt="fato" aria-label="Falar o fato: o Torvy escreve de forma objetiva" title="Falar">🎤</button><button class="btn">Guardar</button></form></div></div>
+      <div class="card ed" id="ed"><input id="nT" placeholder="Título"><textarea id="nB" placeholder="Escreva aqui"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" id="nInfo"></span><button type="button" class="btn ghost micF" data-fmt="nota" title="Fale e o Torvy escreve a nota formatada">🎤 Ditar nota</button><button class="btn ghost" id="nDel">Apagar nota</button></div></div>
     </div>
+  </section>
+  <section data-v="cer">
+    <div class="pic"><svg data-ic="rel"></svg></div>
+    <div class="pgTop"><div><h2>Cérebro</h2><p class="sub">Sua área de administrador. Só o seu login vê. Mostra uso, erros e o trabalho dos agentes, nunca o conteúdo pessoal de ninguém (LGPD).</p></div><button class="btn" type="button" id="cerAtualiza">Atualizar</button></div>
+    <p class="aviso" id="cerAviso" hidden></p>
+    <div class="card cerFunilCard"><h3>Funil de agentes</h3><p class="mut" style="margin:-4px 0 12px;font-size:13.5px">O gerente geral coordena os departamentos e lê o quadro de avisos. Toque num agente para ver o que ele faz, editar as instruções ou pedir um relatório.</p><div class="funil" id="cerFunil"></div><div id="cerDep" class="cerDep" hidden></div></div>
+    <div class="card"><h3>Resultados das ordens</h3><ul class="list" id="cerRes"></ul></div>
+    <div class="grid">
+      <div class="card"><h3>Usuários</h3><p class="mut" id="cerUsrRes" style="margin:-4px 0 8px;font-size:13.5px"></p><ul class="list" id="cerUsr"></ul></div>
+      <div class="card"><h3>Desempenho</h3><div class="cerKpi" id="cerDes"></div></div>
+      <div class="card"><h3>Erros e bugs</h3><ul class="list" id="cerErr"></ul></div>
+      <div class="card"><h3>Diário do gerente</h3><p class="mut" style="margin:-4px 0 8px;font-size:13.5px">O que a IA registrou ou mudou no app pelas conversas.</p><ul class="list" id="cerDiario"></ul></div>
+    </div>
+    <div class="card"><h3>O que melhorar</h3><div id="cerRev" class="cerRev"></div><div class="plaAcoes"><button class="btn ghost" type="button" data-cerordem="revisar">Revisar o app agora</button></div></div>
+    <div class="card pgChat" id="cerChat"><div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>IA do app</b><span class="grow"></span><button type="button" class="lk mut" id="cerChatClr">Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div><div class="pgcM" id="cerChatM" aria-live="polite"></div><form class="pgcF" id="cerChatF"><input class="pgTxt" id="cerChatIn" placeholder="Pergunte sobre o app: uso, erros, desempenho, o que melhorar" maxlength="2000" autocomplete="off" aria-label="Pergunta para a IA do app"><button type="button" class="mic" id="cerMic" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn">Enviar</button></form></div>
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
@@ -1285,7 +1337,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <div class="blk"><h4>Organização</h4><div class="tiles">
       <button class="tile" data-t="proj"><svg data-ic="proj"></svg>Projetos e metas</button><button class="tile" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button><button class="tile" data-t="emp"><svg data-ic="emp"></svg>Empresas</button><button class="tile" data-t="plg"><svg data-ic="plg"></svg>Plugins</button></div></div>
     <div class="blk"><h4>Conta</h4><div class="tiles">
-      <button class="tile" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button><button class="tile" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button><button class="tile soPc" type="button" data-atalhos><svg data-ic="kbd"></svg>Atalhos</button></div></div>
+      <button class="tile" data-t="cer" hidden><svg data-ic="rel"></svg>Cérebro</button><button class="tile" data-t="aj"><svg data-ic="aj"></svg>Ajustes</button><button class="tile" data-t="leg"><svg data-ic="leg"></svg>Privacidade e termos</button><button class="tile soPc" type="button" data-atalhos><svg data-ic="kbd"></svg>Atalhos</button></div></div>
   </div>
 </div>
 <div class="shv novoFull" id="novo" role="dialog" aria-modal="true" aria-labelledby="novoT" hidden>
@@ -1419,7 +1471,7 @@ function temaAplicar(corTeste){const r=document.documentElement,st=r.style,t=TEM
   for(const k of ['--acc','--onacc','--soft','--nav','--navInk'])st.removeProperty(k);
   const cor=hexOk(corTeste)?corTeste.toLowerCase():corConta();
   if(cor){const a=corLegivel(cor,P.bg[i]),on=textoSobre(a);st.setProperty('--acc',a);st.setProperty('--onacc',on);st.setProperty('--soft',misturar(a,P.card[i],esc?.78:.86));
-    if(t.id==='preto'){st.setProperty('--nav',a);st.setProperty('--navInk',on)}}
+    st.setProperty('--nav',a);st.setProperty('--navInk',on)}
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.id==='preto'&&!esc?'#0E0E0D':P.bg[i])}
 temaAplicar();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{temaAplicar();try{renderTema()}catch(e){}});
@@ -1662,7 +1714,7 @@ function renderAg(){
 }
 function renderRot(){
   const ds=[...Array(7)].map((_,i)=>addD(new Date(),i-6));
-  $('#week').innerHTML='<span></span>'+ds.map(d=>`<span class="h">${DIAS[d.getDay()]}<br>${d.getDate()}</span>`).join('')+S.hab.map(x=>`<span style="display:flex;align-items:center;gap:4px"><span class="grow" style="font-size:15px">${esc(x.n)}</span><button class="x" data-delhab="${x.id}" aria-label="Apagar hábito" style="min-width:32px">×</button></span>`+ds.map(d=>{const k=ymd(d);return `<button class="cell ${x.done[k]?'on':''}" data-hab="${x.id}" data-d="${k}" aria-label="${esc(x.n)} em ${k}"></button>`}).join('')).join('');
+  $('#week').innerHTML='<span></span>'+ds.map(d=>`<span class="h${ymd(d)===hoje()?' hj':''}">${DIAS[d.getDay()]}<br>${d.getDate()}</span>`).join('')+S.hab.map(x=>`<span style="display:flex;align-items:center;gap:4px"><span class="grow" style="font-size:15px">${esc(x.n)}</span><button class="x" data-delhab="${x.id}" aria-label="Apagar hábito" style="min-width:32px">×</button></span>`+ds.map(d=>{const k=ymd(d);return `<button class="cell ${x.done[k]?'on':''}" data-hab="${x.id}" data-d="${k}" aria-label="${esc(x.n)} em ${k}"></button>`}).join('')).join('');
   $('#tars').innerHTML=S.tasks.length?[...S.tasks].sort((a,b)=>a.ok-b.ok).map(x=>`<li class="${x.ok?'done':''}"><button class="chk ${x.ok?'on':''}" data-tar="${x.id}" aria-label="Concluir"></button><span class="grow">${esc(x.t)}</span><button class="x" data-deltar="${x.id}" aria-label="Apagar">×</button></li>`).join(''):'<li class="empty">Sem tarefas.</li>';
 }
 function renderDie(){
@@ -1752,7 +1804,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{expGInjeta();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();}
 
 /* ---------- chat assistant (entende frases do dia a dia) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -1828,9 +1880,9 @@ function interpretar(t,deIA){
   return null;
 }
 let samplePr=null;
-async function pensar(t,chatCtx){
+async function pensar(t,chatCtx,dep){
   let sample=null;try{samplePr=samplePr||window.claude?.use?.('sample');sample=await samplePr}catch(e){}
-  if(!sample){const r=await pensarSrv(t,chatCtx);if(r){if(r.aplicado){setTimeout(srvSync,400);setTimeout(srvSync,2500)}if(r.comando){const out=interpretar(r.comando,true);if(out)return out}return r.resposta||'Não entendi, pode reformular?'}
+  if(!sample){const r=await pensarSrv(t,chatCtx,dep);if(r){if(r.aplicado){try{cerDiario((dep?'['+dep+'] ':'')+(r.resposta||'Registro feito'))}catch(e){}setTimeout(srvSync,400);setTimeout(srvSync,2500)}if(r.comando){const out=interpretar(r.comando,true);if(out)return out}return r.resposta||'Não entendi, pode reformular?'}
     return 'Não entendi. Tente: "gastei 25 no uber", "agenda sexta 10h reunião", "comi salada 300 kcal", "tarefa ligar pro banco" ou "resumo".'+(SRV()?'':' Para eu entender qualquer frase, entre com o seu e-mail e senha.')}
   try{
     const r=await sample.json(`Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. Direto e objetivo. Converta a mensagem do usuário em UMA linha de comando no formato exato de um destes exemplos, ou responda em texto curto se for só conversa/pergunta.
@@ -1869,7 +1921,7 @@ $('#voz').onclick=()=>{vozOn=!vozOn;$('#voz').setAttribute('aria-pressed',vozOn)
 var micPara=null,micPode=()=>false;
 (()=>{if(window.claude)return;const pode=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext));
   const micG=$('#mic'),inpG=$('#cIn');let mic=micG,inp=inpG,mandar=t=>enviar(t),rec=null,pedacos=[],fluxo=null,t0=0,tick=0,limite=0;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null;micPode=()=>!!((pode()&&SRV())||SR);const mostra=()=>{micG.hidden=!micPode();document.querySelectorAll('.pgMic').forEach(b=>b.hidden=!micPode())};mostra();setInterval(mostra,4000);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null;micPode=()=>!!((pode()&&SRV())||SR);const mostra=()=>{micG.hidden=false};mostra();setInterval(mostra,4000);
   const estado=(on,txt)=>{ouvindo=on;mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar o áudio':'Gravar áudio');inp.placeholder=txt||'Mensagem';inp.disabled=!!txt&&!on?true:false};
   async function paraWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();const ab=await blob.arrayBuffer(),buf=await new Promise((ok,er)=>{const p=ac.decodeAudioData(ab,ok,er);if(p&&p.then)p.then(ok,er)});ac.close?.();
     const sr=16000,len=Math.ceil(buf.duration*sr),off=new OfflineAudioContext(1,len,sr),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const r=await off.startRendering(),d=r.getChannelData(0);
@@ -2201,13 +2253,13 @@ const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
 let shAberta=null,shVolta=null;
-const VIEWS=['hoje','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg'];
+const VIEWS=['hoje','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg','cer'];
 const TECLAS_={'1':'hoje','2':'ag','3':'fin','4':'pla','5':'imp','6':'proj','7':'rot','8':'not','9':'rel'};
 const wide=matchMedia('(min-width:1241px)');
 let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'){setTimeout(()=>tvAbre());v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
-  if(v==='die')v='hoje';if(v==='car')v='fin';if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
+  if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===v));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   shFecha(true);
@@ -2271,7 +2323,7 @@ $('#exp').addEventListener('keydown',e=>{if(e.target.closest('input,select,texta
 /* ---------- efeito magnético (só com mouse; desliga com "reduzir movimento") ---------- */
 (()=>{const fino=matchMedia('(hover:hover) and (pointer:fine)'),calmo=matchMedia('(prefers-reduced-motion: reduce)'),SEL='.btn,.nav,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab],button,a[href],summary,[role=button],select,label.chk,.pjCard,.wid,[data-card]';let at=null,raf=0;
   const solta=()=>{cancelAnimationFrame(raf);if(at){at.style.translate='';at.classList.remove('magOn');at=null}};
-  document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!fino.matches||calmo.matches)return;const el=e.target.closest?.(SEL);if(el&&el.closest('.shBox')&&!el.matches('button,a[href],summary,[role=button],select'))return solta();if(el!==at)solta();if(!el||el.disabled)return;at=el;el.classList.add('magOn');
+  document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!fino.matches||calmo.matches)return;const el=e.target.closest?.(SEL);if(el&&el.closest('.shBox')&&!el.matches('button,a[href],summary,[role=button],select'))return solta();if(el&&el.closest('#calGrid,#calDia')&&!el.matches('.calMais,[data-calnovo2],#calDiaMin'))return solta();if(el!==at)solta();if(!el||el.disabled)return;at=el;el.classList.add('magOn');
     cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(at!==el)return;const r=el.getBoundingClientRect(),largo=r.width>220,mx=largo?3:Math.min(6,r.width*.1),my=Math.min(largo?2:4,r.height*.12),f=largo?.03:.25,
       dx=Math.max(-mx,Math.min(mx,(e.clientX-r.left-r.width/2)*f)),dy=Math.max(-my,Math.min(my,(e.clientY-r.top-r.height/2)*f*1.3));el.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'})},{passive:true});
   document.addEventListener('mouseout',e=>{if(!e.relatedTarget)solta()});addEventListener('blur',solta);document.addEventListener('scroll',solta,{passive:true,capture:true});document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')solta()});
@@ -3080,7 +3132,7 @@ $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[dat
 $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[data-conv]');if(!b)return;const bloq=b.dataset.bloq==='1';
   if(bloq&&!confirm('Bloquear este convidado? Ele sai de todos os aparelhos e o Torvy para de responder a ele.'))return;
   b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.conv,bloquear:bloq})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=bloq?'Convidado bloqueado.':'Convidado liberado.'}else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}b.disabled=false});
-async function pensarSrv(t,chatCtx){if(!SRV())return null;try{const r=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:t,chat:(chatCtx||S.chat).slice(-13)})});return r?.j||null}catch(e){return null}}
+async function pensarSrv(t,chatCtx,dep,extra){if(!SRV())return null;try{const r=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:t,chat:(chatCtx||S.chat).slice(-13),...(dep?{dep}:{}),...(extra||{})})});return r?.j||null}catch(e){return null}}
 function renderZap(){const s=SRV(),on=!!s&&srvOk;
   $('#zapSt').textContent=s?(on?'Assistente de IA · conectado':'Sem conexão agora'):'Assistente (modo local)';
   $('#zapPill').textContent=on?'Conectado':s?'Sem conexão':'Desligado';$('#zapPill').classList.toggle('off',!on);
@@ -3259,16 +3311,16 @@ function renderCal(){const g=$('#calGrid');if(!g)return;
   const hj=hoje(),item=x=>`<li class="ci ${x.k}" ${x.k==='ev'?`data-ctxev="${esc(x.id)}"`:''}>${x.h?`<b>${esc(x.h)}</b> `:''}${esc(x.t)}</li>`;
   if(calV==='mes'){const y=calRef.getFullYear(),m=calRef.getMonth(),ini=new Date(y,m,1),off=(ini.getDay()+6)%7,tot=Math.ceil((off+diasMes(y,m))/7)*7;
     $('#calTit').textContent=mesTit(calRef);let h='<div class="calM" role="grid" aria-label="'+esc(mesTit(calRef))+'">'+['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="ch" role="columnheader">${d}</div>`).join('');
-    for(let i=0;i<tot;i++){const d=new Date(y,m,1-off+i),ds=ymd(d),l=calItens(d);h+=`<div class="cd${d.getMonth()!==m?' fora':''}${ds===hj?' hj':''}" role="gridcell" tabindex="-1" data-dia="${ds}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${l.length?', '+l.length+' item(ns)':''}"><span class="cn">${d.getDate()}</span><button type="button" class="calMais" data-calnovo="${ds}" aria-label="Novo compromisso em ${d.getDate()} de ${MESES[d.getMonth()]}">+</button><ul>${l.slice(0,3).map(item).join('')}${l.length>3?`<li class="ci mais">+${l.length-3}</li>`:''}</ul></div>`}
+    for(let i=0;i<tot;i++){const d=new Date(y,m,1-off+i),ds=ymd(d),l=calItens(d);h+=`<div class="cd${d.getMonth()!==m?' fora':''}${ds===hj?' hj':''}" role="gridcell" tabindex="-1" data-dia="${ds}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${l.length?', '+l.length+' item(ns)':''}"><span class="cn">${d.getDate()}</span>${ds<hj?'':`<button type="button" class="calMais" data-calnovo="${ds}" aria-label="Novo compromisso em ${d.getDate()} de ${MESES[d.getMonth()]}">+</button>`}<ul>${l.slice(0,3).map(item).join('')}${l.length>3?`<li class="ci mais">+${l.length-3}</li>`:''}</ul></div>`}
     g.innerHTML=h+'</div>';return}
   const dias=calV==='dia'?[new Date(calRef)]:Array.from({length:7},(_,i)=>addD(calRef,i-((calRef.getDay()+6)%7)));
   $('#calTit').textContent=calV==='dia'?quando(ymd(calRef))+', '+calRef.getDate()+' de '+MESES[calRef.getMonth()]:dias[0].getDate()+' a '+dias[6].getDate()+' de '+MESES[dias[6].getMonth()];
-  g.innerHTML=`<div class="calW" style="--n:${dias.length}">`+dias.map(d=>{const ds=ymd(d),l=calItens(d);return `<div class="cw${ds===hj?' hj':''}" data-dia="${ds}"><div class="cwh"><span>${DIAS[d.getDay()]}</span><b>${d.getDate()}</b><button type="button" class="calMais" data-calnovo="${ds}" aria-label="Novo compromisso neste dia">+</button></div><ul>${l.length?l.map(item).join(''):'<li class="ci vazio">Livre</li>'}</ul></div>`}).join('')+'</div>'}
+  g.innerHTML=`<div class="calW" style="--n:${dias.length}">`+dias.map(d=>{const ds=ymd(d),l=calItens(d);return `<div class="cw${ds===hj?' hj':''}" data-dia="${ds}"><div class="cwh"><span>${DIAS[d.getDay()]}</span><b>${d.getDate()}</b>${ds<hj?'':`<button type="button" class="calMais" data-calnovo="${ds}" aria-label="Novo compromisso neste dia">+</button>`}</div><ul>${l.length?l.map(item).join(''):'<li class="ci vazio">Livre</li>'}</ul></div>`}).join('')+'</div>'}
 $('#calVis').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;calV=b.dataset.cv;try{localStorage.setItem('torvy-calv',calV)}catch(x){}renderCal()});
 $('#calAnt').onclick=()=>{calRef=calV==='mes'?new Date(calRef.getFullYear(),calRef.getMonth()-1,1):addD(calRef,calV==='dia'?-1:-7);renderCal()};
 $('#calProx').onclick=()=>{calRef=calV==='mes'?new Date(calRef.getFullYear(),calRef.getMonth()+1,1):addD(calRef,calV==='dia'?1:7);renderCal()};
 $('#calHoje').onclick=()=>{calRef=new Date();renderCal()};
-$('#calGrid').addEventListener('dblclick',e=>{const d=e.target.closest('[data-dia]');if(d)novoAbre('compromisso',{data:d.dataset.dia})});
+$('#calGrid').addEventListener('dblclick',e=>{const d=e.target.closest('[data-dia]');if(!d)return;if(d.dataset.dia<hoje()){avisoCurto('Essa data já passou. Escolha hoje ou um dia à frente.');return}novoAbre('compromisso',{data:d.dataset.dia})});
 $('#calGrid').addEventListener('click',e=>{const n=e.target.closest('[data-calnovo]');if(n){e.stopPropagation();novoAbre('compromisso',{data:n.dataset.calnovo});return}const d=e.target.closest('[data-dia]');if(d)calDiaAbre(d.dataset.dia)});
 /* ---------- Meus cartões: carrossel, fatura de cada um e todas juntas ---------- */
 let selCar=null,fatModo='um';
@@ -3297,10 +3349,22 @@ function renderMetas(){const l=$('#metasL');if(!l)return;const ms=METAS(),ab=ms.
   l.innerHTML=ab.length?ab.map(m=>{const d=dias(m.prazo);return `<li><button class="chk" type="button" data-metaok="${esc(m.id)}" aria-label="Concluir ${esc(m.t)}"></button><span class="grow">${esc(m.t)}<br><span class="mut">${esc(AREAS[m.area]||'')}${m.prazo?' · '+(d<0?'atrasada '+(-d)+' dia(s)':d===0?'prazo hoje':'faltam '+d+' dia(s)'):''}</span></span><button class="x" data-delmeta="${esc(m.id)}" aria-label="Apagar">×</button></li>`}).join(''):'<li class="empty">Nenhuma meta. Ex.: "diminuir o peso", "alimentação melhor", "guardar R$ 500 por mês".</li>';
   const pj=PROJ().filter(p=>p.st==='concluído');
   $('#bookL').innerHTML=ft.length||pj.length?[...ft.map(m=>`<li><span aria-hidden="true">🏆</span><span class="grow">${esc(m.t)}<br><span class="mut">${m.feito?'Conquistada em '+esc(new Date(m.feito).toLocaleDateString('pt-BR')):''}</span></span><button class="x" data-metavolta="${esc(m.id)}" aria-label="Voltar para andamento" title="Voltar para andamento">↺</button></li>`),...pj.map(p=>`<li><span aria-hidden="true">🚀</span><span class="grow">${esc(p.n)}<br><span class="mut">Projeto concluído</span></span></li>`)].join(''):'<li class="empty">Suas conquistas aparecem aqui quando você concluir uma meta ou um projeto.</li>';
-  const pf=PERFIL(),Q=[['objetivo','Qual é o seu objetivo principal agora?','Ex.: organizar o dinheiro'],['metaFin','Uma meta de dinheiro para este ano?','Ex.: juntar R$ 10 mil'],['funcao','O que você faz?','Profissão ou função']];
-  const falta=Q.filter(([k])=>!pf[k]);$('#perguntasCard').hidden=!falta.length;
-  $('#perguntasL').innerHTML=falta.map(([k,q,ph])=>`<form class="umaLinha" data-perg="${k}"><label>${q}<input maxlength="140" placeholder="${ph}"></label><button class="btn ghost">Salvar</button></form>`).join('')}
-document.addEventListener('submit',e=>{const f=e.target.closest('[data-perg]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;PERFIL()[f.dataset.perg]=v.slice(0,140);save()});
+  const pf=PERFIL();
+  /* perguntas objetivas (toque numa opção) com espaço para escrever do seu jeito; tudo vai para a IA */
+  const Q=[['objetivo','Qual é o seu objetivo principal agora?',['Organizar o dinheiro','Sair das dívidas','Juntar dinheiro','Ter uma rotina','Cuidar da saúde','Crescer no trabalho']],
+    ['prioridade','O que é prioridade nos próximos 3 meses?',['Dinheiro','Saúde','Carreira','Estudos','Família','Um projeto pessoal']],
+    ['desafio','Qual é a sua maior dificuldade hoje?',['Falta de tempo','Gasto demais','Procrastinação','Organização','Constância']],
+    ['tempoLivre','Quanto tempo livre você tem por dia?',['Menos de 1 h','1 a 2 h','2 a 4 h','Mais de 4 h']],
+    ['saude','O que quer melhorar na saúde?',['Perder peso','Comer melhor','Treinar mais','Dormir melhor','Nada agora']],
+    ['motiva','O que mais te motiva?',['Ver resultado','Ter metas claras','Lembretes','Ser cobrado','Conquistas']],
+    ['metaFin','Uma meta de dinheiro para este ano?',[]],['funcao','O que você faz?',[]]];
+  const falta=Q.filter(([k])=>!pf[k]);$('#perguntasCard').hidden=false;
+  const feitas=Q.length-falta.length;
+  $('#perguntasL').innerHTML=(falta.length?`<p class="mut" style="margin:0 0 10px;font-size:13.5px">${feitas} de ${Q.length} respondidas. Toque numa opção ou escreva do seu jeito.</p>`:'<p class="mut" style="margin:0 0 10px;font-size:13.5px">Tudo respondido. O Torvy usa isso para moldar planos e respostas.</p>')+
+    falta.slice(0,3).map(([k,q,ops])=>`<form class="umaLinha pergQ" data-perg="${k}"><p class="pergT">${q}</p>${ops.length?`<div class="pergOps">${ops.map(o=>`<button type="button" class="chip" data-pergop="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}<div class="pergLivre"><textarea rows="2" maxlength="600" placeholder="${ops.length?'Ou escreva com as suas palavras (opcional)':'Escreva aqui'}"></textarea><button class="btn ghost">Salvar</button></div></form>`).join('')+
+    `<form class="umaLinha pergQ" data-perg="sobre"><p class="pergT">Quer contar mais sobre você? <span class="mut">(opcional)</span></p><div class="pergLivre"><textarea rows="3" maxlength="1500" placeholder="Fale da sua rotina, dos seus planos, do que te atrapalha… o Torvy lê tudo.">${esc(pf.sobre||'')}</textarea><button class="btn ghost">Salvar</button></div></form>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pergop]');if(!b)return;const f=b.closest('[data-perg]'),t=f.querySelector('textarea');const livre=t.value.trim();PERFIL()[f.dataset.perg]=(b.dataset.pergop+(livre?' — '+livre:'')).slice(0,600);save();avisoCurto('Guardado. O Torvy já usa isso.')});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-perg]');if(!f)return;e.preventDefault();const v=(f.querySelector('textarea,input')?.value||'').trim();if(!v)return;PERFIL()[f.dataset.perg]=v.slice(0,f.dataset.perg==='sobre'?1500:600);save();avisoCurto('Guardado. O Torvy já usa isso.')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-metaok],[data-delmeta],[data-metavolta]');if(!t)return;
   if(t.dataset.metaok){const m=METAS().find(x=>x.id===t.dataset.metaok);if(m){m.feito=Date.now();save();dicaAtalho('🏆 Conquista guardada no Book.')}}
   else if(t.dataset.metavolta){const m=METAS().find(x=>x.id===t.dataset.metavolta);if(m){delete m.feito;save()}}
@@ -3334,7 +3398,7 @@ function nvCampo([k,rot,tipo,ph=''],pre){const id='nv_'+k,v=pre[k]??'';
 function nvMonta(k,pre={}){nvTipo=NV[k]?k:'saida';const x=NV[nvTipo];
   $('#nvTipos').querySelectorAll('[data-nvt]').forEach(b=>b.setAttribute('aria-checked',b.dataset.nvt===nvTipo));
   $('#nvCampos').innerHTML=x.c.map(c=>nvCampo(c,pre)).join('');$('#nvMais').innerHTML=x.m.map(c=>nvCampo(c,pre)).join('');$('#nvMaisBox').hidden=!x.m.length;$('#nvMaisBox').open=false;
-  if(nvTipo==='compromisso'&&!pre.data)$('#nv_data').value=hoje();$('#nvMsg').textContent='';$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
+  if(nvTipo==='compromisso'){if(!pre.data)$('#nv_data').value=hoje();$('#nv_data').min=hoje()}$('#nvMsg').textContent='';$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
 function novoAbre(k,pre){shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
 $('#nvTipos').addEventListener('click',e=>{const b=e.target.closest('[data-nvt]');if(!b)return;nvMonta(b.dataset.nvt);$('#nvCampos').querySelector('input,select,textarea')?.focus()});
 $('#nvTipos').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const bs=[...$('#nvTipos').children],i=bs.findIndex(b=>b.dataset.nvt===nvTipo);e.preventDefault();const n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];n.click();n.focus()});
@@ -3348,6 +3412,7 @@ $('#nvForm').onsubmit=e=>{e.preventDefault();const k=nvTipo,msg=t=>{$('#nvMsg').
   if(k==='saida'||k==='entrada')nvPreenche('fTx',{txDesc:nvv('desc'),txVal:nvv('val'),txTipo:k,txData:nvv('data')||hoje(),txCat:nvv('cat')||(k==='saida'?catAuto(nvv('desc'),nvv('cartao')):$('#txCat').value),txCartao:k==='saida'?nvv('cartao'):''});
   else if(k==='pagar')nvPreenche('fConta',{cN:nvv('n'),cV:nvv('val'),cD:nvv('dia'),cP:nvv('parc'),cCart:nvv('cart')});
   else if(k==='receber')nvPreenche('fRec',{rN:nvv('n'),rV:nvv('val'),rD:nvv('dia'),rF:nvv('rep')||'fixo'});
+  else if(k==='compromisso'&&nvv('data')<hoje()){msg('Essa data já passou. Escolha hoje ou um dia à frente.');$('#nv_data').focus();return}
   else if(k==='compromisso'){const d=nvv('data'),h=nvv('h'),conf=S.ev.find(x=>x.d===d&&minDe(x.h)!==null&&Math.abs(minDe(x.h)-minDe(h))<60);nvPreenche('fEv',{evT:nvv('t'),evD:d,evH:h});if(conf)dicaAtalho('⚠️ Conflito com "'+conf.t+'" às '+conf.h);else{const al=climaAlertas().find(x=>S.ev.find(y=>y.id===x.id&&y.d===d&&y.h===h));if(al)setTimeout(()=>dicaAtalho(al.txt),300)}}
   else if(k==='tarefa')nvPreenche('fTar',{tarT:nvv('t')});
   else if(k==='lembrete')nvPreenche('fLem',{lemT:nvv('t'),lemH:nvv('h'),lemR:nvv('rep')});
@@ -3468,33 +3533,134 @@ if(S.chat?.[0]?.w==='bot'&&/^Oi! Sou o Torvy\. Me mande coisas como/.test(S.chat
 /* ---------- Calendário: seletor de visão compacto, + em cada dia, dia expandido com minimizar ---------- */
 const CAL_VIS={dia:'Dia',semana:'Semana',mes:'Mês',lista:'Lista'};
 var calDiaSel=null;
-$('#calVisBt').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();setTimeout(()=>ctxMostra(Object.entries(CAL_VIS).map(([k,n])=>[(k===calV?'● ':'○ ')+n,()=>$(`#calVis [data-cv="${k}"]`).click()]),r.left,r.bottom+6),0)});
+$('#calVisBt').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();setTimeout(()=>ctxMostra([...Object.entries(CAL_VIS).map(([k,n])=>[(k===calV?'● ':'○ ')+n,()=>$(`#calVis [data-cv="${k}"]`).click()]),['↺ Voltar para hoje',()=>{calRef=new Date();renderCal()}]],r.left,r.bottom+6),0)});
 function calDiaAbre(ds){calDiaSel=ds;renderCal();setTimeout(()=>$('#calDia')?.scrollIntoView({block:'nearest'}),30)}
 function calDiaRender(){const el=$('#calDia');if(!el)return;document.querySelectorAll('#calGrid [data-dia]').forEach(c=>c.classList.toggle('sel',c.dataset.dia===calDiaSel));if(!calDiaSel){el.hidden=true;return}
   const d=parseD(calDiaSel),l=calItens(d),al=(typeof climaAlertas==='function'?climaAlertas():[]);el.hidden=false;
-  el.innerHTML=`<div class="calDiaH"><div class="grow"><b>${esc(d.toLocaleDateString('pt-BR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()))}, ${d.getDate()} de ${MESES[d.getMonth()]}</b><span class="mut">${l.length?l.length+(l.length>1?' itens':' item'):'Dia livre'}</span></div><button type="button" class="btn" data-calnovo2="${calDiaSel}">+ Novo</button><button type="button" class="icb" id="calDiaMin" aria-label="Minimizar" title="Minimizar">–</button></div>
+  el.innerHTML=`<div class="calDiaH"><div class="grow"><b>${esc(d.toLocaleDateString('pt-BR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()))}, ${d.getDate()} de ${MESES[d.getMonth()]}</b><span class="mut">${l.length?l.length+(l.length>1?' itens':' item'):'Dia livre'}</span></div>${calDiaSel<hoje()?'':`<button type="button" class="btn" data-calnovo2="${calDiaSel}">+ Novo</button>`}<button type="button" class="icb" id="calDiaMin" aria-label="Minimizar" title="Minimizar">–</button></div>
   <ul class="list">${l.length?l.map(x=>{const a=al.find(y=>y.id===x.id);return `<li><span class="grow">${x.h?`<b>${esc(x.h)}</b> · `:''}${esc(x.t)}${a?`<br><span class="mut">${esc(a.temp?'⛈️ Previsão de tempestade':'🌧️ Chance de chuva')}</span>`:''}</span>${x.k==='ev'?`<button class="x" data-delev="${esc(x.id)}" aria-label="Apagar">×</button>`:''}</li>`}).join(''):'<li class="empty">Nada marcado neste dia.</li>'}</ul>`}
 document.addEventListener('click',e=>{if(e.target.closest('#calDiaMin')){calDiaSel=null;calDiaRender();return}const n=e.target.closest('[data-calnovo2]');if(n)novoAbre('compromisso',{data:n.dataset.calnovo2})});
+/* ---------- todos os blocos expandem (o mesmo bloco abre grande, com tudo funcionando) ---------- */
+const EXPG_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+function expGInjeta(){document.querySelectorAll('section[data-v]:not([data-v="hoje"]) .card').forEach(c=>{if(c.querySelector(':scope>.expG')||c.matches('.pgChat,[data-card],.ccard,.novoC')||c.closest('.gate,.lock,.shBox'))return;const h=c.querySelector(':scope>h3');if(!h)return;
+  const b=document.createElement('button');b.type='button';b.className='expBt expG';b.setAttribute('aria-label','Expandir '+h.textContent.trim().toLowerCase());b.title='Expandir';b.innerHTML=EXPG_SVG;c.prepend(b)})}
+let expGAt=null;
+function expGFecha(){const c=expGAt;if(!c)return;expGAt=null;c.classList.remove('cardG');c._ph?.remove();c._ph=null;$('#expGFundo')?.remove();const b=c.querySelector(':scope>.expG');if(b){b.setAttribute('aria-pressed','false');b.title='Expandir';b.focus({preventScroll:true})}}
+function expGAbre(c){if(expGAt)expGFecha();const ph=document.createElement('div');ph.className='cardPh';ph.style.height=c.offsetHeight+'px';c.before(ph);c._ph=ph;c.classList.add('cardG');expGAt=c;
+  const f=document.createElement('div');f.id='expGFundo';f.className='expGFundo';f.addEventListener('click',expGFecha);document.body.appendChild(f);const b=c.querySelector(':scope>.expG');if(b){b.setAttribute('aria-pressed','true');b.title='Recolher'}}
+document.addEventListener('click',e=>{const b=e.target.closest('.expG');if(!b)return;e.preventDefault();const c=b.closest('.card');if(expGAt===c)expGFecha();else expGAbre(c)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expGAt){e.preventDefault();expGFecha()}},true);
+addEventListener('hashchange',expGFecha);
+expGInjeta();
+/* ---------- Cérebro: área do administrador (aparece só no login do dono; o servidor confere cada pedido) ---------- */
+var CER=null,cerDepAt=null;
+const CER_DEPS=[['fin','Financeiro','💳','fin'],['ag','Agenda','📅','ag'],['rot','Rotina','⏱️','rot'],['proj','Metas e projetos','🚀','proj'],['pla','Planejamento','🎯','pla'],['rel','Relatórios','📊','rel'],['emp','Empresas','🏢','emp']];
+const CER_SIS=[['leitor','Leitor','📎','Lê fotos, PDFs e textos anexados em qualquer conversa e registra o que fizer sentido.'],['vigia','Vigia','🔔','Vigia prazos, contas, compromissos e o clima, e manda os avisos por notificação e e-mail.']];
+function souAdmin(){return !!srvInfo?.dono||!!window.claude}
+function cerVis(){const on=souAdmin();document.querySelectorAll('[data-t="cer"]').forEach(b=>b.hidden=!on);if(!on&&document.querySelector('section[data-v="cer"].on'))show('hoje')}
+const cerLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+const cerLSp=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function cerDiario(txt){const l=cerLS('torvy-diario',[]);l.unshift({ts:Date.now(),txt:String(txt||'').slice(0,300)});cerLSp('torvy-diario',l.slice(0,100))}
+function cerErroLocal(m,pg){const l=cerLS('torvy-erros',[]),x=l.find(e=>e.m===m);if(x){x.n++;x.ts=Date.now()}else l.unshift({m:String(m).slice(0,240),pg,ts:Date.now(),n:1});cerLSp('torvy-erros',l.slice(0,40));
+  if(SRV())srvReq('/erro',{method:'POST',body:JSON.stringify({m,pg,v:VERSAO})}).catch(()=>{})}
+addEventListener('error',e=>{try{cerErroLocal(e.message||'erro',document.querySelector('section[data-v].on')?.dataset.v||'')}catch(x){}});
+addEventListener('unhandledrejection',e=>{try{cerErroLocal('Promessa: '+(e.reason?.message||e.reason||''),document.querySelector('section[data-v].on')?.dataset.v||'')}catch(x){}});
+async function cerCarrega(){if(!SRV()){CER=null;renderCer();return}try{const r=await srvReq('/cerebro');CER=r?.st===200?r.j:{erro:r?.j?.erro||'Sem acesso a esta área.'}}catch(e){CER={erro:'Sem conexão agora.'}}renderCer()}
+function cerRes(t,txt){const l=cerLS('torvy-cer-res',[]);l.unshift({ts:Date.now(),t,txt:String(txt||'').slice(0,8000)});cerLSp('torvy-cer-res',l.slice(0,12));renderCer()}
+const quandoTs=ts=>{const d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function renderCer(){if(!$('#cerFunil'))return;const C=CER&&!CER.erro?CER:null,deps=C?.departamentos||[];
+  $('#cerAviso').hidden=!!C;$('#cerAviso').textContent=!SRV()?'Prévia sem servidor: entre no Torvy com o seu login de administrador para ver os números reais.':CER?.erro||'Carregando…';
+  const nU=C?C.usuarios.length:0,depN=k=>deps.find(d=>d.k===k);
+  $('#cerFunil').innerHTML=`<div class="fn fn1"><button type="button" class="fnA ger${cerDepAt==='ger'?' on':''}" data-cerdep="ger"><span>🧠</span><b>Gerente geral</b><small>Coordena tudo, lê o quadro de avisos e molda o app</small></button><div class="fnOrd"><button type="button" class="btn" data-cerordem="geral">Relatório geral</button><button type="button" class="btn ghost" data-cerordem="revisar">Revisar o app</button></div></div>
+    <div class="fn fn2">${CER_DEPS.map(([k,n,ic])=>`<button type="button" class="fnA${cerDepAt===k?' on':''}" data-cerdep="${k}"><span>${ic}</span><b>${esc(n)}</b>${depN(k)&&!depN(k).padrao?'<small>instrução editada</small>':''}</button>`).join('')}</div>
+    <div class="fn fn3">${CER_SIS.map(([k,n,ic])=>`<button type="button" class="fnA${cerDepAt===k?' on':''}" data-cerdep="${k}"><span>${ic}</span><b>${n}</b></button>`).join('')}</div>
+    <div class="fn fn4"><button type="button" class="fnA" data-cerir="cerUsr"><span>👥</span><b>${nU} usuário${nU===1?'':'s'}</b><small>${C?.pedidos?C.pedidos+' pedido(s) de acesso':'convidados'}</small></button></div>`;
+  const dp=$('#cerDep');dp.hidden=!cerDepAt;
+  if(cerDepAt){const d=CER_DEPS.find(x=>x[0]===cerDepAt),s=CER_SIS.find(x=>x[0]===cerDepAt);
+    if(cerDepAt==='ger')dp.innerHTML=`<h4>🧠 Gerente geral</h4><p class="mut">Fica na frente (o botão flutuante do Torvy). Entende o pedido, distribui para os departamentos, vigia e mostra. Tudo que um departamento faz informa os outros e o gerente. Ele nunca muda o código sozinho: quando algo exige mudança, escreve aqui em "O que melhorar" o passo a passo para você.</p><p class="mut">No seu login, perguntas sobre o app feitas ao Torvy flutuante já recebem os números do Cérebro.</p>`;
+    else if(s)dp.innerHTML=`<h4>${s[2]} ${s[1]}</h4><p class="mut">${s[3]}</p>`;
+    else{const x=depN(cerDepAt);dp.innerHTML=`<h4>${d[2]} ${esc(d[1])}</h4><label class="campo">Instruções do agente <span class="mut">(vale para todos os usuários)</span><textarea id="cerSpec" rows="4" maxlength="1500">${esc(x?.spec||'')}</textarea></label><div class="plaAcoes"><button type="button" class="btn" data-cerspec="${d[0]}">Salvar instruções</button><button type="button" class="btn ghost" data-cerordem="dep:${d[0]}">Relatório do ${esc(d[1])}</button><button type="button" class="btn ghost" data-cerir="pg:${d[3]}">Abrir a conversa</button>${x&&!x.padrao?`<button type="button" class="lk mut" data-cerspecpad="${d[0]}">Voltar ao padrão</button>`:''}</div>`}}
+  const R=cerLS('torvy-cer-res',[]);$('#cerRes').innerHTML=R.length?R.map((r,i)=>`<li class="cerR"><details${i===0?' open':''}><summary><b>${esc(r.t)}</b> <span class="mut">${esc(quandoTs(r.ts))}</span></summary><div class="cerTxt">${esc(r.txt)}</div></details></li>`).join(''):'<li class="empty">Use os botões do funil. O resultado aparece aqui, sem abrir conversa.</li>';
+  const us=C?.usuarios||[];$('#cerUsrRes').textContent=C?`${us.length} convidado(s) · ${us.filter(u=>u.bloqueado).length} bloqueado(s) · ${C.pedidos||0} pedido(s) de acesso esperando`:'';
+  $('#cerUsr').innerHTML=us.length?us.sort((a,b)=>(b.ultimo||0)-(a.ultimo||0)).map(u=>{const dif=u.dif?.n||0,dias=u.ultimo?Math.round((Date.now()-u.ultimo)/864e5):null;return `<li style="flex-wrap:wrap"><span class="grow"><b>${esc(u.nome||u.usuario||'Convidado')}</b> <span class="mut">final ${esc(u.final)}</span>${u.bloqueado?' <span class="tag">bloqueado</span>':''}<br><span class="mut">${dias===null?'Ainda não usou':dias===0?'Usou hoje':'Último uso há '+dias+' dia(s)'} · IA hoje: ${u.iaHoje||0}${dif?' · '+dif+' dificuldade(s)':''}</span></span><button type="button" class="btn ghost" data-cerbloq="${esc(u.num)}" data-bloq="${u.bloqueado?'0':'1'}">${u.bloqueado?'Liberar':'Bloquear'}</button></li>`}).join(''):`<li class="empty">${C?'Nenhum convidado ainda.':'Sem dados.'}</li>`;
+  const nav=performance.getEntriesByType?.('navigation')?.[0],carga=nav?Math.round(nav.domContentLoadedEventEnd||nav.duration):null,tam=JSON.stringify(S).length;
+  const kp=[['Carregamento',carga?(carga/1000).toFixed(1)+' s':'—'],['Dados neste aparelho',(tam/1024).toFixed(0)+' KB'],['Lançamentos',S.tx.length],['Compromissos',S.ev.length],['Versão',VERSAO+(srvInfo?.versao?' · servidor '+srvInfo.versao:'')],['IA hoje (você)',C?.dono?.iaHoje??'—'],['Dificuldades (você)',C?.dono?.dif?.n??0],['Erros no app',(C?.erros||[]).reduce((a,e)=>a+(e.n||1),0)+cerLS('torvy-erros',[]).length]];
+  $('#cerDes').innerHTML=kp.map(([a,b])=>`<div><span class="mut">${esc(a)}</span><b>${esc(String(b))}</b></div>`).join('');
+  const E=[...(C?.iaErro?[{m:'IA: '+(C.iaErro.etapa||'')+' '+(C.iaErro.cod||''),ts:C.iaErro.ts,n:1,pg:'servidor'}]:[]),...(C?.erros||[]),...cerLS('torvy-erros',[]).map(e=>({...e,pg:(e.pg||'')+' (este aparelho)'}))].sort((a,b)=>b.ts-a.ts).slice(0,30);
+  $('#cerErr').innerHTML=E.length?E.map(e=>`<li><span class="grow">${esc(e.m)}<br><span class="mut">${esc(e.pg||'')}${e.quem?' · '+esc(e.quem):''} · ${esc(quandoTs(e.ts))}${e.n>1?' · '+e.n+' vezes':''}</span></span></li>`).join(''):'<li class="empty">Nenhum erro registrado. 👍</li>';
+  const D=cerLS('torvy-diario',[]);$('#cerDiario').innerHTML=D.length?D.slice(0,30).map(x=>`<li><span class="grow">${esc(x.txt)}<br><span class="mut">${esc(quandoTs(x.ts))}</span></span></li>`).join(''):'<li class="empty">Quando a IA registrar algo pelas conversas, aparece aqui.</li>';
+  $('#cerRev').innerHTML=C?.revisao?`<p class="mut" style="margin:0 0 6px">Última revisão: ${esc(quandoTs(C.revisao.ts))}</p><div class="cerTxt">${esc(C.revisao.txt)}</div>`:'<p class="mut">Ainda sem revisão. Toque em "Revisar o app agora".</p>';
+  const cm=$('#cerChatM'),cl=CHATPG('cer');cm.innerHTML=cl.length?cl.slice(-60).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):'<p class="mut pgcV">Pergunte sobre o app: quem está usando, onde travam, erros, desempenho, o que mudar primeiro.</p>';if($('#cerChat').classList.contains('pensando'))cm.insertAdjacentHTML('beforeend','<div class="m bot dig"><i></i><i></i><i></i></div>');cm.scrollTop=cm.scrollHeight}
+async function cerOrdem(o,bt){if(!SRV()){avisoCurto('Entre com o servidor para dar ordens aos agentes.');return}if(bt)bt.disabled=true;avisoCurto('Ordem enviada. O resultado aparece em "Resultados das ordens".');
+  try{if(o==='revisar'){const r=await srvReq('/cerebro/revisao',{method:'POST',body:'{}'});if(r?.j?.revisao){cerRes('Revisão do app',r.j.revisao.txt);await cerCarrega()}else cerRes('Revisão do app',r?.j?.erro||'Não deu certo agora.')}
+    else if(o==='geral'){const r=await pensarSrv('Faça um relatório geral e objetivo da minha vida no Torvy: finanças do mês, agenda da semana, rotina, metas e projetos, com 3 prioridades para agora.',[],null,{analise:true});cerRes('Relatório geral',r?.resposta||'Não deu certo agora.')}
+    else if(o.startsWith('dep:')){const k=o.slice(4),d=CER_DEPS.find(x=>x[0]===k);const r=await pensarSrv(`Faça o relatório do departamento ${d[1]}: situação atual, o que fez de importante, alertas e próximos passos, em tópicos curtos.`,[],k,{analise:true});cerRes('Relatório do '+d[1],r?.resposta||'Não deu certo agora.')}}
+  catch(e){cerRes('Erro',e.message)}if(bt)bt.disabled=false}
+document.addEventListener('click',async e=>{const t=e.target;
+  const o=t.closest('[data-cerordem]');if(o){cerOrdem(o.dataset.cerordem,o);return}
+  const d=t.closest('[data-cerdep]');if(d){cerDepAt=cerDepAt===d.dataset.cerdep?null:d.dataset.cerdep;renderCer();return}
+  const ir=t.closest('[data-cerir]');if(ir){const v=ir.dataset.cerir;if(v.startsWith('pg:')){irPara(v.slice(3));setTimeout(()=>document.querySelector(`[data-pgchat="${v.slice(3)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),250)}else $('#'+v)?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  const sp=t.closest('[data-cerspec],[data-cerspecpad]');if(sp){if(!SRV()){avisoCurto('Entre com o servidor para editar.');return}const k=sp.dataset.cerspec||sp.dataset.cerspecpad,txt=sp.dataset.cerspecpad?'':$('#cerSpec').value;const r=await srvReq('/cerebro/spec',{method:'POST',body:JSON.stringify({k,spec:txt})});avisoCurto(r?.j?.ok?(r.j.padrao?'Voltou ao padrão.':'Instruções salvas. Já valem para todos.'):(r?.j?.erro||'Não deu certo.'));cerCarrega();return}
+  const b=t.closest('[data-cerbloq]');if(b){const bloq=b.dataset.bloq==='1';if(bloq&&!confirm('Bloquear este convidado? Ele sai de todos os aparelhos.'))return;b.disabled=true;const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.cerbloq,bloquear:bloq})});avisoCurto(r?.j?.erro||(bloq?'Bloqueado.':'Liberado.'));cerCarrega();return}
+  if(t.closest('#cerAtualiza')){cerCarrega();return}
+  if(t.closest('#cerChatClr')){const old=CHATPG('cer').slice();if(!old.length)return;S.chatPg.cer=[];save();renderCer();desfazerMostra('Conversa limpa.',()=>{S.chatPg.cer=old;save();renderCer()});return}
+  if(t.closest('#cerMic')){if(!micOk())return;micPara($('#cerMic'),$('#cerChatIn'),x=>cerPergunta(x))}});
+async function cerPergunta(t){t=String(t||'').trim();if(!t)return;const l=CHATPG('cer');l.push({w:'eu',x:t,ts:Date.now()});const c=$('#cerChat');c.classList.add('pensando');renderCer();let resp;
+  if(!SRV())resp='Entre com o seu login de administrador para eu ler os números do app.';
+  else{const nav=performance.getEntriesByType?.('navigation')?.[0];const r=await srvReq('/cerebro/perguntar',{method:'POST',body:JSON.stringify({texto:t,chat:l.slice(-13),desempenho:{carregamentoMs:nav?Math.round(nav.duration):null,dadosKB:Math.round(JSON.stringify(S).length/1024),versao:VERSAO,errosAqui:cerLS('torvy-erros',[]).slice(0,10)}})}).catch(()=>null);resp=r?.j?.resposta||r?.j?.erro||'Não consegui responder agora.'}
+  c.classList.remove('pensando');const l2=CHATPG('cer');l2.push({w:'bot',x:resp,ts:Date.now()});if(l2.length>100)S.chatPg.cer=l2.slice(-100);save();renderCer()}
+$('#cerChatF').addEventListener('submit',e=>{e.preventDefault();const i=$('#cerChatIn'),v=i.value;i.value='';cerPergunta(v)});
+setInterval(()=>{try{cerVis()}catch(e){}},3000);
+/* ---------- áudio e anexos (todas as conversas) ---------- */
+/* microfone geral sempre visível; sem gravação possível, explica em vez de sumir */
+$('#mic').hidden=false;$('#mic').addEventListener('click',e=>{if(!micPode()||!micPara){e.stopImmediatePropagation();micOk()}},true);
+/* Notas: fala e a IA escreve (fato objetivo ou nota formatada) */
+async function iaTexto(pedido){if(SRV()){const r=await pensarSrv(pedido,[],'not',{analise:true});if(r?.resposta)return r.resposta}
+  try{samplePr=samplePr||window.claude?.use?.('sample');const sm=await samplePr;if(sm){const r=await sm.json(pedido+'\nResponda só JSON: {"texto":"..."}',{modelTier:'quick'});if(r?.texto)return r.texto}}catch(e){}return null}
+document.addEventListener('click',e=>{const b=e.target.closest('.micF');if(!b)return;if(!micOk())return;const fato=b.dataset.fmt==='fato',alvo=fato?$('#memX'):$('#nB');
+  micPara(b,alvo,async t=>{t=String(t||'').trim();if(!t)return;alvo.value=t;avisoCurto('O Torvy está escrevendo…');
+    const out=await iaTexto(fato?'Reescreva como UM fato curto, objetivo e formal sobre a pessoa (terceira pessoa, sem saudação, sem aspas), para guardar na memória: «'+t+'»':'Transforme o ditado abaixo numa nota bem formatada, objetiva e formal, em português. Primeira linha: um título curto. Depois uma linha em branco e o texto organizado em parágrafos ou tópicos com "- ". Não invente nada. Ditado: «'+t+'»');
+    if(!out){avisoCurto('Guardei o texto como você falou.');return}
+    if(fato){alvo.value=out.trim();alvo.focus()}else{const [tt,...rest]=out.trim().split('\n');$('#nT').value=tt.replace(/^#+\s*|^título:\s*/i,'').trim();$('#nB').value=rest.join('\n').trim();for(const el of [$('#nT'),$('#nB')])el.dispatchEvent(new Event('input',{bubbles:true}))}})});
+
+function micOk(){if(micPode()&&micPara)return true;avisoCurto('O áudio funciona no app instalado ou no site com o servidor ligado. Aqui, escreva a mensagem.');return false}
+function anxMostra(card){const p=card.querySelector('.pgAnx');if(!p)return;const a=card._anexo;p.hidden=!a;p.innerHTML=a?`📎 ${esc(a.nome)} <button type="button" class="lk" data-anxx>remover</button>`:''}
+async function anexoLe(f){const nome=f.name||'arquivo',tipo=f.type||'';if(f.size>15e6)throw new Error('Arquivo grande demais (máx. 15 MB).');
+  const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
+  if(/^image\//.test(tipo)){const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const url=c.toDataURL('image/jpeg',.85);return{nome,imagem:{tipo:'image/jpeg',base64:url.split(',')[1]}}}
+  if(tipo==='application/pdf'||/\.pdf$/i.test(nome))return{nome,pdf:b64(await f.arrayBuffer())};
+  if(/^text\/|csv|ofx/i.test(tipo+nome))return{nome,texto:(await f.text()).slice(0,6000)};
+  throw new Error('Esse tipo de arquivo ainda não é lido. Envie imagem, PDF ou texto.')}
+async function anexoEnvia(a,t,dep,ctx){const pedido=(t||'Leia o arquivo anexado e me diga o que tem nele.')+(a.texto?`\n\n[Conteúdo de ${a.nome}]\n${a.texto}`:'');
+  if(!SRV()){if(a.texto)return await pensar(pedido,ctx,dep);return 'Para ler imagens e PDFs, entre no Torvy com o servidor ligado.'}
+  const r=await pensarSrv(pedido,ctx,dep,a.imagem?{imagem:a.imagem}:a.pdf?{pdf:a.pdf}:null);if(r?.aplicado){setTimeout(srvSync,400);setTimeout(srvSync,2500)}return r?.resposta||'Não consegui ler o arquivo agora. Tente de novo.'}
+document.addEventListener('change',async e=>{const i=e.target.closest('.pgArq');if(!i||!i.files?.[0])return;const card=i.closest('.pgChat');try{card._anexo=await anexoLe(i.files[0]);anxMostra(card);card.querySelector('.pgTxt').focus()}catch(err){avisoCurto(err.message)}i.value=''});
 /* ---------- Conversa com o Torvy em cada página (memória e dados são os mesmos da conversa geral) ---------- */
-const PG_CHAT={fin:{n:'Carteira',t:'suas finanças'},pla:{n:'Planejamento',t:'o seu planejamento e objetivo'},proj:{n:'Projetos e metas',t:'seus projetos e metas'},rot:{n:'Rotina',t:'a sua rotina'},rel:{n:'Relatórios',t:'a sua evolução'},emp:{n:'Empresas',t:'as suas empresas e vendas'},ag:{n:'Calendário',t:'a sua agenda'}};
+const PG_CHAT={fin:{n:'Carteira',t:'suas finanças'},pla:{n:'Planejamento',t:'o seu planejamento e objetivo'},proj:{n:'Projetos e metas',t:'seus projetos e metas'},rot:{n:'Rotina',t:'a sua rotina'},rel:{n:'Relatórios',t:'a sua evolução'},emp:{n:'Empresas',t:'as suas empresas e vendas'},ag:{n:'Calendário',t:'a sua agenda'},not:{n:'Notas',t:'as suas notas e o que o Torvy sabe de você'}};
 const CHATPG=v=>{if(!S.chatPg||typeof S.chatPg!=='object'||Array.isArray(S.chatPg))S.chatPg={};if(!Array.isArray(S.chatPg[v]))S.chatPg[v]=[];return S.chatPg[v]};
+const EXP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',CLIP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>';
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 for(const[v,x]of Object.entries(PG_CHAT)){const sec=document.querySelector(`section[data-v="${v}"]`);if(!sec)continue;const c=document.createElement('div');c.className='card pgChat';c.dataset.pgchat=v;
-  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="lk mut" data-pgclr>Limpar conversa</button></div><div class="pgcM" aria-live="polite"></div><form class="pgcF"><button type="button" class="mic pgMic" aria-label="Gravar áudio" hidden>${MIC_SVG}</button><input placeholder="Pergunte sobre ${esc(x.t)}" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy sobre ${esc(x.t)}"><button class="btn">Enviar</button></form>`;
+  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><form class="pgcF"><button type="button" class="icb pgClip" aria-label="Anexar arquivo" title="Anexar imagem, PDF ou texto">${CLIP_SVG}</button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><input class="pgTxt" placeholder="Pergunte sobre ${esc(x.t)}" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy sobre ${esc(x.t)}"><button type="button" class="mic pgMic" aria-label="Gravar áudio">${MIC_SVG}</button><button class="btn">Enviar</button></form><p class="pgAnx mut" hidden></p>`;
   const ref=v==='pla'?sec.querySelector('.plaObj'):null;if(ref)ref.after(c);else sec.appendChild(c)}
 function renderPgChat(v){const box=document.querySelector(`[data-pgchat="${v}"] .pgcM`);if(!box)return;const l=CHATPG(v),pen=box.closest('.pgChat').classList.contains('pensando');
-  box.innerHTML=(l.length?l.slice(-30).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):`<p class="mut pgcV">Pergunte o que quiser sobre ${esc(PG_CHAT[v].t)}, por texto ou áudio. Peça um resumo quando quiser e exporte em Word ou Excel.</p>`)+(pen?'<div class="m bot dig" aria-label="Torvy está escrevendo"><i></i><i></i><i></i></div>':'');box.scrollTop=box.scrollHeight;
-  const mb=box.closest('.pgChat').querySelector('.pgMic');if(mb)mb.hidden=!micPode()}
+  box.innerHTML=(l.length?l.slice(-60).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):`<p class="mut pgcV">Pergunte o que quiser sobre ${esc(PG_CHAT[v].t)}, por texto ou áudio. Peça um resumo quando quiser e exporte em Word ou Excel.</p>`)+(pen?'<div class="m bot dig" aria-label="Torvy está escrevendo"><i></i><i></i><i></i></div>':'');box.scrollTop=box.scrollHeight;
+}
 function renderPgChats(){for(const v of Object.keys(PG_CHAT))renderPgChat(v)}
-async function enviarPg(v,t){t=String(t||'').trim();if(!t)return;const card=document.querySelector(`[data-pgchat="${v}"]`);if(card?.classList.contains('pensando'))return;const l=CHATPG(v);l.push({w:'eu',x:t,ts:Date.now()});
+async function enviarPg(v,t){t=String(t||'').trim();const card=document.querySelector(`[data-pgchat="${v}"]`),anx=card?._anexo||null;if(!t&&!anx)return;if(card?.classList.contains('pensando'))return;const l=CHATPG(v);l.push({w:'eu',x:(anx?'📎 '+anx.nome+(t?' · ':''):'')+t,ts:Date.now()});if(card){card._anexo=null;anxMostra(card)}
+  if(anx){card?.classList.add('pensando');renderPgChat(v);const r0=await anexoEnvia(anx,t,v,l);card?.classList.remove('pensando');const l3=CHATPG(v);l3.push({w:'bot',x:r0,ts:Date.now()});save();renderPgChat(v);return}
   const ia=SRV()||window.claude;let r=(ia&&(variosPedidos(t)||/resum|plano|analis|análise|como (est|vou|t[oô])/i.test(t)))?null:interpretar(t);
-  if(r===null){card?.classList.add('pensando');renderPgChat(v);try{r=await pensar(`[Conversa na página ${PG_CHAT[v].n} do app: foque em ${PG_CHAT[v].t}. Se pedirem resumo, entregue um resumo curto e claro com os números do contexto.]\n${t}`,l)}catch(e){r='Não consegui responder agora. Tente de novo.'}card?.classList.remove('pensando')}
+  if(r===null){card?.classList.add('pensando');renderPgChat(v);try{r=await pensar(`[Conversa na página ${PG_CHAT[v].n} do app: foque em ${PG_CHAT[v].t}. Se pedirem resumo, entregue um resumo curto e claro com os números do contexto.]\n${t}`,l,v)}catch(e){r='Não consegui responder agora. Tente de novo.'}card?.classList.remove('pensando')}
   const l2=CHATPG(v);l2.push({w:'bot',x:r,ts:Date.now()});if(l2.length>100)S.chatPg[v]=l2.slice(-100);save();renderPgChat(v);
   if(vozOn&&tts)tts.speak(String(r).replace(/[•*_]/g,''),{language:'pt-BR'}).catch(()=>{})}
-document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';enviarPg(v,t)});
-document.addEventListener('click',e=>{const m=e.target.closest('.pgMic');if(m){const card=m.closest('[data-pgchat]'),v=card.dataset.pgchat,i=card.querySelector('.pgcF input');micPara?.(m,i,t=>enviarPg(v,t));return}
+document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f||!f.closest('[data-pgchat]'))return;e.preventDefault();const i=f.querySelector('.pgTxt'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';enviarPg(v,t)});
+document.addEventListener('click',e=>{const m=e.target.closest('.pgMic');if(m){const card=m.closest('[data-pgchat]'),v=card.dataset.pgchat,i=card.querySelector('.pgTxt');if(!micOk())return;micPara(m,i,t=>enviarPg(v,t));return}
+  const g=e.target.closest('[data-pgbig]');if(g){const c=g.closest('.pgChat'),on=c.classList.toggle('grande');g.setAttribute('aria-pressed',on);g.setAttribute('aria-label',on?'Recolher a conversa':'Expandir a conversa');const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const k=e.target.closest('.pgClip');if(k){k.closest('.pgcF').querySelector('.pgArq').click();return}
+  const xa=e.target.closest('[data-anxx]');if(xa){const c=xa.closest('.pgChat');c._anexo=null;anxMostra(c);return}
   const c=e.target.closest('[data-pgclr]');if(c){const v=c.closest('[data-pgchat]').dataset.pgchat,old=CHATPG(v).slice();if(!old.length)return;S.chatPg[v]=[];save();renderPgChat(v);desfazerMostra('Conversa limpa.',()=>{S.chatPg[v]=old;save();renderPgChat(v)})}});
-$('#objTorvy').onclick=()=>{const i=document.querySelector('[data-pgchat="pla"] .pgcF input');if(!i)return;i.value='Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.';i.focus()};
+$('#objTorvy').onclick=()=>{const i=document.querySelector('[data-pgchat="pla"] .pgTxt');if(!i)return;i.value='Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.';i.focus()};
 /* ---------- Relatórios: evolução mês a mês ---------- */
 function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),k=ymd(d).slice(0,7),tx=S.tx.filter(x=>x.d.startsWith(k)&&!x.emp),e=tx.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+ +x.val,0),s=tx.filter(x=>x.tipo==='saida').reduce((a,x)=>a+ +x.val,0),nd=diasMes(d.getFullYear(),d.getMonth());
@@ -3508,11 +3674,14 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
 const MENU_OPC=[['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
 function menuAplica(){const off=new Set(CFG().menuOff||[]);document.querySelectorAll('.side .nav[data-t],#more .tile[data-t]').forEach(b=>{if(MENU_OPC.some(([k])=>k===b.dataset.t))b.hidden=off.has(b.dataset.t)});
   document.querySelectorAll('.side .grp').forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('nav')&&!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});
-  document.querySelectorAll('[data-menuopc]').forEach(i=>i.checked=!off.has(i.dataset.menuopc))}
+  document.querySelectorAll('[data-menuopc]').forEach(i=>i.checked=!off.has(i.dataset.menuopc));
+  const at=!!CFG().verAtalhos;document.documentElement.classList.toggle('verAt',at);const ck=$('#cfgVerAt');if(ck)ck.checked=at;atTitulos()}
+function atTitulos(){const at=!!CFG().verAtalhos;document.querySelectorAll('[title]').forEach(el=>{const t=el.dataset.titat||el.getAttribute('title');if(!/(Shift|Ctrl|Alt)\s*\+|\((\w|\d)\)$/.test(t))return;el.dataset.titat=t;el.setAttribute('title',at?t:t.replace(/\s*[·(]\s*(Shift|Ctrl|Alt)\s*\+\s*\w+\)?/g,'').replace(/\s*\(\w\)$/,'').trim())})}
 (()=>{const t=$('#temaCard');if(!t)return;const c=document.createElement('div');c.className='card';c.id='menuCard';c.style.marginTop='16px';
-  c.innerHTML=`<h3>Páginas no menu</h3><p class="mut" style="margin:-6px 0 10px">Desligue o que você não usa. Os dados continuam guardados e dá para ligar de novo quando quiser.</p><div class="menuL">${MENU_OPC.map(([k,n])=>`<label class="menuI"><input type="checkbox" data-menuopc="${k}"> ${n}</label>`).join('')}</div>`;t.after(c)})();
+  c.innerHTML=`<h3>Páginas no menu</h3><p class="mut" style="margin:-6px 0 10px">Desligue o que você não usa. Os dados continuam guardados e dá para ligar de novo quando quiser.</p><div class="menuL">${MENU_OPC.map(([k,n])=>`<label class="menuI"><input type="checkbox" data-menuopc="${k}"> ${n}</label>`).join('')}</div><label class="menuI" style="margin-top:14px"><input type="checkbox" id="cfgVerAt"> Mostrar as dicas de atalhos de teclado (números no menu, Ctrl K e Shift nos blocos)</label><p class="mut" style="margin:4px 0 0;font-size:13px">Os atalhos funcionam mesmo com as dicas escondidas.</p>`;t.after(c)})();
+document.addEventListener('change',e=>{if(e.target.id!=='cfgVerAt')return;CFG().verAtalhos=e.target.checked;save();menuAplica()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.menuopc;if(!k)return;const c=CFG(),off=new Set(c.menuOff||[]);e.target.checked?off.delete(k):off.add(k);c.menuOff=[...off];save();menuAplica()});
-novoPronto=true;try{menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
+novoPronto=true;try{expGInjeta();cerVis();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
 }
 
 

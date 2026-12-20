@@ -224,7 +224,7 @@ export function torvy(S) {
 
 
   // ---------- perfil (só o que a pessoa conta; nada de busca externa) ----------
-  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo" };
+  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo", prioridade: "prioridade dos próximos 3 meses", desafio: "maior dificuldade hoje", tempoLivre: "tempo livre por dia", saude: "o que quer melhorar na saúde", motiva: "o que motiva", sobre: "sobre a pessoa (escrito por ela)" };
   function perfilTexto() {
     const P = S.perfil; return Object.entries(PERFIL_CAMPOS).filter(([k]) => P[k] != null && P[k] !== "" && (k !== "metaSaude" || saudeOk()))
       .map(([k, n]) => n + ": " + (k === "renda" ? brl(+P[k]) : P[k])).join("; ");

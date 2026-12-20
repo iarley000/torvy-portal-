@@ -46,7 +46,7 @@ Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
-Você é uma IA completa dentro do app: além de organizar a vida da pessoa, responda qualquer pergunta que ela fizer (receitas, textos, contas, ideias, estudos, dúvidas do dia a dia), como um assistente de IA normal, sempre dentro das políticas de uso da Anthropic. Não sugira comandos nem liste exemplos do que a pessoa pode dizer: responda ao que ela perguntou. Você é só o Torvy (sem equipe nem outros nomes). Responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Siga o procedimento de cada assunto:
+Você é uma IA completa dentro do app: além de organizar a vida da pessoa, responda qualquer pergunta que ela fizer (receitas, textos, contas, ideias, estudos, dúvidas do dia a dia), como um assistente de IA normal, sempre dentro das políticas de uso da Anthropic. Não sugira comandos nem liste exemplos do que a pessoa pode dizer: responda ao que ela perguntou. Quando souber o nome da pessoa (campo nome do contexto), chame-a pelo nome de forma natural (no começo das respostas, sem repetir em toda frase). Você é só o Torvy (sem equipe nem outros nomes). Responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Siga o procedimento de cada assunto:
 Memória: quando a pessoa contar algo duradouro sobre ela (preferências, rotina, família, trabalho, objetivos, restrições, gostos), registre com a ação memoria sem perguntar, em uma frase curta. Use a memória e a conversa recente do contexto para responder como quem já conhece a pessoa; não peça de novo o que ela já disse.
 - Finanças: 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
 - Rotina e treino: antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Rotina: horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Dor forte ou lesão: oriente procurar um profissional.
@@ -259,7 +259,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/cerebro", "/cerebro/revisao"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -402,6 +402,28 @@ async function tratarPedido(req, env, ctx) {
         if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
         return json(await resumoCerebro(env), 200, env, origem);
       }
+      // Cérebro: editar a especificação de um departamento (vale para todos os usuários)
+      if (url.pathname === "/cerebro/spec" && req.method === "POST") {
+        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const k = String(corpo.k || ""); if (!DEPARTAMENTOS[k]) return json({ erro: "Departamento desconhecido." }, 400, env, origem);
+        const sp = await specsCerebro(env), txt = String(corpo.spec || "").trim().slice(0, 1500);
+        if (txt && txt !== DEPARTAMENTOS[k].spec) sp[k] = txt; else delete sp[k];
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cerebro:spec', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(sp), Date.now()).run();
+        return json({ ok: true, spec: sp[k] || DEPARTAMENTOS[k].spec, padrao: !sp[k] }, 200, env, origem);
+      }
+      // Cérebro: IA só sobre o app e o desempenho (só lê)
+      if (url.pathname === "/cerebro/perguntar" && req.method === "POST") {
+        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        if (!(await ritmoOk(env, "cerebrop:" + quem.k, 12))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const t = String(corpo.texto || "").slice(0, 2000); if (!t) return json({ erro: "Sem pergunta." }, 400, env, origem);
+        const R = await resumoCerebro(env), { S } = await lerEstado(env, quem.k);
+        if (Array.isArray(corpo.chat)) S.chat = corpo.chat.slice(-13);
+        const desemp = corpo.desempenho && typeof corpo.desempenho === "object" ? JSON.stringify(corpo.desempenho).slice(0, 1500) : "";
+        const ia = await pensar(env, S, { texto: `[IA do app para o ADMINISTRADOR. NÃO devolva ações (acoes vazio). Responda só sobre o Torvy: uso, usuários (sem conteúdo pessoal), erros, desempenho, o que melhorar. Se algo exigir mudar o código, dê o passo a passo para o desenvolvedor. Dados: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? " · Desempenho no aparelho do administrador: " + desemp : ""}]\n${t}` }, quem);
+        return json({ resposta: String(ia.resposta || "Sem resposta agora.").slice(0, 6000) }, 200, env, origem);
+      }
       if (url.pathname === "/cerebro/revisao" && req.method === "POST") {
         if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
         if (!(await ritmoOk(env, "cerebro:" + quem.k, 6))) return json({ erro: "Espere um minuto para pedir outra revisão." }, 429, env, origem);
@@ -412,6 +434,18 @@ async function tratarPedido(req, env, ctx) {
         const rev = { ts: Date.now(), txt: String(ia.resposta || "Sem resposta agora.").slice(0, 6000) };
         await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cerebro:revisao', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(rev), rev.ts).run();
         return json({ revisao: rev }, 200, env, origem);
+      }
+      // Erros do app (só o texto técnico, a página e a versão; nada dos dados da pessoa)
+      if (url.pathname === "/erro" && req.method === "POST") {
+        if (!(await ritmoOk(env, "erro:" + quem.k, 10))) return json({ ok: true }, 200, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const e = { ts: Date.now(), m: String(corpo.m || "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[e-mail]").replace(/\d{6,}/g, "[número]").slice(0, 240), pg: String(corpo.pg || "").slice(0, 20), v: String(corpo.v || "").slice(0, 12), quem: quem.amigo ? "convidado " + String(quem.chave || "").slice(-4) : "dono" };
+        if (!e.m) return json({ ok: true }, 200, env, origem);
+        let l = []; try { l = JSON.parse((await env.DB.prepare("SELECT v FROM dados WHERE k = 'log:erros'").first())?.v || "[]"); } catch {}
+        const ig = l.find((x) => x.m === e.m && x.pg === e.pg); if (ig) { ig.n = (ig.n || 1) + 1; ig.ts = e.ts; ig.v = e.v; } else l.push({ ...e, n: 1 });
+        l = l.sort((a, b) => b.ts - a.ts).slice(0, 60);
+        await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('log:erros', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(l), e.ts).run();
+        return json({ ok: true }, 200, env, origem);
       }
       if (url.pathname === "/pedidos-acesso") {
         if (quem.amigo) return json({ erro: "Só o dono vê os pedidos de acesso." }, 403, env, origem);
@@ -557,7 +591,8 @@ async function tratarPedido(req, env, ctx) {
         const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
         const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
         if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
-        const dep = DEPARTAMENTOS[String(corpo?.dep || "")] || null;
+        const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
+        const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
         const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
         // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
         // acabado de ser criado e ainda não ter chegado ao servidor.
@@ -584,7 +619,12 @@ async function tratarPedido(req, env, ctx) {
                 `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
               : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
               : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
-            ia = await pensar(env, S, { texto: pedido, imagem: img, pdf: pdfB64 }, quem);
+            let pedidoF = pedido;
+            if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
+              const R = await resumoCerebro(env);
+              pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
+            }
+            ia = await pensar(env, S, { texto: pedidoF, imagem: img, pdf: pdfB64 }, quem);
           }
           if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
           // Análise do relatório: só lê, nunca grava nada
@@ -1122,13 +1162,21 @@ async function somarDif(env, quem, tipo) {
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(k, JSON.stringify(d), Date.now()).run();
 }
 async function lerDif(env, chave) { const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("dif:" + chave).first(); try { return l?.v ? JSON.parse(l.v) : { n: 0, ult: 0, tipos: {} }; } catch { return { n: 0, ult: 0, tipos: {} }; } }
+async function specsCerebro(env) { try { return JSON.parse((await env.DB.prepare("SELECT v FROM dados WHERE k = 'cerebro:spec'").first())?.v || "{}") || {}; } catch { return {}; } }
+// Só números e situação para a IA do administrador (sem e-mail, sem nome de usuário)
+function dadosAdmin(R) {
+  return { usuarios: R.usuarios.map((u) => ({ final: u.final, bloqueado: u.bloqueado, ultimoUsoDias: u.ultimo ? Math.round((Date.now() - u.ultimo) / 864e5) : null, iaHoje: u.iaHoje, dificuldades: u.dif })),
+    dono: R.dono, pedidosAbertos: R.pedidos, ultimoErroIA: R.iaErro, errosDoApp: (R.erros || []).slice(0, 25).map(({ m, pg, v, n, ts }) => ({ m, pg, v, n, ts })), versao: VERSAO };
+}
 async function resumoCerebro(env) {
   const lista = await listaConvidados(env), usuarios = [];
   for (const u of lista) usuarios.push({ num: u.num, final: u.final, nome: u.nome, bloqueado: u.bloqueado, ultimo: u.ultimo, usuario: u.usuario, email: u.email, iaHoje: await usoHoje(env, { amigo: true, chave: u.num }), dif: await lerDif(env, u.num) });
   const pedidos = (await pedidosDoDono(env).catch(() => [])).length;
   let iaErro = null; try { const l = await env.DB.prepare("SELECT v FROM dados WHERE k = 'ia:erro'").first(); if (l?.v) { const e = JSON.parse(l.v); iaErro = { ts: e.ts, etapa: e.etapa, cod: e.cod }; } } catch {}
   let revisao = null; try { const l = await env.DB.prepare("SELECT v FROM dados WHERE k = 'cerebro:revisao'").first(); if (l?.v) revisao = JSON.parse(l.v); } catch {}
-  return { usuarios, dono: { iaHoje: await usoHoje(env, { amigo: false }), dif: await lerDif(env, "dono") }, pedidos, iaErro, revisao, departamentos: Object.entries(DEPARTAMENTOS).map(([k, d]) => ({ k, n: d.n, pg: d.pg, spec: d.spec })) };
+  let erros = []; try { erros = JSON.parse((await env.DB.prepare("SELECT v FROM dados WHERE k = 'log:erros'").first())?.v || "[]"); } catch {}
+  const sp = await specsCerebro(env);
+  return { usuarios, dono: { iaHoje: await usoHoje(env, { amigo: false }), dif: await lerDif(env, "dono") }, pedidos, iaErro, revisao, erros, versao: VERSAO, departamentos: Object.entries(DEPARTAMENTOS).map(([k, d]) => ({ k, n: d.n, pg: d.pg, spec: sp[k] || d.spec, padrao: !sp[k] })) };
 }
 async function usoHoje(env, quem) {
   const linha = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(chaveUso(quem)).first();
