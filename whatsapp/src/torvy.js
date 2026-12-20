@@ -626,9 +626,9 @@ export function torvy(S) {
 // ---------- equipe do Torvy: cada assunto tem um responsável (personagens fictícios) ----------
 export const EQUIPE = {
   fin: { n: "Torvy", area: "Finanças" },
-  rot: { n: "Rafael", area: "Rotina e treino" },
-  die: { n: "Marina", area: "Dieta" },
-  ag: { n: "Bruno", area: "Agenda e projetos" },
+  rot: { n: "Torvy", area: "Rotina e treino" },
+  die: { n: "Torvy", area: "Alimentação" },
+  ag: { n: "Torvy", area: "Agenda e projetos" },
 };
 const DEP_ACAO = { gasto: "fin", receita: "fin", criar_empresa: "fin", meta_empresa: "fin", conta_criar: "fin", conta_paga: "fin", orcamento: "fin", cartao_criar: "fin", cartao_saldo: "fin",
   criar_habito: "rot", habito_feito: "rot", peso: "rot", meta_peso: "rot",
