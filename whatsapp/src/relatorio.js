@@ -55,16 +55,28 @@ function dica(D) {
   if (D.taxa !== null && D.taxa >= 0.2) return `Você guardou ${pct(D.taxa)} do que entrou. A meta clássica é 20%: você já está lá. Que tal separar esse valor logo no dia do pagamento?`;
   if (D.taxa !== null && D.taxa > 0) return `Você guardou ${pct(D.taxa)} do que entrou. Tente chegar a 20% em ${D.nomeProx}: corte primeiro o que mais pesou.`;
   if (D.contasProx > 0) return `Em ${D.nomeProx} já tem ${brl(D.contasProx)} em contas fixas e parcelas. Deixe esse valor reservado.`;
-  return "Registre todo gasto na hora (WhatsApp ou app): quanto mais completo, melhor o relatório do mês que vem.";
+  return "Registre todo gasto na hora (no app ou falando com o Torvy): quanto mais completo, melhor o relatório do mês que vem.";
 }
 const seta = (v, ant) => { if (!ant && !v) return ""; if (!ant) return "novo"; const p = (v - ant) / ant; if (Math.abs(p) < 0.01) return "="; return (p < 0 ? "▼ " : "▲ ") + Math.abs(Math.round(p * 100)) + "%"; };
 const corSeta = (v, ant) => (!ant || v === ant ? "#888888" : v < ant ? "#127a3a" : "#b3261e");
 
-export function relatorioHtml(D, { nomePessoa = "", link = "https://torvy.com.br", teste = false } = {}) {
+// Cor escolhida pela pessoa em Ajustes (S.cfg.cor, "#RRGGBB"); texto branco ou preto conforme o contraste
+export function corDaConta(S) {
+  const c = String(S?.cfg?.cor || "").trim();
+  return /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : "#111111";
+}
+export function textoSobre(cor) {
+  const n = parseInt(cor.slice(1), 16), lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return L > 0.4 ? "#111111" : "#ffffff";
+}
+
+export function relatorioHtml(D, { nomePessoa = "", link = "https://torvy.com.br", teste = false, cor = "#111111" } = {}) {
+  const tx = textoSobre(cor), tx2 = tx === "#ffffff" ? "#e6e6e6" : "#333333";
   const titulo = D.parcial ? `Seu relatório de ${D.nome} até o dia ${D.ateDia}` : `Seu relatório de ${D.nome} de ${D.ano}`;
   const card = (rotulo, valor, sub, cor) => `<td width="33%" style="padding:6px" valign="top"><div style="background:#f6f6f6;border-radius:14px;padding:14px 12px"><div style="font-size:12px;color:#666666;margin:0 0 4px">${rotulo}</div><div style="font-size:18px;font-weight:700;color:#111111;white-space:nowrap">${valor}</div>${sub ? `<div style="font-size:12px;color:${cor || "#888888"};margin-top:4px">${sub}</div>` : ""}</div></td>`;
   const max = Math.max(1, ...D.cats.map((x) => Math.max(x.v, x.ant)));
-  const linhaCat = (x) => `<tr><td style="padding:8px 0;font-size:14px;color:#111111" width="34%">${esc(x.c)}</td><td style="padding:8px 8px" width="40%"><div style="background:#eeeeee;border-radius:6px;height:8px;overflow:hidden"><div style="background:${x.lim && x.v > x.lim ? "#b3261e" : "#111111"};height:8px;width:${Math.max(2, Math.round((x.v / max) * 100))}%"></div></div>${x.lim ? `<div style="font-size:11px;color:#888888;margin-top:3px">limite ${brl(x.lim)}</div>` : ""}</td><td style="padding:8px 0;font-size:14px;text-align:right;white-space:nowrap" width="26%"><b>${brl(x.v)}</b><br><span style="font-size:12px;color:${corSeta(x.v, x.ant)}">${seta(x.v, x.ant)}</span></td></tr>`;
+  const linhaCat = (x) => `<tr><td style="padding:8px 0;font-size:14px;color:#111111" width="34%">${esc(x.c)}</td><td style="padding:8px 8px" width="40%"><div style="background:#eeeeee;border-radius:6px;height:8px;overflow:hidden"><div style="background:${x.lim && x.v > x.lim ? "#b3261e" : cor};height:8px;width:${Math.max(2, Math.round((x.v / max) * 100))}%"></div></div>${x.lim ? `<div style="font-size:11px;color:#888888;margin-top:3px">limite ${brl(x.lim)}</div>` : ""}</td><td style="padding:8px 0;font-size:14px;text-align:right;white-space:nowrap" width="26%"><b>${brl(x.v)}</b><br><span style="font-size:12px;color:${corSeta(x.v, x.ant)}">${seta(x.v, x.ant)}</span></td></tr>`;
   const sec = (t) => `<h2 style="font-size:16px;margin:26px 0 8px;color:#111111">${t}</h2>`;
   const partes = [
     `<p style="font-size:15px;line-height:1.6;margin:0 0 16px;color:#333333">${esc(manchete(D, nomePessoa))}</p>`,
@@ -76,20 +88,20 @@ export function relatorioHtml(D, { nomePessoa = "", link = "https://torvy.com.br
   if (D.top.length) partes.push(sec("Maiores gastos") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${D.top.map((x) => `<tr><td style="padding:6px 0;font-size:14px;border-bottom:1px solid #f0f0f0">${esc(x.desc)} <span style="color:#888888;font-size:12px">· ${x.d.slice(8, 10)}/${x.d.slice(5, 7)} · ${esc(x.cat)}</span></td><td style="padding:6px 0;font-size:14px;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap">${brl(x.v)}</td></tr>`).join("")}</table>`);
   const comp = [D.caiu ? `✅ ${esc(D.caiu.c)} caiu ${brl(-D.caiu.dif)}` : "", D.subiu ? `⚠️ ${esc(D.subiu.c)} subiu ${brl(D.subiu.dif)}` : "", D.contasProx ? `📅 ${esc(D.nomeProx[0].toUpperCase() + D.nomeProx.slice(1))} já tem ${brl(D.contasProx)} em contas fixas e parcelas` : ""].filter(Boolean);
   if (comp.length) partes.push(sec(`Comparado com ${D.nomeAnt}`) + `<p style="font-size:14px;line-height:1.8;margin:0;color:#333333">${comp.join("<br>")}</p>`);
-  partes.push(`<div style="background:#111111;color:#ffffff;border-radius:14px;padding:16px 18px;margin:26px 0 0"><div style="font-size:12px;color:#bbbbbb;margin:0 0 4px">Dica para ${esc(D.parcial ? "o resto do mês" : D.nomeProx)}</div><div style="font-size:14.5px;line-height:1.55">${esc(dica(D))}</div></div>`);
+  partes.push(`<div style="background:${cor};color:${tx};border-radius:14px;padding:16px 18px;margin:26px 0 0"><div style="font-size:12px;color:${tx2};margin:0 0 4px">Dica para ${esc(D.parcial ? "o resto do mês" : D.nomeProx)}</div><div style="font-size:14.5px;line-height:1.55">${esc(dica(D))}</div></div>`);
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(titulo)}</title></head>
 <body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#111111">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(manchete(D, nomePessoa)).slice(0, 120)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e6e6e6">
-<tr><td style="background:#111111;padding:22px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<tr><td style="background:${cor};padding:22px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td width="46" style="padding-right:10px"><img src="https://torvy.com.br/icon-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px"></td>
-<td style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:#ffffff">torvy<span style="font-size:13px;color:#bbbbbb">.AI</span></td>
-<td align="right" style="font-size:12px;color:#bbbbbb">${teste ? "TESTE · " : ""}Relatório mensal</td></tr></table></td></tr>
+<td style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:${tx}">torvy<span style="font-size:13px;color:${tx2}">.AI</span></td>
+<td align="right" style="font-size:12px;color:${tx2}">${teste ? "TESTE · " : ""}Relatório mensal</td></tr></table></td></tr>
 <tr><td style="padding:28px 28px 8px">
 <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;color:#111111">${esc(titulo)}</h1>
 ${partes.join("\n")}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td style="background:#111111;border-radius:12px"><a href="${esc(link)}" style="display:inline-block;padding:14px 24px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">Abrir o Torvy</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td style="background:${cor};border-radius:12px"><a href="${esc(link)}" style="display:inline-block;padding:14px 24px;color:${tx};text-decoration:none;font-weight:700;font-size:15px">Abrir o Torvy</a></td></tr></table>
 </td></tr>
 <tr><td style="padding:22px 28px 26px"><hr style="border:0;border-top:1px solid #eeeeee;margin:0 0 16px">
 <p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Você recebe este relatório todo dia 2, às 20h. Para parar ou trocar o e-mail, use Ajustes &gt; Relatório mensal no app.<br>Feito só com o que você registrou no Torvy. Não é orientação financeira. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
@@ -133,7 +145,7 @@ export async function rodarRelatorios(env, { lerEstado, enviarEmail, emailDaCont
     const ins = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, 'enviando', ?) ON CONFLICT(k) DO NOTHING").bind(marca, agoraMs).run();
     if (!ins?.meta?.changes) continue;
     const nome = S.cfg?.nome || "", oks = [];
-    for (const e of para) oks.push(await enviarEmail(env, e, assunto(D), relatorioHtml(D, { nomePessoa: nome, link }), relatorioTexto(D, nome)));
+    for (const e of para) oks.push(await enviarEmail(env, e, assunto(D), relatorioHtml(D, { nomePessoa: nome, link, cor: corDaConta(S) }), relatorioTexto(D, nome)));
     await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ?").bind(oks.some(Boolean) ? "ok" : "erro", agoraMs, marca).run();
     feitos.push({ k, mk, enviados: oks.filter(Boolean).length });
   }
@@ -149,7 +161,7 @@ export async function relatorioTeste(env, k, S, { enviarEmail, emailDaConta, ago
   if (ult && agoraMs - Number(ult.u) < 60000) return { erro: "Espere um minuto para mandar outro teste.", st: 400 };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind("relteste:" + k, agoraMs).run();
   const b = brasilia(agoraMs), D = dadosRelatorio(S, b.ano, b.mes, b.dia), nome = S.cfg?.nome || "";
-  const oks = []; for (const e of para) oks.push(await enviarEmail(env, e, `[Teste] Seu relatório de ${D.nome} até hoje`, relatorioHtml(D, { nomePessoa: nome, link, teste: true }), relatorioTexto(D, nome)));
+  const oks = []; for (const e of para) oks.push(await enviarEmail(env, e, `[Teste] Seu relatório de ${D.nome} até hoje`, relatorioHtml(D, { nomePessoa: nome, link, teste: true, cor: corDaConta(S) }), relatorioTexto(D, nome)));
   const mascara = (e) => e.replace(/^(.)[^@]*(@.*)$/, "$1***$2");
   return oks.some(Boolean) ? { ok: true, para: para.filter((_, i) => oks[i]).map(mascara) } : { erro: "Não deu para mandar o e-mail agora. Confira a RESEND_API_KEY e o domínio no Resend.", st: 502 };
 }

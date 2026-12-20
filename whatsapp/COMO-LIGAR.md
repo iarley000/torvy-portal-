@@ -1,3 +1,7 @@
+> **Versão 2.0 (20/12/2026): o Torvy não usa mais o WhatsApp.** O servidor (Cloudflare Worker) continua: dados criptografados, IA, avisos por notificação do app e por e-mail (Resend). O endereço antigo do webhook só responde "Torvy no ar.".
+> Depois, com calma: desligar o webhook no painel da Meta e apagar no Cloudflare os segredos `WHATSAPP_TOKEN`, `VERIFY_TOKEN` e `PHONE_NUMBER_ID`. Só apague o `APP_SECRET` depois de conferir em /saude que a `CHAVE_MESTRA` está ligada (ele é a reserva da criptografia do Pluggy).
+> O passo a passo abaixo é o histórico da versão com WhatsApp.
+
 # Como ligar o Torvy no WhatsApp (uso pessoal)
 
 Custo: só o crédito da IA (US$ 5, uns R$ 30, uma vez). WhatsApp de teste, Cloudflare e GitHub ficam no plano grátis.

@@ -1,4 +1,4 @@
-// Regras do Torvy: as mesmas do app (app/index.html), para o WhatsApp e o app
+// Regras do Torvy: as mesmas do app (app/index.html), para o servidor e o app
 // entenderem os mesmos comandos e mexerem nos mesmos dados.
 // Datas no horário de Brasília, mesmo com o servidor em outro fuso.
 
@@ -204,6 +204,9 @@ export function torvy(S) {
       `estilo de resposta: ${S.perfil.estilo === "curto" ? "bem curto" : S.perfil.estilo === "detalhado" ? "mais detalhado" : "normal"}`,
       `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
+      `OBJETIVO PRINCIPAL da pessoa (molde respostas, planos e alertas a ele): ${String(S.perfil.objetivo || "").slice(0, 200) || "não definido (pergunte quando fizer sentido)"}`,
+      `metas: ${(Array.isArray(S.metas) ? S.metas : []).slice(0, 20).map((m) => m.t + (m.prazo ? " até " + m.prazo : "") + (m.feito ? " (conquistada)" : "")).join("; ") || "nenhuma"}`,
+      `a receber: ${(Array.isArray(S.receber) ? S.receber : []).slice(0, 20).map((r) => r.n + " " + brl(+r.val) + " dia " + r.dia + (r.fixo ? " todo mês" : r.mes ? " em " + r.mes : "")).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "")).join(", ") || "nenhuma"}`,
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
       `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0)) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
@@ -221,7 +224,7 @@ export function torvy(S) {
 
 
   // ---------- perfil (só o que a pessoa conta; nada de busca externa) ----------
-  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo" };
+  const PERFIL_CAMPOS = { funcao: "profissão", objetivo: "objetivo", rotina: "rotina", acorda: "acorda", dorme: "dorme", metaFin: "meta financeira", renda: "renda mensal", diaPag: "dia do pagamento", metaSaude: "meta de saúde", estilo: "estilo", prioridade: "prioridade dos próximos 3 meses", desafio: "maior dificuldade hoje", tempoLivre: "tempo livre por dia", saude: "o que quer melhorar na saúde", motiva: "o que motiva", sobre: "sobre a pessoa (escrito por ela)" };
   function perfilTexto() {
     const P = S.perfil; return Object.entries(PERFIL_CAMPOS).filter(([k]) => P[k] != null && P[k] !== "" && (k !== "metaSaude" || saudeOk()))
       .map(([k, n]) => n + ": " + (k === "renda" ? brl(+P[k]) : P[k])).join("; ");
@@ -626,9 +629,9 @@ export function torvy(S) {
 // ---------- equipe do Torvy: cada assunto tem um responsável (personagens fictícios) ----------
 export const EQUIPE = {
   fin: { n: "Torvy", area: "Finanças" },
-  rot: { n: "Rafael", area: "Rotina e treino" },
-  die: { n: "Marina", area: "Dieta" },
-  ag: { n: "Bruno", area: "Agenda e projetos" },
+  rot: { n: "Torvy", area: "Rotina e treino" },
+  die: { n: "Torvy", area: "Alimentação" },
+  ag: { n: "Torvy", area: "Agenda e projetos" },
 };
 const DEP_ACAO = { gasto: "fin", receita: "fin", criar_empresa: "fin", meta_empresa: "fin", conta_criar: "fin", conta_paga: "fin", orcamento: "fin", cartao_criar: "fin", cartao_saldo: "fin",
   criar_habito: "rot", habito_feito: "rot", peso: "rot", meta_peso: "rot",
