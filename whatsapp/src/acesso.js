@@ -69,7 +69,7 @@ export async function definirSenhaDono(env, senha) {
 }
 export const emailDaConta = async (env, conta) => (conta === "dono" ? String(env.EMAIL_DONO || "").trim().toLowerCase() : (await acessoDe(env, conta).catch(() => null))?.e || "");
 export function numeroDaConta(env, conta) {
-  if (conta === "dono") return String(env.DONO || permitidosDe(env)[0] || "").replace(/\D/g, "");
+  if (conta === "dono") return String(env.DONO || String(env.NUMEROS_PERMITIDOS || "").split(",")[0] || "").replace(/\D/g, "");
   return permitidosDe(env).find((n) => chaveNumero(n) === conta) || "";
 }
 
