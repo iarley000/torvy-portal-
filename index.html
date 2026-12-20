@@ -1672,6 +1672,10 @@ function contaSt(c){const t=new Date(),mk=ymd(t).slice(0,7),nd=new Date(t.getFul
   if(c.pagos?.[mk])return{k:'ok',txt:'Paga',dif:99};if(dif<0)return{k:'late',txt:`Atrasada ${-dif} dia${dif<-1?'s':''}`,dif};if(dif===0)return{k:'late',txt:'Vence hoje',dif};return{k:'',txt:dif===1?'Vence amanhã':`Vence em ${dif} dias`,dif}}
 function pagar(c){const mk=hoje().slice(0,7);c.pagos=c.pagos||{};if(c.pagos[mk]){delete c.pagos[mk];S.tx=S.tx.filter(x=>x.conta!==c.id+mk);return false}
   c.pagos[mk]=1;S.tx.push({id:uid(),conta:c.id+mk,d:hoje(),desc:c.n,cat:c.emp?'Despesas':guessCat(c.n),val:+c.val,tipo:'saida',emp:c.emp||undefined});return true}
+const achaContaPaga=t=>{const c0=achaConta(t);if(c0)return c0;const l=String(t).toLowerCase().replace(/[.!?]+$/,'').trim(),abertas=CONTAS().filter(c=>contaSt(c).k!=='ok').sort((a,b)=>contaSt(a).dif-contaSt(b).dif);
+  const ws=l.split(/\s+/).filter(w=>w.length>=4&&!/^(parcela|presta[cç][aã]o|conta|boleto|fatura|deste|desse|esse|essa|este|esta|m[eê]s)$/.test(w));const pw=ws.length&&abertas.find(c=>ws.some(w=>c.n.toLowerCase().includes(w)));if(pw)return pw;
+  if(/\b(parcela|presta[cç][aã]o)\b/.test(l)){const p=abertas.filter(c=>(+c.parc||0)>1||/parcela/i.test(c.n));if(p.length&&contaSt(p[0]).dif<=5)return p[0]}
+  if(/^(a\s+|o\s+)?(parcela|conta|boleto|fatura|presta[cç][aã]o)(\s+(de hoje|que vence hoje|do m[eê]s|deste m[eê]s))?$/.test(l)&&abertas.length&&contaSt(abertas[0]).dif<=2)return abertas[0];return null};
 const achaConta=t=>{const l=t.toLowerCase().trim();return CONTAS().find(c=>c.n.toLowerCase()===l)||CONTAS().find(c=>l.includes(c.n.toLowerCase())||c.n.toLowerCase().includes(l))};
 /* cartões: só apelido e bandeira (nunca número). Saldo = valor do mês − gastos do ciclo; renova sozinho no dia. Mesmas regras de whatsapp/src/torvy.js */
 const BANDEIRAS_CREDITO=['Visa','Mastercard','Elo','American Express','Hipercard','Hiper','Diners Club','Discover','JCB','Cabal','UnionPay','Banescard','Sorocred','Credsystem','Aura'];
@@ -1914,7 +1918,7 @@ function interpretar(t,deIA){
     return `Anotado em Contas a receber: ${r.n}, ${brl(v)}, ${r.fixo?'todo dia '+d:'dia '+d}. Quando entrar, toque em Recebi.`}
   if(/^(contas|boletos|vencimentos)\b/i.test(s)){const l=CONTAS();return l.length?'Contas do mês:\n'+l.map(c=>`• dia ${c.dia} ${c.n} ${brl(+c.val)}: ${contaSt(c).txt.toLowerCase()}`).join('\n'):'Nenhuma conta cadastrada. Ex.: conta luz 180 dia 10'}
   if(m=s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i)){const v=num(m[2]),d=+m[3],pc=+m[4]||0;if(!(v>0)||d<1||d>31||(pc&&(pc<2||pc>120)))return null;const e=achaEmp(m[1]);const c={id:uid(),n:m[1][0].toUpperCase()+m[1].slice(1),val:v,dia:d,emp:e?.id,pagos:{},...(pc?{parc:pc,ini:ymd(new Date()).slice(0,7)}:{})};(S.contas||(S.contas=[])).push(c);return pc?`Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.`:`Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`}
-  if(m=s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i)){const c=achaConta(m[1]);if(c){if(contaSt(c).k==='ok')return `${c.n} já está paga este mês.`;pagar(c);return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto no mês.`}}
+  if(m=s.match(/^(?:eu\s+|j[aá]\s+)*paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i)){const c=achaContaPaga(m[1]);if(c){if(contaSt(c).k==='ok')return `${c.n} já está paga este mês.`;pagar(c);return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter(x=>contaSt(x).k!=='ok').length} conta(s) em aberto no mês.`}if(/\b(parcela|presta[cç][aã]o)\b/i.test(m[1])&&!CONTAS().some(x=>contaSt(x).k!=='ok'&&(+x.parc||0)>1))return 'Não achei parcela em aberto este mês. Se for outra conta, diga o nome, por exemplo: "paguei internet".';}
   if(m=s.match(/^(gastei|paguei|comprei)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:em|no|na|de|com|pro|pra)?\s*(.*)$/i)){
     const v=num(m[3]),desc=(m[5]||'Gasto').trim();if(!(v>0))return null;
     const ct=cartaoNoTexto(desc);
@@ -1963,11 +1967,11 @@ const PEDIDOS=/\b(gastei|paguei|comprei|recebi|ganhei|vendi|faturei|agend\w*|mar
 const variosPedidos=t=>(t.match(PEDIDOS)||[]).length>=2||t.length>90;
 async function enviar(t){
   t=t.trim();if(!t||busy)return;
-  S.chat.push({w:'eu',x:t,ts:Date.now()});
+  S.chat.push({w:'eu',x:t,ts:Date.now()});try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
   // Vários pedidos na mesma mensagem: deixa a IA separar (se houver IA)
   let r=(variosPedidos(t)&&(SRV()||window.claude))?null:interpretar(t);
-  if(r===null){busy=true;renderChat();r=await pensar(t);busy=false}
-  S.chat.push({w:'bot',x:r,ts:Date.now()});if(S.chat.length>300)S.chat=S.chat.slice(-300);save();
+  if(r===null){busy=true;renderChat();try{r=await pensar(t)}catch(e){r='Não consegui responder agora. Tente de novo em instantes.'}finally{busy=false}}
+  S.chat.push({w:'bot',x:r||'Não consegui responder agora. Tente de novo em instantes.',ts:Date.now()});if(S.chat.length>300)S.chat=S.chat.slice(-300);save();
   if(vozOn&&tts)tts.speak(r.replace(/[•]/g,''),{language:'pt-BR'}).catch(()=>{});
 }
 let tts=null,vozOn=false,dic=null,ouvindo=false;
@@ -3100,7 +3104,9 @@ const LKF='torvy-servidor-foto',CAMPOS_J=['cfg','orc','metaKcal','consent','perf
 const hashJ=v=>{const t=JSON.stringify(v===undefined?null:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
 let FOTO=null;try{FOTO=JSON.parse(localStorage.getItem(LKF)||'null')}catch(e){}
 function fotoGuarda(st){const o={_c:{}};for(const k of LISTAS){const m={};for(const x of st?.[k]||[])if(x&&x.id)m[x.id]=hashJ(x);o[k]=m}for(const k of CAMPOS_J)o._c[k]=hashJ(st?.[k]);FOTO=o;try{localStorage.setItem(LKF,JSON.stringify(o))}catch(e){}}
-function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;
+function unirChat(a,b){const vis=new Set((a||[]).map(c=>c.ts+'|'+c.x));return [...(a||[]),...(b||[]).filter(c=>!vis.has(c.ts+'|'+c.x))].sort((x,y)=>x.ts-y.ts).slice(-300)}
+function unirChatPg(a,b){const o={...(a||{})};for(const[k,v]of Object.entries(b||{}))o[k]=unirChat(o[k],v).slice(-200);return o}
+function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;out.chatPg=unirChatPg(srv.chatPg,loc.chatPg);
   for(const k of CAMPOS_J){if(loc[k]===undefined)continue;const b=F?._c?.[k];if(b===undefined||hashJ(loc[k])!==b)out[k]=loc[k]}
   for(const k of LISTAS){const B=F?.[k],sv=out[k]||[],lm=new Map((loc[k]||[]).map(x=>[x?.id,x])),sIds=new Set(sv.map(y=>y?.id)),res=[];
     for(const y of sv){const x=lm.get(y?.id),b=B?.[y?.id];
@@ -3138,7 +3144,7 @@ async function srvSync(){
     }else{
       const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
-        if(!ed){trocaEstado(r.j.estado);fotoGuarda(r.j.estado)}else srvBase=0}
+        if(!ed){if(srvSujo||busy)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
     srvOk=true;srvErro='';
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
@@ -3200,7 +3206,10 @@ $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[dat
 $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[data-conv]');if(!b)return;const bloq=b.dataset.bloq==='1';
   if(bloq&&!confirm('Bloquear este convidado? Ele sai de todos os aparelhos e o Torvy para de responder a ele.'))return;
   b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.conv,bloquear:bloq})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=bloq?'Convidado bloqueado.':'Convidado liberado.'}else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}b.disabled=false});
-async function pensarSrv(t,chatCtx,dep,extra){if(!SRV())return null;try{const r=await srvReq('/pensar',{method:'POST',body:JSON.stringify({texto:t,chat:(chatCtx||S.chat).slice(-13),...(dep?{dep}:{}),...(extra||{})})});return r?.j||null}catch(e){return null}}
+async function pensarSrv(t,chatCtx,dep,extra){if(!SRV())return null;const t0=Date.now();try{const r=await srvReq('/pensar',{method:'POST',signal:AbortSignal.timeout?.(40000),body:JSON.stringify({texto:t,chat:(chatCtx||S.chat).slice(-13),...(dep?{dep}:{}),...(extra||{})})});pensarMs.push(Date.now()-t0);if(pensarMs.length>20)pensarMs.shift();
+  if(r&&r.st>=400&&!r.j?.resposta){try{cerErroLocal('IA: servidor respondeu '+r.st,'chat')}catch(e){}return {resposta:r.j?.erro||'O servidor não conseguiu responder agora ('+r.st+'). Tente de novo em instantes.'}}return r?.j||null}
+  catch(e){const tempo=/timeout|abort/i.test(String(e?.name)+' '+String(e?.message));try{cerErroLocal(tempo?'IA: passou de 40 s sem resposta':'IA: sem conexão com o servidor','chat')}catch(x){}return {resposta:tempo?'Demorei demais para responder. Tente de novo, de preferência com uma frase mais curta.':'Sem conexão com o servidor agora. Confira a internet e tente de novo.'}}}
+var pensarMs=[];
 function renderZap(){const s=SRV(),on=!!s&&srvOk;
   $('#zapSt').textContent=s?(on?'Assistente de IA · conectado':'Sem conexão agora'):'Assistente (modo local)';
   $('#zapPill').textContent=on?'Conectado':s?'Sem conexão':'Desligado';$('#zapPill').classList.toggle('off',!on);
@@ -3653,7 +3662,7 @@ function renderCer(){if(!$('#cerFunil'))return;const C=CER&&!CER.erro?CER:null,d
   const us=C?.usuarios||[];$('#cerUsrRes').textContent=C?`${us.length} convidado(s) · ${us.filter(u=>u.bloqueado).length} bloqueado(s) · ${C.pedidos||0} pedido(s) de acesso esperando`:'';
   $('#cerUsr').innerHTML=us.length?us.sort((a,b)=>(b.ultimo||0)-(a.ultimo||0)).map(u=>{const dif=u.dif?.n||0,dias=u.ultimo?Math.round((Date.now()-u.ultimo)/864e5):null;return `<li style="flex-wrap:wrap"><span class="grow"><b>${esc(u.nome||u.usuario||'Convidado')}</b> <span class="mut">final ${esc(u.final)}</span>${u.bloqueado?' <span class="tag">bloqueado</span>':''}<br><span class="mut">${dias===null?'Ainda não usou':dias===0?'Usou hoje':'Último uso há '+dias+' dia(s)'} · IA hoje: ${u.iaHoje||0}${dif?' · '+dif+' dificuldade(s)':''}</span></span><button type="button" class="btn ghost" data-cerbloq="${esc(u.num)}" data-bloq="${u.bloqueado?'0':'1'}">${u.bloqueado?'Liberar':'Bloquear'}</button></li>`}).join(''):`<li class="empty">${C?'Nenhum convidado ainda.':'Sem dados.'}</li>`;
   const nav=performance.getEntriesByType?.('navigation')?.[0],carga=nav?Math.round(nav.domContentLoadedEventEnd||nav.duration):null,tam=JSON.stringify(S).length;
-  const kp=[['Carregamento',carga?(carga/1000).toFixed(1)+' s':'—'],['Dados neste aparelho',(tam/1024).toFixed(0)+' KB'],['Lançamentos',S.tx.length],['Compromissos',S.ev.length],['Versão',VERSAO+(srvInfo?.versao?' · servidor '+srvInfo.versao:'')],['IA hoje (você)',C?.dono?.iaHoje??'—'],['Dificuldades (você)',C?.dono?.dif?.n??0],['Erros no app',(C?.erros||[]).reduce((a,e)=>a+(e.n||1),0)+cerLS('torvy-erros',[]).length]];
+  const kp=[['Carregamento',carga?(carga/1000).toFixed(1)+' s':'—'],['Dados neste aparelho',(tam/1024).toFixed(0)+' KB'],['Lançamentos',S.tx.length],['Compromissos',S.ev.length],['Versão',VERSAO+(srvInfo?.versao?' · servidor '+srvInfo.versao:'')],['IA hoje (você)',C?.dono?.iaHoje??'—'],['Resposta da IA (média)',pensarMs.length?(pensarMs.reduce((x,y)=>x+y,0)/pensarMs.length/1000).toFixed(1)+' s':'—'],['Dificuldades (você)',C?.dono?.dif?.n??0],['Erros no app',(C?.erros||[]).reduce((a,e)=>a+(e.n||1),0)+cerLS('torvy-erros',[]).length]];
   $('#cerDes').innerHTML=kp.map(([a,b])=>`<div><span class="mut">${esc(a)}</span><b>${esc(String(b))}</b></div>`).join('');
   const E=[...(C?.iaErro?[{m:'IA: '+(C.iaErro.etapa||'')+' '+(C.iaErro.cod||''),ts:C.iaErro.ts,n:1,pg:'servidor'}]:[]),...(C?.erros||[]),...cerLS('torvy-erros',[]).map(e=>({...e,pg:(e.pg||'')+' (este aparelho)'}))].sort((a,b)=>b.ts-a.ts).slice(0,30);
   $('#cerErr').innerHTML=E.length?E.map(e=>`<li><span class="grow">${esc(e.m)}<br><span class="mut">${esc(e.pg||'')}${e.quem?' · '+esc(e.quem):''} · ${esc(quandoTs(e.ts))}${e.n>1?' · '+e.n+' vezes':''}</span></span></li>`).join(''):'<li class="empty">Nenhum erro registrado. 👍</li>';
