@@ -679,7 +679,9 @@ section[data-v] .card::before{background:conic-gradient(from var(--ang),transpar
 section[data-v=fin][data-modo=ent] :is(#carRail,#fatSeg,#fatCard,#finTab){display:none!important}
 .modoOff{display:none!important}
 section[data-v=fin] .calBar{margin:0 0 12px}
-.cwh{position:relative;padding-right:28px;min-width:0}.cwh .calMais{top:50%;right:0;transform:translateY(-50%)}
+.cwh{position:relative;display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:4px;row-gap:0;padding-right:0;min-width:0}
+.cwh span{grid-column:1;grid-row:1;font-size:11px!important;letter-spacing:.04em;line-height:1.2}.cwh b{grid-column:1;grid-row:2;line-height:1.1}
+.cwh .calMais{position:static!important;grid-column:2;grid-row:1/3;transform:none!important;align-self:center}
 #calVis[hidden],#calHoje[hidden]{display:none!important}
 .cd.sel,.cw.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .calDia{margin-top:14px}
@@ -699,8 +701,23 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .pgChat.grande .pgcM{max-height:min(70vh,720px);min-height:320px}.pgChat.grande{box-shadow:0 18px 50px rgb(0 0 0/.14)}
 .pgAnx{margin:6px 0 0;font-size:13px}
 .nav[hidden],.tile[hidden]{display:none!important}
+.tbl{max-width:100%}.tbl table{display:block;overflow-x:auto;max-width:100%}
+.aparMais{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.aparMais>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;padding:6px 0;color:var(--acc)}
+.aparMais>summary::-webkit-details-marker{display:none}.aparMais>summary .mut{font-weight:400;font-size:13.5px}.aparMais>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-left:auto;transition:transform .2s}.aparMais[open]>summary svg{transform:rotate(180deg)}
+.pgMem{display:none}.pgChat.memOn .pgcM,.pgChat.memOn .pgcF,.pgChat.memOn .pgAnx{display:none!important}.pgChat.memOn .pgMem{display:block}
+.pgMem ul{margin:6px 0 0;padding-left:18px}.pgMem li{margin:3px 0}.memBt{min-height:32px!important;padding:4px 12px!important;font-size:13px!important}
 /* marca e botões importantes na cor escolhida */
 .marcaNome{color:var(--acc)!important}.marcaNome small{color:color-mix(in srgb,var(--acc) 55%,transparent)!important;opacity:1!important}
+.mTop svg,.mTop .lkWord{color:var(--acc)!important}.mTop .lkWord small{color:color-mix(in srgb,var(--acc) 55%,transparent)!important;opacity:1!important}
+.bb .bbAdd{background:var(--acc)!important;color:var(--onacc)!important}.bb .bbAdd svg{color:var(--onacc)!important;stroke:var(--onacc)!important}
+.aparMais>summary{flex-wrap:wrap;row-gap:2px}@media(max-width:520px){.aparMais>summary .mut{display:none}}
+/* botão do Torvy: flutuando, com moldura metálica brilhante */
+@property --fabAng{syntax:'<angle>';inherits:false;initial-value:0deg}
+.fab{border:2.5px solid transparent!important;background:linear-gradient(var(--nav),var(--nav)) padding-box,conic-gradient(from var(--fabAng),#fdfdfd,#8d9096,#e9ebee,#5f636a,#f7f8fa,#a3a6ac,#fdfdfd) border-box!important;box-shadow:0 14px 30px -10px rgb(0 0 0/.5),0 2px 6px rgb(0 0 0/.18),inset 0 1px 0 rgb(255 255 255/.25)!important}
+.fab::after{content:"";position:absolute;inset:-2.5px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,rgb(255 255 255/.55),transparent 38%,transparent 62%,rgb(255 255 255/.25));mix-blend-mode:overlay}
+@keyframes fabFlut{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fabBrilho{to{--fabAng:360deg}}
+@media(prefers-reduced-motion:no-preference){.fab{animation:fabFlut 3.2s ease-in-out infinite,fabBrilho 6s linear infinite}.fab:hover,.fab:focus-visible{animation-play-state:paused}.fab.arrasta{animation:none}}
 .btn.ghost:is(.expPg,#objTorvy,#rotTorvy,[for=ofx],[data-cerordem],[data-cerspec],[data-cerfala]),.pergLivre .btn,.umaLinha .btn,form.add .btn,#nNova{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
 .pgClip{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
 .pgBig{background:transparent!important;border-color:transparent!important;color:var(--mut)}
@@ -708,14 +725,14 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 input.busca{padding-left:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px 50%/17px}
 :root:not(.verAt) :is(.navK,.sideBusca kbd,.kbdTip){display:none!important}
 /* Cérebro: funil de agentes */
-.funil{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:760px;margin:0 auto}
-.fn{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;position:relative;padding:12px 14px;border-radius:999px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.funil{display:flex;flex-direction:column;align-items:center;gap:26px;max-width:780px;margin:0 auto}
+.fn{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;position:relative;padding:16px 18px;border-radius:999px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .fn1{width:100%;border-radius:22px}.fn2{width:94%;border-radius:22px}.fn3{width:62%}.fn4{width:40%}
-.fn+.fn::before{content:"";position:absolute;top:-17px;left:50%;width:2px;height:16px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.fn+.fn::before{content:"";position:absolute;top:-27px;left:50%;width:2px;height:26px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
 .fnA{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;min-height:38px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:13.5px;white-space:nowrap}
 .fnA span{font-size:15px}.fnA b{font-size:13.5px;font-weight:600}.fnDot{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .fnA.on,.fnA:hover{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
-.fnA.ger{padding:9px 18px}.fnOrd{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.fnOrd .btn{min-height:36px;padding:6px 14px;font-size:13.5px}
+.fnA.ger{padding:9px 18px}.fnOrd{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:4px}.fnOrd .btn{min-height:36px;padding:6px 14px;font-size:13.5px}
 .cerFala .pgcM{max-height:300px}
 .cerDep{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.cerDep h4{margin:0 0 6px}.cerDep textarea{width:100%}
 .cerTxt{white-space:pre-wrap;font-size:14.5px;line-height:1.5;margin-top:8px}.cerR details summary{cursor:pointer;list-style:none}.cerR{display:block!important}
@@ -1007,10 +1024,10 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <p class="verInfo" id="verInfo" role="status"></p>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
-      <p class="mut" style="margin:-4px 0 10px">Escolha a paleta. Cada uma tem versão clara e escura, que seguem o seu aparelho.<span class="soPc"> Atalho: tecla T troca claro e escuro.</span></p>
+      <p class="mut" style="margin:-4px 0 10px">Escolha o tema e se quer claro ou escuro.</p>
       <div class="temas" id="palBox" role="group" aria-label="Paleta"></div>
       <div class="seg" id="temaSeg" role="radiogroup" aria-label="Claro ou escuro"><button type="button" role="radio" data-modo="auto">Igual ao aparelho</button><button type="button" role="radio" data-modo="claro">Claro</button><button type="button" role="radio" data-modo="escuro">Escuro</button></div>
-      <div class="corBox" id="corBox">
+      <details class="aparMais" id="aparMais"><summary>Mais ajustes de aparência <span class="mut">(sua cor e detalhes)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="corBox" id="corBox">
         <h4>Sua cor</h4>
         <p class="mut" style="margin:0 0 10px">Escolha qualquer cor em RGB. Ela vai para os botões, ícones e para os seus relatórios. Fica salva na sua conta e vale em todos os aparelhos em que você entrar.</p>
         <div class="corGrid">
@@ -1028,7 +1045,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
         </div>
         <p class="mut" id="corAj" style="font-size:13px;margin:8px 0 0" hidden>Nesta paleta, a cor aparece um pouco mais clara ou escura nos botões para dar para ler. No relatório ela sai exata.</p>
         <div class="corAcoes"><button class="btn" type="button" id="corSalvar" disabled>Salvar cor</button><button class="btn ghost" type="button" id="corDesfaz">Desfazer prévia</button><button class="btn ghost" type="button" id="corPadrao" hidden>Usar a cor da paleta</button><span class="mut" id="corMsg" aria-live="polite"></span></div>
-      </div>
+      </div></details>
       <div class="set" style="margin-top:12px"><span>Introdução do app</span><button class="btn ghost" type="button" id="verIntro">Ver de novo</button></div>
       <div class="set soPc"><span>Atalhos do teclado e de acessibilidade</span><button class="btn ghost" type="button" data-atalhos>Ver atalhos</button></div>
     </div>
@@ -2381,7 +2398,7 @@ function cmdRender(){const q=semAc($('#cmdkIn').value.trim());cmdRes=CMD.filter(
   $('#cmdkIn').setAttribute('aria-activedescendant',cmdRes.length?'cmd'+cmdSel:'');$('#cmd'+cmdSel)?.scrollIntoView({block:'nearest'})}
 function cmdExec(c){const q=$('#cmdkIn').value.trim();shFecha(true);$('#cmdkIn').value='';
   if(!c){if(q)abreChat(q);return}
-  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else if(k.startsWith('!exp:'))expAbre(k.slice(5));else if(k.startsWith('!novo:'))novoAbre(k.slice(6));else if(k==='!cor'){irPara('aj');setTimeout(()=>{$('#corBox').scrollIntoView({block:'center'});$('#corHex').focus()},150)}else irPara(k)}
+  const k=c[0];if(k[0]==='#')abreChat(k.slice(1));else if(k==='!tema')temaAlterna();else if(k==='!intro')introAbre();else if(k==='!atalhos')shAbre('atalhos');else if(k==='!backup')$('#bkSave')?.click();else if(k.startsWith('!exp:'))expAbre(k.slice(5));else if(k.startsWith('!novo:'))novoAbre(k.slice(6));else if(k==='!cor'){irPara('aj');setTimeout(()=>{$('#aparMais').open=true;$('#corBox').scrollIntoView({block:'center'});$('#corHex').focus()},150)}else irPara(k)}
 let cmdT=0;$('#cmdkIn').addEventListener('input',()=>{cmdSel=0;clearTimeout(cmdT);cmdT=setTimeout(cmdRender,60)});
 $('#cmdkIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+cmdRes.length)%Math.max(1,cmdRes.length);cmdRender()}else if(e.key==='Enter'){e.preventDefault();clearTimeout(cmdT);cmdRender();cmdExec(cmdRes[cmdSel])}});
 $('#cmdkList').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)cmdExec(cmdRes[+li.dataset.i])});
@@ -3668,7 +3685,7 @@ const CHATPG=v=>{if(!S.chatPg||typeof S.chatPg!=='object'||Array.isArray(S.chatP
 const EXP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',CLIP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>';
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 for(const[v,x]of Object.entries(PG_CHAT)){const sec=document.querySelector(`section[data-v="${v}"]`);if(!sec)continue;const c=document.createElement('div');c.className='card pgChat';c.dataset.pgchat=v;
-  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><form class="pgcF"><button type="button" class="icb pgClip" aria-label="Anexar arquivo" title="Anexar imagem, PDF ou texto">${CLIP_SVG}</button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><input class="pgTxt" placeholder="Pergunte sobre ${esc(x.t)}" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy sobre ${esc(x.t)}"><button type="button" class="mic pgMic" aria-label="Gravar áudio">${MIC_SVG}</button><button class="btn">Enviar</button></form><p class="pgAnx mut" hidden></p>`;
+  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="btn memBt" data-pgmem>Consultar a memória</button><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><div class="pgMem" aria-live="polite"></div><form class="pgcF"><button type="button" class="icb pgClip" aria-label="Anexar arquivo" title="Anexar imagem, PDF ou texto">${CLIP_SVG}</button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><input class="pgTxt" placeholder="Pergunte sobre ${esc(x.t)}" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy sobre ${esc(x.t)}"><button type="button" class="mic pgMic" aria-label="Gravar áudio">${MIC_SVG}</button><button class="btn">Enviar</button></form><p class="pgAnx mut" hidden></p>`;
   const ref=v==='pla'?sec.querySelector('.plaObj'):null;if(ref)ref.after(c);else sec.appendChild(c)}
 function renderPgChat(v){const box=document.querySelector(`[data-pgchat="${v}"] .pgcM`);if(!box)return;const l=CHATPG(v),pen=box.closest('.pgChat').classList.contains('pensando');
   box.innerHTML=(l.length?l.slice(-60).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):`<p class="mut pgcV">Pergunte o que quiser sobre ${esc(PG_CHAT[v].t)}, por texto ou áudio. Peça um resumo quando quiser e exporte em Word ou Excel.</p>`)+(pen?'<div class="m bot dig" aria-label="Torvy está escrevendo"><i></i><i></i><i></i></div>':'');box.scrollTop=box.scrollHeight;
@@ -3683,6 +3700,10 @@ async function enviarPg(v,t){t=String(t||'').trim();const card=document.querySel
 document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f||!f.closest('[data-pgchat]'))return;e.preventDefault();const i=f.querySelector('.pgTxt'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';enviarPg(v,t)});
 document.addEventListener('click',e=>{const m=e.target.closest('.pgMic');if(m){const card=m.closest('[data-pgchat]'),v=card.dataset.pgchat,i=card.querySelector('.pgTxt');if(!micOk())return;micPara(m,i,t=>enviarPg(v,t));return}
   const g=e.target.closest('[data-pgbig]');if(g){const c=g.closest('.pgChat'),on=c.classList.toggle('grande');g.setAttribute('aria-pressed',on);g.setAttribute('aria-label',on?'Recolher a conversa':'Expandir a conversa');const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const mm=e.target.closest('[data-pgmem]');if(mm){const c=mm.closest('.pgChat'),v=c.dataset.pgchat,on=c.classList.toggle('memOn');mm.textContent=on?'Voltar à conversa':'Consultar a memória';
+    if(on){const l=CHATPG(v),eu=l.filter(x=>x.w==='eu').slice(-6).reverse(),fatos=MEM().slice(-20).reverse();
+      c.querySelector('.pgMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra nesta página (${l.length} mensagem(ns) guardada(s)) e o que sabe de você em todo o app.</p><b>Últimos assuntos aqui</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" em qualquer conversa.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
+    else{const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight}return}
   const k=e.target.closest('.pgClip');if(k){k.closest('.pgcF').querySelector('.pgArq').click();return}
   const xa=e.target.closest('[data-anxx]');if(xa){const c=xa.closest('.pgChat');c._anexo=null;anxMostra(c);return}
   const c=e.target.closest('[data-pgclr]');if(c){const v=c.closest('[data-pgchat]').dataset.pgchat,old=CHATPG(v).slice();if(!old.length)return;S.chatPg[v]=[];save();renderPgChat(v);desfazerMostra('Conversa limpa.',()=>{S.chatPg[v]=old;save();renderPgChat(v)})}});
