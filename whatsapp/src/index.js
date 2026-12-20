@@ -364,7 +364,7 @@ async function tratarPedido(req, env, ctx) {
           : await definirAcesso(env, t.chave, { usuario: novaSenha ? t.acesso?.u : corpo.usuario, senha: corpo.senha, ...(t.email ? { email: t.email } : {}) });
         if (r.erro) return json(r, 400, env, origem);
         await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(t.k).run();
-        if (!novaSenha) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run();
+        if (!novaSenha) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run(); const cad = (env._conv || []).find((x) => chaveNumero(x.num) === t.chave); await registrarConvite(env, "aceito", { email: t.email, nome: cad?.nome, papel: cad?.papel }); }
         else { // senha nova: sai dos outros aparelhos, destrava a conta e este aparelho vira o principal
           await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(t.chave, t.chave + "|%").run();
           await destravarConta(env, await chaveUsuario(r.usuario));
@@ -400,7 +400,7 @@ async function tratarPedido(req, env, ctx) {
       // Cérebro: área do administrador (só o dono). Mostra uso e dificuldades por pessoa, nunca o conteúdo dos dados.
       if (url.pathname === "/cerebro") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
-        return json(await resumoCerebro(env), 200, env, origem);
+        return json({ ...(await resumoCerebro(env)), emails: await emailsRecentes(env, !quem.amigo), emailPronto: !!env.RESEND_API_KEY, emailDe: env.EMAIL_DE || "Torvy <convite@torvy.com.br>" }, 200, env, origem);
       }
       // Cérebro: editar a especificação de um departamento (vale para todos os usuários)
       if (url.pathname === "/cerebro/spec" && req.method === "POST") {
@@ -516,9 +516,9 @@ async function tratarPedido(req, env, ctx) {
           let corpo = {}; try { corpo = await req.json(); } catch {}
           const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.papel ? await mudarPapel(env, String(corpo.num || ""), corpo.papel) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
           if (r.erro) return json(r, 400, env, origem);
-          extra = { aviso: r.aviso, enviado: r.enviado };
+          extra = { aviso: r.aviso, enviado: r.enviado, para: r.email };
         }
-        return json({ convidados: await listaConvidados(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
+        return json({ convidados: await listaConvidados(env, true), historico: await historicoConvites(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
       }
       // Notificações push: guarda a assinatura deste aparelho
       if (url.pathname === "/push") {
@@ -578,6 +578,7 @@ async function tratarPedido(req, env, ctx) {
         return json(r, r.erro ? 400 : 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "GET") {
+        ctx?.waitUntil?.(marcarVisto(env, quem.amigo ? quem.chave : "dono").catch(() => {}));
         const { S, u } = await lerEstado(env, quem.k);
         return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo, admin: !!quem.admin, versao: VERSAO }, 200, env, origem);
       }
@@ -695,7 +696,7 @@ export async function adicionarConvidado(env, corpo, base) {
   if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, papel, ts: Date.now() })), Date.now()).run();
   env._conv = [...(env._conv || []), { num, nome, papel, ts: Date.now() }];
-  if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true }; }
+  if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true, email }; }
   return { ok: true };
 }
 // Troca o perfil do convidado: usuário normal ou administrador (vê o Cérebro e a caixa de entrada do administrador)
@@ -1320,14 +1321,21 @@ async function bloquearConvidado(env, num, bloquear) {
   } else await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("bloq:" + chave).run();
   return { ok: true };
 }
-async function listaConvidados(env) {
+// Quem está online: última abertura do app (grava no máximo a cada 2 minutos por pessoa)
+async function marcarVisto(env, conta) {
+  const l = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("visto:" + conta).first();
+  if (l && Date.now() - Number(l.u) < 120000) return;
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind("visto:" + conta, Date.now()).run();
+}
+async function vistoDe(env, conta) { const l = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("visto:" + conta).first(); return l ? Number(l.u) : 0; }
+async function listaConvidados(env, inteiro = false) {
   const dono = donoChave(env), out = [];
   for (const n of permitidosDe(env)) {
     const c = chaveNumero(n); if (c === dono) continue;
     const tem = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("estado:" + c).first();
     const a = await acessoDe(env, c), cv = await conviteEmailDe(env, c);
     const cad = (env._conv || []).find((x) => chaveNumero(x.num) === c);
-    out.push({ num: c, final: c.slice(-4), nome: cad?.nome || "", papel: cad?.papel === "admin" ? "admin" : "usuario", soEmail: c.length === 12 && c.startsWith("1"), app: !!cad, bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: a?.u || "", email: a?.e ? mascararEmail(a.e) : "", convite: cv ? { email: mascararEmail(cv.email), ts: cv.ts } : null });
+    out.push({ num: c, final: c.slice(-4), nome: cad?.nome || "", papel: cad?.papel === "admin" ? "admin" : "usuario", soEmail: c.length === 12 && c.startsWith("1"), app: !!cad, bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, visto: await vistoDe(env, c), aceito: !!a?.u, desde: cad?.ts || 0, usuario: a?.u || "", email: a?.e ? (inteiro ? a.e : mascararEmail(a.e)) : "", convite: cv ? { email: inteiro ? cv.email : mascararEmail(cv.email), ts: cv.ts } : null });
   }
   return out;
 }
@@ -1416,6 +1424,20 @@ export function mascararEmail(e) {
   const [n, d] = String(e || "").split("@"); if (!d) return "";
   return (n.length <= 2 ? n[0] + "*" : n.slice(0, 2) + "*".repeat(Math.min(6, n.length - 2))) + "@" + d;
 }
+// Histórico de convites (só o dono vê): enviado, aceito, autorizado, falhou. 180 dias.
+export async function registrarConvite(env, tipo, d) {
+  try {
+    const t = Date.now();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("hconv:" + t + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "hconv", JSON.stringify({ tipo, email: String(d.email || "").slice(0, 254), nome: String(d.nome || "").slice(0, 40), papel: d.papel || "" })), t).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'hconv:' AND k < 'hconv;') AND u < ?").bind(t - 180 * 86400000).run();
+  } catch (e) { console.log("erro no histórico de convites", e.message); }
+}
+async function historicoConvites(env, n = 60) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'hconv:' AND k < 'hconv;') ORDER BY k DESC LIMIT ?").bind(n).all();
+  const out = [];
+  for (const l of r.results || []) { try { out.push({ ts: Number(l.u), ...JSON.parse(await abrir(env, "hconv", l.v)) }); } catch {} }
+  return out;
+}
 async function conviteEmailDe(env, chave) {
   const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("convmail:" + chave).first();
   return l ? { email: await abrir(env, "convmail|" + chave, l.v), ts: Number(l.u) } : null;
@@ -1466,10 +1488,25 @@ export function emailHtml(titulo, texto, botao, link, rodape) {
 export async function enviarEmail(env, para, assunto, html, texto) {
   try {
     const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
-    if (!r.ok) console.log("erro ao enviar e-mail", r.status, (await r.text()).slice(0, 200));
+    let erro = ""; if (!r.ok) { erro = (await r.text()).slice(0, 300); console.log("erro ao enviar e-mail", r.status, erro); }
+    await logEmail(env, para, assunto, r.ok, r.ok ? "" : "Resend " + r.status + ": " + (erro.match(/"message"\s*:\s*"([^"]+)"/)?.[1] || erro).slice(0, 200));
     if (env.EMAIL_DONO && String(para).trim().toLowerCase() === String(env.EMAIL_DONO).trim().toLowerCase()) await guardarCorreio(env, assunto, texto, r.ok);
     return r.ok;
-  } catch (e) { console.log("erro ao enviar e-mail", e.message); return false; }
+  } catch (e) { console.log("erro ao enviar e-mail", e.message); await logEmail(env, para, assunto, false, "Sem conexão com o Resend: " + e.message); return false; }
+}
+// Registro de cada e-mail que o app manda (Cérebro > E-mails do app): para quem, assunto, se saiu e o motivo do erro. 60 dias.
+async function logEmail(env, para, assunto, ok, erro) {
+  try {
+    if (!env.DB) return; const t = Date.now();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("mlog:" + t + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "mlog", JSON.stringify({ p: String(para).slice(0, 254), a: String(assunto || "").replace(/\d{6}/g, "••••••").slice(0, 120), ok: !!ok, e: erro || "" })), t).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mlog:' AND k < 'mlog;') AND u < ?").bind(t - 60 * 86400000).run();
+  } catch (e) { console.log("erro no registro de e-mail", e.message); }
+}
+async function emailsRecentes(env, inteiro, n = 40) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'mlog:' AND k < 'mlog;') ORDER BY k DESC LIMIT ?").bind(n).all();
+  const out = [];
+  for (const l of r.results || []) { try { const x = JSON.parse(await abrir(env, "mlog", l.v)); out.push({ ts: Number(l.u), para: inteiro ? x.p : mascararEmail(x.p), assunto: x.a, ok: x.ok, erro: x.e }); } catch {} }
+  return out;
 }
 async function convidarPorEmail(env, chave, email, base) {
   email = email.trim().toLowerCase();
@@ -1484,8 +1521,10 @@ async function convidarPorEmail(env, chave, email, base) {
   const ok = await enviarEmail(env, email, "Seu convite para o Torvy",
     emailHtml("Você foi convidado para o Torvy", "Treino, rotina, dieta, agenda e projetos num lugar só. Toque no botão para confirmar este e-mail e criar o seu usuário e a sua senha.", "Criar meu acesso", link, "O link vale 48 horas e funciona uma vez. Se você não esperava este convite, ignore este e-mail: nada é criado sem você abrir o link."),
     `Você foi convidado para o Torvy. Abra o link para confirmar este e-mail e criar o seu usuário e a sua senha (vale 48 horas, uma vez só):\n${link}\n\nSe você não esperava este convite, ignore este e-mail.`);
+  const cad = (env._conv || []).find((x) => chaveNumero(x.num) === chave);
+  await registrarConvite(env, ok ? (ant ? "reenviado" : "enviado") : "falhou", { email, nome: cad?.nome, papel: cad?.papel });
   if (!ok) return { erro: "Não deu para mandar o e-mail agora. Confira a RESEND_API_KEY e o domínio no Resend.", st: 502 };
-  return { ok: true };
+  return { ok: true, email };
 }
 async function pedirSenhaNova(env, usuario, base) {
   if (env.USUARIO && usuario && usuario === normUsuario(env.USUARIO)) return env.EMAIL_DONO ? mandarSenhaNova(env, "dono", String(env.EMAIL_DONO).trim(), usuario, base) : undefined;
