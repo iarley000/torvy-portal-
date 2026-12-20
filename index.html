@@ -304,9 +304,10 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .lkEnv{width:84px!important;height:64px;margin:4px auto 12px}.lkEnv svg{width:100%;height:100%;overflow:visible}
 .lkEnv .e1{fill:var(--lkI)}.lkEnv .e2{fill:none;stroke:var(--lkB);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.lkEnv .e3{fill:var(--lkB)}
 .lkCodF h2{margin:0 0 4px}
-.codW{position:relative;height:58px;margin:10px auto 8px;width:min(340px,100%)}
+.codW{position:relative;height:60px;margin:12px auto 10px;width:min(372px,100%)}
 body:has(#lock.on) #fab{display:none}
-.codBx{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:100%;pointer-events:none}
+.codBx{display:grid;grid-template-columns:repeat(3,1fr) 6px repeat(3,1fr);gap:8px;height:100%;pointer-events:none}.codBx i:nth-child(4){grid-column:5}
+.codBx::after{content:"";grid-column:4;grid-row:1;align-self:center;height:2px;border-radius:2px;background:var(--lkL)}
 .codBx i{border:1.5px solid var(--lkL);border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600;color:var(--lkI);transition:border-color .15s,transform .15s}
 .codBx i.tem{border-color:var(--lkI)}.codBx i.at{border-color:var(--lkI);box-shadow:0 0 0 3px color-mix(in srgb,var(--lkI) 12%,transparent)}
 .codBx i.at:empty::after{content:"";width:1.5px;height:24px;background:var(--lkI);animation:pisca 1s steps(1) infinite}
@@ -670,7 +671,11 @@ section[data-v] .card::before{background:conic-gradient(from var(--ang),transpar
 .calMais{position:absolute;top:4px;right:4px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent;color:var(--acc);font-size:17px;line-height:22px;font-weight:600;cursor:pointer;opacity:.45;transition:opacity .15s,background .15s}
 .cd:hover .calMais,.cw:hover .calMais,.calMais:focus-visible{opacity:1;background:var(--soft)}
 @media (hover:none){.calMais{opacity:.8}}
-.cwh .calMais{top:2px;right:2px}
+section[data-v=fin][data-modo=ent] :is(#carRail,#fatSeg,#fatCard,#finTab){display:none!important}
+.modoOff{display:none!important}
+section[data-v=fin] .calBar{margin:0 0 12px}
+.cwh{position:relative;padding-right:28px;min-width:0}.cwh .calMais{top:50%;right:0;transform:translateY(-50%)}
+#calVis[hidden]{display:none!important}
 .cd.sel,.cw.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .calDia{margin-top:14px}
 .calDiaH{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -795,7 +800,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <div class="relCharts" id="relCharts"></div>
   </section>
   <section data-v="fin">
-    <div class="pgTop"><div><h2>Carteira</h2><p class="sub">Seu assessor financeiro: cartões, contas e gastos num lugar só.</p></div><button class="btn" type="button" data-novo="saida">+ Novo</button><button class="btn ghost" type="button" data-torvy="Como estão minhas finanças este mês?">Falar com o Torvy</button></div>
+    <div class="pgTop"><div><h2>Carteira</h2><p class="sub">Seu assessor financeiro: cartões, contas e gastos num lugar só.</p></div><button class="btn" type="button" data-novo="saida" id="cartNovo">+ Novo</button></div>
     <form class="add" id="fTx">
       <input id="txDesc" placeholder="Descrição" required>
       <input id="txVal" inputmode="decimal" placeholder="Valor (R$)" required>
@@ -806,6 +811,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
       <select id="txCartao" aria-label="Cartão (opcional)" hidden></select>
       <button class="btn">Adicionar</button>
     </form>
+    <div class="calBar"><button type="button" class="calVisBt" id="cartModoBt" aria-haspopup="menu" aria-label="Mostrar saídas ou entradas"><i class="dot" aria-hidden="true"></i><span id="cartModoTx">Saídas</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
     <div class="cartFig" id="cartFig"></div>
     <div class="carRail" id="carRail" role="listbox" aria-label="Cartões"></div>
     <div class="seg" id="fatSeg" style="margin:4px 0 12px"><button type="button" data-fat="um" aria-pressed="true">Fatura deste cartão</button><button type="button" data-fat="todas">Todas as faturas</button></div>
@@ -1189,7 +1195,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     </div>
     <form class="lkSheet" id="fLock" novalidate>
       <h2 id="lockT">Bem-vindo de volta</h2>
-      <p class="mut lkDica">Entre de onde parou. A cada entrada mandamos um código para o seu e-mail.</p>
+      <p class="mut lkDica">Entre de onde parou. Na primeira entrada em cada aparelho, mandamos um código para o seu e-mail.</p>
       <div id="lockSrvBox" hidden><label for="lockUrl">Endereço do servidor</label><input id="lockUrl" type="url" placeholder="https://torvy.seu-nome.workers.dev" autocomplete="url" inputmode="url"></div>
       <label for="lockUser" class="lkCampo"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span class="lkRot">E-mail</span><input id="lockUser" type="text" inputmode="email" autocomplete="username email" autocapitalize="none" spellcheck="false" placeholder="voce@email.com" required></label>
       <div class="lkCampo"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg><label for="lockPass" class="lkRot">Senha</label><input id="lockPass" type="password" autocomplete="current-password" placeholder="Senha" required><button type="button" class="lk" id="lockVer" aria-pressed="false">Mostrar</button></div>
@@ -1536,7 +1542,8 @@ function renderFin(){renderProg();renderFinVis();
   $('#cats').innerHTML=CATN.filter(c=>porCat[c]||+(S.orc||{})[c]).map(c=>{const v=porCat[c]||0,lim=+(S.orc||{})[c]||0,pc=lim?Math.min(100,v/lim*100):(v?100:0);return `<div class="bar"><span>${c}</span><div class="track"><span class="${lim&&v>lim?'over':''}" style="width:${pc}%"></span></div><span class="num">${brl(v)}${lim?` <span class="mut">/ ${brl(lim)}</span>`:''}</span></div>`}).join('')||'<p class="mut">Nenhum gasto ainda.</p>';
   const q=($('#txBusca').value||'').toLowerCase();
   const en=id=>EMPS().find(e=>e.id===id)?.n||'',cn=id=>CARTOES().find(c=>c.id===id)?.n||'';
-  const l=mesAll().filter(x=>!q||(x.desc+' '+x.cat+' '+en(x.emp)+' '+cn(x.cartao)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
+  const md=typeof cartModo!=='undefined'?cartModo:'sai';
+  const l=mesAll().filter(x=>(md==='ent'?x.tipo==='entrada':x.tipo!=='entrada')).filter(x=>!q||(x.desc+' '+x.cat+' '+en(x.emp)+' '+cn(x.cartao)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
   $('#txs').innerHTML=l.length?l.map(x=>`<li><span class="grow">${esc(x.desc)}<br><span class="mut">${esc(quando(x.d))} · ${esc(x.cat)}${x.emp?' · '+esc(en(x.emp)):''}${x.cartao&&cn(x.cartao)?' · 💳 '+esc(cn(x.cartao)):''}</span></span><span class="num" style="font-weight:600">${x.tipo==='entrada'?'+ ':'− '}${brl(x.val)}</span><button class="x" data-deltx="${x.id}" aria-label="Apagar">×</button></li>`).join(''):'<li class="empty">Nenhum lançamento.</li>';
 }
 const mIdx=x=>{const[a,b]=String(x).split('-');return +a*12+(+b-1)};
@@ -3395,10 +3402,20 @@ function nvCatDica(){if(nvTipo!=='saida')return;const ds=$('#nv_desc');if(!ds)re
   const man=$('#nv_cat')?.value,v=ds.value.trim();h.textContent=v?(man?'Categoria: '+man:'Categoria: '+catAuto(v,$('#nv_cartao')?.value)+' (o Torvy identificou; para trocar, abra Mais detalhes)'):''}
 document.addEventListener('input',e=>{if(/^nv_(desc|cat|cartao)$/.test(e.target.id))nvCatDica()});document.addEventListener('change',e=>{if(/^nv_(cat|cartao)$/.test(e.target.id))nvCatDica()});
 /* Carteira: números do mês e abas */
-function renderCarteira(){const f=$('#cartFig');if(!f)return;const{e,s,b}=totais(),a=analiseMes();
+/* Carteira: Saídas (cartões, faturas, contas a pagar) ou Entradas (salário, recebidos, contas a receber) */
+var cartModo=(()=>{try{return localStorage.getItem('torvy-cartmodo')==='ent'?'ent':'sai'}catch(e){return 'sai'}})();
+function cartModoVai(m){cartModo=m;try{localStorage.setItem('torvy-cartmodo',m)}catch(e){}renderCarteira();renderFin();finTabAplica()}
+$('#cartModoBt').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();ctxMostra([[(cartModo==='sai'?'✓ ':'')+'Saídas',()=>cartModoVai('sai')],[(cartModo==='ent'?'✓ ':'')+'Entradas',()=>cartModoVai('ent')]],r.left,r.bottom+6)});
+function renderCarteira(){const f=$('#cartFig');if(!f)return;const{e,s,b}=totais(),a=analiseMes(),ent=cartModo==='ent';
+  const sec=document.querySelector('section[data-v="fin"]');if(sec)sec.dataset.modo=cartModo;$('#cartModoTx').textContent=ent?'Entradas':'Saídas';
+  const nv=$('#cartNovo');if(nv){nv.dataset.novo=ent?'entrada':'saida';nv.textContent=ent?'+ Nova entrada':'+ Novo gasto'}
+  if(ent){const rp=RECMES().filter(r=>{const k=recSt(r);return k.k!=='ok'&&k.dif>-99}),recP=rp.reduce((t,r)=>t+(+r.val||0),0);
+    f.innerHTML=`<div><span class="mut">Entrou no mês</span><b>${brl(e)}</b></div><div><span class="mut">A receber</span><b>${brl(recP)}</b></div><div><span class="mut">Saldo do mês</span><b class="${b<0?'neg':''}">${brl(b)}</b></div><div><span class="mut">Previsto</span><b>${brl(e+recP)}</b></div><p class="cartAss ${esc(a.k||'')}"><b>${esc(a.titulo)}.</b> ${esc(a.txt)}</p>`;return}
   f.innerHTML=`<div><span class="mut">Saldo do mês</span><b class="${b<0?'neg':''}">${brl(b)}</b></div><div><span class="mut">Entrou</span><b>${brl(e)}</b></div><div><span class="mut">Saiu</span><b>${brl(s)}</b></div><div><span class="mut">Falta pagar</span><b>${brl(a.falta)}</b></div><p class="cartAss ${esc(a.k||'')}"><b>${esc(a.titulo)}.</b> ${esc(a.txt)}</p>`}
 var finTab=(()=>{try{return localStorage.getItem('torvy-fintab')||'lan'}catch(e){return 'lan'}})();
-function finTabAplica(){document.querySelectorAll('#finTab [data-ft]').forEach(b=>{const on=b.dataset.ft===finTab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});document.querySelectorAll('[data-ftp]').forEach(p=>p.hidden=p.dataset.ftp!==finTab)}
+function finTabAplica(){const ent=typeof cartModo!=='undefined'&&cartModo==='ent';document.querySelectorAll('#finTab [data-ft]').forEach(b=>{const on=b.dataset.ft===finTab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('[data-ftp]').forEach(p=>p.hidden=ent?!(p.dataset.ftp==='lan'||p.dataset.ftp==='con'):p.dataset.ftp!==finTab);
+  const cc=$('#contasCard'),rc=$('#recCard');if(cc)cc.classList.toggle('modoOff',ent);if(rc)rc.classList.toggle('modoOff',!ent)}
 function finTabVai(k){finTab=k;try{localStorage.setItem('torvy-fintab',k)}catch(e){}finTabAplica()}
 $('#finTab').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(b)finTabVai(b.dataset.ft)});
 $('#finTab').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const bs=[...$('#finTab').children],i=bs.findIndex(b=>b.dataset.ft===finTab),n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];finTabVai(n.dataset.ft);n.focus()});

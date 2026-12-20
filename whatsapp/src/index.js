@@ -306,9 +306,10 @@ async function tratarPedido(req, env, ctx) {
         await acertouConta(env, ku);
         const disp = await idAparelho(corpo?.aparelho), conhecidos = await aparelhosDe(env, chave);
         const novo = conhecidos.length && !conhecidos.some((a) => a.id === disp);
-        // Toda entrada pede o código de 6 números no e-mail (quando a conta tem e-mail e o Resend está pronto).
-        // Aparelho já conhecido: só o código. Aparelho novo: código ou aprovação no principal.
-        const sempre = !novo && env.CODIGO_SEMPRE !== "nao" && env.RESEND_API_KEY && (await emailDaConta(env, chave));
+        // Primeira entrada de cada aparelho pede o código de 6 números no e-mail (inclusive o primeiro aparelho da conta,
+        // quando a conta tem e-mail e o Resend está pronto). Depois o aparelho fica salvo e entra só com e-mail e senha.
+        // Aparelho novo numa conta que já tem outros: código ou aprovação no principal.
+        const sempre = !conhecidos.length && env.CODIGO_PRIMEIRA !== "nao" && env.RESEND_API_KEY && (await emailDaConta(env, chave));
         if (sempre) {
           if (!disp) return json({ erro: "Feche e abra o app de novo para atualizar e tente outra vez." }, 403, env, origem);
           const r = await pedirAparelho(env, chave, disp, req, url.origin, { conhecido: true });
