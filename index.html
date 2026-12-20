@@ -711,6 +711,40 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .mTop svg,.mTop .lkWord{color:var(--acc)!important}.mTop .lkWord small{color:color-mix(in srgb,var(--acc) 55%,transparent)!important;opacity:1!important}
 .bb .bbAdd{background:var(--acc)!important;color:var(--onacc)!important}.bb .bbAdd svg{color:var(--onacc)!important;stroke:var(--onacc)!important}
 .aparMais>summary{flex-wrap:wrap;row-gap:2px}@media(max-width:520px){.aparMais>summary .mut{display:none}}
+.chat.memOn #msgs,.chat.memOn #chips,.chat.memOn #fChat{display:none!important}.chat.memOn #tvMem{display:block;flex:1;overflow:auto;padding:16px 18px}.phh .memBt{white-space:nowrap}.phh .voz{white-space:nowrap}#tvModo[hidden]{display:none!important}.mSm{display:none}@media(max-width:520px){.mLg{display:none}.mSm{display:inline}.phh>div{min-width:0}.phh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.memBt{padding:4px 12px!important}.phh .voz{font-size:0!important;padding:0 10px}.phh .voz::before{content:"Ouvir";font-size:12.5px}}
+/* Ajustes: Sua conta (sair e apagar, grandes e fáceis) */
+.contaCard{margin-bottom:14px}.contaBts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+.contaBt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:16px;font:600 16.5px Inter,sans-serif;cursor:pointer;padding:12px 18px}
+.contaBt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.contaBt.sair{background:var(--acc);color:var(--onacc);border:0;box-shadow:0 8px 20px -10px var(--acc)}
+.contaBt.apagar{background:transparent;color:light-dark(#B42318,#FF8A80);border:1.5px solid light-dark(#E7B4AE,#7A2E28)}.contaBt.apagar.conf{background:light-dark(#B42318,#C62828);color:#fff;border-color:transparent}
+/* Cérebro: cartões com respiro, sem encostar */
+section[data-v="cer"]>.card,section[data-v="cer"]>.grid{margin:0 0 22px!important}section[data-v="cer"]>.grid{gap:22px!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+section[data-v="cer"] .grid>.card{margin:0!important}.cerKpi{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:10px!important}
+/* Relatórios: números do período largos, nada engolido */
+#relTiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important;gap:14px!important;margin-bottom:16px}
+#relTiles .tile{justify-items:start;text-align:left;padding:16px 18px!important;min-height:0;cursor:default;font-size:13px}
+#relTiles .tile .big{font-size:clamp(22px,2.4vw,28px)!important;line-height:1.15;white-space:nowrap;margin:2px 0}#relTiles .tile .mut{font-size:12.5px;line-height:1.35}
+/* caixa de mensagem (estilo composer) */
+.cmp{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 10px 8px 14px!important;margin-top:10px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 10px 28px -18px rgb(0 0 0/.35);transition:border-color .15s,box-shadow .15s}
+.cmp:focus-within{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 1px 2px rgb(0 0 0/.04),0 10px 30px -16px color-mix(in srgb,var(--acc) 45%,transparent)}
+.cmp .cmpTxt{display:block;flex:none!important;width:100%;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;resize:none;min-height:26px;max-height:170px;padding:4px 2px!important;margin:0;font:inherit;font-size:15.5px;line-height:1.45;color:var(--ink);border-radius:0!important;overflow-y:auto}
+.cmp .cmpTxt::placeholder{color:var(--mut)}
+.cmpBar{display:flex;align-items:center;gap:6px;min-height:38px}
+.cmpMais,.cmpMic{flex:none;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;cursor:pointer;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+.cmpMais{border:1px solid var(--line)!important}.cmpMic{border:0!important;color:var(--mut)!important}
+.cmpMais:hover,.cmpMic:hover{background:var(--hov)!important}
+.cmpMais svg,.cmpMic svg{width:19px;height:19px}.cmpMic[hidden]{display:none!important}
+.cmpEnv{flex:none;width:38px;height:38px;min-height:38px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;background:var(--acc)!important;color:var(--onacc)!important;border:0!important}
+.cmpEnv svg{width:19px;height:19px}
+.cmpOnda{display:none;align-items:center;gap:12px;height:34px;padding:0 2px}.cmpOnda canvas{flex:1;min-width:0;width:100%;height:30px;display:block}.cmpT{font:500 13px Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.cmp.gravando .cmpTxt{display:none}.cmp.gravando .cmpOnda{display:flex}
+.cmp.gravando .cmpMic{background:color-mix(in srgb,var(--acc) 16%,transparent)!important;color:var(--acc)!important}.cmp.gravando .cmpMic svg{display:none}.cmp.gravando .cmpMic::after{content:"";width:12px;height:12px;border-radius:3px;background:currentColor}
+.cinW{display:block!important}.cinW .cmp{margin-top:0}.cinW .pgAnx{margin:0 4px 6px}
+.cmpMenu{position:fixed;z-index:90;min-width:248px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px -18px rgb(0 0 0/.45);display:grid;gap:2px}.cmpMenu[hidden]{display:none}
+.cmpMenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;font:500 14.5px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}
+.cmpMenu button:hover,.cmpMenu button:focus-visible{background:var(--hov);outline:none}.cmpMenu svg{width:19px;height:19px;flex:none;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.cmpMenu:not([hidden]){animation:surge .16s ease-out}}
 /* botão do Torvy: flutuando, com moldura metálica brilhante */
 @property --fabAng{syntax:'<angle>';inherits:false;initial-value:0deg}
 .fab{border:2.5px solid transparent!important;background:linear-gradient(var(--nav),var(--nav)) padding-box,conic-gradient(from var(--fabAng),#fdfdfd,#8d9096,#e9ebee,#5f636a,#f7f8fa,#a3a6ac,#fdfdfd) border-box!important;box-shadow:0 14px 30px -10px rgb(0 0 0/.5),0 2px 6px rgb(0 0 0/.18),inset 0 1px 0 rgb(255 255 255/.25)!important}
@@ -1016,12 +1050,16 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
       <div class="card"><h3>Diário do gerente</h3><p class="mut" style="margin:-4px 0 8px;font-size:13.5px">O que a IA registrou ou mudou no app pelas conversas.</p><ul class="list" id="cerDiario"></ul></div>
     </div>
     <div class="card"><h3>O que melhorar</h3><div id="cerRev" class="cerRev"></div><div class="plaAcoes"><button class="btn ghost" type="button" data-cerordem="revisar">Revisar o app agora</button></div></div>
-    <div class="card pgChat" id="cerChat"><div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>IA do app</b><span class="grow"></span><button type="button" class="lk mut" id="cerChatClr">Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div><div class="pgcM" id="cerChatM" aria-live="polite"></div><form class="pgcF" id="cerChatF"><input class="pgTxt" id="cerChatIn" placeholder="Pergunte sobre o app: uso, erros, desempenho, o que melhorar" maxlength="2000" autocomplete="off" aria-label="Pergunta para a IA do app"><button type="button" class="mic" id="cerMic" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn">Enviar</button></form></div>
+    <div class="card pgChat" id="cerChat"><div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>IA do app</b><span class="grow"></span><button type="button" class="lk mut" id="cerChatClr">Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div><div class="pgcM" id="cerChatM" aria-live="polite"></div><form class="cmp pgcF" id="cerChatF"><textarea class="cmpTxt pgTxt" id="cerChatIn" rows="1" placeholder="Pergunte sobre o app: uso, erros, desempenho, o que melhorar" maxlength="2000" autocomplete="off" aria-label="Pergunta para a IA do app"></textarea><div class="cmpOnda" aria-hidden="true"><canvas></canvas><span class="cmpT">0:00</span></div><div class="cmpBar"><button type="button" class="cmpMais" aria-label="Anexar e importar" aria-haspopup="menu" title="Anexar e importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><span class="grow"></span><button type="button" class="mic cmpMic " id="cerMic" aria-label="Gravar áudio" title="Gravar áudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn cmpEnv" aria-label="Enviar" title="Enviar (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form></div>
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
     <h2>Ajustes</h2><p class="sub">Aparência, sua cor, perfil e seus dados. Lembretes ficam em Plugins.</p>
     <p class="verInfo" id="verInfo" role="status"></p>
+    <div class="card contaCard" id="contaCard"><h3>Sua conta</h3><p class="mut" id="contaQuem">Saia do app neste aparelho ou entre com outra conta.</p>
+      <div class="contaBts"><button type="button" class="contaBt sair" id="contaSair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sair e entrar de novo</span></button>
+      <button type="button" class="contaBt apagar" id="contaApagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Apagar minha conta</span></button></div>
+      <p class="mut" id="contaMsg" role="status" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
       <p class="mut" style="margin:-4px 0 10px">Escolha o tema e se quer claro ou escuro.</p>
@@ -1232,10 +1270,11 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
-  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">Assistente de IA</small></div><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button><button type="button" class="icb tvModo" id="tvModo" aria-label="Fixar ao lado" title="Fixar ao lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button><button type="button" class="icb" id="tvFecha" aria-label="Fechar o Torvy (Esc)" title="Fechar · Esc">×</button></div>
+  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">Assistente de IA</small></div><span class="grow"></span><button type="button" class="btn memBt" id="tvMemBt"><span class="mLg">Consultar a memória</span><span class="mSm">Memória</span></button><button class="voz" id="voz" aria-pressed="false" hidden>Ouvir respostas</button><button type="button" class="icb tvModo" id="tvModo" aria-label="Fixar ao lado" title="Fixar ao lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button><button type="button" class="icb" id="tvFecha" aria-label="Fechar o Torvy (Esc)" title="Fechar · Esc">×</button></div>
   <div class="msgs" id="msgs"></div>
+  <div class="tvMem pgMem" id="tvMem"></div>
   <div class="chips" id="chips"></div>
-  <form class="cin" id="fChat"><button type="button" class="mic" id="mic" aria-label="Falar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="cIn" placeholder="Mensagem" autocomplete="off"><button class="btn">Enviar</button></form>
+  <div class="cin cinW"><div class="pgAnx" hidden></div><form class="cmp" id="fChat"><textarea class="cmpTxt " id="cIn" rows="1" placeholder="Mensagem" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy"></textarea><div class="cmpOnda" aria-hidden="true"><canvas></canvas><span class="cmpT">0:00</span></div><div class="cmpBar"><button type="button" class="cmpMais" aria-label="Anexar e importar" aria-haspopup="menu" title="Anexar e importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><span class="grow"></span><button type="button" class="mic cmpMic " id="mic" aria-label="Gravar áudio" title="Gravar áudio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn cmpEnv" aria-label="Enviar" title="Enviar (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form></div>
 </aside>
 </div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
@@ -1937,17 +1976,17 @@ $('#voz').onclick=()=>{vozOn=!vozOn;$('#voz').setAttribute('aria-pressed',vozOn)
   micPode=()=>true;document.querySelectorAll('.pgMic').forEach(b=>b.hidden=false);
   dic.onPartial(({text})=>{dIn.value=(base+' '+text).trim()});
   dic.onFinal(({text})=>{base=(base+' '+text).trim();dIn.value=base});
-  dic.onState(({state})=>{ouvindo=state==='listening';dMic.classList.toggle('on',ouvindo);dMic.setAttribute('aria-label',ouvindo?'Parar e enviar':'Falar');
-    if(!ouvindo){const v=dIn.value.trim();base='';if(v){dIn.value='';dFn(v)}}});
-  const vai=(b,i,fn)=>{if(ouvindo){if(b===dMic)dic.stop().catch(()=>{});return}dMic=b;dIn=i;dFn=fn;base=i.value.trim();dic.start().catch(err=>{if(err?.code==='not_granted')b.hidden=true})};
-  micPara=vai;$('#mic').onclick=()=>vai($('#mic'),$('#cIn'),t=>enviar(t));
+  dic.onState(({state})=>{ouvindo=state==='listening';dMic.classList.toggle('on',ouvindo);cmpGrava(dMic,ouvindo,null);dMic.setAttribute('aria-label',ouvindo?'Parar e enviar':'Falar');
+    if(!ouvindo){const v=dIn.value.trim();base='';dIn.value='';if(v)cmpFim(dIn,v,dFn)}});
+  const vai=(b,i,fn)=>{if(ouvindo){if(b===dMic)dic.stop().catch(()=>{});return}cmpModo='preencher';dMic=b;dIn=i;dFn=fn;base=i.value.trim();dic.start().catch(err=>{if(err?.code==='not_granted')b.hidden=true})};
+  micPara=vai;micParar=modo=>{cmpModo=modo;dic.stop().catch(()=>{})};$('#mic').onclick=()=>vai($('#mic'),$('#cIn'),t=>enviar(t));
 })();
 /* microfone no site: grava a voz, transforma em WAV 16 kHz no aparelho e o servidor (Whisper) devolve o texto, que vai como mensagem */
-var micPara=null,micPode=()=>false;
+var micPara=null,micPode=()=>false,micParar=()=>{},cmpModo='preencher';
 (()=>{if(window.claude)return;const pode=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext));
   const micG=$('#mic'),inpG=$('#cIn');let mic=micG,inp=inpG,mandar=t=>enviar(t),rec=null,pedacos=[],fluxo=null,t0=0,tick=0,limite=0;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null;micPode=()=>!!((pode()&&SRV())||SR);const mostra=()=>{micG.hidden=false};mostra();setInterval(mostra,4000);
-  const estado=(on,txt)=>{ouvindo=on;mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar o áudio':'Gravar áudio');inp.placeholder=txt||'Mensagem';inp.disabled=!!txt&&!on?true:false};
+  const estado=(on,txt)=>{ouvindo=on;mic.classList.toggle('on',on);cmpGrava(mic,on,on?fluxo:null);mic.setAttribute('aria-label',on?'Parar e enviar o áudio':'Gravar áudio');inp.placeholder=txt||'Mensagem';inp.disabled=!!txt&&!on?true:false};
   async function paraWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();const ab=await blob.arrayBuffer(),buf=await new Promise((ok,er)=>{const p=ac.decodeAudioData(ab,ok,er);if(p&&p.then)p.then(ok,er)});ac.close?.();
     const sr=16000,len=Math.ceil(buf.duration*sr),off=new OfflineAudioContext(1,len,sr),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const r=await off.startRendering(),d=r.getChannelData(0);
     const out=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)out.setUint8(o+i,t.charCodeAt(i))};
@@ -1958,7 +1997,7 @@ var micPara=null,micPode=()=>false;
   async function envia(blob){estado(false,'Ouvindo o áudio…');try{const wav=await paraWav(blob);
       const r=await srvReq('/ouvir',{method:'POST',body:JSON.stringify({audio:b64(wav)})});const t=String(r?.j?.texto||'').trim();
       estado(false);inp.disabled=false;if(r?.st!==200){toast(r?.j?.erro||'Não consegui ouvir agora. Tente de novo.');return}
-      if(!t){toast('Não entendi o áudio. Fale mais perto do microfone e tente de novo.');return}mandar(t)}
+      if(!t){toast('Não entendi o áudio. Fale mais perto do microfone e tente de novo.');return}cmpFim(inp,t,mandar)}
     catch(e){estado(false);inp.disabled=false;toast('Não consegui ouvir agora. Tente de novo.')}}
   async function comeca(){try{fluxo=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast(e?.name==='NotAllowedError'?'O navegador bloqueou o microfone. Libere o microfone para este site nas configurações do navegador.':'Não achei um microfone neste aparelho.');return}
     pedacos=[];rec=new MediaRecorder(fluxo);rec.ondataavailable=e=>{if(e.data?.size)pedacos.push(e.data)};
@@ -1966,23 +2005,26 @@ var micPara=null,micPode=()=>false;
     rec.start(250);t0=Date.now();estado(true,'Gravando 0:00 · toque 🎙️ para enviar');
     tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);inp.placeholder='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' · toque 🎙️ para enviar'},500);
     limite=setTimeout(()=>rec?.state==='recording'&&rec.stop(),60000)}
-  const clique=()=>{if(rec?.state==='recording'){rec.stop();return}if(!(pode()&&SRV())&&SR){falaNav();return}if(!inp.disabled)comeca()};
+  const clique=()=>{if(rec?.state==='recording'){rec.stop();return}cmpModo='preencher';if(!(pode()&&SRV())&&SR){falaNav();return}if(!inp.disabled)comeca()};
   const ocupado=()=>rec?.state==='recording'||!!sr;
   micG.onclick=()=>{if(ocupado()&&mic!==micG)return;mic=micG;inp=inpG;mandar=t=>enviar(t);clique()};
   micPara=(b,i,fn)=>{if(ocupado()&&mic!==b)return;mic=b;inp=i;mandar=fn;clique()};
+  micParar=modo=>{cmpModo=modo;if(rec?.state==='recording')rec.stop();else if(sr)sr.stop()};
   /* sem servidor: o próprio navegador transcreve (Chrome, Edge, Safari) */
   function falaNav(){if(sr){sr.stop();return}sr=new SR();sr.lang='pt-BR';sr.interimResults=true;sr.continuous=false;let fim='';
     sr.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fim=t}inp.value=t};
-    sr.onstart=()=>{ouvindo=true;mic.classList.add('on');mic.setAttribute('aria-label','Parar e enviar');inp.placeholder='Ouvindo… fale e toque 🎙️ para enviar'};
+    sr.onstart=()=>{ouvindo=true;mic.classList.add('on');cmpGrava(mic,true,null);mic.setAttribute('aria-label','Parar e enviar');inp.placeholder='Ouvindo… fale e toque 🎙️ para enviar'};
     sr.onerror=e=>{if(e.error==='not-allowed')toast('O microfone foi negado. Libere nas permissões do navegador.')};
-    sr.onend=()=>{ouvindo=false;mic.classList.remove('on');mic.setAttribute('aria-label','Gravar áudio');inp.placeholder='Mensagem';sr=null;const v=(inp.value||fim).trim();if(v){inp.value='';mandar(v)}};
+    sr.onend=()=>{ouvindo=false;mic.classList.remove('on');cmpGrava(mic,false);mic.setAttribute('aria-label','Gravar áudio');inp.placeholder='Mensagem';sr=null;const v=(inp.value||fim).trim();inp.value='';if(v)cmpFim(inp,v,mandar)};
     try{sr.start()}catch(e){sr=null}}
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec?.state==='recording'){pedacos=[];rec.onstop=()=>{clearInterval(tick);clearTimeout(limite);fluxo.getTracks().forEach(x=>x.stop());rec=null;estado(false)};rec.stop()}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec?.state==='recording'){pedacos=[];rec.onstop=()=>{clearInterval(tick);clearTimeout(limite);fluxo.getTracks().forEach(x=>x.stop());rec=null;estado(false)};rec.stop()}else if(e.key==='Escape'&&sr){cmpModo='cancelar';sr.stop()}},true);
 })();
 const EX=['contas','paguei internet','lembre que meu cartão fecha dia 3','vendi 197 curso','empresas','gastei 32 no almoço','recebi 650 de freela','agenda amanhã 15h dentista','comi salada com frango 450 kcal','tarefa pagar boleto','fiz treinar','resumo'];
 $('#chips').innerHTML='';$('#chips').hidden=true;
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)enviar(b.textContent)};
-$('#fChat').onsubmit=e=>{e.preventDefault();const v=$('#cIn').value;$('#cIn').value='';enviar(v)};
+$('#fChat').onsubmit=async e=>{e.preventDefault();const i=$('#cIn'),v=i.value,ph=$('#phone'),a=ph._anexo;i.value='';cmpCresce(i);
+  if(!a){enviar(v);return}if(busy)return;ph._anexo=null;anxMostra(ph);S.chat.push({w:'eu',x:'📎 '+a.nome+(v.trim()?' · '+v.trim():''),ts:Date.now()});busy=true;renderChat();
+  let r;try{r=await anexoEnvia(a,v.trim(),undefined,S.chat)}catch(err){r='Não consegui ler o arquivo agora. Tente de novo.'}busy=false;S.chat.push({w:'bot',x:r,ts:Date.now()});save();renderChat()};
 
 /* ---------- forms & clicks ---------- */
 $('#txCat').innerHTML=CATN.map(c=>`<option>${c}</option>`).join('');
@@ -3456,7 +3498,7 @@ function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='
   const b=$('#tvModo');b.hidden=!tvLadoOk.matches;const l=tvModo==='lado'&&lado;b.setAttribute('aria-label',l?'Abrir em tela cheia':'Fixar ao lado');b.title=b.getAttribute('aria-label')}
 function tvAbre(txt){const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}renderChat();
   setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
-function tvFecha(){if(!tvAberto)return;const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
+function tvFecha(){if(!tvAberto)return;$('#phone').classList.remove('memOn');const mb=$('#tvMemBt');if(mb)mb.innerHTML='<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
 addEventListener('popstate',()=>{if(tvAberto&&$('#phone').classList.contains('tela')){tvAberto=false;tvAplica()}});
 tvLadoOk.addEventListener?.('change',tvAplica);
 $('#tvFecha').onclick=tvFecha;
@@ -3601,7 +3643,7 @@ function renderCer(){if(!$('#cerFunil'))return;const C=CER&&!CER.erro?CER:null,d
     <div class="fn fn3">${CER_SIS.map(([k,n,ic])=>`<button type="button" class="fnA${cerDepAt===k?' on':''}" data-cerdep="${k}"><span>${ic}</span><b>${n}</b></button>`).join('')}</div>
     <div class="fn fn4"><button type="button" class="fnA" data-cerir="cerUsr"><span>👥</span><b>${nU} usuário${nU===1?'':'s'}</b>${C?.pedidos?`<i class="fnDot" title="${C.pedidos} pedido(s) de acesso"></i>`:''}</button></div>`;
   const dp=$('#cerDep');dp.hidden=!cerDepAt;
-  if(cerDepAt&&cerFala===cerDepAt){dp.innerHTML=`<div class="pgChat cerFala" id="cerFala"><div class="pgcH"><b>💬 ${esc(CER_NOME(cerFala))}</b><span class="grow"></span><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button><button type="button" class="icb" id="cerFalaX" aria-label="Fechar" title="Fechar">×</button></div><div class="pgcM" id="cerFalaM"></div><form class="pgcF" id="cerFalaF"><input class="pgTxt" id="cerFalaIn" maxlength="2000" autocomplete="off" placeholder="Fale com ${esc(CER_NOME(cerFala))}" aria-label="Mensagem"><button type="button" class="mic" id="cerFalaMic" aria-label="Gravar áudio">${MIC_SVG}</button><button class="btn">Enviar</button></form></div>`;cerFalaRender()}
+  if(cerDepAt&&cerFala===cerDepAt){dp.innerHTML=`<div class="pgChat cerFala" id="cerFala"><div class="pgcH"><b>💬 ${esc(CER_NOME(cerFala))}</b><span class="grow"></span><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button><button type="button" class="icb" id="cerFalaX" aria-label="Fechar" title="Fechar">×</button></div><div class="pgcM" id="cerFalaM"></div>${CMP({id:'cerFalaF',tid:'cerFalaIn',ph:'Fale com '+esc(CER_NOME(cerFala)),aria:'Mensagem',mid:'cerFalaMic'})}</div>`;cerFalaRender()}
   else if(cerDepAt){const d=CER_DEPS.find(x=>x[0]===cerDepAt),s=CER_SIS.find(x=>x[0]===cerDepAt);
     if(cerDepAt==='ger')dp.innerHTML=`<h4>🧠 Gerente geral</h4><p class="mut">Fica na frente (o botão flutuante do Torvy). Entende o pedido, distribui para os departamentos, vigia e mostra. Tudo que um departamento faz informa os outros e o gerente. Ele nunca muda o código sozinho: quando algo exige mudança, escreve aqui em "O que melhorar" o passo a passo para você.</p><p class="mut">No seu login, perguntas sobre o app feitas ao Torvy flutuante já recebem os números do Cérebro.</p><div class="plaAcoes"><button type="button" class="btn" data-cerfala="ger">💬 Falar com o gerente</button></div>`;
     else if(s)dp.innerHTML=`<h4>${s[2]} ${s[1]}</h4><p class="mut">${s[3]}</p><div class="plaAcoes"><button type="button" class="btn" data-cerfala="${s[0]}">💬 Falar com o ${s[1]}</button></div>`;
@@ -3678,14 +3720,60 @@ async function anexoLe(f){const nome=f.name||'arquivo',tipo=f.type||'';if(f.size
 async function anexoEnvia(a,t,dep,ctx){const pedido=(t||'Leia o arquivo anexado e me diga o que tem nele.')+(a.texto?`\n\n[Conteúdo de ${a.nome}]\n${a.texto}`:'');
   if(!SRV()){if(a.texto)return await pensar(pedido,ctx,dep);return 'Para ler imagens e PDFs, entre no Torvy com o servidor ligado.'}
   const r=await pensarSrv(pedido,ctx,dep,a.imagem?{imagem:a.imagem}:a.pdf?{pdf:a.pdf}:null);if(r?.aplicado){setTimeout(srvSync,400);setTimeout(srvSync,2500)}return r?.resposta||'Não consegui ler o arquivo agora. Tente de novo.'}
-document.addEventListener('change',async e=>{const i=e.target.closest('.pgArq');if(!i||!i.files?.[0])return;const card=i.closest('.pgChat');try{card._anexo=await anexoLe(i.files[0]);anxMostra(card);card.querySelector('.pgTxt').focus()}catch(err){avisoCurto(err.message)}i.value=''});
+document.addEventListener('change',async e=>{const i=e.target.closest('.pgArq');if(!i||!i.files?.[0])return;const card=i.closest('.pgChat,#phone');try{card._anexo=await anexoLe(i.files[0]);anxMostra(card);card.querySelector('textarea')?.focus()}catch(err){avisoCurto(err.message)}i.value=''});
 /* ---------- Conversa com o Torvy em cada página (memória e dados são os mesmos da conversa geral) ---------- */
 const PG_CHAT={fin:{n:'Carteira',t:'suas finanças'},pla:{n:'Planejamento',t:'o seu planejamento e objetivo'},proj:{n:'Projetos e metas',t:'seus projetos e metas'},rot:{n:'Rotina',t:'a sua rotina'},rel:{n:'Relatórios',t:'a sua evolução'},emp:{n:'Empresas',t:'as suas empresas e vendas'},ag:{n:'Calendário',t:'a sua agenda'},not:{n:'Notas',t:'as suas notas e o que o Torvy sabe de você'}};
 const CHATPG=v=>{if(!S.chatPg||typeof S.chatPg!=='object'||Array.isArray(S.chatPg))S.chatPg={};if(!Array.isArray(S.chatPg[v]))S.chatPg[v]=[];return S.chatPg[v]};
 const EXP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',CLIP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>';
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const PLUS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',UP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+function CMP(o){return `<form class="cmp pgcF"${o.id?` id="${o.id}"`:''}><textarea class="cmpTxt pgTxt"${o.tid?` id="${o.tid}"`:''} rows="1" placeholder="${o.ph}" maxlength="2000" autocomplete="off" aria-label="${o.aria}"></textarea><div class="cmpOnda" aria-hidden="true"><canvas></canvas><span class="cmpT">0:00</span></div><div class="cmpBar"><button type="button" class="cmpMais" aria-label="Anexar e importar" aria-haspopup="menu" title="Anexar e importar">${PLUS_SVG}</button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><span class="grow"></span><button type="button" class="mic cmpMic ${o.mcls||''}"${o.mid?` id="${o.mid}"`:''} aria-label="Gravar áudio" title="Gravar áudio">${MIC_SVG}</button><button class="btn cmpEnv" aria-label="Enviar" title="Enviar (Enter)">${UP_SVG}</button></div></form>`}
+/* ---------- Caixa de mensagem: texto em cima, + (anexar/importar), microfone com a onda da voz, enviar redondo ---------- */
+var cmpViz=null;
+function cmpCresce(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'}
+function cmpFim(inp,t,fn){const modo=cmpModo;cmpModo='preencher';if(modo==='cancelar')return;if(modo==='enviar'){const antes=(inp.value||'').trim();inp.value='';cmpCresce(inp);fn((antes?antes+' ':'')+t);return}
+  inp.value=((inp.value||'').trim()+' '+t).trim();cmpCresce(inp);try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+function cmpGrava(mic,on,stream){const f=mic?.closest?.('form.cmp');if(cmpViz){cmpViz.stop();cmpViz=null}document.querySelectorAll('form.cmp.gravando').forEach(x=>{if(x!==f||!on)x.classList.remove('gravando')});if(!f)return;
+  f.classList.toggle('gravando',!!on);mic.setAttribute('aria-label',on?'Parar (Enter)':'Gravar áudio');if(on)cmpViz=cmpOnda(f,stream)}
+function cmpOnda(f,stream){const cv=f.querySelector('.cmpOnda canvas'),tx=f.querySelector('.cmpT'),t0=Date.now();let ac=null,an=null,buf=null,raf=0,vivo=true,ult=0;const niv=[];
+  try{if(stream){const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);src.connect(an)}}catch(e){an=null}
+  const cor=getComputedStyle(f.querySelector('.cmpEnv')||f).backgroundColor||'#888';
+  const passo=()=>{if(!vivo)return;raf=requestAnimationFrame(passo);const agora=performance.now();
+    const s=Math.floor((Date.now()-t0)/1000);if(tx)tx.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    if(agora-ult<55)return;ult=agora;let v;
+    if(an){an.getByteTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++){const d=(buf[i]-128)/128;q+=d*d}v=Math.min(1,Math.sqrt(q/buf.length)*4.2)}
+    else{const b=(niv.at(-1)||.3);v=Math.max(.06,Math.min(1,b*.55+Math.random()*.6*(.5+.5*Math.sin(agora/380))))}
+    const W=cv.clientWidth||200,H=cv.clientHeight||30,dp=devicePixelRatio||1;if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+    const cx=cv.getContext('2d'),bw=3,gap=3,max=Math.floor(W/(bw+gap));niv.push(v);while(niv.length>max)niv.shift();
+    cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,W,H);cx.fillStyle=cor;
+    for(let i=0;i<niv.length;i++){const h=Math.max(3,niv[i]*(H-4)),x=W-(niv.length-i)*(bw+gap);cx.globalAlpha=.35+.65*(i/niv.length);const y=(H-h)/2;if(cx.roundRect){cx.beginPath();cx.roundRect(x,y,bw,h,1.5);cx.fill()}else cx.fillRect(x,y,bw,h)}};
+  passo();return{stop(){vivo=false;cancelAnimationFrame(raf);try{ac?.close()}catch(e){}}}}
+/* menu do + */
+(()=>{const m=document.createElement('div');m.id='cmpMenu';m.className='cmpMenu';m.setAttribute('role','menu');m.hidden=true;
+  const I=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  m.innerHTML=`<button type="button" role="menuitem" data-cmpm="arq">${I('<path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/>')}<span>Adicionar fotos e arquivos</span></button>
+<button type="button" role="menuitem" data-cmpm="foto">${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span>Tirar foto</span></button>
+<button type="button" role="menuitem" data-cmpm="imp">${I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span>Importar extrato ou fatura</span></button>`;
+  document.body.appendChild(m);let alvo=null;
+  const pos=()=>{const b=alvo?.querySelector('.cmpMais');if(!b||m.hidden)return;const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;if(r.bottom<0||r.top>innerHeight){fecha();return}let y=r.top-h-8;if(y<8)y=r.bottom+8;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';m.style.top=y+'px'};
+  const fecha=()=>{if(m.hidden)return;m.hidden=true;alvo?.querySelector('.cmpMais')?.setAttribute('aria-expanded','false')};
+  document.addEventListener('click',e=>{const b=e.target.closest('.cmpMais');if(b){e.preventDefault();if(!m.hidden&&alvo===b.closest('form')){fecha();return}alvo=b.closest('form');b.setAttribute('aria-expanded','true');m.hidden=false;pos();if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button').focus({preventScroll:true});return}
+    const it=e.target.closest('[data-cmpm]');if(it){const k=it.dataset.cmpm,f=alvo;fecha();if(!f)return;const arq=f.querySelector('.pgArq');
+      if(k==='imp'){if(typeof tvFecha==='function')tvFecha();irPara('imp');return}
+      if(!arq)return;if(f.id==='cerChatF'||f.id==='cerFalaF'){avisoCurto('Aqui é só texto e áudio. Para ler arquivos, use as conversas das páginas.');return}
+      if(k==='foto'){arq.setAttribute('capture','environment');arq.accept='image/*'}else{arq.removeAttribute('capture');arq.accept='image/*,application/pdf,.csv,.txt,.ofx,text/plain'}arq.click();return}
+    if(!m.contains(e.target))fecha()},true);
+  m.addEventListener('keydown',e=>{const bs=[...m.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();fecha();alvo?.querySelector('.cmpMais')?.focus()}else if(/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){e.stopPropagation();fecha()}},true);
+  addEventListener('resize',pos);addEventListener('scroll',e=>{if(!m.contains(e.target))pos()},true)})();
+/* Enter envia (Shift+Enter quebra linha); gravando: Enter para e deixa o texto, Enter de novo envia; Enviar durante a gravação já envia */
+document.addEventListener('input',e=>{if(e.target.matches?.('textarea.cmpTxt'))cmpCresce(e.target)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(ouvindo&&document.querySelector('form.cmp.gravando')){e.preventDefault();e.stopImmediatePropagation();micParar('preencher');return}
+  const t=e.target;if(t.matches?.('textarea.cmpTxt')){e.preventDefault();const f=t.closest('form');if(f&&(t.value.trim()||f.closest('.pgChat,#phone')?._anexo))f.requestSubmit()}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form.cmp.gravando'))return;e.preventDefault();e.stopImmediatePropagation();micParar('enviar')},true);
 for(const[v,x]of Object.entries(PG_CHAT)){const sec=document.querySelector(`section[data-v="${v}"]`);if(!sec)continue;const c=document.createElement('div');c.className='card pgChat';c.dataset.pgchat=v;
-  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="btn memBt" data-pgmem>Consultar a memória</button><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><div class="pgMem" aria-live="polite"></div><form class="pgcF"><button type="button" class="icb pgClip" aria-label="Anexar arquivo" title="Anexar imagem, PDF ou texto">${CLIP_SVG}</button><input type="file" class="pgArq" accept="image/*,application/pdf,.csv,.txt,.ofx,text/plain" hidden><input class="pgTxt" placeholder="Pergunte sobre ${esc(x.t)}" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy sobre ${esc(x.t)}"><button type="button" class="mic pgMic" aria-label="Gravar áudio">${MIC_SVG}</button><button class="btn">Enviar</button></form><p class="pgAnx mut" hidden></p>`;
+  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="btn memBt" data-pgmem><span class="mLg">Consultar a memória</span><span class="mSm">Memória</span></button><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><div class="pgMem" aria-live="polite"></div>${CMP({ph:'Pergunte sobre '+esc(x.t),aria:'Mensagem para o Torvy sobre '+esc(x.t),mcls:'pgMic'})}<p class="pgAnx mut" hidden></p>`;
   const ref=v==='pla'?sec.querySelector('.plaObj'):null;if(ref)ref.after(c);else sec.appendChild(c)}
 function renderPgChat(v){const box=document.querySelector(`[data-pgchat="${v}"] .pgcM`);if(!box)return;const l=CHATPG(v),pen=box.closest('.pgChat').classList.contains('pensando');
   box.innerHTML=(l.length?l.slice(-60).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):`<p class="mut pgcV">Pergunte o que quiser sobre ${esc(PG_CHAT[v].t)}, por texto ou áudio. Peça um resumo quando quiser e exporte em Word ou Excel.</p>`)+(pen?'<div class="m bot dig" aria-label="Torvy está escrevendo"><i></i><i></i><i></i></div>':'');box.scrollTop=box.scrollHeight;
@@ -3697,10 +3785,10 @@ async function enviarPg(v,t){t=String(t||'').trim();const card=document.querySel
   if(r===null){card?.classList.add('pensando');renderPgChat(v);try{r=await pensar(`[Conversa na página ${PG_CHAT[v].n} do app: foque em ${PG_CHAT[v].t}. Se pedirem resumo, entregue um resumo curto e claro com os números do contexto.]\n${t}`,l,v)}catch(e){r='Não consegui responder agora. Tente de novo.'}card?.classList.remove('pensando')}
   const l2=CHATPG(v);l2.push({w:'bot',x:r,ts:Date.now()});if(l2.length>100)S.chatPg[v]=l2.slice(-100);save();renderPgChat(v);
   if(vozOn&&tts)tts.speak(String(r).replace(/[•*_]/g,''),{language:'pt-BR'}).catch(()=>{})}
-document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f||!f.closest('[data-pgchat]'))return;e.preventDefault();const i=f.querySelector('.pgTxt'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';enviarPg(v,t)});
+document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f||!f.closest('[data-pgchat]'))return;e.preventDefault();const i=f.querySelector('.pgTxt'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';cmpCresce(i);enviarPg(v,t)});
 document.addEventListener('click',e=>{const m=e.target.closest('.pgMic');if(m){const card=m.closest('[data-pgchat]'),v=card.dataset.pgchat,i=card.querySelector('.pgTxt');if(!micOk())return;micPara(m,i,t=>enviarPg(v,t));return}
   const g=e.target.closest('[data-pgbig]');if(g){const c=g.closest('.pgChat'),on=c.classList.toggle('grande');g.setAttribute('aria-pressed',on);g.setAttribute('aria-label',on?'Recolher a conversa':'Expandir a conversa');const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
-  const mm=e.target.closest('[data-pgmem]');if(mm){const c=mm.closest('.pgChat'),v=c.dataset.pgchat,on=c.classList.toggle('memOn');mm.textContent=on?'Voltar à conversa':'Consultar a memória';
+  const mm=e.target.closest('[data-pgmem]');if(mm){const c=mm.closest('.pgChat'),v=c.dataset.pgchat,on=c.classList.toggle('memOn');mm.innerHTML=on?'<span class="mLg">Voltar à conversa</span><span class="mSm">Voltar</span>':'<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';
     if(on){const l=CHATPG(v),eu=l.filter(x=>x.w==='eu').slice(-6).reverse(),fatos=MEM().slice(-20).reverse();
       c.querySelector('.pgMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra nesta página (${l.length} mensagem(ns) guardada(s)) e o que sabe de você em todo o app.</p><b>Últimos assuntos aqui</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" em qualquer conversa.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
     else{const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight}return}
@@ -3728,6 +3816,16 @@ function atTitulos(){const at=!!CFG().verAtalhos;document.querySelectorAll('[tit
   c.innerHTML=`<h3>Páginas no menu</h3><p class="mut" style="margin:-6px 0 10px">Desligue o que você não usa. Os dados continuam guardados e dá para ligar de novo quando quiser.</p><div class="menuL">${MENU_OPC.map(([k,n])=>`<label class="menuI"><input type="checkbox" data-menuopc="${k}"> ${n}</label>`).join('')}</div><label class="menuI" style="margin-top:14px"><input type="checkbox" id="cfgVerAt"> Mostrar as dicas de atalhos de teclado (números no menu, Ctrl K e Shift nos blocos)</label><p class="mut" style="margin:4px 0 0;font-size:13px">Os atalhos funcionam mesmo com as dicas escondidas.</p>`;t.after(c)})();
 document.addEventListener('change',e=>{if(e.target.id!=='cfgVerAt')return;CFG().verAtalhos=e.target.checked;save();menuAplica()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.menuopc;if(!k)return;const c=CFG(),off=new Set(c.menuOff||[]);e.target.checked?off.delete(k):off.add(k);c.menuOff=[...off];save();menuAplica()});
+/* Torvy flutuante: Consultar a memória (no mesmo cartão, depois volta à conversa) */
+$('#tvMemBt').addEventListener('click',()=>{const c=$('#phone'),b=$('#tvMemBt'),on=c.classList.toggle('memOn');b.innerHTML=on?'<span class="mLg">Voltar à conversa</span><span class="mSm">Voltar</span>':'<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';
+  if(on){const l=S.chat||[],eu=l.filter(x=>x.w==='eu').slice(-8).reverse(),fatos=MEM().slice(-30).reverse();
+    $('#tvMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra das suas conversas (${l.length} mensagem(ns) guardada(s)) e o que sabe de você.</p><b>Últimos assuntos</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" e ele guarda.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
+  else $('#cIn')?.focus()});
+/* ---------- Ajustes > Sua conta ---------- */
+(()=>{const ap=$('#contaApagar');let t=null;
+  $('#contaSair').addEventListener('click',()=>{if(!SRV()?.sessao&&!window.claude){$('#contaMsg').textContent='Você não está conectado a uma conta neste aparelho.';return}if(window.claude){$('#contaMsg').textContent='Na prévia não dá para sair. No app de verdade, este botão volta para a tela de entrada.';return}$('#srvSair').click()});
+  ap.addEventListener('click',()=>{if(!ap.classList.contains('conf')){ap.classList.add('conf');ap.querySelector('span').textContent='Toque de novo para apagar tudo para sempre';clearTimeout(t);t=setTimeout(()=>{ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta'},5000);return}
+    clearTimeout(t);ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta';const b=$('#apagaTudo');delete b.dataset.conf;b.click();b.click();$('#contaMsg').textContent='Apagando sua conta e todos os dados…'})})();
 novoPronto=true;try{expGInjeta();cerVis();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
 }
 
