@@ -712,6 +712,7 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .bb .bbAdd{background:var(--acc)!important;color:var(--onacc)!important}.bb .bbAdd svg{color:var(--onacc)!important;stroke:var(--onacc)!important}
 .aparMais>summary{flex-wrap:wrap;row-gap:2px}@media(max-width:520px){.aparMais>summary .mut{display:none}}
 .chat.memOn #msgs,.chat.memOn #chips,.chat.memOn #fChat{display:none!important}.chat.memOn #tvMem{display:block;flex:1;overflow:auto;padding:16px 18px}.phh .memBt{white-space:nowrap}.phh .voz{white-space:nowrap}#tvModo[hidden]{display:none!important}.mSm{display:none}@media(max-width:520px){.mLg{display:none}.mSm{display:inline}.phh>div{min-width:0}.phh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.memBt{padding:4px 12px!important}.phh .voz{font-size:0!important;padding:0 10px}.phh .voz::before{content:"Ouvir";font-size:12.5px}}
+.sairDlg{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}.sairDlg[hidden]{display:none}.sairBox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px -20px rgb(0 0 0/.5)}.sairBox h3{margin:0 0 8px;font-size:19px}.sairBox p{margin:0 0 18px;font-size:14.5px;line-height:1.5}.sairAc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.sairAc .btn{min-height:44px;padding:10px 18px}
 /* Ajustes: Sua conta (sair e apagar, grandes e fáceis) */
 .contaCard{margin-bottom:14px}.contaBts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
 .contaBt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:16px;font:600 16.5px Inter,sans-serif;cursor:pointer;padding:12px 18px}
@@ -1521,7 +1522,7 @@ const hexDe=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16)
 const misturar=(a,b,t)=>{const x=rgbDe(a),y=rgbDe(b);return hexDe(x.map((v,i)=>v+(y[i]-v)*t))};
 const luz=h=>{const [r,g,b]=rgbDe(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
 const contraste=(a,b)=>{const x=luz(a),y=luz(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const TEMA=()=>{const c=S.cfg||(S.cfg={});const t=c.tema||(c.tema={id:'creme',modo:'auto'});if(!PALETAS[t.id])t.id='creme';return t};
+const TEMA=()=>{const c=S.cfg||(S.cfg={});const t=c.tema||(c.tema={id:'branco',modo:'auto'});if(!PALETAS[t.id])t.id='branco';return t};
 /* cor livre da pessoa (Ajustes > Sua cor). Fica na conta: vale em todo aparelho e é a cor dos relatórios */
 const corConta=()=>hexOk(S.cfg?.cor)?S.cfg.cor.toLowerCase():'';
 const escuroAgora=()=>{const m=TEMA().modo;return m==='escuro'||(m!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)};
@@ -3821,9 +3822,16 @@ $('#tvMemBt').addEventListener('click',()=>{const c=$('#phone'),b=$('#tvMemBt'),
   if(on){const l=S.chat||[],eu=l.filter(x=>x.w==='eu').slice(-8).reverse(),fatos=MEM().slice(-30).reverse();
     $('#tvMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra das suas conversas (${l.length} mensagem(ns) guardada(s)) e o que sabe de você.</p><b>Últimos assuntos</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" e ele guarda.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
   else $('#cIn')?.focus()});
+/* pergunta antes de sair do app */
+function sairPergunta(fn){let d=$('#sairDlg');if(!d){d=document.createElement('div');d.id='sairDlg';d.className='sairDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','sairT');
+    d.innerHTML='<div class="sairBox"><h3 id="sairT">Deseja mesmo sair do app?</h3><p class="mut">Sua sessão e o seu login serão encerrados neste aparelho. Seus dados continuam guardados na sua conta. Para voltar, é só entrar de novo com e-mail e senha.</p><div class="sairAc"><button type="button" class="btn ghost" data-sair="nao">Cancelar</button><button type="button" class="btn" data-sair="sim">Sair do app</button></div></div>';document.body.appendChild(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-sair]');if(!b&&e.target!==d)return;const ok=b?.dataset.sair==='sim';d.hidden=true;const f=d._fn;d._fn=null;if(ok&&f)f()});
+    d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();d.hidden=true;d._fn=null}})}
+  d._fn=fn;d.hidden=false;d.querySelector('[data-sair="nao"]').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('#srvSair');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();sairPergunta(()=>b.click())},true);
 /* ---------- Ajustes > Sua conta ---------- */
 (()=>{const ap=$('#contaApagar');let t=null;
-  $('#contaSair').addEventListener('click',()=>{if(!SRV()?.sessao&&!window.claude){$('#contaMsg').textContent='Você não está conectado a uma conta neste aparelho.';return}if(window.claude){$('#contaMsg').textContent='Na prévia não dá para sair. No app de verdade, este botão volta para a tela de entrada.';return}$('#srvSair').click()});
+  $('#contaSair').addEventListener('click',()=>{if(!SRV()?.sessao&&!window.claude){$('#contaMsg').textContent='Você não está conectado a uma conta neste aparelho.';return}sairPergunta(()=>{if(window.claude){$('#contaMsg').textContent='Na prévia não dá para sair. No app de verdade, este botão volta para a tela de entrada.';return}$('#srvSair').click()})});
   ap.addEventListener('click',()=>{if(!ap.classList.contains('conf')){ap.classList.add('conf');ap.querySelector('span').textContent='Toque de novo para apagar tudo para sempre';clearTimeout(t);t=setTimeout(()=>{ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta'},5000);return}
     clearTimeout(t);ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta';const b=$('#apagaTudo');delete b.dataset.conf;b.click();b.click();$('#contaMsg').textContent='Apagando sua conta e todos os dados…'})})();
 novoPronto=true;try{expGInjeta();cerVis();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
