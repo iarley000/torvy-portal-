@@ -27,9 +27,9 @@ export async function pedirAcesso(env, corpo, ipHash, appUrl, base) {
   const nome = limpar(corpo.nome, 60), email = String(corpo.email || "").trim().toLowerCase(), num = numeroBR(corpo.num), msg = limpar(corpo.msg, 300);
   if (nome.length < 2) return { erro: "Escreva o seu nome.", st: 400 };
   if (!EMAIL_OK.test(email) || email.length > 254) return { erro: "E-mail inválido.", st: 400 };
-  if (!num) return { erro: "Celular inválido. Use DDD + número, por exemplo (11) 98888-7777.", st: 400 };
+  if (String(corpo.num || "").trim() && !num) return { erro: "Celular inválido. Use DDD + número, por exemplo (11) 98888-7777, ou deixe em branco.", st: 400 };
   if (!corpo.aceite) return { erro: "Para pedir acesso, marque que concorda com o uso desses dados.", st: 400 };
-  if (permitidosDe(env).some((n) => chaveNumero(n) === chaveNumero(num))) return { ok: true }; // já é convidado: resposta igual
+  if (num && permitidosDe(env).some((n) => chaveNumero(n) === chaveNumero(num))) return { ok: true }; // já é convidado: resposta igual
   const lista = await todos(env), he = (await sha256("pac|" + email)).slice(0, 24);
   // até 3 pedidos por dia do mesmo endereço
   const agora = Date.now(), kip = "pacip:" + ipHash.slice(3, 27);
@@ -59,9 +59,9 @@ export async function confirmarPedido(env, token) {
   if (!p) return { erro: "Esse pedido não existe mais.", st: 404 };
   p.ok = true; p.conf = Date.now();
   await gravar(env, p);
-  await alertar(env, "pedido-acesso:" + p.id, `Novo pedido de acesso ao Torvy: ${p.nome}, e-mail ${mascararEmail(p.email)} (confirmado), celular com final ${p.num.slice(-4)}. Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`);
+  await alertar(env, "pedido-acesso:" + p.id, `Novo pedido de acesso ao Torvy: ${p.nome}, e-mail ${mascararEmail(p.email)} (confirmado)${p.num ? ", celular com final " + p.num.slice(-4) : ""}. Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`);
   if (env.EMAIL_DONO) await enviarEmail(env, String(env.EMAIL_DONO).trim(), "Novo pedido de acesso ao Torvy",
-    emailHtml("Novo pedido de acesso", `${p.nome} confirmou o e-mail e pediu acesso ao Torvy. celular com final ${p.num.slice(-4)}.${p.msg ? " Mensagem: " + p.msg : ""} Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br") + "#aj", "Os dados do pedido somem sozinhos em 30 dias se você não aprovar."),
+    emailHtml("Novo pedido de acesso", `${p.nome} confirmou o e-mail e pediu acesso ao Torvy.${p.num ? " Celular com final " + p.num.slice(-4) + "." : ""}${p.msg ? " Mensagem: " + p.msg : ""} Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br") + "#aj", "Os dados do pedido somem sozinhos em 30 dias se você não aprovar."),
     `${p.nome} pediu acesso ao Torvy. Aprove ou recuse no app, em Ajustes > Segurança > Pedidos de acesso.`);
   return { ok: true };
 }

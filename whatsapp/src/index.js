@@ -102,7 +102,7 @@ Padrão de resposta (siga sempre, nesta ordem, e corte o que não tiver):
 Quando houver ações gravadas, o app já confirma cada uma: então a resposta tem no máximo a linha 1 e, se ajudar, o próximo passo.
 Perguntas diretas: responda primeiro, explique depois e só o necessário. Planos (treino, dieta, rotina, projeto): título em *negrito*, blocos curtos por dia ou por etapa, e o próximo passo no fim.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (pelo WhatsApp até 24 horas depois da última mensagem dela; fora disso, por notificação do app). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
   "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar"];
@@ -259,7 +259,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -286,7 +286,7 @@ async function tratarPedido(req, env, ctx) {
         // entra com e-mail e senha (o usuário antigo ainda funciona); o e-mail vira o usuário da conta
         const ident = String(corpo?.email || corpo?.usuario || "").trim().slice(0, 254), senha = String(corpo?.senha || "").slice(0, 200);
         const usuario = ident.includes("@") ? (await usuarioDoEmail(env, ident)) || ident.toLowerCase() : ident.slice(0, 60);
-        const ku = await chaveUsuario(usuario), travada = { erro: "Conta travada depois de " + MAX_ERROS + " senhas erradas. Para entrar de novo, crie uma senha nova: toque em \"Esqueci a senha\" (o link vai para o seu e-mail confirmado) ou mande *senha nova* para o Torvy no WhatsApp.", travada: true };
+        const ku = await chaveUsuario(usuario), travada = { erro: "Conta travada depois de " + MAX_ERROS + " senhas erradas. Para entrar de novo, crie uma senha nova: toque em \"Esqueci a senha\" (o link vai para o seu e-mail confirmado).", travada: true };
         if (await contaTravada(env, ku)) return json(travada, 423, env, origem);
         let dono = await senhaDonoOk(env, usuario, senha), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
         if (!chave) {
@@ -294,7 +294,7 @@ async function tratarPedido(req, env, ctx) {
           const n = await errouConta(env, ku);
           if (n >= MAX_ERROS) {
             ctx?.waitUntil?.(Promise.all([
-              alertar(env, "trava:" + ku, `Conta travada: erraram a senha ${MAX_ERROS} vezes seguidas no usuário "${normUsuario(usuario).slice(0, 30)}". Só entra de novo quem criar uma senha nova pelo e-mail confirmado ou pelo WhatsApp da própria pessoa.`),
+              alertar(env, "trava:" + ku, `Conta travada: erraram a senha ${MAX_ERROS} vezes seguidas no usuário "${normUsuario(usuario).slice(0, 30)}". Só entra de novo quem criar uma senha nova pelo e-mail confirmado da própria pessoa.`),
               env.RESEND_API_KEY ? pedirSenhaNova(env, normUsuario(usuario), url.origin) : null,
             ]).catch(() => {}));
             return json(travada, 423, env, origem);
@@ -384,7 +384,7 @@ async function tratarPedido(req, env, ctx) {
       }
       const quem = await quemNoApp(req, env);
       if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela foi usada em outro aparelho. Entre de novo com e-mail e senha." }, 401, env, origem);
-      if (!quem) { if (!req.headers.get("X-Torvy-Sessao")) await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Mande *entrar* para o Torvy no WhatsApp." : "Usuário ou senha incorretos." }, 401, env, origem); }
+      if (!quem) { if (!req.headers.get("X-Torvy-Sessao")) await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Entre de novo com seu e-mail e senha." : "Usuário ou senha incorretos." }, 401, env, origem); }
       // Áudio gravado no app: o Whisper da Cloudflare transforma em texto (o áudio não fica guardado)
       if (url.pathname === "/ouvir" && req.method === "POST") {
         if (!(await ritmoOk(env, "ouvir:" + quem.k, 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
@@ -399,7 +399,7 @@ async function tratarPedido(req, env, ctx) {
       // Pedidos de acesso (só o dono): ver, aprovar (vira convidado e recebe o convite por e-mail) ou recusar (apaga)
       // Cérebro: área do administrador (só o dono). Mostra uso e dificuldades por pessoa, nunca o conteúdo dos dados.
       if (url.pathname === "/cerebro") {
-        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
         return json(await resumoCerebro(env), 200, env, origem);
       }
       // Cérebro: editar a especificação de um departamento (vale para todos os usuários)
@@ -414,7 +414,7 @@ async function tratarPedido(req, env, ctx) {
       }
       // Cérebro: IA só sobre o app e o desempenho (só lê)
       if (url.pathname === "/cerebro/perguntar" && req.method === "POST") {
-        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
         if (!(await ritmoOk(env, "cerebrop:" + quem.k, 12))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const t = String(corpo.texto || "").slice(0, 2000); if (!t) return json({ erro: "Sem pergunta." }, 400, env, origem);
@@ -425,7 +425,7 @@ async function tratarPedido(req, env, ctx) {
         return json({ resposta: String(ia.resposta || "Sem resposta agora.").slice(0, 6000) }, 200, env, origem);
       }
       if (url.pathname === "/cerebro/revisao" && req.method === "POST") {
-        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
         if (!(await ritmoOk(env, "cerebro:" + quem.k, 6))) return json({ erro: "Espere um minuto para pedir outra revisão." }, 429, env, origem);
         const R = await resumoCerebro(env);
         const { S } = await lerEstado(env, quem.k);
@@ -448,9 +448,10 @@ async function tratarPedido(req, env, ctx) {
         return json({ ok: true }, 200, env, origem);
       }
       if (url.pathname === "/pedidos-acesso") {
-        if (quem.amigo) return json({ erro: "Só o dono vê os pedidos de acesso." }, 403, env, origem);
+        if (!quem.admin) return json({ erro: "Só o administrador vê os pedidos de acesso." }, 403, env, origem);
         let extra = {};
         if (req.method === "POST") {
+          if (quem.amigo) return json({ erro: "Só o dono aprova ou recusa pedidos." }, 403, env, origem);
           let corpo = {}; try { corpo = await req.json(); } catch {}
           const r = await decidirPedido(env, corpo, url.origin);
           if (r.erro) return json(r, r.st || 400, env, origem);
@@ -469,8 +470,15 @@ async function tratarPedido(req, env, ctx) {
         return json(await listaAparelhos(env, conta, quem.disp), 200, env, origem);
       }
       if (url.pathname === "/alertas" && req.method === "GET") {
-        if (quem.amigo) return json({ erro: "Só o dono vê os alertas." }, 403, env, origem);
+        if (!quem.admin) return json({ erro: "Só o administrador vê os alertas." }, 403, env, origem);
         return json({ alertas: await alertasRecentes(env) }, 200, env, origem);
+      }
+      // Caixa de entrada do administrador: correspondência do app (cópia dos e-mails que saem para o administrador),
+      // alertas de segurança, pedidos de acesso e contas novas. Nunca mostra o conteúdo dos dados das pessoas.
+      if (url.pathname === "/caixa" && req.method === "GET") {
+        if (!quem.admin) return json({ erro: "Só o administrador vê esta caixa." }, 403, env, origem);
+        const conv = await listaConvidados(env);
+        return json({ correio: await correioRecente(env), alertas: await alertasRecentes(env, 30), pedidos: (await pedidosDoDono(env)).length, contas: conv.map((c) => ({ final: c.final, nome: c.nome, papel: c.papel, ts: c.ultimo, novo: !c.ultimo })), dono: !quem.amigo }, 200, env, origem);
       }
       if (url.pathname === "/sair" && req.method === "POST") {
         const t = req.headers.get("X-Torvy-Sessao");
@@ -478,7 +486,7 @@ async function tratarPedido(req, env, ctx) {
         return json({ ok: true }, 200, env, origem);
       }
       if (url.pathname === "/sair-todos" && req.method === "POST") {
-        const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", chaveNumero(env.DONO || permitidosDe(env)[0] || "")];
+        const chaves = quem.amigo ? [quem.chave, quem.chave] : ["dono", donoChave(env)];
         const r = await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v IN (?, ?) OR v LIKE ? OR v LIKE ?)").bind(...chaves, chaves[0] + "|%", chaves[1] + "|%").run();
         return json({ ok: true, n: r.meta?.changes || 0 }, 200, env, origem);
       }
@@ -506,7 +514,7 @@ async function tratarPedido(req, env, ctx) {
         let extra = {};
         if (req.method === "POST") {
           let corpo = {}; try { corpo = await req.json(); } catch {}
-          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
+          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.papel ? await mudarPapel(env, String(corpo.num || ""), corpo.papel) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
           if (r.erro) return json(r, 400, env, origem);
           extra = { aviso: r.aviso, enviado: r.enviado };
         }
@@ -571,7 +579,7 @@ async function tratarPedido(req, env, ctx) {
       }
       if (url.pathname === "/estado" && req.method === "GET") {
         const { S, u } = await lerEstado(env, quem.k);
-        return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo, versao: VERSAO }, 200, env, origem);
+        return json({ estado: u ? S : null, u, cripto: temChaveMestra(env), dono: !quem.amigo, admin: !!quem.admin, versao: VERSAO }, 200, env, origem);
       }
       if (url.pathname === "/estado" && req.method === "PUT") {
         const bruto = await req.text();
@@ -645,6 +653,12 @@ async function tratarPedido(req, env, ctx) {
 
 // ---------------- contas: dono e convidados ----------------
 
+// Chave da conta do dono. Vem só de DONO ou de NUMEROS_PERMITIDOS (nunca de um convidado do app).
+// Sem número nenhum no Cloudflare, o dono fica com uma chave que nenhum convidado tem.
+export function donoChave(env) {
+  const n = env.DONO || String(env.NUMEROS_PERMITIDOS || "").split(",").map((x) => x.replace(/\D/g, "")).find(Boolean) || "";
+  return chaveNumero(n) || "__dono__";
+}
 export function permitidosDe(env) {
   return [...String(env.NUMEROS_PERMITIDOS || "").split(",").map((n) => n.replace(/\D/g, "")).filter(Boolean), ...(env._conv || []).map((c) => c.num)];
 }
@@ -667,22 +681,35 @@ export function numeroBR(n) {
   return /^55[1-9]{2}9?\d{8}$/.test(d) ? d : "";
 }
 export async function adicionarConvidado(env, corpo, base) {
-  const num = numeroBR(corpo.num), chave = chaveNumero(num), nome = String(corpo.nome || "").trim().slice(0, 40);
-  if (!num) return { erro: "Número inválido. Use DDD + número, por exemplo (11) 98888-7777." };
-  if (!env.DONO && !String(env.NUMEROS_PERMITIDOS || "").replace(/\D/g, "")) return { erro: "Coloque primeiro o seu número em NUMEROS_PERMITIDOS (ou DONO) no Cloudflare." };
-  if (permitidosDe(env).some((n) => chaveNumero(n) === chave)) return { erro: "Esse número já está na lista." };
-  if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
-  const email = String(corpo.email || "").trim();
+  const email = String(corpo.email || "").trim().toLowerCase(), nome = String(corpo.nome || "").trim().slice(0, 40), papel = corpo.papel === "admin" ? "admin" : "usuario";
   if (email && !EMAIL_OK.test(email)) return { erro: "E-mail inválido." };
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, ts: Date.now() })), Date.now()).run();
-  env._conv = [...(env._conv || []), { num, nome, ts: Date.now() }];
+  let num = String(corpo.num || "").trim() ? numeroBR(corpo.num) : "";
+  if (String(corpo.num || "").trim() && !num) return { erro: "Celular inválido. Use DDD + número, por exemplo (11) 98888-7777, ou deixe em branco." };
+  if (!num) {
+    if (!email) return { erro: "Coloque o e-mail da pessoa." };
+    num = "1" + (await sha256("convidado|" + email)).replace(/\D/g, "").padEnd(11, "7").slice(0, 11); // conta só por e-mail
+  }
+  const chave = chaveNumero(num);
+  if (chave === donoChave(env)) return { erro: "Essa é a sua própria conta." };
+  if (permitidosDe(env).some((n) => chaveNumero(n) === chave)) return { erro: num.startsWith("1") && num.length === 12 ? "Esse e-mail já foi convidado." : "Esse número já está na lista." };
+  if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, papel, ts: Date.now() })), Date.now()).run();
+  env._conv = [...(env._conv || []), { num, nome, papel, ts: Date.now() }];
   if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true }; }
+  return { ok: true };
+}
+// Troca o perfil do convidado: usuário normal ou administrador (vê o Cérebro e a caixa de entrada do administrador)
+async function mudarPapel(env, num, papel) {
+  const chave = chaveNumero(num), c = (env._conv || []).find((x) => chaveNumero(x.num) === chave);
+  if (!c) return { erro: "Esse convidado não foi cadastrado pelo app." };
+  c.papel = papel === "admin" ? "admin" : "usuario";
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify(c)), Date.now()).run();
   return { ok: true };
 }
 // Tira o convidado da lista e apaga tudo dele (dados, acesso, sessões, links). Só quem foi cadastrado pelo app.
 async function removerConvidado(env, num) {
   const chave = chaveNumero(num);
-  if (!(env._conv || []).some((c) => chaveNumero(c.num) === chave)) return { erro: "Esse convidado está em NUMEROS_PERMITIDOS: tire de lá, no Cloudflare." };
+  if (!(env._conv || []).some((c) => chaveNumero(c.num) === chave)) return { erro: "Esse convidado não foi cadastrado pelo app." };
   await apagarPessoa(env, { k: "estado:" + chave, amigo: true, chave });
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind("conv:" + chave, "bloq:" + chave).run();
   env._conv = env._conv.filter((c) => chaveNumero(c.num) !== chave);
@@ -692,8 +719,9 @@ async function removerConvidado(env, num) {
 export function quemPelaChave(env, chave) {
   const permitidos = permitidosDe(env);
   if (!chave || !permitidos.some((n) => chaveNumero(n) === chave)) return null;
-  const amigo = chave !== chaveNumero(env.DONO || permitidos[0]);
-  return { k: amigo ? "estado:" + chave : "estado", amigo, chave };
+  const amigo = chave !== donoChave(env);
+  const admin = !amigo || (env._conv || []).some((c) => chaveNumero(c.num) === chave && c.papel === "admin");
+  return { k: amigo ? "estado:" + chave : "estado", amigo, chave, admin };
 }
 
 
@@ -1212,7 +1240,7 @@ async function usarConvite(env, t, req, disp) {
   const r = await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
   if (r.meta.changes !== 1 || Number(linha.u) < Date.now() || !quemPelaChave(env, linha.v)) return null;
   // O link chegou no WhatsApp da própria pessoa: o aparelho fica liberado (o primeiro vira o principal)
-  const conta = linha.v === chaveNumero(env.DONO || permitidosDe(env)[0] || "") ? "dono" : linha.v;
+  const conta = linha.v === donoChave(env) ? "dono" : linha.v;
   await registrarAparelho(env, conta, disp, req);
   return criarSessao(env, conta, req, disp);
 }
@@ -1240,7 +1268,7 @@ async function quemNoApp(req, env) {
       if (!dispS && disp) { const q0 = chaveS === "dono" ? true : quemPelaChave(env, chaveS); if (q0) await registrarAparelho(env, q0 === true || !q0.amigo ? "dono" : chaveS, disp, req); }
     }
     linha.v = chaveS;
-    if (linha.v === "dono") return { k: "estado", amigo: false, chave: chaveNumero(env.DONO || permitidosDe(env)[0] || ""), disp: dispS || disp };
+    if (linha.v === "dono") return { k: "estado", amigo: false, admin: true, chave: donoChave(env), disp: dispS || disp };
     const q = quemPelaChave(env, linha.v);
     if (q?.amigo && (await convidadoBloqueado(env, q.chave))) return null;
     return q ? { ...q, disp: dispS || disp } : q;
@@ -1283,7 +1311,7 @@ export async function convidadoBloqueado(env, chave) {
   return !!(await env.DB.prepare("SELECT 1 AS x FROM dados WHERE k = ?").bind("bloq:" + chave).first());
 }
 async function bloquearConvidado(env, num, bloquear) {
-  const chave = chaveNumero(num), dono = chaveNumero(env.DONO || permitidosDe(env)[0] || "");
+  const chave = chaveNumero(num), dono = donoChave(env);
   if (!chave || chave.length < 10) return { erro: "Número inválido." };
   if (chave === dono) return { erro: "Você não pode bloquear o próprio número." };
   if (bloquear) {
@@ -1293,13 +1321,13 @@ async function bloquearConvidado(env, num, bloquear) {
   return { ok: true };
 }
 async function listaConvidados(env) {
-  const dono = chaveNumero(env.DONO || permitidosDe(env)[0] || ""), out = [];
+  const dono = donoChave(env), out = [];
   for (const n of permitidosDe(env)) {
     const c = chaveNumero(n); if (c === dono) continue;
     const tem = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("estado:" + c).first();
     const a = await acessoDe(env, c), cv = await conviteEmailDe(env, c);
     const cad = (env._conv || []).find((x) => chaveNumero(x.num) === c);
-    out.push({ num: c, final: c.slice(-4), nome: cad?.nome || "", app: !!cad, bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: a?.u || "", email: a?.e ? mascararEmail(a.e) : "", convite: cv ? { email: mascararEmail(cv.email), ts: cv.ts } : null });
+    out.push({ num: c, final: c.slice(-4), nome: cad?.nome || "", papel: cad?.papel === "admin" ? "admin" : "usuario", soEmail: c.length === 12 && c.startsWith("1"), app: !!cad, bloqueado: await convidadoBloqueado(env, c), ultimo: tem ? Number(tem.u) : 0, usuario: a?.u || "", email: a?.e ? mascararEmail(a.e) : "", convite: cv ? { email: mascararEmail(cv.email), ts: cv.ts } : null });
   }
   return out;
 }
@@ -1343,7 +1371,7 @@ async function usuarioLivre(env, email, chave) {
   return base + Date.now().toString(36).slice(-5);
 }
 async function definirAcesso(env, chave, corpo) {
-  const dono = chaveNumero(env.DONO || permitidosDe(env)[0] || "");
+  const dono = donoChave(env);
   if (!chave || chave === dono || !quemPelaChave(env, chave)) return { erro: "Esse número não está na lista de convidados." };
   const atual = await acessoDe(env, chave);
   if (corpo.remover) {
@@ -1439,12 +1467,13 @@ export async function enviarEmail(env, para, assunto, html, texto) {
   try {
     const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
     if (!r.ok) console.log("erro ao enviar e-mail", r.status, (await r.text()).slice(0, 200));
+    if (env.EMAIL_DONO && String(para).trim().toLowerCase() === String(env.EMAIL_DONO).trim().toLowerCase()) await guardarCorreio(env, assunto, texto, r.ok);
     return r.ok;
   } catch (e) { console.log("erro ao enviar e-mail", e.message); return false; }
 }
 async function convidarPorEmail(env, chave, email, base) {
   email = email.trim().toLowerCase();
-  const dono = chaveNumero(env.DONO || permitidosDe(env)[0] || "");
+  const dono = donoChave(env);
   if (!chave || chave === dono || !quemPelaChave(env, chave)?.amigo) return { erro: "Esse número não está na lista de convidados." };
   if (await convidadoBloqueado(env, chave)) return { erro: "Esse convidado está bloqueado. Libere antes de convidar." };
   if (!EMAIL_OK.test(email) || email.length > 254) return { erro: "E-mail inválido." };
@@ -1523,6 +1552,20 @@ export async function alertar(env, assunto, texto) {
     for (const sub of subs) await enviarPush(env, sub, { titulo: "Torvy: alerta de segurança", texto, tag: "alerta" }, contatoVapid(env)).catch(() => {});
     if (env.EMAIL_DONO && env.RESEND_API_KEY) await enviarEmail(env, String(env.EMAIL_DONO).trim(), "Alerta de segurança do Torvy", emailHtml("Alerta de segurança", texto, "Abrir o Torvy", (env.APP_URL || APP_PADRAO).replace(/#.*$/, "")), texto).catch(() => {});
   } catch (e) { console.error("erro ao alertar", e); }
+}
+// Cópia de cada e-mail que o app manda para o administrador (caixa de entrada no app). 90 dias.
+async function guardarCorreio(env, assunto, texto, ok) {
+  try {
+    const t = Date.now();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("correio:" + t + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "correio", JSON.stringify({ a: String(assunto || "").slice(0, 160), x: String(texto || "").slice(0, 1500), ok: !!ok })), t).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'correio:' AND k < 'correio;') AND u < ?").bind(t - 90 * 86400000).run();
+  } catch (e) { console.log("erro ao guardar correio", e.message); }
+}
+async function correioRecente(env, n = 40) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'correio:' AND k < 'correio;') ORDER BY k DESC LIMIT ?").bind(n).all();
+  const out = [];
+  for (const l of r.results || []) { try { out.push({ ts: Number(l.u), ...JSON.parse(await abrir(env, "correio", l.v)) }); } catch {} }
+  return out;
 }
 async function alertasRecentes(env, n = 20) {
   const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'alerta:' AND k < 'alerta;') ORDER BY k DESC LIMIT ?").bind(n).all();

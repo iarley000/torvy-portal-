@@ -713,6 +713,25 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .aparMais>summary{flex-wrap:wrap;row-gap:2px}@media(max-width:520px){.aparMais>summary .mut{display:none}}
 .chat.memOn #msgs,.chat.memOn #chips,.chat.memOn #fChat{display:none!important}.chat.memOn #tvMem{display:block;flex:1;overflow:auto;padding:16px 18px}.phh .memBt{white-space:nowrap}.phh .voz{white-space:nowrap}#tvModo[hidden]{display:none!important}.mSm{display:none}@media(max-width:520px){.mLg{display:none}.mSm{display:inline}.phh>div{min-width:0}.phh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.memBt{padding:4px 12px!important}.phh .voz{font-size:0!important;padding:0 10px}.phh .voz::before{content:"Ouvir";font-size:12.5px}}
 .sairDlg{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}.sairDlg[hidden]{display:none}.sairBox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px -20px rgb(0 0 0/.5)}.sairBox h3{margin:0 0 8px;font-size:19px}.sairBox p{margin:0 0 18px;font-size:14.5px;line-height:1.5}.sairAc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.sairAc .btn{min-height:44px;padding:10px 18px}
+/* Notificações: caixa de entrada */
+.ntfFil{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.ntfFil button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:38px;font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ntfFil button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:transparent}.ntfFil button b{font-weight:600;font-size:12px;opacity:.75}
+.ntfList{margin:0}.ntfList li{align-items:flex-start;gap:12px}.ntfIc{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}.ntfIc svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntfList li.ok{opacity:.55}.ntfList .grow b{display:block;font-weight:600}.ntfList .ntfTx{display:block;font-size:14px;color:var(--mut);white-space:pre-line;margin-top:2px;overflow-wrap:anywhere}.ntfList .ntfQ{font-size:12.5px;color:var(--mut)}
+.ntfAc{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}.ntfAc .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+.ntfVer{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-size:14px;color:var(--mut)}.ntfVer input{width:auto;min-height:0}
+.ntfN{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--onacc);font:600 11.5px/20px Inter,sans-serif;text-align:center}.ntfN[hidden]{display:none}.tile .ntfN{margin:0 0 0 6px}
+@media(max-width:560px){.ntfList li{flex-wrap:wrap}.ntfAc{width:100%;justify-content:flex-start;padding-left:48px}}
+.papel{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);vertical-align:1px}.papel.adm{background:var(--acc);color:var(--onacc);border-color:transparent}
+/* Empresas: questionário */
+.empQ{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}.empQ[hidden]{display:none}
+.empQBox{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 60px -20px rgb(0 0 0/.5)}
+.empQBox h3{margin:0 0 4px;font-size:20px}.empQBox>p{margin:0 0 14px;font-size:14px}.empQBox label.q{display:block;font-weight:600;font-size:14.5px;margin:14px 0 6px}
+.empQBox .qc{display:flex;gap:6px;flex-wrap:wrap}.empQBox .qc button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
+.empQBox .qc button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:transparent}.empQBox input,.empQBox textarea{width:100%}.empQBox textarea{min-height:64px;resize:vertical}
+.empQAc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.empQAc .btn{min-height:44px;padding:10px 18px}
+.empPf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.empPf span{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.empPf span.adm{background:var(--acc);color:var(--onacc);border-color:transparent}
+.empServe{margin:6px 0 0;font-size:14px;color:var(--mut)}
 /* Ajustes: Sua conta (sair e apagar, grandes e fáceis) */
 .contaCard{margin-bottom:14px}.contaBts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
 .contaBt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:16px;font:600 16.5px Inter,sans-serif;cursor:pointer;padding:12px 18px}
@@ -835,6 +854,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <button class="sideAdd" type="button" data-novo aria-keyshortcuts="N"><span aria-hidden="true">+</span> Novo <kbd>N</kbd></button>
   <button class="sideBusca" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar função <kbd class="kK">Ctrl K</kbd></button>
   <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel<kbd class="navK">1</kbd></button>
+  <button class="nav" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button>
   <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Calendário<kbd class="navK">2</kbd></button>
   <div class="grp">Dinheiro</div>
   <button class="nav" data-t="fin"><svg data-ic="car"></svg>Carteira<kbd class="navK">3</kbd></button>
@@ -957,6 +977,19 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <div class="card dark" style="margin-bottom:16px"><div class="mut">Lucro somado das empresas no mês</div><div class="big" id="empLucro">R$ 0,00</div><div class="figs"><div><span class="mut">Receita</span><b id="empRec">R$ 0</b></div><div><span class="mut">Despesas</span><b id="empDes">R$ 0</b></div><div><span class="mut">Margem</span><b id="empMar">0%</b></div></div></div>
     <div class="grid" id="emps"></div>
     <form class="add" id="fEmp" style="margin-top:16px"><input id="empN" placeholder="Nova empresa ou projeto" required><input id="empMeta" inputmode="decimal" placeholder="Meta de receita no mês (R$)"><button class="btn">Criar empresa</button></form>
+    <div class="empQ" id="empQ" role="dialog" aria-modal="true" aria-labelledby="empQT" hidden><form class="empQBox" id="fEmpQ"><h3 id="empQT">Perfil da empresa</h3><p class="mut">Responda o que souber. O Torvy usa isso para entender o negócio e ajudar melhor.</p>
+      <label class="q" for="eqN">Nome</label><input id="eqN" maxlength="60" required>
+      <label class="q">Que tipo de negócio é?</label><div class="qc" data-q="tipo"></div>
+      <label class="q" for="eqServe">Para que serve? O que ela faz?</label><textarea id="eqServe" maxlength="400" placeholder="Ex.: app que organiza a vida pessoal com IA"></textarea>
+      <label class="q">Quem ela atende?</label><div class="qc" data-q="quem"></div>
+      <label class="q" for="eqPub">Público ou cliente ideal <span class="mut">(opcional)</span></label><input id="eqPub" maxlength="160" placeholder="Ex.: pessoas de 25 a 45 anos que querem se organizar">
+      <label class="q">Como atende?</label><div class="qc" data-q="como"></div>
+      <label class="q">Onde vende ou divulga?</label><div class="qc" data-q="canais" data-multi="1"></div>
+      <label class="q">Seu papel na empresa</label><div class="qc" data-q="cargo"></div>
+      <label class="q">Momento da empresa</label><div class="qc" data-q="fase"></div>
+      <label class="q">Objetivo principal agora</label><div class="qc" data-q="obj"></div>
+      <label class="q" for="eqMeta">Meta de receita no mês (R$) <span class="mut">(opcional)</span></label><input id="eqMeta" inputmode="decimal">
+      <div class="empQAc"><button type="button" class="btn ghost" id="eqCancela">Cancelar</button><button class="btn" id="eqSalva">Salvar</button></div></form></div>
     <p class="mut">No chat: "vendi 197 curso", "gastei 300 anúncio curso", "tarefa curso gravar módulo 3". O nome da empresa na mensagem já direciona o lançamento.</p>
   </section>
 
@@ -1038,6 +1071,14 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
       <div class="card ed" id="ed"><input id="nT" placeholder="Título"><textarea id="nB" placeholder="Escreva aqui"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" id="nInfo"></span><button type="button" class="btn ghost micF" data-fmt="nota" title="Fale e o Torvy escreve a nota formatada">🎤 Ditar nota</button><button class="btn ghost" id="nDel">Apagar nota</button></div></div>
     </div>
   </section>
+  <section data-v="ntf">
+    <div class="pic"><svg data-ic="ntf"></svg></div>
+    <div class="pgTop"><div><h2>Notificações</h2><p class="sub">Sua caixa de entrada: contas, compromissos, rotina e metas que pedem atenção. Filtre o que quer resolver agora.</p></div><button class="btn ghost" type="button" id="ntfTodas">Resolver tudo</button></div>
+    <div class="ntfFil" id="ntfFil" aria-label="Filtrar notificações"></div>
+    <ul class="list ntfList" id="ntfList" aria-live="polite"></ul>
+    <label class="ntfVer"><input type="checkbox" id="ntfVerOk"> Mostrar as resolvidas</label>
+    <p class="mut" id="ntfPush" style="font-size:14px"></p>
+  </section>
   <section data-v="cer">
     <div class="pic"><svg data-ic="rel"></svg></div>
     <div class="pgTop"><div><h2>Cérebro</h2><p class="sub">Sua área de administrador. Só o seu login vê. Mostra uso, erros e o trabalho dos agentes, nunca o conteúdo pessoal de ninguém (LGPD).</p></div><button class="btn" type="button" id="cerAtualiza">Atualizar</button></div>
@@ -1057,7 +1098,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <div class="pic"><svg data-ic="aj"></svg></div>
     <h2>Ajustes</h2><p class="sub">Aparência, sua cor, perfil e seus dados. Lembretes ficam em Plugins.</p>
     <p class="verInfo" id="verInfo" role="status"></p>
-    <div class="card contaCard" id="contaCard"><h3>Sua conta</h3><p class="mut" id="contaQuem">Saia do app neste aparelho ou entre com outra conta.</p>
+    <div class="card contaCard" id="contaCard"><h3>Sua conta <span class="papel" id="contaPapel" hidden></span></h3><p class="mut" id="contaQuem">Saia do app neste aparelho ou entre com outra conta.</p>
       <div class="contaBts"><button type="button" class="contaBt sair" id="contaSair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sair e entrar de novo</span></button>
       <button type="button" class="contaBt apagar" id="contaApagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Apagar minha conta</span></button></div>
       <p class="mut" id="contaMsg" role="status" style="font-size:13px;margin:8px 0 0"></p></div>
@@ -1095,8 +1136,8 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
       <div id="apBox" hidden><h4 style="margin:10px 0 4px">Aparelhos</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="apInfo">O primeiro aparelho em que você entrou é o principal. Aparelho novo só entra com o código que chega no seu e-mail, ou com a sua aprovação aqui, no principal.</p><ul class="list" id="apPed" aria-live="polite"></ul><ul class="list" id="apList"></ul><span class="mut" id="apMsg" aria-live="polite"></span></div>
       <details id="segAlertas" hidden style="margin:6px 0 10px"><summary><b>Alertas de segurança</b> <span class="mut" id="segAlN"></span></summary><p class="mut" style="font-size:14px;margin:6px 0">O Torvy vigia sozinho: muitas senhas erradas, entrada de outro país ou aparelho, volume fora do normal. Quando acontece, ele bloqueia na hora e avisa você aqui, por notificação e por e-mail.</p><ul class="list" id="segAlList"></ul></details>
       <div id="meuAcesso" hidden><h4 style="margin:10px 0 4px">Seu usuário e senha</h4><p class="mut" style="margin:0 0 6px;font-size:14px" id="meuAcInfo">Crie um usuário e uma senha para entrar.</p><form class="add" id="fMeuAc" style="flex-wrap:wrap"><input id="maUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false" style="flex:1 1 140px"><input id="maSenha" type="password" placeholder="Senha nova (8 ou mais)" autocomplete="new-password" style="flex:1 1 160px"><button class="btn">Salvar</button></form><span class="mut" id="maMsg" aria-live="polite"></span></div>
-      <div id="convBox" hidden><div id="pacBox" hidden><h4 style="margin:10px 0 4px">Pedidos de acesso</h4><p class="mut" style="margin:0 0 6px;font-size:14px">Pessoas que acharam o site, confirmaram o e-mail e pediram para testar. Aprovar vira convidado e manda o convite por e-mail. Recusar apaga os dados na hora.</p><ul class="list" id="pacList"></ul><span class="mut" id="pacMsg" aria-live="polite"></span></div><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnNum" placeholder="Celular com DDD" inputmode="tel" autocomplete="off" style="flex:1 1 150px" aria-label="Celular do convidado com DDD (identifica a conta)"><input id="cnMail" type="email" placeholder="E-mail (para o convite)" autocomplete="off" style="flex:1 1 180px" aria-label="E-mail do convidado"><button class="btn">Adicionar</button></form>
-      <p class="mut" style="margin:0 0 6px;font-size:14px" id="cnDica"><span id="cnDica1">Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. </span>O celular só identifica a conta: o Torvy não manda mensagem para ele. Bloquear tira a pessoa de todos os aparelhos na hora. Os dados dela ficam guardados, criptografados e separados, até ela pedir para apagar.</p><ul class="list" id="convList"></ul><span class="mut" id="convMsg" aria-live="polite"></span></div>
+      <div id="convBox" hidden><div id="pacBox" hidden><h4 style="margin:10px 0 4px">Pedidos de acesso</h4><p class="mut" style="margin:0 0 6px;font-size:14px">Pessoas que acharam o site, confirmaram o e-mail e pediram para testar. Aprovar vira convidado e manda o convite por e-mail. Recusar apaga os dados na hora.</p><ul class="list" id="pacList"></ul><span class="mut" id="pacMsg" aria-live="polite"></span></div><h4 style="margin:10px 0 4px">Convidados de teste</h4><form id="fConvNovo" class="add" style="flex-wrap:wrap;margin:6px 0 10px"><input id="cnNome" placeholder="Nome" autocomplete="off" style="flex:1 1 110px" aria-label="Nome do convidado"><input id="cnMail" type="email" placeholder="E-mail da pessoa" autocomplete="off" required style="flex:2 1 200px" aria-label="E-mail do convidado"><select id="cnPapel" aria-label="Perfil do convidado" style="flex:1 1 150px"><option value="usuario">Usuário normal</option><option value="admin">Administrador</option></select><button class="btn">Convidar</button></form>
+      <p class="mut" style="margin:0 0 6px;font-size:14px" id="cnDica"><span id="cnDica1">Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. </span>Não precisa de celular: a conta é só o e-mail e a senha. Administrador vê o Cérebro e a caixa de entrada do administrador (sem os dados pessoais de ninguém); usuário normal vê só o próprio app. Bloquear tira a pessoa de todos os aparelhos na hora. Os dados dela ficam guardados, criptografados e separados, até ela pedir para apagar.</p><ul class="list" id="convList"></ul><span class="mut" id="convMsg" aria-live="polite"></span></div>
     </div>
     <div class="card" id="perfilCard" style="margin-top:14px">
       <h3>Seu perfil</h3>
@@ -1340,10 +1381,9 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
       <p class="mut lkDica">O Torvy está em fase de teste e só entra quem tem convite. Deixe seus dados: você confirma o e-mail e o responsável analisa o pedido e fala com você.</p>
       <label for="pdNome">Seu nome</label><input id="pdNome" autocomplete="name" maxlength="60" required>
       <label for="pdMail">E-mail</label><input id="pdMail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
-      <label for="pdNum">Celular com DDD</label><input id="pdNum" inputmode="tel" autocomplete="tel" placeholder="(11) 98888-7777" maxlength="20" required>
       <label for="pdMsg">Por que quer testar? <span class="mut">(opcional)</span></label><input id="pdMsg" maxlength="300">
       <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="pdSite">Site</label><input id="pdSite" tabindex="-1" autocomplete="off"></div>
-      <label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px"><input type="checkbox" id="pdAceite" style="width:auto;min-height:0;margin:3px 0 0"><span>Concordo que o Torvy use meu nome, e-mail e celular só para analisar este pedido. Se não for aprovado, tudo é apagado em até 30 dias.</span></label>
+      <label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px"><input type="checkbox" id="pdAceite" style="width:auto;min-height:0;margin:3px 0 0"><span>Concordo que o Torvy use meu nome e e-mail só para analisar este pedido. Se não for aprovado, tudo é apagado em até 30 dias.</span></label>
       <button class="btn lkBtn" id="pdBtn">Enviar pedido</button>
       <p class="mut" id="pdMsgL" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
       <div class="lkFoot"><button type="button" class="lk mut" id="pdVoltar">Voltar</button></div>
@@ -1396,7 +1436,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
     <div class="shHead"><h3>Menu</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <div class="blk"><h4>Dia a dia</h4><div class="tiles">
-      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
+      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
     <div class="blk"><h4>Dinheiro</h4><div class="tiles">
       <button class="tile" data-t="fin"><svg data-ic="car"></svg>Carteira</button><button class="tile" data-t="pla"><svg data-ic="pla"></svg>Planejamento</button><button class="tile" data-t="imp"><svg data-ic="imp"></svg>Importar</button></div></div>
     <div class="blk"><h4>Organização</h4><div class="tiles">
@@ -1769,7 +1809,8 @@ function renderEmp(){
   $('#empLucro').textContent=brl(all.l);$('#empRec').textContent=brl(all.r);$('#empDes').textContent=brl(all.d);$('#empMar').textContent=all.r?Math.round(all.l/all.r*100)+'%':'0%';
   $('#txEmp').innerHTML='<option value="">Pessoal</option>'+EMPS().map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('');
   $('#emps').innerHTML=EMPS().length?EMPS().map(e=>{const t=empTot(e.id),meta=+e.meta||0,pc=meta?Math.min(100,t.r/meta*100):0,tk=S.tasks.filter(x=>x.emp===e.id&&!x.ok),ult=[...t.m].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3);
-    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">${esc(e.n)}</h3><button class="x" data-delemp="${esc(e.id)}" aria-label="Apagar empresa" style="min-height:32px">×</button></div>
+    const pf=e.perfil||{};return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">${esc(e.n)}</h3><span style="display:flex;gap:4px"><button class="btn ghost" type="button" data-empq="${esc(e.id)}" style="min-height:32px;padding:4px 12px;font-size:13px">${e.perfil?'Editar perfil':'Responder perfil'}</button><button class="x" data-delemp="${esc(e.id)}" aria-label="Apagar empresa" style="min-height:32px">×</button></span></div>
+    ${e.perfil?`<div class="empPf">${pf.cargo?`<span class="${pf.cargo==='Administrador'?'adm':''}">${esc(pf.cargo)}</span>`:''}${[pf.tipo,pf.quem,pf.como,pf.fase].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${pf.serve?`<p class="empServe">${esc(pf.serve)}</p>`:''}`:''}
     <div class="big" style="font-size:34px;margin-top:8px">${brl(t.l)}</div><div class="mut">lucro no mês · receita ${brl(t.r)} · despesas ${brl(t.d)}</div>
     ${meta?`<div class="meter"><span style="width:${pc}%"></span></div><div class="mut">${Math.round(t.r/meta*100)}% da meta de ${brl(meta)}</div>`:''}
     <ul class="list" style="margin-top:8px">${ult.map(x=>`<li><span class="grow">${esc(x.desc)}<br><span class="mut">${esc(quando(x.d))}</span></span><span class="num">${x.tipo==='entrada'?'+ ':'− '}${brl(x.val)}</span></li>`).join('')||'<li class="empty">Sem lançamentos no mês.</li>'}</ul>
@@ -1873,7 +1914,7 @@ Conversa recente: ${hist.map(c=>(c.w==='eu'?'Usuário: ':'Torvy: ')+c.x).join(' 
 Responda em português do Brasil no padrão do Torvy: uma linha com o resultado, até 3 pontos curtos e um próximo passo concreto. Responda só JSON: {"resposta":"texto"}`,{modelTier:'quick'});
   return r?.resposta||'Não entendi, pode reformular?'}
 
-function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{expGInjeta();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();}
+function render(){temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{expGInjeta();renderCer();renderNtf();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();}
 
 /* ---------- chat assistant (entende frases do dia a dia) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -2152,7 +2193,7 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Substituir meus dados';b.style.minHeight='36px';
   b.onclick=()=>{const c0=S.consent;S=bkPend;S.exemplo=false;S.consent=S.consent||c0;bkPend=null;selNote=S.notes?.[0]?.id;save();$('#bkMsg').textContent='Dados restaurados.'};
   $('#bkMsg').append(s,b)};
-$('#fEmp').onsubmit=e=>{e.preventDefault();EMPS().push({id:uid(),n:$('#empN').value.trim(),meta:num($('#empMeta').value||'0')||0});$('#empN').value='';$('#empMeta').value='';save()};
+$('#fEmp').onsubmit=e=>{e.preventDefault();const em={id:uid(),n:$('#empN').value.trim(),meta:num($('#empMeta').value||'0')||0};EMPS().push(em);$('#empN').value='';$('#empMeta').value='';save();setTimeout(()=>empQAbre(em.id),60)};
 $('#fEv').onsubmit=e=>{e.preventDefault();S.ev.push({id:uid(),t:$('#evT').value.trim(),d:$('#evD').value,h:$('#evH').value});$('#evT').value='';save()};
 $('#fHab').onsubmit=e=>{e.preventDefault();S.hab.push({id:uid(),n:$('#habN').value.trim(),done:{}});$('#habN').value='';save()};
 $('#fTar').onsubmit=e=>{e.preventDefault();S.tasks.push({id:uid(),t:$('#tarT').value.trim(),ok:false});$('#tarT').value='';save()};
@@ -2234,7 +2275,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Organização</b>: agenda, hábitos, tarefas, projetos, notas, o que você pede para o ${APP} lembrar e os lembretes que você criar.</li>
 <li><b>Saúde</b> (dados sensíveis), só com a sua autorização específica: refeições, calorias, proteína, peso, meta de saúde e lembretes de remédio.</li>
 <li><b>Mensagens</b> trocadas com o ${APP} (as 200 mais recentes). Quando você manda áudio, a voz vira texto e o ${APP} guarda só o texto. Fotos são lidas para registrar o pedido e não ficam guardadas.</li>
-<li><b>Celular</b> (convidados): o número só identifica a conta; o ${APP} não manda mensagem para ele.</li>
+<li><b>E-mail</b> (todas as contas): identifica a conta, recebe o código de entrada e os avisos. Não é pedido número de celular.</li>
 <li><b>Aparelhos</b>: o endereço de notificação de até 5 aparelhos em que você ativou as notificações, e as entradas por link (guardadas só como código embaralhado, valem 180 dias).</li>
 <li><b>Plugins</b>, quando você liga: a cidade do clima (com coordenadas aproximadas), as moedas do câmbio e, no Meu Pluggy, suas chaves, guardadas criptografadas.</li></ul>
 <p>O ${APP} não pede CPF, senha de banco nem dados de cartão.</p>
@@ -2307,7 +2348,7 @@ $('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sem
   selNote=null;location.hash='hoje';show('hoje');save();$('#privMsg').textContent=SRV()?'Tudo apagado, aqui e no servidor (dados, notificações, links e chaves do Pluggy).':'Tudo apagado.'});
 
 /* ---------- navigation (hash routing) ---------- */
-const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+const IC={ntf:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  fin:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
  proj:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/>',
  emp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
@@ -2325,13 +2366,13 @@ const IC={hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
 let shAberta=null,shVolta=null;
-const VIEWS=['hoje','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg','cer'];
+const VIEWS=['hoje','ntf','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg','cer'];
 const TECLAS_={'1':'hoje','2':'ag','3':'fin','4':'pla','5':'imp','6':'proj','7':'rot','8':'not','9':'rel'};
 const wide=matchMedia('(min-width:1241px)');
 let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'){setTimeout(()=>tvAbre());v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
-  if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
+  if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='ntf')setTimeout(()=>{try{ntfAdmCarrega(true)}catch(e){}},0);if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===v));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   shFecha(true);
@@ -2434,7 +2475,7 @@ document.addEventListener('click',e=>{
     shFecha(true);irPara(v);return}
 });
 /* busca de funções (Ctrl K / ⌘ K) */
-const CMD=[['hoje','Painel','hoje'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
+const CMD=[['hoje','Painel','hoje'],['ntf','Notificações (caixa de entrada)','ntf'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
   ['!novo:saida','Novo gasto','fin'],['!novo:pagar','Nova conta a pagar','fin'],['!novo:receber','Novo a receber','fin'],['!novo:compromisso','Novo compromisso','ag'],['!novo:tarefa','Nova tarefa','rot'],['!novo:meta','Nova meta','proj'],['!novo:cartao','Novo cartão','fin'],['!novo:nota','Nova nota','not'],['!cor','Escolher a minha cor (RGB)','aj'],['#gastei ','Falar: gastei…','fin'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
   ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],
   ['!tema','Trocar entre claro e escuro','aj'],['!intro','Ver a introdução','hoje'],['!atalhos','Ver atalhos do teclado','kbd'],['!backup','Baixar backup dos dados','aj']];
@@ -3142,7 +3183,7 @@ async function srvSync(){
         if(r.st===200){srvBase=r.j.u;S.u=r.j.u;srvSujo=false;fotoGuarda(S);break}
         trocaEstado(juntar(S,r.j.estado));srvBase=r.j.u}
     }else{
-      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
+      const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
         if(!ed){if(srvSujo||busy)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
@@ -3160,7 +3201,7 @@ function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().t
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
   if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
-  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,versao:r.j.versao||'antiga'};renderVer();
+  try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
       trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);if(!temLocal)fotoGuarda(r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
     else{if(S.exemplo){const c=S.chat[0];S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:S.cfg,consent:S.consent,emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:[c]};selNote=null;render()}srvSujo=true}
@@ -3173,9 +3214,9 @@ async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;car
   $('#meuAcesso').hidden=srvInfo.dono!==false;apCarrega();
   if(srvInfo.dono===false){$('#convBox').hidden=true;try{const r=await srvReq('/acesso');if(r?.st===200){if(document.activeElement!==$('#maUser'))$('#maUser').value=r.j.usuario||'';$('#meuAcInfo').textContent=r.j.usuario?'Você entra com o usuário "'+r.j.usuario+'". Para trocar a senha, digite uma nova.':'Crie um usuário e uma senha para entrar.'}else $('#meuAcesso').hidden=true}catch(e){$('#meuAcesso').hidden=true}return}
   srvReq('/alertas').then(r=>{if(r?.st!==200)return;const l=r.j.alertas||[];$('#segAlertas').hidden=false;$('#segAlN').textContent=l.length?'('+l.length+')':'· nenhum, tudo tranquilo';$('#segAlList').innerHTML=l.map(a=>`<li><span class="time">${new Date(a.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span class="grow">${esc(a.texto)}</span></li>`).join('')}).catch(()=>{});
-  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnMail').hidden=!convEmail;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
+  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){$('#convBox').hidden=true;return}$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnDica1').textContent=convEmail?'Com e-mail, o convite sai na hora: a pessoa confirma o e-mail e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha. ';convRender(r.j.convidados)}catch(e){$('#convBox').hidden=true}}
 let convEmail=false;
-function convRender(l){$('#convList').innerHTML=l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> · ':''}celular com final <b>${esc(c.final)}</b><br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):'<li class="empty">Nenhum convidado ainda. Adicione acima com o nome e o celular.</li>'}
+function convRender(l){$('#convList').innerHTML=`<li class="convEu"><span class="grow"><b>Você</b> <span class="papel adm">Administrador</span><br><span class="mut">Dono do Torvy · vê tudo do Cérebro e da caixa de entrada</span></span></li>`+(l.length?l.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> ':''}<span class="papel${c.papel==='admin'?' adm':''}">${c.papel==='admin'?'Administrador':'Usuário'}</span>${c.soEmail?'':' · celular com final <b>'+esc(c.final)+'</b>'}<br><span class="mut">${c.bloqueado?'Bloqueado':'Liberado'}${c.usuario?' · usuário <b>'+esc(c.usuario)+'</b>':' · sem usuário e senha'}${c.email?' · e-mail '+esc(c.email)+' confirmado':''}${c.convite?' · convite enviado para '+esc(c.convite.email)+' em '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR'))+', esperando confirmar':''}${c.ultimo?' · último uso '+esc(new Date(c.ultimo).toLocaleDateString('pt-BR')):''}</span></span>${convEmail&&!c.bloqueado?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convpapel="${esc(c.num)}" data-papel="${c.papel==='admin'?'usuario':'admin'}">${c.papel==='admin'?'Tornar usuário normal':'Tornar administrador'}</button>`:''}${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):'<li class="empty">Nenhum convidado ainda. Convide acima com o nome e o e-mail.</li>')}
 const gerarSenha=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{4})(?!$)/g,'$1-')};
 $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-acform]');if(!f)return;e.preventDefault();const num=f.dataset.acform,usuario=f.querySelector('[name=u]').value.trim(),senha=f.querySelector('[name=s]').value;
   if(f.dataset.rem!=='1'&&senha.length<8){$('#convMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
@@ -3194,12 +3235,14 @@ $('#convList').addEventListener('click',e=>{const rm=e.target.closest('[data-acr
   li.insertAdjacentHTML('beforeend',`<form data-acform="${esc(b.dataset.acesso)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="u" placeholder="Usuário (ex.: joao)" value="${esc(b.dataset.usr)}" autocapitalize="none" spellcheck="false" style="flex:1 1 130px" aria-label="Usuário do convidado"><input name="s" type="password" placeholder="Senha (8 ou mais)" autocomplete="new-password" style="flex:1 1 150px" aria-label="Senha do convidado"><button type="button" class="btn ghost" data-gerar>Gerar senha</button><button class="btn">Salvar</button>${b.dataset.usr?'<button type="button" class="btn ghost" data-acrem>Remover acesso</button>':''}</form>`);li.querySelector('[name=u]').focus()});
 $('#fMeuAc').onsubmit=async e=>{e.preventDefault();const usuario=$('#maUser').value.trim(),senha=$('#maSenha').value;if(senha.length<8){$('#maMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#maSenha').focus();return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify({usuario,senha})});if(r?.j?.ok){$('#maSenha').value='';$('#maMsg').textContent='Salvo. Da próxima vez, entre com o usuário "'+r.j.usuario+'" e essa senha.';localStorage.setItem('torvy-conta',r.j.usuario);segCarrega()}else $('#maMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#maMsg').textContent=err.message}};
-$('#fConvNovo').onsubmit=async e=>{e.preventDefault();const nome=$('#cnNome').value.trim(),num=$('#cnNum').value.trim(),email=convEmail?$('#cnMail').value.trim():'';
-  if(num.replace(/\D/g,'').length<10){$('#convMsg').textContent='Digite o celular com DDD, por exemplo (11) 98888-7777.';$('#cnNum').focus();return}
+$('#fConvNovo').onsubmit=async e=>{e.preventDefault();const nome=$('#cnNome').value.trim(),email=$('#cnMail').value.trim(),papel=$('#cnPapel').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('#convMsg').textContent='Digite o e-mail da pessoa.';$('#cnMail').focus();return}
   const bt=e.target.querySelector('button');bt.disabled=true;$('#convMsg').textContent='Salvando…';
-  try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({adicionar:{nome,num,email}})});
-    if(r?.j?.convidados){convRender(r.j.convidados);for(const id of ['#cnNome','#cnNum','#cnMail'])$(id).value='';$('#convMsg').textContent=r.j.aviso||(r.j.enviado?'Convidado adicionado e convite enviado para '+email+'. O link vale 48 horas.':'Convidado adicionado. Agora toque em Criar acesso para dar usuário e senha.')}
+  try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({adicionar:{nome,email,papel}})});
+    if(r?.j?.convidados){convRender(r.j.convidados);for(const id of ['#cnNome','#cnMail'])$(id).value='';$('#cnPapel').value='usuario';$('#convMsg').textContent=r.j.aviso||(r.j.enviado?'Convidado adicionado e convite enviado para '+email+'. O link vale 48 horas.':'Convidado adicionado. Agora toque em Criar acesso para dar usuário e senha.')}
     else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}bt.disabled=false};
+$('#convList').addEventListener('click',async e=>{const b=e.target.closest('[data-convpapel]');if(!b)return;const adm=b.dataset.papel==='admin';
+  b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.convpapel,papel:b.dataset.papel})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=adm?'Agora é administrador: vê o Cérebro e a caixa de entrada do administrador.':'Agora é usuário normal.'}else{b.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){b.disabled=false;$('#convMsg').textContent=err.message}});
 $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[data-convrem]');if(!b)return;
   if(!confirm('Remover '+b.dataset.nome+'? A pessoa sai de todos os aparelhos, o Torvy para de responder a ela e os dados dela são apagados. Não dá para desfazer.'))return;
   b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({remover:b.dataset.convrem})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent='Convidado removido e dados apagados.'}else{b.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){b.disabled=false;$('#convMsg').textContent=err.message}});
@@ -3277,16 +3320,15 @@ function lerAcesso(){const m=location.hash.match(/^#acesso=([\w-]{20,})&s=([^&]+
 function abrirPedir(){$('#fLock').hidden=true;$('#fPedir').hidden=false;$('#pdMsgL').textContent='';gateUpd();$('#pdNome').focus()}
 function fecharPedir(){$('#fPedir').hidden=true;$('#fLock').hidden=false;gateUpd()}
 $('#lockPedir').onclick=abrirPedir;$('#pdVoltar').onclick=fecharPedir;
-$('#fPedir').onsubmit=async e=>{e.preventDefault();const nome=$('#pdNome').value.trim(),email=$('#pdMail').value.trim(),num=$('#pdNum').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
+$('#fPedir').onsubmit=async e=>{e.preventDefault();const nome=$('#pdNome').value.trim(),email=$('#pdMail').value.trim(),num='',url=$('#lockUrl').value.trim().replace(/\/+$/,'');
   if(nome.length<2){$('#pdMsgL').textContent='Escreva o seu nome.';$('#pdNome').focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){$('#pdMsgL').textContent='E-mail inválido.';$('#pdMail').focus();return}
-  if(num.replace(/\D/g,'').length<10){$('#pdMsgL').textContent='Digite o celular com DDD.';$('#pdNum').focus();return}
   if(!$('#pdAceite').checked){$('#pdMsgL').textContent='Marque que concorda com o uso desses dados.';$('#pdAceite').focus();return}
   if(!urlOk(url)){$('#pdMsgL').textContent='Endereço do servidor inválido.';return}
   const bt=$('#pdBtn');bt.disabled=true;$('#pdMsgL').textContent='Enviando…';
   try{const r=await srvFetch(url+'/pedir-acesso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,num,msg:$('#pdMsg').value.trim(),site:$('#pdSite').value,aceite:true})});const j=await r.json().catch(()=>({}));bt.disabled=false;
     if(!r.ok){$('#pdMsgL').textContent=j.erro||'Não deu certo. Tente mais tarde.';return}
-    for(const id of ['#pdNome','#pdMail','#pdNum','#pdMsg'])$(id).value='';$('#pdAceite').checked=false;
+    for(const id of ['#pdNome','#pdMail','#pdMsg'])$(id).value='';$('#pdAceite').checked=false;
     $('#pdMsgL').textContent='Pronto! Mandamos um link para o seu e-mail. Abra para confirmar (veja também o spam). Depois, o responsável analisa e fala com você.'}catch(err){bt.disabled=false;$('#pdMsgL').textContent='Sem internet agora. Tente de novo.'}};
 async function confirmarAcesso(c){if(!c||!urlOk(c.s))return;$('#lockMsg').textContent='Confirmando o seu e-mail…';
   try{const r=await srvFetch(c.s.replace(/\/+$/,'')+'/pedir-acesso/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:c.t})});const j=await r.json().catch(()=>({}));
@@ -3633,8 +3675,8 @@ expGInjeta();
 var CER=null,cerDepAt=null;
 const CER_DEPS=[['fin','Financeiro','💳','fin'],['ag','Agenda','📅','ag'],['rot','Rotina','⏱️','rot'],['proj','Metas e projetos','🚀','proj'],['pla','Planejamento','🎯','pla'],['rel','Relatórios','📊','rel'],['emp','Empresas','🏢','emp']];
 const CER_SIS=[['leitor','Leitor','📎','Lê fotos, PDFs e textos anexados em qualquer conversa e registra o que fizer sentido.'],['vigia','Vigia','🔔','Vigia prazos, contas, compromissos e o clima, e manda os avisos por notificação e e-mail.']];
-function souAdmin(){return !!srvInfo?.dono||!!window.claude}
-function cerVis(){const on=souAdmin();document.querySelectorAll('[data-t="cer"]').forEach(b=>b.hidden=!on);if(!on&&document.querySelector('section[data-v="cer"].on'))show('hoje')}
+function souAdmin(){return !!srvInfo?.dono||!!srvInfo?.admin||!!window.claude}
+function cerVis(){const on=souAdmin();try{const cp=$('#contaPapel');if(cp){const adm=!!srvInfo?.dono||!!srvInfo?.admin;cp.hidden=!SRV()?.sessao&&!window.claude;cp.textContent=adm||window.claude?'Administrador':'Usuário';cp.classList.toggle('adm',adm||!!window.claude)}if(on!==cerVis._on){cerVis._on=on;if(on)ntfAdmCarrega(true);else{ntfAdm=null;renderNtf()}}empTorvy()}catch(e){}document.querySelectorAll('[data-t="cer"]').forEach(b=>b.hidden=!on);if(!on&&document.querySelector('section[data-v="cer"].on'))show('hoje')}
 const cerLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
 const cerLSp=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function cerDiario(txt){const l=cerLS('torvy-diario',[]);l.unshift({ts:Date.now(),txt:String(txt||'').slice(0,300)});cerLSp('torvy-diario',l.slice(0,100))}
@@ -3816,7 +3858,7 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   const obj=PERFIL().objetivo;
   return `<div class="card evo"><h3>Evolução mês a mês</h3><p class="mut" style="margin:-4px 0 8px">${obj?`Seu objetivo: <b>${esc(obj)}</b>. `:''}Saldo de cada mês (acima da linha sobrou, abaixo faltou), hábitos feitos e metas conquistadas.</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo de cada mês nos últimos 6 meses"><line x1="0" x2="${W}" y1="${meio}" y2="${meio}" class="evZ"/>${bars}</svg></div>${tblDet(['Mês','Saldo','Hábitos feitos','Metas conquistadas'],M.map(m=>[m.n+'/'+m.k.slice(2,4),brl(m.b),m.hab==null?'—':m.hab+'%',String(m.mf)]))}</div>`}
 /* ---------- Ajustes: páginas no menu ---------- */
-const MENU_OPC=[['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
+const MENU_OPC=[['ntf','Notificações'],['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
 function menuAplica(){const off=new Set(CFG().menuOff||[]);document.querySelectorAll('.side .nav[data-t],#more .tile[data-t]').forEach(b=>{if(MENU_OPC.some(([k])=>k===b.dataset.t))b.hidden=off.has(b.dataset.t)});
   document.querySelectorAll('.side .grp').forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('nav')&&!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});
   document.querySelectorAll('[data-menuopc]').forEach(i=>i.checked=!off.has(i.dataset.menuopc));
@@ -3838,12 +3880,74 @@ function sairPergunta(fn){let d=$('#sairDlg');if(!d){d=document.createElement('d
     d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();d.hidden=true;d._fn=null}})}
   d._fn=fn;d.hidden=false;d.querySelector('[data-sair="nao"]').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('#srvSair');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();sairPergunta(()=>b.click())},true);
+/* ---------- Notificações: caixa de entrada (todos) + extras do administrador ---------- */
+const NTF_SVG={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',seg:'<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',usr:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.9c1.6.7 2.7 2.4 3 5.1"/>'};
+const NTF_CAT={tudo:['Tudo',''],contas:['Contas','car'],agenda:['Agenda','ag'],rotina:['Rotina','rot'],metas:['Metas','proj'],correio:['Correio do app','mail'],seg:['Segurança','seg'],usr:['Usuários','usr']};
+const ntfIc=k=>{const i=NTF_CAT[k][1];return `<svg viewBox="0 0 24 24" aria-hidden="true">${NTF_SVG[i]||IC[i]||''}</svg>`};
+let ntfFiltro='tudo',ntfAdm=null,ntfAdmTs=0,ntfAdmBusy=false;
+const ntfOk=()=>{const c=CFG();if(!c.ntfOk||typeof c.ntfOk!=='object')c.ntfOk={};return c.ntfOk};
+function ntfItens(){const out=[],h=hoje(),am=ymd(addD(new Date(),1)),mk=h.slice(0,7),dw=new Date().getDay();
+  CONTAS().forEach(c=>{const st=contaSt(c);if(st.k!=='ok'&&st.dif<=3)out.push({id:'c:'+c.id+':'+mk,cat:'contas',t:c.n+' · '+brl(+c.val),x:st.txt,ord:st.dif,go:'fin',pagar:c.id})});
+  RECEBER().forEach(r=>{if(!r.dia||(r.recebidos||{})[mk])return;if(!r.fixo&&r.mes&&r.mes!==mk)return;const dif=r.dia-new Date().getDate();if(dif<=2&&dif>=-5)out.push({id:'r:'+r.id+':'+mk,cat:'contas',t:'A receber: '+r.n+' · '+brl(+r.val),x:dif<0?'Era para ter entrado há '+(-dif)+' dia(s)':dif===0?'Entra hoje':'Entra em '+dif+' dia(s)',ord:dif+.5,go:'fin'})});
+  (S.ev||[]).filter(e=>e.d===h||e.d===am).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)).forEach(e=>out.push({id:'e:'+e.id,cat:'agenda',t:e.t,x:(e.d===h?'Hoje':'Amanhã')+(e.h?' às '+e.h:''),ord:e.d===h?1:3,go:'ag'}));
+  LEM().filter(l=>(l.dias||[]).length?l.dias.includes(dw):l.d===h).forEach(l=>out.push({id:'l:'+l.id+':'+h,cat:'rotina',t:l.t,x:'Lembrete de hoje'+(l.h?' às '+l.h:''),ord:2,go:'rot'}));
+  const hb=(S.hab||[]).filter(x=>!(x.done||{})[h]);if(hb.length)out.push({id:'h:'+h,cat:'rotina',t:hb.length===1?'Hábito para marcar hoje':hb.length+' hábitos para marcar hoje',x:hb.slice(0,4).map(x=>x.n).join(' · '),ord:6,go:'rot'});
+  const tk=(S.tasks||[]).filter(x=>!x.ok);if(tk.length)out.push({id:'t:'+h,cat:'rotina',t:tk.length===1?'1 tarefa pendente':tk.length+' tarefas pendentes',x:tk.slice(0,3).map(x=>x.t).join(' · '),ord:7,go:'rot'});
+  METAS().filter(m=>!m.feito&&m.prazo).forEach(m=>{const dd=Math.round((parseD(m.prazo)-parseD(h))/864e5);if(dd<=7)out.push({id:'m:'+m.id+':'+m.prazo,cat:'metas',t:m.t||m.n||'Meta',x:dd<0?'Prazo passou há '+(-dd)+' dia(s)':dd===0?'Prazo é hoje':'Faltam '+dd+' dia(s) para o prazo',ord:dd,go:'proj'})});
+  const A=ntfAdm;if(A&&souAdmin()){
+    (A.correio||[]).forEach(m=>out.push({id:'cm:'+m.ts,cat:'correio',t:m.a||'E-mail do app',x:String(m.x||'').slice(0,400),ts:m.ts,ord:50}));
+    (A.alertas||[]).forEach(a=>out.push({id:'al:'+a.ts,cat:'seg',t:'Alerta de segurança',x:String(a.texto||'').slice(0,400),ts:a.ts,ord:40}));
+    if(A.pedidos)out.push({id:'pa:'+h+':'+A.pedidos,cat:'usr',t:A.pedidos===1?'1 pedido de acesso esperando':A.pedidos+' pedidos de acesso esperando',x:A.dono?'Aprove ou recuse em Ajustes > Segurança e convidados.':'O dono aprova ou recusa.',ord:30,go:A.dono?'aj':null});
+    (A.contas||[]).filter(c=>c.novo).forEach(c=>out.push({id:'nv:'+c.final,cat:'usr',t:'Convite ainda não usado: '+(c.nome||'final '+c.final),x:(c.papel==='admin'?'Administrador':'Usuário')+' · ainda não entrou no app',ord:45,go:A.dono?'aj':null}))}
+  return out}
+async function ntfAdmCarrega(forca){if(!souAdmin()||ntfAdmBusy)return;if(!forca&&Date.now()-ntfAdmTs<60000)return;ntfAdmBusy=true;ntfAdmTs=Date.now();
+  try{if(window.claude&&!SRV()?.sessao){ntfAdm={dono:true,pedidos:1,correio:[{ts:Date.now()-36e5,a:'Pedido de acesso: Maria',x:'Maria (maria@exemplo.com) confirmou o e-mail e pediu para testar o Torvy.'}],alertas:[],contas:[{final:'7777',nome:'Francisco',papel:'usuario',novo:true}]}}
+    else{const r=await srvReq('/caixa');if(r?.st===200&&r.j)ntfAdm=r.j}}catch(e){}ntfAdmBusy=false;renderNtf()}
+function ntfBadge(n){document.querySelectorAll('.ntfN').forEach(b=>{b.textContent=n>99?'99+':String(n);b.hidden=!n})}
+function renderNtf(){try{const ok=ntfOk(),todos=ntfItens(),ab=todos.filter(i=>!ok[i.id]);ntfBadge(ab.length);
+  const L=$('#ntfList');if(!L)return;const adm=souAdmin();ntfAdmCarrega();
+  const cats=['tudo','contas','agenda','rotina','metas',...(adm?['correio','seg','usr']:[])];if(!cats.includes(ntfFiltro))ntfFiltro='tudo';
+  $('#ntfFil').innerHTML=cats.map(k=>{const n=k==='tudo'?ab.length:ab.filter(i=>i.cat===k).length;return `<button type="button" data-ntff="${k}" aria-pressed="${k===ntfFiltro}">${NTF_CAT[k][0]}${n?` <b>${n}</b>`:''}</button>`}).join('');
+  const ver=$('#ntfVerOk').checked;let l=(ver?todos:ab).filter(i=>ntfFiltro==='tudo'||i.cat===ntfFiltro);
+  l.sort((a,b)=>(!!ok[a.id])-(!!ok[b.id])||(a.ord-b.ord)||((b.ts||0)-(a.ts||0)));
+  L.innerHTML=l.length?l.map(i=>`<li class="${ok[i.id]?'ok':''}"><span class="ntfIc" aria-hidden="true">${ntfIc(i.cat)}</span><span class="grow"><b>${esc(i.t)}</b><span class="ntfTx">${esc(i.x||'')}</span>${i.ts?`<span class="ntfQ">${esc(quandoTs(i.ts))}</span>`:''}</span><span class="ntfAc">${i.pagar&&!ok[i.id]?`<button class="btn" type="button" data-ntfpaga="${esc(i.pagar)}" data-id="${esc(i.id)}">Paguei</button>`:''}${i.go?`<button class="btn ghost" type="button" data-ntfgo="${i.go}">Abrir</button>`:''}<button class="btn ghost" type="button" data-ntfok="${esc(i.id)}">${ok[i.id]?'Reabrir':'Resolvido'}</button></span></li>`).join(''):`<li class="empty">${ab.length&&ntfFiltro!=='tudo'?'Nada pendente neste filtro.':'Tudo em dia. Nada para resolver agora.'}</li>`;
+  $('#ntfTodas').hidden=!ab.length;
+  const p=$('#ntfPush');if(p){const perm='Notification' in window?Notification.permission:'';p.innerHTML=perm==='granted'?'Notificações neste aparelho: ligadas. Os avisos também chegam por e-mail.':`Notificações neste aparelho: ${perm==='denied'?'bloqueadas (libere nos ajustes do aparelho)':'desligadas'}. <button type="button" class="lk" data-ntfpush>Ligar em Ajustes</button>`}
+}catch(e){console.error(e)}}
+document.addEventListener('click',e=>{const t=e.target;
+  const f=t.closest('[data-ntff]');if(f){ntfFiltro=f.dataset.ntff;renderNtf();return}
+  const o=t.closest('[data-ntfok]');if(o){const ok=ntfOk(),id=o.dataset.ntfok;if(ok[id])delete ok[id];else ok[id]=Date.now();const lim=Date.now()-60*864e5;for(const k in ok)if(ok[k]<lim)delete ok[k];save();return}
+  const pg=t.closest('[data-ntfpaga]');if(pg){const c=CONTAS().find(x=>x.id===pg.dataset.ntfpaga);if(c&&contaSt(c).k!=='ok'){pagar(c);ntfOk()[pg.dataset.id]=Date.now();save();try{dicaAtalho('Conta '+c.n+' marcada como paga.')}catch(e){}}return}
+  const g=t.closest('[data-ntfgo]');if(g){show(g.dataset.ntfgo);return}
+  if(t.closest('[data-ntfpush]')){show('aj');setTimeout(()=>{const b=$('#pushOn');if(b){b.scrollIntoView({block:'center'});if(!b.hidden)b.focus()}},120);return}
+  if(t.closest('#ntfTodas')){const ok=ntfOk(),n=Date.now();ntfItens().filter(i=>ntfFiltro==='tudo'||i.cat===ntfFiltro).forEach(i=>{if(!ok[i.id])ok[i.id]=n});save();return}});
+$('#ntfVerOk').addEventListener('change',renderNtf);
+setInterval(()=>{if(document.visibilityState==='visible'&&souAdmin()){ntfAdmCarrega();}},60000);
+/* ---------- Empresas: questionário do perfil ---------- */
+const EMPQ={tipo:['Serviço','Produto','Loja online','App ou tecnologia','Consultoria','Comércio local','Outro'],quem:['Pessoas','Empresas','Os dois'],como:['Online','Presencial','Os dois'],canais:['Site','Instagram','WhatsApp','Mercado Livre','Loja física','Indicação','Outros'],cargo:['Dono','Sócio','Administrador','Funcionário','Freelancer'],fase:['Ideia','Começando','Em teste','Crescendo','Estável'],obj:['Vender mais','Organizar as finanças','Lançar','Conseguir clientes','Reduzir custos','Manter']};
+let empQId=null;
+function empQAbre(id){const e=EMPS().find(x=>x.id===id);if(!e)return;empQId=id;const pf=e.perfil||{};
+  $('#eqN').value=e.n||'';$('#eqServe').value=pf.serve||'';$('#eqPub').value=pf.pub||'';$('#eqMeta').value=e.meta?String(e.meta).replace('.',','):'';
+  document.querySelectorAll('#empQ .qc').forEach(q=>{const k=q.dataset.q,v=pf[k],multi=!!q.dataset.multi;q.innerHTML=EMPQ[k].map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${multi?(Array.isArray(v)&&v.includes(o)):v===o}">${esc(o)}</button>`).join('')});
+  $('#empQ').hidden=false;setTimeout(()=>$('#eqServe').focus(),30)}
+function empQFecha(){$('#empQ').hidden=true;empQId=null}
+$('#empQ').addEventListener('click',e=>{if(e.target===$('#empQ')||e.target.closest('#eqCancela')){empQFecha();return}const b=e.target.closest('.qc button');if(!b)return;const q=b.parentElement;
+  if(q.dataset.multi)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');else q.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&b.getAttribute('aria-pressed')!=='true'?'true':'false'))});
+$('#empQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();empQFecha()}});
+$('#fEmpQ').addEventListener('submit',e=>{e.preventDefault();const em=EMPS().find(x=>x.id===empQId);if(!em){empQFecha();return}const pf={};
+  document.querySelectorAll('#empQ .qc').forEach(q=>{const sel=[...q.querySelectorAll('button[aria-pressed="true"]')].map(b=>b.dataset.o);if(q.dataset.multi){if(sel.length)pf[q.dataset.q]=sel}else if(sel[0])pf[q.dataset.q]=sel[0]});
+  const sv=$('#eqServe').value.trim(),pu=$('#eqPub').value.trim();if(sv)pf.serve=sv;if(pu)pf.pub=pu;
+  em.n=$('#eqN').value.trim()||em.n;em.meta=num($('#eqMeta').value||'0')||0;em.perfil=pf;empQFecha();save()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-empq]');if(b)empQAbre(b.dataset.empq)});
+// Torvy como empresa do administrador (uma vez só; se apagar, não volta)
+function empTorvy(){try{if(!srvInfo?.dono)return;const c=CFG();if(c.empTorvy)return;c.empTorvy=1;
+  if(!EMPS().some(x=>/torvy/i.test(x.n)))EMPS().push({id:uid(),n:'Torvy (torvy.AI)',meta:0,perfil:{tipo:'App ou tecnologia',serve:'Plataforma de organização pessoal com IA: calendário, finanças, metas, rotina e notas, sem depender de WhatsApp.',quem:'Pessoas',como:'Online',canais:['Site','Instagram','Indicação'],cargo:'Administrador',fase:'Em teste',obj:'Lançar'}});save()}catch(e){}}
 /* ---------- Ajustes > Sua conta ---------- */
 (()=>{const ap=$('#contaApagar');let t=null;
   $('#contaSair').addEventListener('click',()=>{if(!SRV()?.sessao&&!window.claude){$('#contaMsg').textContent='Você não está conectado a uma conta neste aparelho.';return}sairPergunta(()=>{if(window.claude){$('#contaMsg').textContent='Na prévia não dá para sair. No app de verdade, este botão volta para a tela de entrada.';return}$('#srvSair').click()})});
   ap.addEventListener('click',()=>{if(!ap.classList.contains('conf')){ap.classList.add('conf');ap.querySelector('span').textContent='Toque de novo para apagar tudo para sempre';clearTimeout(t);t=setTimeout(()=>{ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta'},5000);return}
     clearTimeout(t);ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta';const b=$('#apagaTudo');delete b.dataset.conf;b.click();b.click();$('#contaMsg').textContent='Apagando sua conta e todos os dados…'})})();
-novoPronto=true;try{expGInjeta();cerVis();renderCer();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
+novoPronto=true;try{expGInjeta();cerVis();renderCer();renderNtf();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
 }
 
 
