@@ -1,26 +1,25 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.0";
+export const VERSAO = "2.1";
 export const NOVIDADES = {
-  data: "20/12/2026",
+  data: "21/12/2026",
   novo: [
-    "Torvy 2.0: layout novo, com menu lateral, Calendário (dia, semana, mês e lista) e aviso de conflito de horário",
-    "Meus cartões em carrossel, com a fatura de cada cartão e todas as faturas juntas",
-    "Planejamento (qual é o seu objetivo), Importar, Projetos e metas com Book de conquistas, e Rotina com perguntas",
-    "Botão Novo em tela cheia com poucos campos, e o Torvy flutuante (segure e arraste) em tela cheia ou fixo ao lado",
-    "Ajustes: 4 paletas com claro e escuro, e a sua cor em RGB, salva na conta e usada nos relatórios",
-    "Avisos só por notificação do app e por e-mail. O Torvy não usa mais o WhatsApp",
+    "Cartões: botão Editar (muda bandeira, apelido, valor, dia e vencimento da fatura, ou exclui) e logo da bandeira",
+    "Todo gasto pergunta: Pix ou cartão de crédito? Crédito entra na fatura do mês seguinte",
+    "Carteira > Bancos: saldo em cada banco (mais de 40 do Brasil e do exterior). Pix, débito e entradas mexem no saldo",
+    "Segure o dedo num item (celular) ou clique com o botão direito (computador): Copiar, Editar ou Excluir",
+    "Ajustes > Acessibilidade e idioma: português, inglês ou espanhol, texto maior, menos animação e alto contraste",
   ],
   testar: [
-    "Abra o app e confira em Ajustes: Versão 2.0",
-    "Ajustes > Sua cor: escolha uma cor, veja a prévia e salve",
-    "Aperte N para o Novo e C para o Torvy; botão direito num dia do calendário",
+    "Fale ou escreva: gastei 50 no mercado. Responda: pix (ou crédito)",
+    "Diga: minha fatura vence dia 10",
+    "Carteira > Bancos: cadastre o saldo do seu banco principal",
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
-    "Conferir em /saude: avisos automáticos OK, criptografia LIGADA, e-mail pronto",
-    "Cadastrar e-mail em todas as contas antes de encerrar o número do WhatsApp",
+    "Colar o código novo no Cloudflare e Implantar (o servidor também mudou nesta versão)",
+    "Conferir em /saude: versão 2.1 e avisos automáticos OK",
   ],
 };
 export function textoVersao(dono) {
