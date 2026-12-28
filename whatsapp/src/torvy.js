@@ -64,7 +64,8 @@ const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados 
 // Conta parcelada: parc = nº de parcelas, ini = mês da 1ª (AAAA-MM). Vale do mês ini até o da última.
 const mesIdx = (x) => { const [a, b] = String(x).split("-"); return +a * 12 + (+b - 1); };
 export const parcelaNum = (c, mk) => mesIdx(mk) - mesIdx(c.ini || mk) + 1;
-export const parcelaOk = (c, mk) => !c.parc || (parcelaNum(c, mk) >= 1 && parcelaNum(c, mk) <= c.parc);
+// Conta fixa com ini (começa num mês à frente) só vale a partir desse mês.
+export const parcelaOk = (c, mk) => parcelaNum(c, mk) >= 1 && (!c.parc || parcelaNum(c, mk) <= c.parc);
 // Fatura do cartão, mês a mês (mesmas regras do index.html). Compra no crédito cai na fatura do mês seguinte, ou na de x.fat quando
 // veio de uma fatura importada. S.parcelas [{pk,cartao,n,val,p,t,fat}]: a parcela p de t está na fatura "fat"; as outras caem nas seguintes. rep = todo mês.
 export const mkMais = (mk, n) => { const i = mesIdx(mk) + n; return Math.floor(i / 12) + "-" + String(i % 12 + 1).padStart(2, "0"); };
