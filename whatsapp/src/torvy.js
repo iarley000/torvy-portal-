@@ -113,6 +113,8 @@ export function torvy(S) {
 
   function interpretar(t, deIA) {
     const s = t.trim(); let m;
+    { const r = pagResposta(s); if (r) return r; }
+    if ((m = s.match(RE_FAT_VENCE))) return faturaVence(m[1] || m[3] || "", +(m[2] || m[4]));
     if (/^(oi|ol[áa]|ajuda|menu|bom dia|boa tarde|boa noite)\b/i.test(s) && s.split(/\s+/).length <= 3) return AJUDA;
     // Cartões: cadastrar, ver saldo e acertar o saldo (antes de "saldo", que vira resumo)
     if ((m = s.match(RE_CARTAO_VER))) return verCartoes(m[1] || m[2]);
@@ -159,18 +161,18 @@ export function torvy(S) {
     if ((m = s.match(/^(?:nova\s+)?conta\s+(.+?)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s+(?:todo\s+)?dia\s+(\d{1,2})(?:\s+em\s+(\d{1,3})\s*(?:x|vezes|parcelas))?\s*$/i))) { const v = num(m[2]), d = +m[3], pc = +m[4] || 0; if (!(v > 0) || d < 1 || d > 31 || (pc && (pc < 2 || pc > 120))) return null; const e = achaEmp(m[1]); const c = { id: uid(), n: m[1][0].toUpperCase() + m[1].slice(1), val: v, dia: d, emp: e?.id, pagos: {}, ...(pc ? { parc: pc, ini: ymd(agora()).slice(0, 7) } : {}) }; S.contas.push(c); return pc ? `Conta parcelada criada: ${c.n}, ${pc}x de ${brl(v)}, todo dia ${d}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${c.n}, ${brl(v)}, todo dia ${d}. Te lembro dois dias antes.`; }
     if ((m = s.match(/^paguei\s+(?:a\s+|o\s+)?(?:conta\s+)?(?:de\s+|da\s+|do\s+)?([^\d].*)$/i))) { const c = achaConta(m[1]); if (c) { if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}). ${CONTAS().filter((x) => contaSt(x).k !== "ok").length} conta(s) em aberto no mês.`; } }
     if ((m = s.match(/^(gastei|paguei|comprei)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:em|no|na|de|com|pro|pra)?\s*(.*)$/i))) {
-      const v = num(m[3]); let desc = (m[5] || "Gasto").trim() || "Gasto"; if (!(v > 0)) return null;
-      const ct = cartaoNoTexto(desc);
+      const v = num(m[3]), pg = pagDe(m[5]); let desc = (pg ? tiraPag(m[5]) : (m[5] || "")).trim() || "Gasto"; if (!(v > 0)) return null;
+      const ct = pg === "credito" && CREDITOS().length === 1 && !cartaoNoTexto(desc)?.c ? { c: CREDITOS()[0], resto: desc } : cartaoNoTexto(desc);
       if (ct?.ambiguo) return `Qual cartão: ${ct.ambiguo.map((c) => c.n).join(" ou ")}? Ex.: gastei ${m[3]} no cartão ${ct.ambiguo[0].n}`;
       if (ct?.c) return gastoCartao(ct.c, v, ct.resto);
       if (ct?.falta) return gastoSemCartao(v, ct.resto || "Compra no cartão " + (ct.nome || ""), ct.nome);
       const emp = achaEmp(desc); if (emp) { S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat: "Despesas", val: v, tipo: "saida", emp: emp.id }); const t = empTot(emp.id); return `Despesa anotada em ${emp.n}: − ${brl(v)}.\nLucro da empresa no mês: ${brl(t.l)}.`; }
-      const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat, val: v, tipo: "saida" });
+      const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: desc[0].toUpperCase() + desc.slice(1), cat, val: v, tipo: "saida", ...(pg ? { pag: pg } : {}) }); const novo = S.tx.at(-1); if (pg === "pix" || pg === "debito") ligaBanco(novo);
       const lim = +S.orc[cat] || 0, gasto = mesTx().filter((x) => x.tipo === "saida" && x.cat === cat).reduce((a, x) => a + x.val, 0);
-      return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim ? ` de ${brl(lim)} (${Math.round((gasto / lim) * 100)}%)` : ""}.` + conselhoGasto(cat);
+      return `Anotado: − ${brl(v)} em ${cat}.\nNo mês você já gastou ${brl(gasto)} em ${cat}${lim ? ` de ${brl(lim)} (${Math.round((gasto / lim) * 100)}%)` : ""}.` + conselhoGasto(cat) + (pg ? (pg === "credito" ? ` No crédito: vai para a fatura de ${proxMesN()}.` : ` No ${PAG_N[pg]}.`) : pagPergunta(novo));
     }
     if ((m = s.match(/^(recebi|ganhei|entrou|entraram)\s+(r\$\s*)?([\d.,]+)\s*(reais)?\s*(?:de|do|da|com)?\s*(.*)$/i))) {
-      const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
+      const v = num(m[3]); if (!(v > 0)) return null; S.tx.push({ id: uid(), d: hoje(), desc: (m[5] || "Entrada").trim() || "Entrada", cat: "Outros", val: v, tipo: "entrada" }); ligaBanco(S.tx.at(-1)); return `Anotado: + ${brl(v)}. Saldo do mês: ${brl(totais().b)}.`;
     }
     if ((m = s.match(/^(agend[ae]r?|marc[ae]r?|marque)\s*:?\s*(.*)$/i))) {
       const x = lerData(m[2]); if (!x.r) return "Me diga o compromisso, por exemplo: agenda sexta 10h reunião";
@@ -202,6 +204,7 @@ export function torvy(S) {
       `nome: ${S.cfg.nome || "não informado"}`,
       `perfil (informado pela pessoa): ${perfilTexto() || "nada ainda"}; perguntar_perfil: ${perguntaPerfil()}`,
       `estilo de resposta: ${S.perfil.estilo === "curto" ? "bem curto" : S.perfil.estilo === "detalhado" ? "mais detalhado" : "normal"}`,
+      `idioma das respostas: ${S.cfg?.lang === "en" ? "inglês (responda sempre em inglês)" : S.cfg?.lang === "es" ? "espanhol (responda sempre em espanhol)" : "português do Brasil"}`,
       `lembretes: ${S.lembretes.filter((x) => x.on !== false).slice(0, 20).map((x) => x.t + " " + x.h + " " + descDias(x)).join("; ") || "nenhum"}`,
       `o que você sabe do usuário: ${MEM().map((x) => x.x).join("; ") || "nada"}`,
       `OBJETIVO PRINCIPAL da pessoa (molde respostas, planos e alertas a ele): ${String(S.perfil.objetivo || "").slice(0, 200) || "não definido (pergunte quando fizer sentido)"}`,
@@ -343,6 +346,48 @@ export function torvy(S) {
     return { ini, prox, gasto, lim, tem, resta: tem ? Math.round(((base ? +base.v : lim) - depois) * 100) / 100 : 0, n: l.length };
   }
   const renova = (c, s) => `${c.tipo === "credito" ? "Fecha" : "Renova"} em ${s.prox.slice(8, 10)}/${s.prox.slice(5, 7)}`;
+  // Forma de pagamento (mesmas regras do index.html): pix, débito, dinheiro ou crédito (crédito vai para a fatura do mês seguinte).
+  // Sem forma dita, o gasto fica anotado com "pp" (pergunta pendente) e a resposta completa o último gasto pendente.
+  const RE_PAG = /(?:^|\s)(?:no|na|via|pelo|pela|com|em|foi|de)?\s*(?:cart[aã]o\s+(?:de\s+)?)?(pix|d[eé]bito|cr[eé]dito|dinheiro|esp[eé]cie|boleto|[àa]\s+vista)\b/i;
+  const pagDe = (t) => { const m = String(t || "").match(RE_PAG); if (!m) return ""; const w = norm(m[1]); return w.startsWith("cred") ? "credito" : w.startsWith("deb") ? "debito" : /dinheiro|especie|vista/.test(w) ? "dinheiro" : "pix"; };
+  const tiraPag = (t) => String(t || "").replace(new RegExp(RE_PAG.source, "ig"), " ").replace(/\s+/g, " ").trim();
+  const PAG_N = { pix: "Pix", debito: "débito", dinheiro: "dinheiro", credito: "crédito" };
+  const proxMesN = () => MESES[(agora().getMonth() + 1) % 12];
+  const CREDITOS = () => (S.cartoes || []).filter((c) => c.tipo === "credito");
+  function pagPergunta(tx) { tx.pp = Date.now(); const cs = CREDITOS(); return `\nFoi no Pix ou no cartão de crédito? Responda: pix, débito ou crédito${cs.length > 1 ? ` (ou o cartão: ${cs.map((c) => c.n).join(", ")})` : ""}.`; }
+  // Saldo nos bancos (S.bancos, o app mostra): Pix/débito e entradas ficam ligados ao banco principal
+  const BANCOS = () => (Array.isArray(S.bancos) ? S.bancos : []);
+  const bancoPrincipal = () => BANCOS().find((b) => b.principal && (b.moeda || "BRL") === "BRL") || BANCOS().find((b) => (b.moeda || "BRL") === "BRL") || null;
+  function ligaBanco(tx, b) { b = b || bancoPrincipal(); if (!b || tx.cartao || tx.emp || tx.pag === "credito" || tx.pag === "dinheiro") return; tx.banco = b.id; tx.ts = tx.ts || marca(); }
+  const RE_FAT_VENCE = /^(?:a\s+)?(?:minha\s+)?fatura\s+(?:do\s+(?:meu\s+)?(?:cart[aã]o\s+)?(.+?)\s+)?vence\s+(?:todo\s+)?(?:dia\s+)?(\d{1,2})\b.*$|^(?:o\s+)?(?:meu\s+)?cart[aã]o\s+(.+?)\s+vence\s+(?:todo\s+)?(?:dia\s+)?(\d{1,2})\b.*$/i;
+  function faturaVence(nome, d) {
+    const cs = CREDITOS(); if (!(d >= 1 && d <= 31)) return "Me diga o dia, de 1 a 31.";
+    const n = norm(nome || "").replace(/^(de |do )?credito ?/, "").trim();
+    let c = n ? cs.find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)) || norm(x.band || "") === n) : cs.length === 1 ? cs[0] : null;
+    if (!c && n) c = (S.cartoes || []).find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)));
+    if (!c) return cs.length ? `Qual cartão? ${cs.map((x) => x.n).join(", ")}. Ex.: "fatura do ${cs[0].n} vence dia ${d}".` : "Cadastre o cartão de crédito primeiro (Carteira > Cartões) e depois me diga quando a fatura vence.";
+    c.tipo = "credito"; c.venc = d; return `Anotado: a fatura do ${c.n} vence todo dia ${d}. Gasto no crédito entra na fatura do mês seguinte.`;
+  }
+  // Respostas curtas que não precisam de IA (o /pensar tenta antes de chamar a IA)
+  function rapido(t) { const s = String(t || "").trim().replace(/[.!…]+$/, ""); const r = pagResposta(s); if (r) return r; const m = s.match(RE_FAT_VENCE); return m ? faturaVence(m[1] || m[3] || "", +(m[2] || m[4])) : null; }
+  const pagSobra = (t, nomes) => { let r = " " + t + " "; for (const n of nomes) if (n) r = r.split(n).join(" "); return r.replace(/\b(cartao|de|do|da|no|na|o|a|e|credito|debito|beneficio|vale|foi|pelo|pela|com|meu|minha|pix|via|banco)\b/g, " ").trim(); };
+  function pagResposta(s0) {
+    const t = norm(s0).replace(/[.!?]+$/, "").replace(/^(foi |no |na |pelo |pela |via |com |e )+/, "").trim(); if (!t || t.length > 40) return null;
+    const tx = [...S.tx].reverse().find((x) => x.pp && Date.now() - x.pp < 15 * 60000); if (!tx) return null;
+    let c = null, pag = "";
+    if (/^(pix|debito|dinheiro|especie|boleto|a vista)( .+)?$/.test(t) && (!/ /.test(t) || BANCOS().some((b) => t.includes(norm(b.n)) && !pagSobra(t, [norm(b.n)])))) pag = pagDe(t) || "pix";
+    else {
+      c = (S.cartoes || []).find((x) => t.includes(norm(x.n)) || (x.band && t === norm(x.band)));
+      if (c && pagSobra(t, [norm(c.n), norm(c.band || "")])) return null;
+      if (c) pag = c.tipo === "credito" ? "credito" : c.tipo === "beneficio" ? "beneficio" : "debito";
+      else if (/^(cartao|credito|cartao de credito|no credito)$/.test(t)) { const cs = CREDITOS(); if (cs.length > 1) return `Qual cartão: ${cs.map((x) => x.n).join(" ou ")}?`; c = cs[0] || null; pag = "credito"; }
+      else return null;
+    }
+    delete tx.pp; tx.pag = pag; if (c) tx.cartao = c.id;
+    if (!c && (pag === "pix" || pag === "debito")) ligaBanco(tx, BANCOS().find((b) => t.includes(norm(b.n))));
+    if (pag === "credito") return `💳 ${brl(+tx.val)} no crédito${c ? ` (${c.n})` : ""}: entra na fatura de ${proxMesN()}.` + (c ? "\n" + linhaCartao(c) : "");
+    return c ? `Certo: ${brl(+tx.val)} no ${c.n}.\n` + linhaCartao(c) : `Certo: ${brl(+tx.val)} no ${PAG_N[pag] || pag}.`;
+  }
   function linhaCartao(c) {
     const s = saldoCartao(c);
     if (!s.tem) return `${c.n}: ${brl(s.gasto)} gastos neste ciclo. ${renova(c, s)}.`;
@@ -379,8 +424,8 @@ export function torvy(S) {
   const achaCartao = (n) => { if (!n) return null; const r = cartaoNoTexto(/cart/i.test(n) ? n : "cartão " + n); return r?.c || (r?.ambiguo ? r : null); };
   function gastoCartao(c, v, desc, d) {
     const g = guessCat(desc || ""), cat = g !== "Outros" ? g : c.tipo === "beneficio" ? "Alimentação" : "Outros";
-    S.tx.push({ id: uid(), d: d || hoje(), desc: cap(desc) || "Compra no " + c.n, cat, val: v, tipo: "saida", cartao: c.id, ts: marca() });
-    return `Anotado: − ${brl(v)} no cartão ${c.n} (${cat}).\n` + linhaCartao(c);
+    S.tx.push({ id: uid(), d: d || hoje(), desc: cap(desc) || "Compra no " + c.n, cat, val: v, tipo: "saida", cartao: c.id, ...(c.tipo === "credito" ? { pag: "credito" } : {}), ts: marca() });
+    return `Anotado: − ${brl(v)} no cartão ${c.n} (${cat}).${c.tipo === "credito" ? ` Vai para a fatura de ${proxMesN()}.` : ""}\n` + linhaCartao(c);
   }
   function gastoSemCartao(v, desc, nome) {
     const cat = guessCat(desc); S.tx.push({ id: uid(), d: hoje(), desc: cap(desc), cat, val: v, tipo: "saida" });
@@ -507,6 +552,8 @@ export function torvy(S) {
     switch (a.tipo) {
       case "gasto": case "receita": {
         if (!(v > 0)) return null;
+        const pg = a.tipo === "gasto" ? (pagDe(a.pagamento) || pagDe(t)) : "";
+        if (a.tipo === "gasto" && !a.cartao && pg === "credito" && CREDITOS().length === 1 && !a.empresa) a = { ...a, cartao: CREDITOS()[0].n };
         if (a.tipo === "gasto" && a.cartao && !a.empresa) {
           const c = achaCartao(a.cartao);
           if (c?.ambiguo) return `Qual cartão: ${c.ambiguo.map((x) => x.n).join(" ou ")}? Não anotei os ${brl(v)}; repita dizendo o cartão.`;
@@ -516,9 +563,10 @@ export function torvy(S) {
         const emp = a.empresa ? empPorNome(a.empresa) : null;
         if (a.empresa && !emp) return `Não achei a empresa "${a.empresa}". Crie primeiro: criar empresa ${a.empresa}`;
         const entrada = a.tipo === "receita";
-        S.tx.push({ id: uid(), d, desc: cap(t) || (entrada ? "Entrada" : "Gasto"), cat: emp ? (entrada ? "Vendas" : "Despesas") : entrada ? "Outros" : catOk(a.categoria, t), val: v, tipo: entrada ? "entrada" : "saida", emp: emp?.id });
+        S.tx.push({ id: uid(), d, desc: cap(pg ? tiraPag(t) : t) || (entrada ? "Entrada" : "Gasto"), cat: emp ? (entrada ? "Vendas" : "Despesas") : entrada ? "Outros" : catOk(a.categoria, t), val: v, tipo: entrada ? "entrada" : "saida", emp: emp?.id, ...(pg ? { pag: pg } : {}) });
+        if (!emp && (entrada || pg === "pix" || pg === "debito")) ligaBanco(S.tx.at(-1));
         if (emp) { const x = empTot(emp.id); return `${entrada ? "Entrada" : "Despesa"} anotada em ${emp.n}: ${entrada ? "+" : "−"} ${brl(v)}. Lucro no mês: ${brl(x.l)}.`; }
-        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${cap(t) || "Gasto"}).` + conselhoGasto(S.tx.at(-1).cat);
+        return entrada ? `Anotado: + ${brl(v)} (${cap(t) || "Entrada"}). Saldo do mês: ${brl(totais().b)}.` : `Anotado: − ${brl(v)} em ${S.tx.at(-1).cat} (${S.tx.at(-1).desc}).` + conselhoGasto(S.tx.at(-1).cat) + (pg ? (pg === "credito" ? ` No crédito: vai para a fatura de ${proxMesN()}.` : "") : pagPergunta(S.tx.at(-1)));
       }
       case "criar_empresa": {
         if (!t) return null; if (empPorNome(t)) return `A empresa ${empPorNome(t).n} já existe.`;
@@ -623,7 +671,7 @@ export function torvy(S) {
   function autorizarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = true; S.consent.saudeTs = Date.now(); return "Dieta ligada. ✅ Agora posso registrar suas refeições e calorias. Para desligar, escreva *desligar dieta* (ou use Ajustes no app)."; }
   function desligarDieta() { S.consent = S.consent || { v: 0, ts: 0 }; S.consent.saude = false; S.consent.saudeTs = Date.now(); return "Dieta desligada. Não vou mais registrar refeições."; }
 
-  return { interpretar, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
+  return { interpretar, rapido, resumo, contexto, aplicar, consultar, autorizarDieta, desligarDieta, evolucao };
 }
 
 // ---------- equipe do Torvy: cada assunto tem um responsável (personagens fictícios) ----------

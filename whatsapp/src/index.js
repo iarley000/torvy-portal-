@@ -60,7 +60,7 @@ Leia a mensagem nova e devolva:
 - Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
-- gasto: valor, texto (o que foi), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data, cartao (o apelido do cartão quando a pessoa disser em qual cartão pagou; use o nome que está em "cartões" no contexto)
+- gasto: valor, texto (o que foi), pagamento (pix, debito, dinheiro ou credito, só se a pessoa disser como pagou; se não disser, deixe vazio que o app pergunta), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data, cartao (o apelido do cartão quando a pessoa disser em qual cartão pagou; use o nome que está em "cartões" no contexto)
 - cartao_criar: texto (apelido do cartão; sem apelido, use o nome da bandeira. Ex.: Pluxee, Mastercard, BB Visa), bandeira (uma destas, se disser: Visa, Mastercard, Elo, American Express, Hipercard, Hiper, Diners Club, Discover, JCB, Cabal, UnionPay, Banescard, Sorocred, Credsystem, Aura, Pluxee, Alelo, VR, Ticket, Flash, Caju, Swile, Ben, iFood Benefícios, Mercado Pago Benefícios, Up Brasil, Verocard, Valecard ou Green Card), categoria (beneficio para alimentação/refeição/vale, credito ou debito), valor (quanto tem por mês ou o limite), dia (dia que renova ou que a fatura fecha; sem dia, 1) | cartao_saldo: cartao, valor (saldo que a pessoa diz que tem agora)
 - receita: valor, texto, empresa (venda, faturamento ou entrada de uma empresa existente), data. "A empresa X teve lucro de N" sem mais detalhes: receita na empresa X com texto "Lucro informado".
 - criar_empresa: texto (nome), valor (meta de receita no mês, se disser) | meta_empresa: empresa, valor
@@ -119,7 +119,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
+            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, pagamento: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -394,7 +394,7 @@ async function tratarPedido(req, env, ctx) {
         let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
         const audio = String(corpo?.audio || "");
         if (!/^[A-Za-z0-9+/=]{100,}$/.test(audio)) return json({ erro: "Áudio inválido." }, 400, env, origem);
-        return json({ texto: await transcreverBase64(audio, env) }, 200, env, origem);
+        return json({ texto: await transcreverBase64(audio, env, corpo?.lang) }, 200, env, origem);
       }
       // Pedidos de acesso (só o dono): ver, aprovar (vira convidado e recebe o convite por e-mail) ou recusar (apaga)
       // Cérebro: área do administrador (só o dono). Mostra uso e dificuldades por pessoa, nunca o conteúdo dos dados.
@@ -621,6 +621,13 @@ async function tratarPedido(req, env, ctx) {
               ...(/^\d{4}-\d{2}-\d{2}$/.test(String(info.prazo || "")) ? { prazo: info.prazo } : {}) };
             S.projetos.push(pj);
           }
+          // Resposta curta à pergunta "Pix ou crédito?" e "fatura vence dia X": resolve sem IA
+          if (!ia && !pj && !dep && corpo.analise !== true && !img && !pdfB64 && texto.length <= 60) {
+            S.chat = chatSalvo;
+            const r = torvy(S).rapido(texto);
+            if (r) { if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: r, aplicado: true }, 200, env, origem); continue; }
+            if (chatApp) S.chat = chatApp;
+          }
           if (!ia) {
             const pedido = pj
               ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}${pj.prazo ? ", prazo " + pj.prazo : ""}). Etapas: ${(pj.etapas || []).slice(-30).map((e) => (e.ok ? "[feita] " : "[aberta] ") + e.t).join(" | ") || "nenhuma"}. Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
@@ -782,12 +789,13 @@ function juntarResposta(resposta, feitas) {
 
 const DICA_AUDIO = "Conversa em português do Brasil com o Torvy, sobre reais, Pix, academia, treino, dieta, proteína, calorias, agenda, tarefa, projeto e rotina.";
 // Áudio vira texto com o Whisper do Cloudflare (grátis até ~200 minutos por dia)
-async function transcreverBase64(audio, env) {
+async function transcreverBase64(audio, env, lang) {
   if (!audio || !env.AI) return "";
+  const lg = lang === "en" || lang === "es" ? lang : "pt";
   try {
     // A dica com palavras comuns do Torvy ajuda o Whisper a acertar nomes, valores e pontuação
-    let r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt", vad_filter: true, initial_prompt: DICA_AUDIO })
-      .catch(() => env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "pt" }));
+    let r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: lg, vad_filter: true, ...(lg === "pt" ? { initial_prompt: DICA_AUDIO } : {}) })
+      .catch(() => env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: lg }));
     let t = String(r?.text || "").trim();
     if (!t && r?.segments?.length) t = r.segments.map((x) => x.text).join(" ").trim();
     return t.replace(/[.!…]+$/, "");
