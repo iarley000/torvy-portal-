@@ -2,6 +2,7 @@
 // comparado ao mês de antes dele. Vai para o e-mail da conta e para o e-mail alternativo de Ajustes.
 // Só lê os dados da pessoa; nada sai para fora além do e-mail que ela mesma cadastrou.
 
+import { faturasMes } from "./torvy.js";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const pad = (n) => String(n).padStart(2, "0");
 const brl = (v) => (Math.round((+v || 0) * 100) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -26,7 +27,7 @@ export function dadosRelatorio(S, ano, mes, ateDia = 0) {
   const top = L.filter((x) => x.tipo === "saida").sort((a, b) => b.val - a.val).slice(0, 5).map((x) => ({ d: x.d, desc: x.desc || x.cat, cat: x.cat, v: +x.val }));
   const dias = ateDia || new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
   const prox = mesKey(ano, mes + 1), idx = (k) => +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1);
-  const contasProx = (Array.isArray(S.contas) ? S.contas : []).filter((c) => !c.parc || (idx(prox) - idx(c.ini || prox) >= 0 && idx(prox) - idx(c.ini || prox) < c.parc)).reduce((a, c) => a + (+c.val || 0), 0);
+  const contasProx = (Array.isArray(S.contas) ? S.contas : []).filter((c) => !c.parc || (idx(prox) - idx(c.ini || prox) >= 0 && idx(prox) - idx(c.ini || prox) < c.parc)).reduce((a, c) => a + (+c.val || 0), 0) + faturasMes(S, prox).reduce((a, f) => a + f.val, 0);
   const variacoes = cats.filter((x) => x.ant > 0 || x.v > 0).map((x) => ({ ...x, dif: x.v - x.ant }));
   const subiu = [...variacoes].sort((a, b) => b.dif - a.dif)[0], caiu = [...variacoes].sort((a, b) => a.dif - b.dif)[0];
   return {
@@ -54,7 +55,7 @@ function dica(D) {
   if (passou) return `${passou.c} passou do limite em ${brl(passou.v - passou.lim)}. Vale rever esse limite ou cortar um pouco em ${D.nomeProx}.`;
   if (D.taxa !== null && D.taxa >= 0.2) return `Você guardou ${pct(D.taxa)} do que entrou. A meta clássica é 20%: você já está lá. Que tal separar esse valor logo no dia do pagamento?`;
   if (D.taxa !== null && D.taxa > 0) return `Você guardou ${pct(D.taxa)} do que entrou. Tente chegar a 20% em ${D.nomeProx}: corte primeiro o que mais pesou.`;
-  if (D.contasProx > 0) return `Em ${D.nomeProx} já tem ${brl(D.contasProx)} em contas fixas e parcelas. Deixe esse valor reservado.`;
+  if (D.contasProx > 0) return `Em ${D.nomeProx} já tem ${brl(D.contasProx)} em contas, parcelas e fatura do cartão. Deixe esse valor reservado.`;
   return "Registre todo gasto na hora (no app ou falando com o Torvy): quanto mais completo, melhor o relatório do mês que vem.";
 }
 const seta = (v, ant) => { if (!ant && !v) return ""; if (!ant) return "novo"; const p = (v - ant) / ant; if (Math.abs(p) < 0.01) return "="; return (p < 0 ? "▼ " : "▲ ") + Math.abs(Math.round(p * 100)) + "%"; };
@@ -86,7 +87,7 @@ export function relatorioHtml(D, { nomePessoa = "", link = "https://torvy.com.br
   if (D.cats.length) partes.push(sec("Por categoria") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${D.cats.map(linhaCat).join("")}</table>`);
   if (D.cartoes.length) partes.push(sec("Por cartão") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${D.cartoes.map((c) => `<tr><td style="padding:7px 0;font-size:14px;border-bottom:1px solid #f0f0f0">💳 ${esc(c.n)}${c.band && c.band !== c.n ? ` <span style="font-size:11px;border:1px solid #111111;border-radius:5px;padding:0 5px">${esc(c.band)}</span>` : ""}</td><td style="padding:7px 0;font-size:14px;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap"><b>${brl(c.v)}</b>${c.lim ? `<span style="color:#888888"> de ${brl(c.lim)}</span>` : ""} <span style="font-size:12px;color:${corSeta(c.v, c.ant)}">${seta(c.v, c.ant)}</span></td></tr>`).join("")}</table>`);
   if (D.top.length) partes.push(sec("Maiores gastos") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${D.top.map((x) => `<tr><td style="padding:6px 0;font-size:14px;border-bottom:1px solid #f0f0f0">${esc(x.desc)} <span style="color:#888888;font-size:12px">· ${x.d.slice(8, 10)}/${x.d.slice(5, 7)} · ${esc(x.cat)}</span></td><td style="padding:6px 0;font-size:14px;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap">${brl(x.v)}</td></tr>`).join("")}</table>`);
-  const comp = [D.caiu ? `✅ ${esc(D.caiu.c)} caiu ${brl(-D.caiu.dif)}` : "", D.subiu ? `⚠️ ${esc(D.subiu.c)} subiu ${brl(D.subiu.dif)}` : "", D.contasProx ? `📅 ${esc(D.nomeProx[0].toUpperCase() + D.nomeProx.slice(1))} já tem ${brl(D.contasProx)} em contas fixas e parcelas` : ""].filter(Boolean);
+  const comp = [D.caiu ? `✅ ${esc(D.caiu.c)} caiu ${brl(-D.caiu.dif)}` : "", D.subiu ? `⚠️ ${esc(D.subiu.c)} subiu ${brl(D.subiu.dif)}` : "", D.contasProx ? `📅 ${esc(D.nomeProx[0].toUpperCase() + D.nomeProx.slice(1))} já tem ${brl(D.contasProx)} em contas, parcelas e fatura do cartão` : ""].filter(Boolean);
   if (comp.length) partes.push(sec(`Comparado com ${D.nomeAnt}`) + `<p style="font-size:14px;line-height:1.8;margin:0;color:#333333">${comp.join("<br>")}</p>`);
   partes.push(`<div style="background:${cor};color:${tx};border-radius:14px;padding:16px 18px;margin:26px 0 0"><div style="font-size:12px;color:${tx2};margin:0 0 4px">Dica para ${esc(D.parcial ? "o resto do mês" : D.nomeProx)}</div><div style="font-size:14.5px;line-height:1.55">${esc(dica(D))}</div></div>`);
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(titulo)}</title></head>

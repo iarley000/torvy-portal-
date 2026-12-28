@@ -15,7 +15,8 @@ const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i };
 const CATN = [...Object.keys(CATS), "Outros"];
-export const guessCat = (t) => CATN.find((c) => CATS[c] && CATS[c].test(t)) || "Outros";
+// "Mercado Livre" e "Mercado Pago" não são supermercado
+export const guessCat = (t) => { const x = String(t || "").replace(/mercado ?pago/ig, " "); return /mercado ?livre|netshoes/i.test(x) ? "Compras" : CATN.find((c) => CATS[c] && CATS[c].test(x)) || "Outros"; };
 const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
 // Cartões: só apelido e bandeira (nunca número, validade ou código). Saldo = valor do mês − gastos do ciclo.
 // Bandeiras que operam no Brasil: crédito/débito e benefícios (alimentação/refeição)
@@ -64,6 +65,17 @@ const DIETA_OFF = "A Dieta está desligada porque peso e refeições são dados 
 const mesIdx = (x) => { const [a, b] = String(x).split("-"); return +a * 12 + (+b - 1); };
 export const parcelaNum = (c, mk) => mesIdx(mk) - mesIdx(c.ini || mk) + 1;
 export const parcelaOk = (c, mk) => !c.parc || (parcelaNum(c, mk) >= 1 && parcelaNum(c, mk) <= c.parc);
+// Fatura do cartão, mês a mês (mesmas regras do index.html). Compra no crédito cai na fatura do mês seguinte, ou na de x.fat quando
+// veio de uma fatura importada. S.parcelas [{pk,cartao,n,val,p,t,fat}]: a parcela p de t está na fatura "fat"; as outras caem nas seguintes. rep = todo mês.
+export const mkMais = (mk, n) => { const i = mesIdx(mk) + n; return Math.floor(i / 12) + "-" + String(i % 12 + 1).padStart(2, "0"); };
+export function faturasMes(S, mk) {
+  const cartoes = Array.isArray(S.cartoes) ? S.cartoes : [], G = {};
+  const g = (id) => { const c = cartoes.find((x) => x.id === id), k = c ? c.id : ""; return G[k] || (G[k] = { id: k, n: c ? c.n : "cartão", dia: +c?.venc || 0, val: 0, itens: 0, ult: [] }); };
+  const credito = (x) => x.tipo === "saida" && (x.pag === "credito" || (!!x.cartao && cartoes.find((c) => c.id === x.cartao)?.tipo === "credito"));
+  for (const x of Array.isArray(S.tx) ? S.tx : []) if (x && !x.emp && x.d && credito(x) && (x.fat || mkMais(String(x.d).slice(0, 7), 1)) === mk) { const f = g(x.cartao); f.val += +x.val || 0; f.itens++; if (x.pt && x.pt[0] === x.pt[1]) f.ult.push(x.desc); }
+  for (const q of Array.isArray(S.parcelas) ? S.parcelas : []) { const i = mesIdx(mk) - mesIdx(q.fat); if (i >= 1 && (q.rep || i <= q.t - q.p)) { const f = g(q.cartao); f.val += +q.val || 0; f.itens++; if (!q.rep && q.p + i === q.t) f.ult.push(q.n); } }
+  return Object.values(G).map((f) => ({ ...f, val: Math.round(f.val * 100) / 100 })).filter((f) => f.val > 0);
+}
 
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
@@ -71,9 +83,10 @@ export function estadoVazio() {
     chat: [{ w: "bot", x: AJUDA, ts: Date.now() }], u: 0 };
 }
 
+const MAX_ACOES = 40; // itens gravados por mensagem
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
-  for (const k of ["emps", "contas", "cartoes", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes"]) if (!Array.isArray(S[k])) S[k] = [];
+  for (const k of ["emps", "contas", "cartoes", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes", "parcelas"]) if (!Array.isArray(S[k])) S[k] = [];
   S.orc = S.orc || {}; S.cfg = S.cfg || {}; S.perfil = S.perfil && typeof S.perfil === "object" ? S.perfil : {};
   const EMPS = () => S.emps, CONTAS = () => S.contas.filter((c) => parcelaOk(c, ymd(agora()).slice(0, 7))), MEM = () => S.mem;
   const saudeOk = () => !!S.consent?.saude;
@@ -212,8 +225,9 @@ export function torvy(S) {
       `a receber: ${(Array.isArray(S.receber) ? S.receber : []).slice(0, 20).map((r) => r.n + " " + brl(+r.val) + " dia " + r.dia + (r.fixo ? " todo mês" : r.mes ? " em " + r.mes : "")).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => { const p = e.perfil || {}; const d = [p.cargo && "papel: " + p.cargo, p.tipo, p.serve && "faz: " + String(p.serve).slice(0, 140), p.quem && "atende " + p.quem, p.como, Array.isArray(p.canais) && p.canais.length && "canais: " + p.canais.join("/"), p.fase, p.obj && "objetivo: " + p.obj].filter(Boolean).join("; "); return e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "") + (d ? " [" + d + "]" : ""); }).join(", ") || "nenhuma"}`,
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
-      `próximos meses (contas fixas + parcelas): ${[1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(agora()); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i); const mk = ymd(d).slice(0, 7); const l = (S.contas || []).filter((c) => parcelaOk(c, mk)); return mk + " " + brl(l.reduce((t, c) => t + (+c.val || 0), 0)) + (l.some((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc) ? " (última parcela de " + l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n).join(", ") + ")" : ""); }).join("; ")}`,
-      `cartões (só apelido e bandeira): ${S.cartoes.map((c) => c.n + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
+      `faturas do cartão deste mês: ${faturasMes(S, ymd(agora()).slice(0, 7)).map((f) => f.n + " " + brl(f.val) + (f.dia ? " vence dia " + f.dia : "")).join("; ") || "nenhuma"}`,
+      `próximos meses, total a pagar (contas fixas, parcelas e faturas do cartão já conhecidas): ${[1, 2, 3, 4, 5, 6].map((i) => { const mk = mkMais(ymd(agora()).slice(0, 7), i), l = (S.contas || []).filter((c) => parcelaOk(c, mk)), f = faturasMes(S, mk); const ult = [...l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n), ...f.flatMap((x) => x.ult)]; return mk + " " + brl([...l, ...f].reduce((t, c) => t + (+c.val || 0), 0)) + (f.length ? " (" + f.map((x) => "fatura " + x.n + " " + brl(x.val)).join(", ") + ")" : "") + (ult.length ? " (última parcela de " + ult.slice(0, 6).join(", ") + ")" : ""); }).join("; ")}`,
+      `cartões (apelido, bandeira e final): ${S.cartoes.map((c) => c.n + (c.fim ? " *" + c.fim : "") + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
       `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
@@ -542,9 +556,12 @@ export function torvy(S) {
   // Aplica as ações e devolve uma linha de confirmação para cada uma
   function aplicar(acoes) {
     const out = [];
-    for (const a of (Array.isArray(acoes) ? acoes : []).slice(0, 10)) {
+    const L = Array.isArray(acoes) ? acoes : [];
+    for (const a of L.slice(0, MAX_ACOES)) {
       try { const r = aplicarUma(a); if (r) out.push(r); } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
     }
+    // passou do limite: diz o que ficou de fora, para ninguém achar que tudo foi gravado
+    if (L.length > MAX_ACOES) out.push(`⚠️ Gravei só os ${MAX_ACOES} primeiros itens. Ficaram ${L.length - MAX_ACOES} de fora. Para fatura ou extrato, use Importar: o arquivo entra inteiro e você confere antes de salvar.`);
     return out;
   }
   function aplicarUma(a) {
@@ -649,6 +666,24 @@ export function torvy(S) {
       case "consultar": return consultar(t);
       case "cartao_criar": return criarCartao({ texto: t || a.cartao, valor: v, dia: a.dia, bandeira: a.bandeira, categoria: norm(a.categoria).replace(/[^a-z]/g, "") });
       case "cartao_saldo": return saldoInformado(a.cartao || t, v);
+      case "cartao_vencimento": return faturaVence(a.cartao || t, Math.round(+a.dia || v));
+      case "cartao_final": case "pendencia_ignorar": {
+        const cs = CREDITOS(), n = norm(a.cartao || ""), c = (n ? cs.find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)) || norm(x.band || "") === n || x.fim === n) : null) || (cs.length === 1 ? cs[0] : null);
+        if (!c) return cs.length ? `Qual cartão? ${cs.map((x) => x.n + (x.fim ? " *" + x.fim : "")).join(", ")}.` : "Cadastre o cartão de crédito primeiro (Carteira > Cartões).";
+        if (a.tipo === "pendencia_ignorar") { const venc = /venc/i.test(t); c[venc ? "vencNao" : "fimNao"] = 1; return `Tudo bem, não pergunto mais ${venc ? "o vencimento" : "o final"} do ${c.n}.`; }
+        const f = String(a.texto || a.valor || "").replace(/[\s.*-]/g, "");
+        if (/\d{5,}/.test(f)) return "Por segurança, só os 4 últimos dígitos, nunca o número inteiro.";
+        const m = f.match(/^(\d{4})$/) || String(a.texto || "").match(/(?:^|\D)(\d{4})(?:\D|$)/); if (!m) return "Me diga só os 4 últimos dígitos. Ex.: final 1234.";
+        c.fim = m[1]; delete c.fimNao; return `Anotado: ${c.n} *${c.fim}.`;
+      }
+      case "banco_saldo": {
+        if (!t || !(v >= 0)) return null; if (/\d{5,}/.test(t)) return "Por segurança, só o nome do banco, nunca agência ou conta.";
+        const B = Array.isArray(S.bancos) ? S.bancos : (S.bancos = []), n = norm(t).replace(/^(banco|no|na|do|da) /, "");
+        let b = B.find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)));
+        if (!b) { b = { id: uid(), n: cap(t).slice(0, 40), saldo: 0, ts: 0, moeda: "BRL", ...(B.length ? {} : { principal: true }) }; B.push(b); }
+        b.saldo = Math.round(v * 100) / 100; b.ts = marca(); return `Anotado: ${b.n} com ${brl(b.saldo)} agora.`;
+      }
+      case "simular": return null; // simulação não grava nada (o /pensar calcula e a IA escreve)
       case "lembrete": return criarLembrete(a);
       case "apagar_lembrete": { const l = S.lembretes.find((x) => parecido(x.t, t)); return l ? pedirApagar("lembretes", l) : `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`; }
       case "apagar": return pedirApagarTexto(a.campo || "gasto", t, a.data);
