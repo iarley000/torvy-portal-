@@ -101,3 +101,12 @@ O Torvy vigia sozinho, sem atrapalhar quem usa normalmente:
 - **Pedir acesso:** na tela de entrada, "Ainda não tem convite? Pedir acesso". A pessoa deixa nome, e-mail, WhatsApp e marca o aceite (LGPD). Ela recebe um link para confirmar o e-mail (48 horas, uma vez só). Só depois de confirmar você é avisado, no WhatsApp e no `EMAIL_DONO`, e o pedido aparece em Ajustes > Segurança > **Pedidos de acesso**. **Aprovar** vira convidado e manda o convite por e-mail (a pessoa cria a própria senha). **Recusar** apaga os dados na hora. Pedido não decidido some em 30 dias.
 - Proteções do pedido: só pelo site oficial, até 3 pedidos por dia do mesmo endereço, no máximo 30 na fila, campo escondido contra robôs e a mesma resposta para tudo, para ninguém descobrir quem já é convidado. Precisa da `RESEND_API_KEY`.
 - No banco: `pacesso:` (pedido, criptografado), `pactok:` (resumo do link de confirmação) e `pacip:` (contador por resumo do IP).
+
+## Página E-mail (Outlook)
+
+- **Senha:** a pessoa entra no site da Microsoft (OAuth 2.0 com PKCE). O Torvy recebe só uma autorização, que pode ser cancelada no app (Contas ligadas > Desligar) ou em account.live.com/consent/Manage.
+- **O que fica no banco:** `outlook:` (endereço da conta e autorização, criptografados com a chave da pessoa), `olstate:` (pedido de ligação, 15 minutos, uso único) e `olenv:` (código de cada envio, 24 horas, para o mesmo e-mail nunca sair duas vezes). Nenhum e-mail é guardado.
+- **Ligar conta:** a volta da Microsoft só devolve o código ao app. Quem confirma é a sessão da própria pessoa, então um link mandado por outra pessoa não prende o e-mail de ninguém.
+- **E-mail aberto:** aparece num quadro isolado, sem scripts nem formulários. Imagens de fora ficam bloqueadas até a pessoa pedir, porque avisam o remetente que o e-mail foi aberto. Se a Microsoft reprovou o remetente (DMARC), aparece um aviso.
+- **IA:** só recebe e-mails quando a pessoa pede, com aceite próprio na primeira vez. Ela devolve um plano; quem move, exclui ou envia é a pessoa, ao confirmar. Assim, um e-mail com ordens escondidas não consegue mexer na caixa.
+- **Limites:** 6 contas por pessoa, 50 destinatários e 6 MB de anexos por e-mail, 10 envios por minuto. Não é ferramenta de disparo em massa.
