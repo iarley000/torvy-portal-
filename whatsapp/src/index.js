@@ -254,6 +254,7 @@ async function tratarPedido(req, env, ctx) {
         "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
         "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
         "WhatsApp: desligado (o Torvy não usa mais a Meta)",
+        "IA: mensagens simples em " + (env.MODELO || MODELO_PADRAO) + " · análises, PDF e fotos em " + (env.MODELO_FORTE || MODELO_FORTE) + (env.MODELO_FORTE ? " (definido em MODELO_FORTE)" : " (padrão)") + " · pesquisa na internet " + (env.PESQUISA === "nao" ? "desligada" : "ligada"),
         "Voz do app (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
         "Notificação no celular: " + (np ? np.n + " conta(s) com aparelho ativado" : "sem dados"),
       ];
