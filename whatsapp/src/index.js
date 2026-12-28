@@ -23,7 +23,7 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk } from "./torvy.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -46,6 +46,7 @@ Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
+Fatura do cartão: o contexto traz a fatura deste mês e o total a pagar dos próximos meses (contas, parcelas e faturas já conhecidas). Use esses números para "quanto vou pagar em março" e diga que gastos novos ainda vão somar. Fatura ou extrato inteiro não se registra item por item: oriente a anexar o arquivo (Excel, CSV, OFX ou PDF) aqui na conversa ou em Importar; o app abre uma prévia, a pessoa tira o que não é dela e só então salva.
 Você é uma IA completa dentro do app: além de organizar a vida da pessoa, responda qualquer pergunta que ela fizer (receitas, textos, contas, ideias, estudos, dúvidas do dia a dia), como um assistente de IA normal, sempre dentro das políticas de uso da Anthropic. Não sugira comandos nem liste exemplos do que a pessoa pode dizer: responda ao que ela perguntou. Quando souber o nome da pessoa (campo nome do contexto), chame-a pelo nome de forma natural (no começo das respostas, sem repetir em toda frase). Você é só o Torvy (sem equipe nem outros nomes). Responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Siga o procedimento de cada assunto:
 Memória: quando a pessoa contar algo duradouro sobre ela (preferências, rotina, família, trabalho, objetivos, restrições, gostos), registre com a ação memoria sem perguntar, em uma frase curta. Use a memória e a conversa recente do contexto para responder como quem já conhece a pessoa; não peça de novo o que ela já disse.
 - Finanças: 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
@@ -1039,6 +1040,14 @@ function icsDe(S) {
     const dd = d.replace(/-/g, ""), prox = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
     L.push("BEGIN:VEVENT", "UID:conta-" + c.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: " + c.n + " R$ " + Number(c.val).toFixed(2).replace(".", ",")), "END:VEVENT");
   }
+  for (let i = 0; i < 3; i++) {
+    const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), mk = a.toISOString().slice(0, 7), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
+    for (const f of faturasMes(S, mk)) {
+      if (!f.dia) continue;
+      const dia = Math.min(f.dia, nd), dd = mk.replace("-", "") + String(dia).padStart(2, "0"), prox = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), dia + 1)).toISOString().slice(0, 10).replace(/-/g, "");
+      L.push("BEGIN:VEVENT", "UID:fatura-" + (f.id || "cartao") + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: fatura " + f.n + " R$ " + f.val.toFixed(2).replace(".", ",")), "END:VEVENT");
+    }
+  }
   L.push("END:VCALENDAR");
   return dobrar(L);
 }
@@ -1073,6 +1082,11 @@ export function vencidos(S, agoraMs = Date.now()) {
     const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && parcelaOk(c, mk) && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
     S.contasAv = dia;
     if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
+    // fatura do cartão que vence hoje ou amanhã (um dia 31 em mês curto conta como o último dia)
+    const mk1 = nd === n.getUTCDate() ? new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)).toISOString().slice(0, 7) : "", fv = [];
+    for (const f of faturasMes(S, mk)) { const q = Math.min(f.dia, nd) - n.getUTCDate(); if (f.dia && (q === 0 || q === 1)) fv.push([f, q]); }
+    if (mk1) for (const f of faturasMes(S, mk1)) if (f.dia === 1) fv.push([f, 1]);
+    if (fv.length) out.push("💳 " + fv.map(([f, q]) => `A fatura ${f.n} de R$ ${f.val.toFixed(2).replace(".", ",")} vence ${q ? "amanhã" : "hoje"}`).join("; ") + ".");
   }
   // limpa lembretes de uma vez já passados há mais de 2 dias
   const corte = new Date(agoraMs - 3 * 3600000 - 2 * 86400000).toISOString().slice(0, 10);
