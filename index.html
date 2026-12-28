@@ -968,7 +968,7 @@ section[data-v] .pgTop h2,section[data-v]>h2{color:color-mix(in srgb,var(--acc) 
 .ftP>.card+.card{margin-top:14px}
 .ftP>.card{margin-bottom:0!important}
 .nvDica{margin:2px 0 0;font-size:13px;grid-column:1/-1}
-.avCurto{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--inv,#111);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.avCurto{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .avCurto[hidden]{display:none}
 main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[data-delcartao],button[data-delmeta],button[data-delev],button[data-delhab]){cursor:pointer}
 @media (max-width:720px){.cartFig{grid-template-columns:repeat(2,minmax(0,1fr))}.avCurto{bottom:84px}}
@@ -1773,7 +1773,7 @@ function save(keep){
   if(S.exemplo&&!keep){S.exemplo=false}
   render();
   clearTimeout(tSave);
-  tSave=setTimeout(()=>{
+  tSave=setTimeout(()=>{tSave=0;
     try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
     if(!S.exemplo)srvMudou();
     if(docRef&&canSave){S.u=Date.now();docRef.set(JSON.parse(JSON.stringify(S))).then(()=>{$('#sync').textContent='Salvo na sua conta'}).catch(()=>{$('#sync').textContent='Salvo neste navegador'})}
@@ -2638,7 +2638,7 @@ $('#rmTeste').onclick=async()=>{const b=$('#rmTeste'),m=$('#rmMsg');
   if(!SRV()){m.textContent='O envio por e-mail funciona com o app conectado ao servidor (entre com e-mail e senha).';return}
   $('#rmMail').dispatchEvent(new Event('change'));if(/parece errado/.test(m.textContent))return;
   b.disabled=true;m.textContent='Enviando…';
-  try{clearTimeout(tSave);try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
+  try{clearTimeout(tSave);tSave=0;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
     const r=await srvReq('/relatorio/teste',{method:'POST',body:'{}'});m.textContent=r?.j?.ok?`Pronto: o relatório de teste foi para ${r.j.para.join(' e ')}. Confira também a caixa de spam.`:(r?.j?.erro||'Não deu certo. Tente de novo.')}
   catch(err){m.textContent=err.message||'Não deu certo. Tente de novo.'}
   b.disabled=false};
@@ -3711,7 +3711,7 @@ async function srvSync(){
     }else{
       const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
-        if(!ed){if(srvSujo||busy)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
+        if(!ed){if(srvSujo||busy||tSave)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
     srvOk=true;srvErro='';
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
