@@ -22,15 +22,12 @@
 //     EMAIL_DONO          opcional. Seu e-mail: recebe o link de senha nova e o código de aparelho novo da conta de dono
 //                         e também o relatório mensal de gastos (todo dia 2, às 20h), junto com o e-mail alternativo de Ajustes
 //     ORIGEM              opcional. Endereço(s) do app, separados por vírgula. Padrão: torvy.com.br e iarley000.github.io
-//     OUTLOOK_ID          opcional. ID do aplicativo (cliente) no Microsoft Entra: liga a página E-mail (veja OUTLOOK.md)
-//     OUTLOOK_SEGREDO     opcional (Secret). Valor do segredo do cliente no Microsoft Entra
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
 import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro } from "./assessor.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
-import { tratarOutlook, voltaOutlook, apagarOutlook, outlookPronto } from "./outlook.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
@@ -109,7 +106,7 @@ Padrão de resposta (siga sempre, nesta ordem, e corte o que não tiver):
 Quando houver ações gravadas, o app já confirma cada uma: então a resposta tem no máximo a linha 1 e, se ajudar, o próximo passo.
 Perguntas diretas: responda primeiro, explique depois e só o necessário. Planos (treino, dieta, rotina, projeto): título em *negrito*, blocos curtos por dia ou por etapa, e o próximo passo no fim.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não lê e-mail nesta conversa: se pedirem, diga para abrir a página E-mail do app, onde dá para ligar o Outlook, e lá você resume, responde e organiza a pedido. Você só pesquisa na internet quando a ferramenta web_search vier na mensagem. Você lê foto, print, PDF, planilha importada e áudio transcrito: extraia tudo o que houver, analise a fundo e responda o que foi perguntado. Você não cria imagens: se pedirem, diga em uma frase que o app ainda não gera imagem e ofereça descrever, montar o texto da arte ou o prompt para outra ferramenta. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não lê e-mail e só pesquisa na internet quando a ferramenta web_search vier na mensagem. Você lê foto, print, PDF, planilha importada e áudio transcrito: extraia tudo o que houver, analise a fundo e responda o que foi perguntado. Você não cria imagens: se pedirem, diga em uma frase que o app ainda não gera imagem e ofereça descrever, montar o texto da arte ou o prompt para outra ferramenta. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.
 
 ${PROMPT_ASSESSOR}
 
@@ -256,7 +253,6 @@ async function tratarPedido(req, env, ctx) {
       const conf = [
         "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
         "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
-        "E-mail do Outlook: " + (outlookPronto(env) ? "pronto para ligar contas" : "desligado (falta " + [!env.OUTLOOK_ID && "OUTLOOK_ID", !env.OUTLOOK_SEGREDO && "OUTLOOK_SEGREDO"].filter(Boolean).join(" e ") + ")"),
         "WhatsApp: desligado (o Torvy não usa mais a Meta)",
         "IA: mensagens simples em " + (env.MODELO || MODELO_PADRAO) + " · análises, PDF e fotos em " + (env.MODELO_FORTE || MODELO_FORTE) + (env.MODELO_FORTE ? " (definido em MODELO_FORTE)" : " (padrão)") + " · pesquisa na internet " + (env.PESQUISA === "nao" ? "desligada" : "ligada"),
         "Voz do app (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
@@ -274,11 +270,8 @@ async function tratarPedido(req, env, ctx) {
       return json({ chave: (await chavesVapid(env)).pub }, 200, env, origem);
     }
 
-    // Volta do site da Microsoft depois de a pessoa autorizar o e-mail (só devolve ao app, que confirma com a sessão)
-    if (url.pathname === "/email/retorno" && req.method === "GET" && env.DB) { await prepararBanco(env); return voltaOutlook(env, url); }
-
     // ----- app no GitHub -----
-    if (url.pathname.startsWith("/email/") || ["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -607,14 +600,6 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
         const r = await sincronizarPluggy(env, quem.k, lerEstado, gravar);
         return json(r, r.erro ? 400 : 200, env, origem);
       }
-      // Página E-mail (Outlook): cada pessoa só alcança as próprias contas
-      if (url.pathname.startsWith("/email/")) {
-        const bruto = req.method === "GET" ? "" : await req.text();
-        if (bruto.length > 9_500_000) return json({ erro: "Anexos grandes demais: até 6 MB no total." }, 413, env, origem);
-        let corpo = {}; if (bruto) { try { corpo = JSON.parse(bruto) || {}; } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); } }
-        const r = await tratarOutlook(env, quem.k, url.pathname, req.method, corpo, { origem, ritmo: (alvo, max) => ritmoOk(env, alvo, max), chamarIA: (p) => iaEmail(env, quem, p) });
-        return json(r.j, r.st, env, origem);
-      }
       if (url.pathname === "/estado" && req.method === "GET") {
         ctx?.waitUntil?.(marcarVisto(env, quem.amigo ? quem.chave : "dono").catch(() => {}));
         const { S, u } = await lerEstado(env, quem.k);
@@ -909,31 +894,6 @@ export const rotaIA = (texto, { imagem, pdf, dinheiro, forte } = {}) => {
   const web = !registro && PEDE_INTERNET.test(t);
   return { forte: !!(forte || imagem || pdf || dinheiro || web || (!registro && (t.length > 400 || PEDE_ANALISE.test(t) || perguntaDinheiro || (/\?/.test(t) && t.length > 28)))), web };
 };
-// IA da página E-mail: mesma chave, modelo e limites do app, com instruções próprias (outlook.js). Não vê os outros dados da pessoa.
-async function iaEmail(env, quem, { sistema, pedido, formato }) {
-  const falha = (msg, st = 400) => Object.assign(new Error(msg), { st, publico: true });
-  if (!env.ANTHROPIC_API_KEY) throw falha("A chave da IA não está no Cloudflare (ANTHROPIC_API_KEY).");
-  if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) throw falha("Você chegou ao limite de perguntas à IA hoje. Amanhã libera de novo.", 429);
-  if ((await usoHoje(env)) >= limite(env)) throw falha("O app chegou ao limite de perguntas à IA hoje. Amanhã libera de novo.", 429);
-  const model = env.MODELO || MODELO_PADRAO;
-  for (let i = 0; i < 2; i++) {
-    try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: 30000, maxRetries: 0 });
-      const r = await client.beta.messages.create({ model: i ? MODELO_PADRAO : model, max_tokens: 8000, system: sistema, output_config: { effort: "low", format: { type: "json_schema", schema: formato } }, messages: [{ role: "user", content: limpo(pedido) }] });
-      await somarUso(env).catch(() => {}); if (quem.amigo) await somarUso(env, quem).catch(() => {});
-      if (r.stop_reason === "refusal") throw falha("A IA não pode ajudar com esse pedido.");
-      const out = lerJSON(r.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
-      if (out && typeof out === "object") return out;
-      throw new Error("resposta sem JSON: " + r.stop_reason);
-    } catch (e) {
-      if (e.publico) throw e;
-      console.error("ia do e-mail", e?.status || "", String(e?.message || e).slice(0, 160));
-      if ([401, 403].includes(e?.status)) throw falha("A chave da IA foi recusada. Confira ANTHROPIC_API_KEY.", 502);
-      if (/credit balance/i.test(String(e?.message))) throw falha("Os créditos da IA acabaram.", 502);
-    }
-  }
-  throw falha("A IA não respondeu agora. Tente de novo em um minuto.", 502);
-}
 async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, extra }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
@@ -1079,7 +1039,6 @@ async function apagarPessoa(env, quem) {
   const chave = quem.k === "estado" ? "estado" : quem.chave;
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k, "aviso:" + quem.k).run();
-  await apagarOutlook(env, quem.k);
   await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(chave, chave + "|%").run();
   if (quem.amigo) {
     const a = await acessoDe(env, quem.chave).catch(() => null);

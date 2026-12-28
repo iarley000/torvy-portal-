@@ -848,7 +848,7 @@ body.ntfAberta .fab,body.ntfAberta .toTop{visibility:hidden}
 .ntfList li.ok{opacity:.55}.ntfList .grow b{display:block;font-weight:600}.ntfList .ntfTx{display:block;font-size:14px;color:var(--mut);white-space:pre-line;margin-top:2px;overflow-wrap:anywhere}.ntfList .ntfQ{font-size:12.5px;color:var(--mut)}
 .ntfAc{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}.ntfAc .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
 .ntfVer{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-size:14px;color:var(--mut)}.ntfVer input{width:auto;min-height:0}
-.mailN,.ntfN{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--onacc);font:600 11.5px/20px Inter,sans-serif;text-align:center}.mailN[hidden],.ntfN[hidden]{display:none}.tile .mailN,.tile .ntfN{margin:0 0 0 6px}
+.ntfN{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--onacc);font:600 11.5px/20px Inter,sans-serif;text-align:center}.ntfN[hidden]{display:none}.tile .ntfN{margin:0 0 0 6px}
 @media(max-width:560px){.ntfList li{flex-wrap:wrap}.ntfAc{width:100%;justify-content:flex-start;padding-left:48px}}
 .papel{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);vertical-align:1px}.papel.adm{background:var(--acc);color:var(--onacc);border-color:transparent}
 .convPassos{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:6px}.convPassos span{font-size:12px;padding:2px 9px;border-radius:999px;border:1px dashed var(--line);color:var(--mut)}.convPassos span.ok{border-style:solid;border-color:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}.convPassos span.ok::before{content:"✓ "}.convPassos span.on{background:#1f9d55;border-color:transparent;color:#fff}.convPassos span.on::before{content:"● "}
@@ -985,7 +985,6 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <button class="sideBusca" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar função <kbd class="kK">Ctrl K</kbd></button>
   <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel<kbd class="navK">1</kbd></button>
   <button class="nav" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button>
-  <button class="nav" data-t="mail"><svg data-ic="mail"></svg>E-mail<span class="mailN" hidden></span></button>
   <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Calendário<kbd class="navK">2</kbd></button>
   <div class="grp">Dinheiro</div>
   <button class="nav" data-t="fin"><svg data-ic="car"></svg>Carteira<kbd class="navK">3</kbd></button>
@@ -1213,11 +1212,6 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
     <ul class="list ntfList" id="ntfList" aria-live="polite"></ul>
     <label class="ntfVer"><input type="checkbox" id="ntfVerOk"> Mostrar as resolvidas</label>
     <p class="mut" id="ntfPush" style="font-size:14px"></p>
-  </section>
-  <section data-v="mail" class="mlPg">
-    <div class="pic"><svg data-ic="mail"></svg></div>
-    <div class="pgTop"><div><h2>E-mail</h2><p class="sub">Seu Outlook dentro do Torvy: ler, escrever, responder e organizar.</p></div><button class="btn" type="button" data-mlnovo>Escrever</button></div>
-    <div id="mailCx"></div>
   </section>
   <section data-v="cer">
     <div class="pic"><svg data-ic="rel"></svg></div>
@@ -1586,7 +1580,7 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
   <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div><div class="menuDeco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="shHead"><h3>Menu</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <div class="blk"><h4>Dia a dia</h4><div class="tiles">
-      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button><button class="tile" data-t="mail"><svg data-ic="mail"></svg>E-mail<span class="mailN" hidden></span></button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
+      <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
     <div class="blk"><h4>Dinheiro</h4><div class="tiles">
       <button class="tile" data-t="fin"><svg data-ic="car"></svg>Carteira</button><button class="tile" data-t="pla"><svg data-ic="pla"></svg>Planejamento</button><button class="tile" data-t="imp"><svg data-ic="imp"></svg>Importar</button></div></div>
     <div class="blk"><h4>Organização</h4><div class="tiles">
@@ -1712,9 +1706,6 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
 // Convite por link (#convite=...&s=...): lê e tira do endereço antes de tudo
 function lerConvite(){const m=location.hash.match(/^#convite=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
 const CONVITE=lerConvite();
-/* página E-mail (Outlook): volta do site da Microsoft com o código; tira do endereço na hora */
-let OUTLK=(()=>{const m=location.hash.match(/^#outlook&(.+)$/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search+'#mail')}catch(e){}const q=new URLSearchParams(m[1]);return{st:q.get('st')||'',cod:q.get('cod')||'',erro:q.get('erro')||''}})();
-var mailM=null;/* email/caixa.js, carregado só quando a pessoa abre a página */
 // Link do e-mail (#criar=... convite, #senha=... senha nova): lê e tira do endereço
 function lerLinkEmail(){const m=location.hash.match(/^#(criar|senha)=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{tipo:m[1],t:m[2],s:decodeURIComponent(m[3])}}
 let LINKMAIL=lerLinkEmail();
@@ -1743,7 +1734,7 @@ function exemplo(){
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
-const VERSAO='2.3'; /* igual a whatsapp/src/versao.js */
+const VERSAO='2.2'; /* igual a whatsapp/src/versao.js */
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -2300,13 +2291,13 @@ function falaLimpa(t){let s=String(t||'').trim().replace(/^(ô |oi |ei )?torvy[,
   s=s.replace(/\b(\d+(?:[.,]\d+)?)\s+(conto|contos|pila)\b/gi,'$1 reais');return s}
 /* idioma: menus, títulos e botões principais; o Torvy responde no idioma (o servidor lê S.cfg.lang) */
 const LANG=()=>(S?.cfg?.lang==='en'||S?.cfg?.lang==='es')?S.cfg.lang:'pt',LANG_BCP=()=>({pt:'pt-BR',en:'en-US',es:'es-ES'})[LANG()];
-const I18N={'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'E-mail':['Email','Correo'],'Escrever':['Compose','Escribir'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
+const I18N={'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
  'Lançamentos':['Transactions','Movimientos'],'Contas':['Bills','Cuentas'],'Categorias':['Categories','Categorías'],'Cartões':['Cards','Tarjetas'],'Bancos':['Banks','Bancos'],'Acessibilidade e idioma':['Accessibility and language','Accesibilidad e idioma'],'Idioma':['Language','Idioma'],'Tamanho do texto':['Text size','Tamaño del texto'],'Reduzir animações':['Reduce motion','Reducir animaciones'],'Alto contraste':['High contrast','Alto contraste'],'Preferências':['Preferences','Preferencias'],'Aparência':['Appearance','Apariencia'],'Seu perfil':['Your profile','Tu perfil'],'Sua conta':['Your account','Tu cuenta'],'Modo discreto':['Quiet mode','Modo discreto'],'Privacidade e seus dados':['Privacy and your data','Privacidad y tus datos'],'Relatório mensal por e-mail':['Monthly e-mail report','Informe mensual por e-mail'],
  'Editar lançamento':['Edit transaction','Editar movimiento'],'Descrição':['Description','Descripción'],'Valor (R$)':['Amount (R$)','Valor (R$)'],'Data':['Date','Fecha'],'Tipo':['Type','Tipo'],'Categoria':['Category','Categoría'],'Como pagou':['Paid with','Cómo pagó'],'Cartão':['Card','Tarjeta'],'Banco':['Bank','Banco'],'Salvar':['Save','Guardar'],'Cancelar':['Cancel','Cancelar'],'Excluir':['Delete','Eliminar'],'Copiar':['Copy','Copiar'],'Editar':['Edit','Editar'],'Novo…':['New…','Nuevo…'],'Falar com o Torvy':['Talk to Torvy','Hablar con Torvy'],'Saída':['Expense','Gasto'],'Entrada':['Income','Ingreso'],'Mensagem':['Message','Mensaje']};
 const I18N_OR=new WeakMap();
 function i18nAplica(){const L=LANG(),ix=L==='en'?0:L==='es'?1:-1;document.documentElement.lang=LANG_BCP();
   const raiz='nav.side,nav.bb,#more,main section>h2,#finTab,#acesCard>h3,#acesCard .set>label,#prefCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx';
-  for(const r of document.querySelectorAll(raiz)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('select,option,input,textarea,kbd,.mut,.ntfN,.mailN,#sideHor'))continue;
+  for(const r of document.querySelectorAll(raiz)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('select,option,input,textarea,kbd,.mut,.ntfN,#sideHor'))continue;
     if(!I18N_OR.has(n))I18N_OR.set(n,n.nodeValue);const o=I18N_OR.get(n),k=o.trim();let novo=o;
     if(ix>=0&&I18N[k])novo=o.replace(k,I18N[k][ix]);else if(ix>=0&&/^(Bom dia|Boa tarde|Boa noite)/.test(k))novo=o.replace(/^(\s*)(Bom dia|Boa tarde|Boa noite)/,(a,sp,g)=>sp+({'Bom dia':['Good morning','Buenos días'],'Boa tarde':['Good afternoon','Buenas tardes'],'Boa noite':['Good evening','Buenas noches']})[g][ix]);
     if(n.nodeValue!==novo)n.nodeValue=novo}}
@@ -2748,7 +2739,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <h4>4. Respostas automáticas podem errar</h4><p>O ${APP} entende as mensagens com regras próprias e com inteligência artificial, que também pode montar planos (treino, dieta, finanças) e registrar o que você pediu. Confira valores, datas, planos e lembretes importantes. Planos de treino e dieta são sugestões gerais, não prescrição. Os avisos dependem do celular, da internet, do e-mail e dos serviços de notificação: não use o ${APP} como único lembrete de algo crítico, como remédio ou prazo legal. O ${APP} só lembra do remédio no horário que você definir; dose e uso são sempre com o seu médico.</p>
 <h4>5. Seus dados e seu conteúdo</h4><p>O que você registra é seu. Você autoriza o ${APP} a tratar esse conteúdo só para prestar o serviço, como descrito na Política de privacidade. Você responde pelo que registra e pode baixar um backup quando quiser.</p>
 <h4>6. Uso permitido</h4><ul><li>Não use o ${APP} para atividade ilegal.</li><li>Não tente acessar dados de outras pessoas nem burlar a segurança.</li><li>Não sobrecarregue, copie ou revenda o serviço.</li><li>Não registre dados de outras pessoas sem autorização delas.</li><li>Seus links pessoais (convite, agenda e atalho da Siri) são só seus: não repasse. Se vazar, gere outro em Plugins.</li></ul>
-<h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio), Pluggy (Open Finance) e Microsoft (caixa do Outlook na página E-mail). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro. Na página E-mail, você responde pelo que envia: não use para propaganda em massa nem para mensagens que a pessoa não pediu.</p>
+<h4>6-A. Plugins de terceiros</h4><p>Alguns plugins usam serviços de outras empresas, com regras próprias: Apple e Google (notificações e calendário), Open-Meteo (clima), AwesomeAPI (câmbio) e Pluggy (Open Finance). O plugin Meu Pluggy é para uso pessoal: você cria a própria conta lá e aceita os termos deles. O ${APP} só lê o extrato e nunca movimenta dinheiro.</p>
 <h4>7. Preço, renovação e cancelamento</h4><p>Hoje o ${APP} é gratuito. Se houver plano pago:</p><ul><li>o preço, o que está incluído e a data de renovação aparecem antes da compra;</li><li>a renovação só é automática se você escolher assim, e você recebe um aviso antes de cada cobrança;</li><li>você pode cancelar quando quiser, sem multa, pelo app ou ${ME}, e o acesso pago segue até o fim do período já pago;</li><li>em compra online, você pode desistir em até 7 dias depois de contratar e recebe todo o valor de volta (art. 49 do Código de Defesa do Consumidor).</li></ul>
 <h4>8. Mudanças no serviço</h4><p>O ${APP} pode passar por manutenção e ganhar ou perder funções. Mudanças importantes nestes termos são avisadas antes e pedem um novo aceite.</p>
 <h4>9. Responsabilidade</h4><p>Dentro do que a lei permite, o ${APP} não responde por perdas causadas por informação registrada errada, por falhas de terceiros (internet, operadora, e-mail) ou por decisões tomadas só com base nas respostas do app. Nada nestes termos limita os direitos que o Código de Defesa do Consumidor garante a você.</p>
@@ -2759,7 +2750,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <h4>Como cancelo?</h4><p>Hoje o ${APP} é gratuito e não tem nada para cancelar. Quando houver plano pago, o cancelamento fica em Ajustes e também pode ser pedido ${ME}, sem multa. O acesso segue até o fim do período já pago.</p>
 <h4>Tenho direito a reembolso?</h4><p>Sim. Em até 7 dias depois de contratar, você desiste e recebe todo o valor de volta. Depois desse prazo, o cancelamento interrompe as próximas cobranças. Se o serviço falhar por culpa do ${APP}, escreva para o e-mail de contato.</p>
 <h4>Como baixo os meus dados?</h4><p>Em Ajustes &gt; Backup dos seus dados &gt; Baixar backup. É um arquivo aberto (JSON) com tudo o que o ${APP} guarda sobre você.</p>
-<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links, chaves do Pluggy e a autorização do Outlook. Os seus e-mails continuam no Outlook.</p>
+<h4>Como apago tudo?</h4><p>Em Ajustes &gt; Privacidade e seus dados &gt; Apagar todos os meus dados. Os dados saem deste aparelho, da sua conta e do servidor na hora, junto com notificações, links e chaves do Pluggy.</p>
 <h4>Como paro os lembretes e as notificações?</h4><p>Em Plugins &gt; Lembretes: desligue tudo, um tipo (água, remédios, contas…) ou um lembrete. Para parar só neste aparelho, toque em Desativar neste aparelho.</p>
 <h4>O ${APP} pesquisa sobre mim?</h4><p>Não. O perfil é só o que você responde, e tudo é opcional e editável em Ajustes &gt; Seu perfil.</p>
 <h4>O ${APP} vende ou usa os meus dados para anúncios?</h4><p>Não. Não há venda, publicidade nem rastreamento.</p>
@@ -2776,8 +2767,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Mensagens</b> trocadas com o ${APP} (as 200 mais recentes). Quando você manda áudio, a voz vira texto e o ${APP} guarda só o texto. Fotos são lidas para registrar o pedido e não ficam guardadas.</li>
 <li><b>E-mail</b> (todas as contas): identifica a conta, recebe o código de entrada e os avisos. Não é pedido número de celular.</li>
 <li><b>Aparelhos</b>: o endereço de notificação de até 5 aparelhos em que você ativou as notificações, e as entradas por link (guardadas só como código embaralhado, valem 180 dias).</li>
-<li><b>Plugins</b>, quando você liga: a cidade do clima (com coordenadas aproximadas), as moedas do câmbio e, no Meu Pluggy, suas chaves, guardadas criptografadas.</li>
-<li><b>Página E-mail</b>, só se você ligar o seu Outlook: o endereço da conta e a autorização dada pela Microsoft, guardados criptografados, e os modelos e assinaturas que você criar. O ${APP} nunca vê a sua senha da Microsoft e não guarda cópia dos seus e-mails.</li></ul>
+<li><b>Plugins</b>, quando você liga: a cidade do clima (com coordenadas aproximadas), as moedas do câmbio e, no Meu Pluggy, suas chaves, guardadas criptografadas.</li></ul>
 <p>O ${APP} não pede CPF, senha de banco nem dados de cartão.</p>
 <h4>3. Para que os dados são usados</h4><ul><li>Mostrar os seus números, relatórios e gráficos, responder às suas mensagens e registrar o que você pede.</li><li>Personalizar respostas, metas e planos com base no seu perfil.</li><li>Mandar os lembretes e avisos que você ligou, no horário e pelo canal que você escolheu.</li><li>Nada é vendido, nada é usado para anúncios e não é feito perfil de marketing.</li></ul>
 <h4>4. Base legal</h4><ul><li>Execução do serviço que você pediu (art. 7º, V), para os dados em geral, inclusive perfil, finanças, lembretes e plugins.</li><li>Consentimento específico e destacado (art. 11, I), para os dados de saúde. Você retira quando quiser.</li><li>Cumprimento de obrigação legal (art. 7º, II), quando a lei exigir guardar algum registro.</li></ul>
@@ -2790,10 +2780,9 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li><b>Notificações</b>: passam pelo serviço do seu aparelho (Apple, Google ou Mozilla) já criptografadas; esses serviços não leem o conteúdo.</li>
 <li><b>Clima e câmbio</b>: o seu aparelho consulta direto o Open-Meteo (envia a cidade e o endereço de internet, IP) e a AwesomeAPI (envia só o IP).</li>
 <li><b>Meu Pluggy</b>, se você ligar: o servidor usa as suas chaves para ler o extrato na Pluggy, uma vez por dia ou quando você pedir.</li>
-<li><b>Microsoft (Outlook)</b>, se você ligar: o servidor lê, envia, move ou exclui e-mails na sua caixa quando você usa a página E-mail. Os e-mails passam pelo servidor só para chegar à sua tela. Se você pedir ajuda à IA, ela recebe o e-mail aberto (sem anexos) ou o remetente, o assunto e o começo do texto dos e-mails da lista. E-mails têm dados de outras pessoas: peça à IA só o necessário. Para cancelar, use Contas ligadas &gt; Desligar e, na Microsoft, account.live.com/consent/Manage.</li>
 <li><b>Resend</b> (EUA), só se o dono do ${APP} ligar o convite por e-mail: recebe o e-mail do convidado e o texto do convite ou do link de senha nova, só para entregar a mensagem. O e-mail fica guardado criptografado no servidor e serve só para entrar e recuperar a senha. Relatório mensal: todo dia 2, o Resend recebe o resumo dos seus gastos do mês para entregar no e-mail da sua conta e no e-mail alternativo que você puser em Ajustes; dá para desligar lá a qualquer momento.</li>
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
-<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Microsoft, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
+<h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
 <h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade nem pixel. Usa o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. A medição de visitas com o Google Analytics é opcional e só liga se você aceitar no aviso ou em Ajustes &gt; Privacidade e seus dados: ela conta visitas e telas abertas (com endereço de IP tratado pelo Google, que fica nos Estados Unidos), sem nome, sem dados do app, sem os links de acesso e sem anúncios. Você pode desligar quando quiser.</p>
 <h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
 <h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
@@ -2842,14 +2831,14 @@ $('#apagaDie').onclick=e=>dois(e.currentTarget,'Confirmar: apagar dados de saúd
 $('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sempre',async()=>{
   if(SRV()){$('#privMsg').textContent='Apagando no servidor…';try{await srvReq('/apagar-tudo',{method:'POST',body:'{}'})}catch(err){$('#privMsg').textContent='Não consegui apagar no servidor: '+(err.message||err)+'. Nada foi apagado; tente de novo.';return}
     for(const k of ['ics','atalho'])localStorage.removeItem('torvy-link-'+k);
-    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz','torvy-mail'])localStorage.removeItem(k);location.hash='';location.reload();return}
+    if(SRV()?.sessao&&!window.claude){clearTimeout(tSave);for(const k of [LK,LKS,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
     srvBase=0;srvSujo=true;srvMarca()}
   const c=S.cfg||{};clearTimeout(tSave);try{localStorage.removeItem('assessor-voz')}catch(_){}
   S={v:1,exemplo:false,metaKcal:2200,orc:S.orc,cfg:{nome:'',ini:'18:00',fim:'22:00',fds:true,curto:true,resp:c.resp,doc:c.doc,mail:c.mail},emps:[],contas:[],mem:[],tx:[],ev:[],hab:[],tasks:[],meals:[],notes:[],chat:S.chat[0]?[S.chat[0]]:[]};
   selNote=null;location.hash='hoje';show('hoje');save();$('#privMsg').textContent=SRV()?'Tudo apagado, aqui e no servidor (dados, notificações, links e chaves do Pluggy).':'Tudo apagado.'});
 
 /* ---------- navigation (hash routing) ---------- */
-const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',ntf:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+const IC={ntf:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  fin:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
  proj:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/>',
  emp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
@@ -2867,13 +2856,13 @@ const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8
  mais:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=IC[s.dataset.ic]||''});
 let shAberta=null,shVolta=null;
-const VIEWS=['hoje','ntf','mail','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg','cer'];
+const VIEWS=['hoje','ntf','rel','fin','car','pla','imp','emp','proj','ag','rot','die','not','zap','plg','aj','leg','cer'];
 const TECLAS_={'1':'hoje','2':'ag','3':'fin','4':'pla','5':'imp','6':'proj','7':'rot','8':'not','9':'rel'};
 const wide=matchMedia('(min-width:1241px)');
 let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'){setTimeout(()=>tvAbre());v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
-  if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='ntf')setTimeout(()=>{try{ntfAdmCarrega(true)}catch(e){}},0);if(OUTLK&&SRV())v='mail';if(v==='mail')setTimeout(mailAbre);if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
+  if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='ntf')setTimeout(()=>{try{ntfAdmCarrega(true)}catch(e){}},0);if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===v));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   shFecha(true);
@@ -2961,7 +2950,7 @@ function shAbre(id,de){const el=$('#'+id);if(!el)return;if(shAberta&&shAberta!==
 function menuCel(){return matchMedia('(max-width:760px)').matches}
 (()=>{let d=null;const M=()=>$('#more'),B=()=>$('#more .shBox'),cel=menuCel;
  const rolaX=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}return false};
- const bloq=t=>t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,.mlF,#cham')||rolaX(t);
+ const bloq=t=>t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,#cham')||rolaX(t);
  window.addEventListener('touchstart',e=>{d=null;if(!cel()||e.touches.length!==1)return;const t=e.target;if(!t.closest)return;const ab=shAberta?.id==='more';
    if(shAberta&&!ab)return;if(document.querySelector('dialog[open]')||document.querySelector('.app.chatv')||!$('#ntfAb').hidden)return;if(!ab&&bloq(t))return;
    const p=e.touches[0];d={x:p.clientX,y:p.clientY,t:performance.now(),ab,on:false,dx:0}},{capture:true,passive:true});
@@ -2994,7 +2983,7 @@ document.addEventListener('click',e=>{
     shFecha(true);irPara(v);return}
 });
 /* busca de funções (Ctrl K / ⌘ K) */
-const CMD=[['hoje','Painel','hoje'],['ntf','Notificações (caixa de entrada)','ntf'],['mail','E-mail do Outlook','mail'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
+const CMD=[['hoje','Painel','hoje'],['ntf','Notificações (caixa de entrada)','ntf'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
   ['!novo:saida','Novo gasto','fin'],['!novo:pagar','Nova conta a pagar','fin'],['!novo:receber','Novo a receber','fin'],['!novo:compromisso','Novo compromisso','ag'],['!novo:tarefa','Nova tarefa','rot'],['!novo:meta','Nova meta','proj'],['!novo:cartao','Novo cartão','fin'],['!novo:nota','Nova nota','not'],['!cor','Escolher a minha cor (RGB)','aj'],['#gastei ','Falar: gastei…','fin'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
   ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],
   ['!tema','Trocar entre claro e escuro','aj'],['!intro','Ver a introdução','hoje'],['!atalhos','Ver atalhos do teclado','kbd'],['!backup','Baixar backup dos dados','aj']];
@@ -3135,7 +3124,7 @@ function abaSeguinte(){const l=[...new Set([...document.querySelectorAll('.side 
  const rolaX=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
  document.addEventListener('touchstart',e=>{g=null;if(!cel()||e.touches.length!==1)return;const t=e.target;if(!t.closest)return;
    const menu=shAberta?.id==='more';if(shAberta&&!menu)return;if(document.querySelector('dialog[open]')||document.querySelector('.app.chatv'))return;
-   if(!menu&&(t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,.mlF,#cham')||rolaX(t)))return;
+   if(!menu&&(t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,#cham')||rolaX(t)))return;
    const p=e.touches[0];g={x:p.clientX,y:p.clientY,t:Date.now(),menu}},{passive:true});
  document.addEventListener('touchend',e=>{if(!g)return;const p=e.changedTouches[0],dx=p.clientX-g.x,dy=p.clientY-g.y,ok=Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-g.t<900,menu=g.menu;g=null;if(!ok)return;
    if(menu){if(dx<0)shFecha();return}
@@ -3671,9 +3660,9 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   let j=null;try{j=await r.json()}catch(e){}
   // só 401 tira a pessoa do app; 429 (muitas tentativas) é só um aviso, a entrada continua
   if(r.status===401)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
-  if(!r.ok&&r.status!==409)throw Object.assign(new Error(j?.erro||('Erro '+r.status)),{j:j||undefined});
+  if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
-const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas','mailTpl'];
+const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas'];
 /* Junta o que está no aparelho com o que está no servidor (o assistente e outros aparelhos também gravam lá).
    "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
    item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o assistente apagou);
@@ -3725,7 +3714,7 @@ async function srvSync(){
         if(!ed){if(srvSujo||busy||tSave)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
     srvOk=true;srvErro='';
-  }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);mailSai();gateUpd()}}
+  }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);gateUpd()}}
   srvMarca();srvRodando=false;renderZap();
 }
 // Usuário e senha viram uma sessão no servidor (o aparelho não guarda a senha). Servidor antigo, sem /login: usa a senha como antes.
@@ -3814,8 +3803,8 @@ function renderZap(){const s=SRV(),on=!!s&&srvOk;
 const urlOk=u=>/^(https:\/\/|http:\/\/localhost)/.test(u);
 $('#fSrv').onsubmit=async e=>{e.preventDefault();const u=$('#srvUrl').value.trim(),us=$('#srvUser').value.trim(),p=$('#srvSenha').value;if(!urlOk(u)){$('#srvMsg').textContent='Cole o endereço completo, começando com https://';return}if(!us){$('#srvUser').focus();return}if(!p){$('#srvSenha').focus();return}
   $('#srvMsg').textContent='Conectando…';const r=await srvConectar(u,us,p);$('#srvSenha').value='';$('#srvMsg').textContent=r.ok?'Conectado.':'Não conectou: '+r.erro;if(r.verificar)abrirAparelho(r.verificar)};
-$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);mailSai();srvOk=false;
-  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz','torvy-mail'])localStorage.removeItem(k);location.hash='';location.reload();return}
+$('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{method:'POST',headers:{'X-Torvy-Sessao':s.sessao,'X-Torvy-Aparelho':APAR}}).catch(()=>{});localStorage.removeItem(LKS);srvOk=false;
+  if(!window.claude){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto','assessor-voz'])localStorage.removeItem(k);location.hash='';location.reload();return}
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
 function lockPrep(){const u=localStorage.getItem('torvy-servidor-url')||SRV_PADRAO;$('#lockUrl').value=u;$('#lockSrvBox').hidden=true}
@@ -4481,19 +4470,8 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   const bars=M.map((m,i)=>{const h=Math.abs(m.b)/mx*(meio-8),y=m.b>=0?meio-h:meio;return `<rect x="${(i*bw+bw*.28).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.44).toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="4" class="${m.b>=0?'evP':'evN'}"><title>${m.n}: ${brl(m.b)}</title></rect><text x="${(i*bw+bw/2).toFixed(1)}" y="${H-3}" text-anchor="middle" class="evT">${m.n}</text>`}).join('');
   const obj=PERFIL().objetivo;
   return `<div class="card evo"><h3>Evolução mês a mês</h3><p class="mut" style="margin:-4px 0 8px">${obj?`Seu objetivo: <b>${esc(obj)}</b>. `:''}Saldo de cada mês (acima da linha sobrou, abaixo faltou), hábitos feitos e metas conquistadas.</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo de cada mês nos últimos 6 meses"><line x1="0" x2="${W}" y1="${meio}" y2="${meio}" class="evZ"/>${bars}</svg></div>${tblDet(['Mês','Saldo','Hábitos feitos','Metas conquistadas'],M.map(m=>[m.n+'/'+m.k.slice(2,4),brl(m.b),m.hab==null?'—':m.hab+'%',String(m.mf)]))}</div>`}
-/* ---------- E-mail (Outlook) ---------- */
-const mailApp={srvReq:(...a)=>srvReq(...a),logado:()=>!!SRV(),dono:()=>srvInfo.dono!==false,cfg:()=>CFG(),save:()=>save(),confirma:(...a)=>confirma(...a),desfazer:(...a)=>desfazerMostra(...a),aviso:t=>avisoCurto(t),uid:()=>uid()+uid(),
-  modelos:l=>{if(l){S.mailTpl=l;save()}return S.mailTpl||[]},naPagina:()=>document.querySelector('section[data-v].on')?.dataset.v==='mail',dialogoFechado:()=>$('#confDlg').hidden,trava:on=>fundoTrava(on),
-  contador:n=>document.querySelectorAll('.mailN').forEach(b=>{b.hidden=!n;b.textContent=n>99?'99+':n||''})};
-async function mailAbre(){const el=$('#mailCx');try{if(!mailM){el.innerHTML='<p class="empty">Abrindo…</p>';if(!$('#mailCss')){const l=document.createElement('link');l.id='mailCss';l.rel='stylesheet';l.href='email/caixa.css';document.head.appendChild(l)}mailM=await import('./email/caixa.js')}
-  await mailM.iniciar(mailApp,el);if(OUTLK&&SRV()){const p=OUTLK;OUTLK=null;await mailM.concluir(p)}}catch(e){console.error(e);if(!mailM)el.innerHTML='<p class="empty">Não consegui abrir o e-mail. Confira a internet e abra a página de novo.</p>'}}
-/* sair da conta: some com os e-mails da tela e com o número do menu */
-function mailSai(){try{localStorage.removeItem('torvy-mail')}catch(e){}mailM?.esquecer();mailApp.contador(0)}
-/* quem já ligou uma conta vê o número de não lidos ao abrir o app */
-setTimeout(()=>{if(SRV()&&!mailM&&localStorage.getItem('torvy-mail'))srvReq('/email/pastas',{method:'POST',body:'{}'}).then(r=>{if(r?.st===200)mailApp.contador(r.j.fixas[0].nl)}).catch(()=>{})},6000);
-if(OUTLK)setTimeout(()=>{if(SRV()){irPara('mail');return}const m=$('#lockMsg');if(m)m.textContent='Entre no Torvy para terminar de ligar o e-mail.';const t=setInterval(()=>{if(!OUTLK||SRV()){clearInterval(t);if(OUTLK)irPara('mail')}},1000)},300);
 /* ---------- Ajustes: páginas no menu ---------- */
-const MENU_OPC=[['ntf','Notificações'],['mail','E-mail'],['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
+const MENU_OPC=[['ntf','Notificações'],['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
 function menuAplica(){const off=new Set(CFG().menuOff||[]);document.querySelectorAll('.side .nav[data-t],#more .tile[data-t]').forEach(b=>{if(MENU_OPC.some(([k])=>k===b.dataset.t))b.hidden=off.has(b.dataset.t)});
   document.querySelectorAll('.side .grp').forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('nav')&&!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});
   document.querySelectorAll('[data-menuopc]').forEach(i=>i.checked=!off.has(i.dataset.menuopc));
