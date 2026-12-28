@@ -4102,7 +4102,10 @@ function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='
   const b=$('#tvModo');b.hidden=!tvLadoOk.matches;const l=tvModo==='lado'&&lado;b.setAttribute('aria-label',l?'Abrir em tela cheia':'Fixar ao lado');b.title=b.getAttribute('aria-label')}
 function tvAbre(txt){const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}renderChat();
   setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
-function tvFecha(){if(!tvAberto)return;$('#phone').classList.remove('memOn');const mb=$('#tvMemBt');if(mb)mb.innerHTML='<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
+/* ir = página para onde a pessoa vai ao sair. A página ocupa o lugar do balão no histórico: um history.back() aqui voltaria para a página de antes, desfazendo a troca */
+function tvFecha(ir){if(!tvAberto)return;$('#phone').classList.remove('memOn');const mb=$('#tvMemBt');if(mb)mb.innerHTML='<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();
+  if(ir){if(tela&&history.state?.torvy)try{history.replaceState(null,'','#'+ir)}catch(e){}irPara(ir);expGFecha();return}
+  if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
 addEventListener('popstate',()=>{if(tvAberto&&$('#phone').classList.contains('tela')){tvAberto=false;tvAplica()}});
 tvLadoOk.addEventListener?.('change',tvAplica);
 $('#tvFecha').onclick=tvFecha;
@@ -4424,7 +4427,7 @@ function cmpOnda(f,stream){const cv=f.querySelector('.cmpOnda canvas'),tx=f.quer
   const fecha=()=>{if(m.hidden)return;m.hidden=true;alvo?.querySelector('.cmpMais')?.setAttribute('aria-expanded','false')};
   document.addEventListener('click',e=>{const b=e.target.closest('.cmpMais');if(b){e.preventDefault();if(!m.hidden&&alvo===b.closest('form')){fecha();return}alvo=b.closest('form');b.setAttribute('aria-expanded','true');m.hidden=false;pos();if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button').focus({preventScroll:true});return}
     const it=e.target.closest('[data-cmpm]');if(it){const k=it.dataset.cmpm,f=alvo;fecha();if(!f)return;const arq=f.querySelector('.pgArq');
-      if(k==='imp'){if(typeof tvFecha==='function')tvFecha();irPara('imp');return}
+      if(k==='imp'){if(tvAberto)tvFecha('imp');else irPara('imp');$('#ofx').click();return}
       if(!arq)return;if(f.id==='cerChatF'||f.id==='cerFalaF'){avisoCurto('Aqui é só texto e áudio. Para ler arquivos, use as conversas das páginas.');return}
       if(k==='foto'){arq.setAttribute('capture','environment');arq.accept='image/*'}else{arq.removeAttribute('capture');arq.accept='image/*,application/pdf,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv,.txt,.ofx,text/plain'}arq.click();return}
     if(!m.contains(e.target))fecha()},true);
