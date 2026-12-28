@@ -1782,7 +1782,7 @@ function save(keep){
   if(S.exemplo&&!keep){S.exemplo=false}
   render();
   clearTimeout(tSave);
-  tSave=setTimeout(()=>{
+  tSave=setTimeout(()=>{tSave=0;
     try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
     if(!S.exemplo)srvMudou();
     if(docRef&&canSave){S.u=Date.now();docRef.set(JSON.parse(JSON.stringify(S))).then(()=>{$('#sync').textContent='Salvo na sua conta'}).catch(()=>{$('#sync').textContent='Salvo neste navegador'})}
@@ -2647,7 +2647,7 @@ $('#rmTeste').onclick=async()=>{const b=$('#rmTeste'),m=$('#rmMsg');
   if(!SRV()){m.textContent='O envio por e-mail funciona com o app conectado ao servidor (entre com e-mail e senha).';return}
   $('#rmMail').dispatchEvent(new Event('change'));if(/parece errado/.test(m.textContent))return;
   b.disabled=true;m.textContent='Enviando…';
-  try{clearTimeout(tSave);try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
+  try{clearTimeout(tSave);tSave=0;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}srvSujo=true;for(let i=0;i<20&&srvRodando;i++)await new Promise(r=>setTimeout(r,250));await srvSync();
     const r=await srvReq('/relatorio/teste',{method:'POST',body:'{}'});m.textContent=r?.j?.ok?`Pronto: o relatório de teste foi para ${r.j.para.join(' e ')}. Confira também a caixa de spam.`:(r?.j?.erro||'Não deu certo. Tente de novo.')}
   catch(err){m.textContent=err.message||'Não deu certo. Tente de novo.'}
   b.disabled=false};
@@ -3722,7 +3722,7 @@ async function srvSync(){
     }else{
       const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
       if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
-        if(!ed){if(srvSujo||busy)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
+        if(!ed){if(srvSujo||busy||tSave)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
     srvOk=true;srvErro='';
   }catch(e){srvOk=false;srvErro=e.message||'sem conexão';if(e.auth&&!window.claude){localStorage.removeItem(LKS);mailSai();gateUpd()}}
@@ -4483,7 +4483,7 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   return `<div class="card evo"><h3>Evolução mês a mês</h3><p class="mut" style="margin:-4px 0 8px">${obj?`Seu objetivo: <b>${esc(obj)}</b>. `:''}Saldo de cada mês (acima da linha sobrou, abaixo faltou), hábitos feitos e metas conquistadas.</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo de cada mês nos últimos 6 meses"><line x1="0" x2="${W}" y1="${meio}" y2="${meio}" class="evZ"/>${bars}</svg></div>${tblDet(['Mês','Saldo','Hábitos feitos','Metas conquistadas'],M.map(m=>[m.n+'/'+m.k.slice(2,4),brl(m.b),m.hab==null?'—':m.hab+'%',String(m.mf)]))}</div>`}
 /* ---------- E-mail (Outlook) ---------- */
 const mailApp={srvReq:(...a)=>srvReq(...a),logado:()=>!!SRV(),dono:()=>srvInfo.dono!==false,cfg:()=>CFG(),save:()=>save(),confirma:(...a)=>confirma(...a),desfazer:(...a)=>desfazerMostra(...a),aviso:t=>avisoCurto(t),uid:()=>uid()+uid(),
-  modelos:l=>{if(l){S.mailTpl=l;save()}return S.mailTpl||[]},naPagina:()=>document.querySelector('section[data-v].on')?.dataset.v==='mail',dialogoFechado:()=>$('#confDlg').hidden,
+  modelos:l=>{if(l){S.mailTpl=l;save()}return S.mailTpl||[]},naPagina:()=>document.querySelector('section[data-v].on')?.dataset.v==='mail',dialogoFechado:()=>$('#confDlg').hidden,trava:on=>fundoTrava(on),
   contador:n=>document.querySelectorAll('.mailN').forEach(b=>{b.hidden=!n;b.textContent=n>99?'99+':n||''})};
 async function mailAbre(){const el=$('#mailCx');try{if(!mailM){el.innerHTML='<p class="empty">Abrindo…</p>';if(!$('#mailCss')){const l=document.createElement('link');l.id='mailCss';l.rel='stylesheet';l.href='email/caixa.css';document.head.appendChild(l)}mailM=await import('./email/caixa.js')}
   await mailM.iniciar(mailApp,el);if(OUTLK&&SRV()){const p=OUTLK;OUTLK=null;await mailM.concluir(p)}}catch(e){console.error(e);if(!mailM)el.innerHTML='<p class="empty">Não consegui abrir o e-mail. Confira a internet e abra a página de novo.</p>'}}

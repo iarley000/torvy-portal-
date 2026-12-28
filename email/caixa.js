@@ -49,7 +49,7 @@ export async function abrir() {
   marcaTem(); desenha(); if (E.contas.length) carrega();
 }
 // Sair da conta ou trocar de pessoa: esquece tudo o que está na tela
-export function esquecer() { E = E0(); aberto = null; comp = null; pilha.length = 0; for (const f of document.querySelectorAll(".mlF")) f.remove(); document.body.classList.remove("ntfAberta"); if (cx) { cx.innerHTML = ""; cx.classList.remove("mlCheio"); } A?.contador(0); }
+export function esquecer() { E = E0(); aberto = null; comp = null; pilha.length = 0; for (const f of document.querySelectorAll(".mlF")) f.remove(); document.body.classList.remove("ntfAberta"); A?.trava(false); if (cx) { cx.innerHTML = ""; cx.classList.remove("mlCheio"); } A?.contador(0); }
 const marcaTem = () => { try { E.contas?.length ? localStorage.setItem("torvy-mail", "1") : localStorage.removeItem("torvy-mail"); } catch {} };
 
 // Volta do site da Microsoft: confirma com a sessão desta pessoa
@@ -217,6 +217,7 @@ function folha(id, titulo, html, { aoFechar, estreita, antes } = {}) {
   d.addEventListener("click", (e) => { if (e.target.closest("[data-fechaf]")) fecha(id); });
   d.addEventListener("keydown", (e) => { if (e.key !== "Escape") { e.stopPropagation(); if (e.key === "Tab") prende(e, d); } });
   try { history.pushState({ ml: id }, "", location.href); } catch {}
+  if (!abaixo) A.trava(true); // depois do pushState, para o navegador guardar o ponto certo da lista
   setTimeout(() => d.querySelector("[data-foco],[data-fechaf]")?.focus(), 30);
   return d;
 }
@@ -227,7 +228,7 @@ async function fecha(id, { voltou, forca } = {}) {
   if (!forca && it.antes && !(await it.antes())) { if (voltou) try { history.pushState({ ml: id }, "", location.href); } catch {} return false; }
   if (pilha[i] !== it) return true;
   pilha.splice(i, 1); it.d.remove();
-  const ab = pilha[pilha.length - 1]; if (ab) ab.d.inert = false; else { document.querySelector("#app").inert = it.app; document.body.classList.remove("ntfAberta"); }
+  const ab = pilha[pilha.length - 1]; if (ab) ab.d.inert = false; else { document.querySelector("#app").inert = it.app; document.body.classList.remove("ntfAberta"); A.trava(false); }
   it.aoFechar?.(); if (it.foco?.isConnected) it.foco.focus({ preventScroll: true });
   if (!voltou && history.state?.ml === id) { ignoraVolta++; const n = ignoraVolta; await new Promise((ok) => { addEventListener("popstate", ok, { once: true }); setTimeout(() => { if (ignoraVolta === n && history.state?.ml === id) ignoraVolta--; ok(); }, 400); history.back(); }); }
   return true;
