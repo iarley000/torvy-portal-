@@ -227,7 +227,7 @@ export function torvy(S) {
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
       `faturas do cartão deste mês: ${faturasMes(S, ymd(agora()).slice(0, 7)).map((f) => f.n + " " + brl(f.val) + (f.dia ? " vence dia " + f.dia : "")).join("; ") || "nenhuma"}`,
       `próximos meses, total a pagar (contas fixas, parcelas e faturas do cartão já conhecidas): ${[1, 2, 3, 4, 5, 6].map((i) => { const mk = mkMais(ymd(agora()).slice(0, 7), i), l = (S.contas || []).filter((c) => parcelaOk(c, mk)), f = faturasMes(S, mk); const ult = [...l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n), ...f.flatMap((x) => x.ult)]; return mk + " " + brl([...l, ...f].reduce((t, c) => t + (+c.val || 0), 0)) + (f.length ? " (" + f.map((x) => "fatura " + x.n + " " + brl(x.val)).join(", ") + ")" : "") + (ult.length ? " (última parcela de " + ult.slice(0, 6).join(", ") + ")" : ""); }).join("; ")}`,
-      `cartões (só apelido e bandeira): ${S.cartoes.map((c) => c.n + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
+      `cartões (apelido, bandeira e final): ${S.cartoes.map((c) => c.n + (c.fim ? " *" + c.fim : "") + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
       `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `próximos compromissos: ${proxEv(8).map((x) => x.d + " " + x.h + " " + x.t).join("; ") || "nenhum"}`,
       `tarefas pendentes: ${S.tasks.filter((x) => !x.ok).slice(0, 15).map((x) => x.t).join("; ") || "nenhuma"}`,
@@ -666,6 +666,24 @@ export function torvy(S) {
       case "consultar": return consultar(t);
       case "cartao_criar": return criarCartao({ texto: t || a.cartao, valor: v, dia: a.dia, bandeira: a.bandeira, categoria: norm(a.categoria).replace(/[^a-z]/g, "") });
       case "cartao_saldo": return saldoInformado(a.cartao || t, v);
+      case "cartao_vencimento": return faturaVence(a.cartao || t, Math.round(+a.dia || v));
+      case "cartao_final": case "pendencia_ignorar": {
+        const cs = CREDITOS(), n = norm(a.cartao || ""), c = (n ? cs.find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)) || norm(x.band || "") === n || x.fim === n) : null) || (cs.length === 1 ? cs[0] : null);
+        if (!c) return cs.length ? `Qual cartão? ${cs.map((x) => x.n + (x.fim ? " *" + x.fim : "")).join(", ")}.` : "Cadastre o cartão de crédito primeiro (Carteira > Cartões).";
+        if (a.tipo === "pendencia_ignorar") { const venc = /venc/i.test(t); c[venc ? "vencNao" : "fimNao"] = 1; return `Tudo bem, não pergunto mais ${venc ? "o vencimento" : "o final"} do ${c.n}.`; }
+        const f = String(a.texto || a.valor || "").replace(/[\s.*-]/g, "");
+        if (/\d{5,}/.test(f)) return "Por segurança, só os 4 últimos dígitos, nunca o número inteiro.";
+        const m = f.match(/^(\d{4})$/) || String(a.texto || "").match(/(?:^|\D)(\d{4})(?:\D|$)/); if (!m) return "Me diga só os 4 últimos dígitos. Ex.: final 1234.";
+        c.fim = m[1]; delete c.fimNao; return `Anotado: ${c.n} *${c.fim}.`;
+      }
+      case "banco_saldo": {
+        if (!t || !(v >= 0)) return null; if (/\d{5,}/.test(t)) return "Por segurança, só o nome do banco, nunca agência ou conta.";
+        const B = Array.isArray(S.bancos) ? S.bancos : (S.bancos = []), n = norm(t).replace(/^(banco|no|na|do|da) /, "");
+        let b = B.find((x) => norm(x.n).includes(n) || n.includes(norm(x.n)));
+        if (!b) { b = { id: uid(), n: cap(t).slice(0, 40), saldo: 0, ts: 0, moeda: "BRL", ...(B.length ? {} : { principal: true }) }; B.push(b); }
+        b.saldo = Math.round(v * 100) / 100; b.ts = marca(); return `Anotado: ${b.n} com ${brl(b.saldo)} agora.`;
+      }
+      case "simular": return null; // simulação não grava nada (o /pensar calcula e a IA escreve)
       case "lembrete": return criarLembrete(a);
       case "apagar_lembrete": { const l = S.lembretes.find((x) => parecido(x.t, t)); return l ? pedirApagar("lembretes", l) : `Não achei lembrete de "${t}". Escreva *lembretes* para ver a lista.`; }
       case "apagar": return pedirApagarTexto(a.campo || "gasto", t, a.data);

@@ -163,7 +163,7 @@ const COL = {
   d: /^(data( (da|do|de) (compra|lancamento|transacao|movimentacao|movimento))?|date|dt\.?)$/,
   desc: /^(lancamentos?|descricao|historico|estabelecimento|title|detalhes?|memo|transacao|nome do estabelecimento|description)$/,
   v: /^(valor( \(?(r\$|em r\$|em reais|brl)\)?)?|amount|quantia|valor da (transacao|compra|parcela))$/,
-  parc: /^(parcelamento|parcelas?|tipo de compra)$/, quem: /^(titularidade|titular)$/, fid: /^(identificador|id( da transacao)?)$/,
+  parc: /^(parcelamento|parcelas?|tipo de compra)$/, quem: /^(titularidade|titular)$/, fim: /^(numero final|final( do cartao)?|cartao final|final cartao|cartao)$/, fid: /^(identificador|id( da transacao)?)$/,
 };
 const PAG_FATURA = /^(pagamento|pagto|pgto)\b.*\b(efetuado|recebido|fatura|on ?line|debito automatico)|^pagamento$/;
 export const parcelaDe = (t) => {
@@ -180,17 +180,17 @@ export function lerTabela(linhas) {
   const out = [], fora = [];
   linhas.forEach((l, i) => {
     if (i === cab) return;
-    let d, desc, v, p = null, quem = "", fid = "";
+    let d, desc, v, p = null, quem = "", fid = "", fim = "";
     if (cab >= 0) {
       if (i < cab) { fora.push(n[i].join(" ")); return; }
-      d = data(l[col.d]); v = valor(l[col.v]); desc = String(l[col.desc] ?? ""); quem = col.quem === undefined ? "" : String(l[col.quem] ?? ""); fid = col.fid === undefined ? "" : String(l[col.fid] ?? "");
+      d = data(l[col.d]); v = valor(l[col.v]); desc = String(l[col.desc] ?? ""); quem = col.quem === undefined ? "" : String(l[col.quem] ?? ""); fid = col.fid === undefined ? "" : String(l[col.fid] ?? ""); fim = col.fim === undefined ? "" : (String(l[col.fim] ?? "").match(/(\d{4})\s*$/) || [])[1] || "";
       if (col.parc !== undefined) p = parcelaDe(l[col.parc]);
     } else {
       // sem cabeçalho: primeira célula com data, última com valor, texto no meio
       const a = l.findIndex((x) => data(x)); if (a >= 0) { d = data(l[a]); let b = l.length - 1; while (b > a && !Number.isFinite(valor(l[b]))) b--; if (b > a + 1) { v = valor(l[b]); desc = l.slice(a + 1, b).filter((x) => x !== "").join(" "); } }
     }
     if (!d || !Number.isFinite(v) || !v || !String(desc).trim()) { fora.push(n[i].join(" ")); return; }
-    out.push({ d, desc: String(desc).replace(/\s+/g, " ").trim(), v, p: p || null, quem: /^adicional/i.test(quem) ? "Adicional" : /^titular/i.test(quem) ? "Titular" : "", fid });
+    out.push({ d, desc: String(desc).replace(/\s+/g, " ").trim(), v, p: p || null, quem: /^adicional/i.test(quem) ? "Adicional" : /^titular/i.test(quem) ? "Titular" : "", fid, ...(fim ? { fim } : {}) });
   });
   const resto = fora.join("\n"), titulo = cab >= 0 ? n[cab].join(" ") : "";
   // vencimento e total: rótulo numa célula, dado na de baixo ou na do lado
@@ -207,7 +207,18 @@ export function lerTabela(linhas) {
   // quase tudo positivo e sem Pix, salário ou transferência: é lista de compras, não extrato da conta (na prévia dá para trocar)
   const conta = out.some((x) => /\bpix\b|transfer|\bted\b|\bdoc\b|salario|rendimento|deposito/.test(semAcento(x.desc)));
   const fatura = /\bfatura\b/.test(resto) || col.parc !== undefined || /\btitle\b.*\bamount\b/.test(titulo) || (pago && pos > out.length / 2) || (out.length > 3 && pos >= out.length * 0.8 && !conta);
-  return arruma({ tipo: fatura ? "fatura" : "extrato", linhas: out, venc, fecha: fe ? data(fe[1]) : null, total, banco: /\bitau\b/.test(resto) ? "Itaú" : /\bnubank\b/.test(resto) || /^date title amount/.test(titulo) ? "Nubank" : "" });
+  const fc = finalCartao(resto, out);
+  return arruma({ tipo: fatura ? "fatura" : "extrato", linhas: out, venc, fecha: fe ? data(fe[1]) : null, total, ...fc, banco: /\bitau\b/.test(resto) ? "Itaú" : /\bnubank\b/.test(resto) || /^date title amount/.test(titulo) ? "Nubank" : "" });
+}
+
+// Final do cartão (só os 4 últimos dígitos) e bandeira: "MASTERCARD final 1234", "**** 1234", "Cartão *1234"
+export function finalCartao(texto, linhas = []) {
+  const t = String(texto || ""), m = t.match(/(?:\bfinal(?: do cartao)?|\*{1,4}|x{4}|•{2,})\s*(\d{4})(?!\d)/i), c = {};
+  if (!m) for (const x of linhas) if (x.fim) c[x.fim] = (c[x.fim] || 0) + (x.quem === "Adicional" ? 1 : 3);
+  const fim = m ? m[1] : Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  const b = t.match(/\b(mastercard|master card|visa|elo|american express|amex|hipercard|diners)\b/i);
+  const band = b ? { mastercard: "Mastercard", "master card": "Mastercard", visa: "Visa", elo: "Elo", "american express": "American Express", amex: "American Express", hipercard: "Hipercard", diners: "Diners Club" }[b[1].toLowerCase()] : "";
+  return { ...(fim ? { fim } : {}), ...(band ? { band } : {}) };
 }
 
 // Fatura: tira o pagamento da fatura anterior, desconta o estorno na própria compra e acha a parcela no nome

@@ -9,7 +9,9 @@
 //     SENHA_APP           sua senha para entrar no app. Use uma senha longa (12 letras ou mais)
 //   Variáveis comuns (tipo Text):
 //     NUMEROS_PERMITIDOS  seu celular com 55 + DDD, só números (só identifica a conta, não manda mensagem)
-//     MODELO              opcional. Padrão claude-haiku-5-5
+//     MODELO              opcional. Padrão claude-haiku-5-5 (mensagens simples)
+//     MODELO_FORTE        opcional. Padrão claude-opus-5-6 (análise, PDF, foto, Cérebro)
+//     PESQUISA            opcional. "nao" desliga a pesquisa na internet da IA
 //     DONO                opcional. Seu número; se faltar, o dono é o primeiro de NUMEROS_PERMITIDOS.
 //                         Cada convidado tem os próprios dados.
 //     APP_URL             opcional. Endereço do app para o link "entrar" (padrão: o do GitHub Pages)
@@ -24,6 +26,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
+import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro } from "./assessor.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -38,18 +41,18 @@ const BOAS_VINDAS_AMIGO = "Oi! Sou o Torvy, o app de vida pessoal para quem não
 const APP_PADRAO = "https://iarley000.github.io/torvy-portal-/";
 const MAX_CHAT = 200;          // mensagens guardadas no histórico
 
-const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo app (computador e celular) para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você não é assessor, consultor financeiro nem contador: você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu. Fora do que é para registrar, responda como um assistente de IA completo: receitas, explicações, ideias, textos e qualquer dúvida, sem recusar perguntas comuns.
+const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo app (computador e celular) para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu. Em dinheiro, você é o assessor de organização financeira descrito no fim destas instruções (não é consultor de investimentos, contador nem advogado). Fora do que é para registrar, responda como um assistente de IA completo: receitas, explicações, ideias, textos e qualquer dúvida, sem recusar perguntas comuns.
 
 Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, nota, lembrete, projeto, peso, cartão): ação apagar com campo (gasto, conta, compromisso, tarefa, habito, refeicao, nota, lembrete, projeto, peso ou cartao) e texto (como o item se chama). O app pergunta antes e só apaga depois do sim; peça um item por vez. Alterar algo que já existe ("o uber foi 35, não 30", "muda o dentista para 16h"): ação editar com campo, texto (o item) e só os campos novos (valor, data, hora, dia, categoria, kcal ou titulo para o nome novo). Nunca apague para recriar.
 Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; teto de uma categoria = orcamento com a categoria. Quando perguntarem como estão as finanças, mostre saldo do mês, quanto falta do teto e uma sugestão concreta; elogie quando estiverem abaixo do ritmo e avise com calma quando passarem.
-Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Você não tem internet: para receita na internet, mande só um link de pesquisa no formato https://www.google.com/search?q=receita+<ingredientes+separados+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
+Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Quando a ferramenta de pesquisa na internet (web_search) estiver disponível nesta mensagem, use-a para preço, notícia, cotação, endereço, horário, receita da internet e qualquer fato atual, e diga de onde veio. Sem a ferramenta, mande só um link de pesquisa no formato https://www.google.com/search?q=<palavras+separadas+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
 Fatura do cartão: o contexto traz a fatura deste mês e o total a pagar dos próximos meses (contas, parcelas e faturas já conhecidas). Use esses números para "quanto vou pagar em março" e diga que gastos novos ainda vão somar. Fatura ou extrato inteiro não se registra item por item: oriente a anexar o arquivo (Excel, CSV, OFX ou PDF) aqui na conversa ou em Importar; o app abre uma prévia, a pessoa tira o que não é dela e só então salva.
 Você é uma IA completa dentro do app: além de organizar a vida da pessoa, responda qualquer pergunta que ela fizer (receitas, textos, contas, ideias, estudos, dúvidas do dia a dia), como um assistente de IA normal, sempre dentro das políticas de uso da Anthropic. Não sugira comandos nem liste exemplos do que a pessoa pode dizer: responda ao que ela perguntou. Quando souber o nome da pessoa (campo nome do contexto), chame-a pelo nome de forma natural (no começo das respostas, sem repetir em toda frase). Você é só o Torvy (sem equipe nem outros nomes). Responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Siga o procedimento de cada assunto:
 Memória: quando a pessoa contar algo duradouro sobre ela (preferências, rotina, família, trabalho, objetivos, restrições, gostos), registre com a ação memoria sem perguntar, em uma frase curta. Use a memória e a conversa recente do contexto para responder como quem já conhece a pessoa; não peça de novo o que ela já disse.
-- Finanças: 1) olhe o mês no contexto: entradas, saídas, saldo, contas e parcelas a vencer, teto e limites por categoria; 2) responda com o número exato e compare com o teto/limite e com o ritmo do mês (dia de hoje ÷ dias do mês); 3) aponte a maior categoria e uma economia concreta ("se cortar 2 delivery na semana, sobra uns R$ 120"); 4) se não houver teto, ofereça criar um com base na renda do perfil (regra simples: necessidades até 50%, desejos até 30%, guardar 20%). Parcelas: diga quanto falta e quando termina. Antes de uma compra parcelada, mostre o impacto nos próximos meses. Não recomende investimento específico nem empréstimo; para dívida cara, priorize quitar cartão e cheque especial.
+- Finanças: siga o ASSESSOR FINANCEIRO no fim destas instruções.
 - Rotina e treino: antes de montar um treino, confirme o que faltar entre: objetivo (hipertrofia, emagrecer, condicionamento, saúde), dias por semana, tempo por sessão, onde treina (academia, casa, ar livre), nível e alguma dor/lesão. Monte divisão coerente com os dias (2-3 dias: corpo todo; 4: superior/inferior; 5-6: ABC ou push/pull/legs), com exercício, séries x repetições, descanso e progressão (aumentar carga ou repetição quando completar todas as séries com técnica boa). Inclua aquecimento e um dia de descanso. Rotina: horários realistas a partir de acordar/dormir do perfil, blocos curtos, no máximo 3 hábitos novos por vez. Dor forte ou lesão: oriente procurar um profissional.
 - Alimentação: antes de montar dieta, confirme o que faltar entre: objetivo, peso/altura se quiser informar, restrições e alergias, o que tem em casa, quantas refeições faz e o orçamento. Monte refeições simples com comida brasileira do dia a dia, quantidades em medidas caseiras (colher, concha, unidade), proteína em todas as refeições principais e meta de calorias quando houver. Elogie quando a pessoa estiver dentro da meta; quando sair, sem julgamento, sugira o ajuste da próxima refeição. Receitas: ingredientes, modo de preparo em passos curtos e o link de busca no Google. Nada de dieta muito restritiva, jejum prolongado ou suplemento com dose; condição de saúde, gestação ou remédio: recomende nutricionista ou médico.
 - Agenda e projetos: confirme data, hora e duração; avise conflito com outro compromisso e sugira outro horário. Projeto: quebre em etapas pequenas com verbo de ação, defina prazo e o próximo passo de hoje; se o prazo estiver perto e faltar muito, diga com franqueza e proponha cortar escopo ou mudar a data. Revisão semanal: o que foi feito, o que atrasou e as 3 prioridades da semana.
@@ -103,10 +106,17 @@ Padrão de resposta (siga sempre, nesta ordem, e corte o que não tiver):
 Quando houver ações gravadas, o app já confirma cada uma: então a resposta tem no máximo a linha 1 e, se ajudar, o próximo passo.
 Perguntas diretas: responda primeiro, explique depois e só o necessário. Planos (treino, dieta, rotina, projeto): título em *negrito*, blocos curtos por dia ou por etapa, e o próximo passo no fim.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não tem internet nem acesso a e-mail. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.`;
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não lê e-mail e só pesquisa na internet quando a ferramenta web_search vier na mensagem. Você lê foto, print, PDF, planilha importada e áudio transcrito: extraia tudo o que houver, analise a fundo e responda o que foi perguntado. Você não cria imagens: se pedirem, diga em uma frase que o app ainda não gera imagem e ofereça descrever, montar o texto da arte ou o prompt para outra ferramenta. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.
+
+${PROMPT_ASSESSOR}
+
+Ações do assessor:
+- simular: subtipo (compra, renda, cancelar ou mensal), valor (compra: valor TOTAL; renda: a renda nova do mês; cancelar: valor por mês, se souber; mensal: gasto novo por mês), vezes (compra: número de parcelas, 1 = à vista; renda: quantos meses, vazio = todos), pagamento (credito ou pix), data (AAAA-MM-DD do mês em que começa, se disser), texto (o que é: "celular", "Netflix"). Só para "e se..."; nunca grava nada.
+- cartao_vencimento: cartao (apelido), dia (do vencimento da fatura) | banco_saldo: texto (nome do banco), valor (saldo de agora; nunca agência ou conta).
+- cartao_final: cartao (apelido), texto (só os 4 últimos dígitos que a pessoa disse; nunca o número inteiro) | pendencia_ignorar: cartao, texto ("final" ou "vencimento") quando a pessoa disser que não vai informar. Não insista no que ela recusou.`;
 
 const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "cartao_final", "pendencia_ignorar", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "simular", "cartao_vencimento", "banco_saldo"];
 const FORMATO = {
   type: "json_schema",
   schema: {
@@ -120,7 +130,7 @@ const FORMATO = {
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
             titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, pagamento: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" },
+            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, pagamento: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" }, subtipo: { type: "string" }, vezes: { type: "integer" },
           },
           required: ["tipo"],
           additionalProperties: false,
@@ -413,17 +423,28 @@ async function tratarPedido(req, env, ctx) {
         await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cerebro:spec', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(sp), Date.now()).run();
         return json({ ok: true, spec: sp[k] || DEPARTAMENTOS[k].spec, padrao: !sp[k] }, 200, env, origem);
       }
-      // Cérebro: IA só sobre o app e o desempenho (só lê)
+      // Cérebro: assistente completo do dono (diagnóstico do app, qualquer pergunta, ações nos dados do próprio dono)
       if (url.pathname === "/cerebro/perguntar" && req.method === "POST") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
         if (!(await ritmoOk(env, "cerebrop:" + quem.k, 12))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const t = String(corpo.texto || "").slice(0, 2000); if (!t) return json({ erro: "Sem pergunta." }, 400, env, origem);
-        const R = await resumoCerebro(env), { S } = await lerEstado(env, quem.k);
-        if (Array.isArray(corpo.chat)) S.chat = corpo.chat.slice(-13);
+        const R = await resumoCerebro(env), { S, u } = await lerEstado(env, quem.k), chatReal = S.chat;
+        if (Array.isArray(corpo.chat)) S.chat = corpo.chat.slice(-21);
         const desemp = corpo.desempenho && typeof corpo.desempenho === "object" ? JSON.stringify(corpo.desempenho).slice(0, 1500) : "";
-        const ia = await pensar(env, S, { texto: `[IA do app para o ADMINISTRADOR. NÃO devolva ações (acoes vazio). Responda só sobre o Torvy: uso, usuários (sem conteúdo pessoal), erros, desempenho, o que melhorar. Se algo exigir mudar o código, dê o passo a passo para o desenvolvedor. Dados: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? " · Desempenho no aparelho do administrador: " + desemp : ""}]\n${t}` }, quem);
-        return json({ resposta: String(ia.resposta || "Sem resposta agora.").slice(0, 6000) }, 200, env, origem);
+        let diag = ""; try { diag = (await diagnostico(env, { testar: false })).replace(/sk-ant-[\w-]+/g, "sk-ant-…").slice(0, 3000); } catch (e) { diag = "diagnóstico indisponível: " + e.message; }
+        const extra = `[IA do app para o ADMINISTRADOR, no Cérebro. Você é o assistente completo do dono: responda qualquer pergunta (sobre o Torvy ou de fora, como um assistente de IA normal), faça diagnóstico do app com os dados abaixo, diga com franqueza o que funciona, o que falhou, o que você consegue e o que não consegue fazer e por quê (se depender de mudar o código, dê o passo a passo para o desenvolvedor). Pode devolver ações para mexer nos dados do PRÓPRIO dono (as mesmas da conversa normal); nunca mexa em dados de convidado nem mostre conteúdo pessoal deles (LGPD). Apagar sempre pede confirmação no app.]
+Diagnóstico do servidor agora:
+${diag}
+Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesempenho no aparelho do administrador: " + desemp : ""}`;
+        const ia = await pensar(env, S, { texto: t, forte: true, extra }, quem);
+        const acoes = (ia.acoes || []).filter((a) => a && a.tipo !== "simular");
+        if (acoes.length) {
+          S.chat = chatReal; const feitas = torvy(S).aplicar(acoes);
+          if (await gravar(env, S, u, quem.k)) return json({ resposta: juntarResposta(ia.resposta, feitas).slice(0, 8000), aplicado: true }, 200, env, origem);
+          return json({ resposta: (ia.resposta || "") + "\n(Não consegui salvar a mudança agora. Tente de novo.)" }, 200, env, origem);
+        }
+        return json({ resposta: String(ia.resposta || "Sem resposta agora.").slice(0, 8000) }, 200, env, origem);
       }
       if (url.pathname === "/cerebro/revisao" && req.method === "POST") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
@@ -641,7 +662,21 @@ async function tratarPedido(req, env, ctx) {
               const R = await resumoCerebro(env);
               pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
             }
-            ia = await pensar(env, S, { texto: pedidoF, imagem: img, pdf: pdfB64 }, quem);
+            // Relatório de fatura importada: os números vêm do sistema
+            const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
+            if (corpo.relFatura && !relF) return json({ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200, env, origem);
+            ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF }, quem);
+            if (relF) ia = { ...ia, acoes: [] };
+            // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
+            const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
+            if (sims.length && !ia.erro) {
+              let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
+              if (res) {
+                const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
+                const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
+                ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
+              }
+            }
           }
           if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
           // Análise do relatório: só lê, nunca grava nada
@@ -833,6 +868,7 @@ async function guardarErroIA(env, e, etapa, model) {
   } catch { /* não é essencial */ }
 }
 const MODELO_PADRAO = "claude-haiku-5-5";
+const MODELO_FORTE = "claude-opus-5-6";
 // Departamentos do Torvy: cada página do app tem o seu agente. O gerente (conversa geral) coordena todos.
 const DEPARTAMENTOS = {
   fin: { n: "Financeiro", pg: "Carteira", spec: "entradas, saídas, cartões, faturas, contas a pagar e a receber, parcelas (diga quantas faltam), dívidas (viram conta a pagar recorrente) e fechamento do mês. Alerte com calma quando o mês for fechar no vermelho e diga quanto precisa entrar ou cortar. Transferência entre cartões: registre e dê uma dica para não repetir." },
@@ -844,9 +880,20 @@ const DEPARTAMENTOS = {
   emp: { n: "Empresas", pg: "Empresas", spec: "receita, despesas e lucro de cada empresa ou projeto de venda (ex.: Mercado Livre), separados das contas pessoais; análise do que ganhou e perdeu." },
 };
 // Tempo total: o WhatsApp roda depois da resposta ao Meta e o Cloudflare dá cerca de 30 segundos para isso
-const TEMPO_IA = 26000;
+const TEMPO_IA = 26000, TEMPO_IA_FORTE = 70000;
 
-async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: false }) {
+// Pergunta que pede análise de verdade vai para o modelo forte (MODELO_FORTE, padrão Opus 5.6); o resto, para o rápido (MODELO).
+const PEDE_ANALISE = /plano|planilh|ajud[ae]|d[aá] pra|d[aá] para|vence|venc[ei]|treino|dieta|card[aá]pio|organiz|mont[ae]|fa[cç]a (um|uma)|faz (um|uma)|devo|vale a pena|analis|diagn[oó]st|compar|planej|estrat[eé]g|explic|por ?qu[eê]|resum|relat[oó]rio|simul|\be se\b|cen[aá]rio|conselho|avali|revis|audit|estud|redij|redig|escrev|crie|monte|elabor|ideia|sugest|melhor (forma|jeito)|o que (voc[eê] )?(acha|consegue|sabe)|como (funciona|fa[cç]o)|pesquis|internet|not[ií]cia|cota[cç][aã]o|pre[cç]o d/i;
+const PEDE_INTERNET = /pesquis|internet|google|site|not[ií]cia|cota[cç][aã]o|d[oó]lar|euro|bitcoin|pre[cç]o d[eoa]|quanto custa|hor[aá]rio d[eoa]|endere[cç]o|clima|previs[aã]o do tempo|hoje no|lan[cç]amento|atualiza[cç][aã]o d[eoa]/i;
+export const rotaIA = (texto, { imagem, pdf, dinheiro, forte } = {}) => {
+  const t = String(texto || "");
+  // registro curto ("gastei 20 no uber", "me lembra às 8") fica no modelo rápido
+  const registro = t.length < 160 && !/\?/.test(t) && /^\s*(gastei|paguei|recebi|comprei|ganhei|transferi|anot|registr|lembr|me lembr|marc|agend|coloc|adicion|inclu|tir[ae]|apag|conclu|fiz|treinei|comi|bebi|tomei|pesei)/i.test(t);
+  const perguntaDinheiro = ehDinheiro(t) && /\?|quanto|como|quando|posso|consigo|devo|sobra|cabe|fecha|vou conseguir|d[aá] pra|melhor/i.test(t);
+  const web = !registro && PEDE_INTERNET.test(t);
+  return { forte: !!(forte || imagem || pdf || dinheiro || web || (!registro && (t.length > 400 || PEDE_ANALISE.test(t) || perguntaDinheiro || (/\?/.test(t) && t.length > 28)))), web };
+};
+async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, extra }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
@@ -857,10 +904,14 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
   if (!env.ANTHROPIC_API_KEY) return { acoes: [], resposta: "A chave da IA não está no Cloudflare. Coloque ANTHROPIC_API_KEY em Settings > Variables and Secrets do Worker.", erro: true };
   const inicio = Date.now();
   const T = torvy(S);
-  const conversa = S.chat.slice(-13, -1)
-    .map((c) => (c.w === "eu" ? "Usuário: " : "Torvy: ") + String(c.x).slice(0, 600)).join("\n");
+  const rota = rotaIA(texto, { imagem, pdf, dinheiro: dinheiro || !!numeros, forte: querForte });
+  const conversa = S.chat.slice(rota.forte ? -21 : -13, -1)
+    .map((c) => (c.w === "eu" ? "Usuário: " : "Torvy: ") + String(c.x).slice(0, rota.forte ? 1500 : 600)).join("\n");
   const origem = audio ? "\n(A mensagem nova veio de um ÁUDIO transcrito automaticamente: pode ter palavras trocadas ou sem pontuação. Entenda pelo sentido e trate todos os pedidos.)" : "";
-  const pedido = limpo(`Contexto: ${T.contexto()}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""${origem}`);
+  // Assessor: as contas vêm do sistema (assessor.js); a IA só escreve. Só vai quando a mensagem é de dinheiro.
+  let blocoAss = "";
+  if (dinheiro || ehDinheiro(texto) || numeros) { try { blocoAss = `\n\nNúmeros do assessor (calculados pelo sistema, use estes):\n${numerosAssessor(S)}${numeros ? "\n" + numeros : ""}`; } catch (e) { console.error("assessor", e); } }
+  const pedido = limpo(`Contexto: ${T.contexto()}${blocoAss}${extra ? "\n\n" + extra : ""}\n\nConversa recente:\n${conversa || "(nenhuma)"}\n\nMensagem nova: """${texto || "(sem texto)"}"""${origem}`);
   const content = imagem
     ? [{ type: "image", source: { type: "base64", media_type: imagem.tipo, data: imagem.base64 } },
        { type: "text", text: pedido + "\n(A mensagem nova veio com a foto acima.)" }]
@@ -869,18 +920,21 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
        { type: "text", text: pedido + "\n(A mensagem nova veio com o PDF acima.)" }]
     : pedido;
 
-  const model = env.MODELO || MODELO_PADRAO;
+  const model = rota.forte ? env.MODELO_FORTE || MODELO_FORTE : env.MODELO || MODELO_PADRAO;
+  const tempo = rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
+  const web = rota.web && env.PESQUISA !== "nao" ? [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }] : null;
   // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
   const principal = {
     model,
-    max_tokens: 8000,
+    max_tokens: rota.forte ? 16000 : 8000,
     system: SISTEMA,
     cache_control: { type: "ephemeral" },
-    output_config: { effort: "low", format: FORMATO },
+    output_config: { effort: rota.forte ? "medium" : "low", format: FORMATO },
     messages: [{ role: "user", content }],
+    ...(web ? { tools: web } : {}),
   };
   // Nos modelos que aceitam: se o modelo recusar por engano, a própria API tenta outro
-  if (["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"].includes(model)) {
+  if (["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"].includes(model)) {
     principal.betas = ["server-side-fallback-2026-07-01"];
     principal.fallbacks = "default";
   }
@@ -890,17 +944,21 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
     model: MODELO_PADRAO,
     max_tokens: 8000,
     system: SISTEMA + "\n\nResponda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois.",
-    output_config: { effort: "low" },
+    output_config: { effort: rota.forte ? "medium" : "low" },
     messages: [{ role: "user", content }],
+    ...(web ? { tools: web } : {}),
   };
 
   let ultimoErro = null;
   for (const [etapa, params] of [["principal", principal], ["reserva", reserva]]) {
-    const resta = TEMPO_IA - (Date.now() - inicio);
+    const resta = tempo - (Date.now() - inicio);
     if (resta < 6000) break;
     try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? Math.min(13000, resta - 9000) : resta - 500, maxRetries: 0 });
-      const r = await client.beta.messages.create(params);
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? (rota.forte ? resta - 14000 : Math.min(13000, resta - 9000)) : resta - 500, maxRetries: 0 });
+      let r = await client.beta.messages.create(params);
+      // pesquisa na internet longa: a API pausa a vez; continua de onde parou (até 2 vezes)
+      for (let i = 0; i < 2 && r.stop_reason === "pause_turn"; i++) r = await client.beta.messages.create({ ...params, messages: [...params.messages, { role: "assistant", content: r.content }] });
+      if (r.stop_reason === "schema_enforcement_failed" || r.stop_reason === "pause_turn") throw new Error("formato: " + r.stop_reason);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
       if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
@@ -927,11 +985,11 @@ async function pensar(env, S, { texto, imagem, audio, pdf }, quem = { amigo: fal
 }
 
 // "diagnóstico": mostra ao dono se a IA e o áudio estão funcionando, sem mostrar chave nenhuma
-async function diagnostico(env) {
+async function diagnostico(env, { testar = true } = {}) {
   const linhas = [];
   const k = String(env.ANTHROPIC_API_KEY || "");
   linhas.push("Chave da IA: " + (!k ? "FALTA (coloque ANTHROPIC_API_KEY no Cloudflare)" : /^sk-ant-/.test(k.trim()) ? (k !== k.trim() ? "tem espaço sobrando no começo ou no fim, apague e cole de novo" : "colocada") : "não parece uma chave da Anthropic (deve começar com sk-ant-)"));
-  linhas.push("Modelo: " + (env.MODELO || MODELO_PADRAO) + (env.MODELO ? " (definido em MODELO)" : " (padrão)"));
+  linhas.push("Modelo rápido: " + (env.MODELO || MODELO_PADRAO) + (env.MODELO ? " (definido em MODELO)" : " (padrão)") + " · modelo de análise: " + (env.MODELO_FORTE || MODELO_FORTE) + " · pesquisa na internet: " + (env.PESQUISA === "nao" ? "desligada" : "ligada"));
   linhas.push("Áudio (Workers AI): " + (env.AI ? "ligado" : "FALTA a ligação AI no Worker"));
   try {
     const { S } = await lerEstado(env, "estado"), st = await statusAvisos(env, "estado", S);
@@ -942,7 +1000,7 @@ async function diagnostico(env) {
   if (e) {
     try { const x = JSON.parse(e.v); linhas.push(`Último erro da IA: ${new Date(x.ts - 3 * 3600000).toISOString().slice(0, 16).replace("T", " ")} (Brasília), código ${x.cod}${x.tipo ? ", " + x.tipo : ""}: ${x.msg}`); } catch { /* ignora */ }
   } else linhas.push("Último erro da IA: nenhum guardado");
-  if (k) {
+  if (k && testar) {
     const t0 = Date.now();
     try {
       const client = new Anthropic({ apiKey: k.trim(), timeout: 15000, maxRetries: 0 });
