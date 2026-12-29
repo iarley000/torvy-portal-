@@ -960,7 +960,8 @@ function variosPedidos(t) {
 // Junta a frase da IA com as confirmações de cada ação
 function juntarResposta(resposta, feitas) {
   const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
-  const partes = [lista, String(resposta || "").trim()].filter(Boolean);
+  // alguma parte não foi gravada: o "feito" da IA não vale, fica só o que o sistema confirmou
+  const r = String(resposta || "").trim(), partes = [lista, feitas.falhou && /\b(feito|pront[oa]|registr|anot|cri(ei|ad)|agend|adicion|salv|grav|lembr|marqu|marcad)/i.test(r) ? "" : r].filter(Boolean);
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
