@@ -40,26 +40,26 @@ ENTRAR
 INSTALAR E RECEBER AVISOS
 - iPhone (iOS 16.4 ou mais novo): abrir torvy.com.br no Safari, Compartilhar > Adicionar à Tela de Início, e abrir pelo ícone. Android: menu do Chrome > Instalar app ou Adicionar à tela inicial.
 - Depois, em Plugins > Lembretes e notificações, tocar em "Ativar neste aparelho" e em "Testar agora". No iPhone só funciona com o app instalado na tela de início.
-- Compromisso avisa 30 minutos antes e na hora (o tempo antes dá para mudar). Conta avisa às 9h, na véspera e no dia. Sai por notificação e por e-mail. Avisos só entre certas horas: Ajustes > Horário dos avisos.
+- Compromisso avisa 30 minutos antes e na hora (o tempo antes dá para mudar em Plugins > Lembretes e notificações, ou só naquele: "me avisa 1 hora antes"). Conta avisa às 9h: na véspera, no dia e, se não foi marcada como paga, no dia seguinte. O que vai entrar (salário) avisa no dia. Prazo de meta e de projeto avisa na véspera e no dia. Sai por notificação e por e-mail. O horário desses avisos de conta e prazo muda em Plugins > Lembretes e notificações. Ajustes > Horário dos avisos vale para os avisos do assessor.
 - Avisos do assessor: às 19h o servidor olha os números (lançamentos, contas, faturas importadas e o que entra) e, se valer, manda "Você está gastando muito. Vamos melhorar?" (dia a dia acima do mês passado, ou um mês à frente no vermelho, dizendo quando alivia) ou "Você foi bem. Continue assim!". No máximo 1 por semana. No celular vai só o título; os números ficam em Notificações > Assessor e na conversa. Desliga em Ajustes > Notificações > Avisos do assessor. Precisa de dados: uns 5 lançamentos no mês ou uma fatura importada.
 
 FALAR COM O TORVY (o chat)
 - Celular: barra "Fale com o Torvy", embaixo. Computador: botão flutuante ou tecla C.
-- Escrever, gravar áudio, conversar por voz ou anexar foto, PDF e planilha. Pode mandar vários pedidos de uma vez ("gastei 20 no uber e me lembra da luz amanhã às 9h"): o Torvy grava cada um e pergunta o que faltar. "Desfazer" volta o último.
+- Escrever, gravar áudio, conversar por voz ou anexar foto, PDF e planilha. Pode mandar vários pedidos de uma vez ("gastei 20 no uber e me lembra da luz amanhã às 9h"): o Torvy grava cada um e pergunta o que faltar. Mensagem grande também serve, até 30 mil letras: ela vai para segundo plano sozinha e o aviso chega quando terminar. "Desfazer" volta o último.
 - É um chat só, que sabe de tudo. À esquerda: histórico, busca, conversas fixadas, projetos e memória. À direita: tarefas.
 - Segundo plano: pedir "em segundo plano" ou ligar o botão. Até 3 tarefas ao mesmo tempo; dá para fechar o app e o aviso chega quando ficar pronto.
 
 PÁGINAS
 - Painel: saldo do mês, contas a pagar, próximos compromissos, projetos, hábitos, tarefas e dieta. Notificações: o que pede atenção.
-- Calendário: Dia, Semana, Mês e Lista, com compromissos, contas e tarefas.
-- Carteira: abas A pagar, A receber e Cartões, mais o saldo dos bancos. O cartão é cadastrado só por apelido e bandeira; tocar nele abre a fatura e os lançamentos; o lápis troca a cor e os dados. Nunca pede número do cartão, código de segurança, agência, conta ou senha.
+- Calendário: Dia, Semana, Mês e Lista, com compromissos, contas, valores a receber e prazos de metas e projetos.
+- Carteira: abas A pagar, A receber e Cartões, mais o saldo dos bancos. O cartão é cadastrado só por apelido e bandeira; tocar nele abre a fatura e os lançamentos; o lápis troca a cor e os dados. Conta nova (+ Novo > Conta a pagar) pergunta nome, valor, data do vencimento e se repete: só uma vez, todo mês ou em até 24 vezes. A receber (salário e outros) também pergunta a data. Fica "em dia" até a data, avisa no dia, e só aparece atrasada se a data passar sem pagar. Para mudar nome, valor, data ou repetição, tocar na conta (ou segurar e escolher Editar). "Confirme a data" aparece em conta antiga que foi lançada sem data certa: basta escolher o dia. Nunca pede número do cartão, código de segurança, agência, conta ou senha.
 - Atividades: tudo que entrou, saiu e está agendado, com busca e filtros.
 - Planejamento: objetivo e os próximos meses.
 - Importar: extrato, fatura ou planilha em Excel, CSV, OFX ou PDF. Testado com Itaú, Nubank, Mercado Pago, PicPay e Magalu, e lê planilhas próprias. O arquivo é lido no aparelho e mostra uma prévia: desmarcar o que não é seu, acertar categorias e tocar em Salvar. Nada é salvo antes disso.
-- Projetos e metas: etapas, prazos e conquistas. Rotina: hábitos e tarefas. Notas e memória: notas e o que o Torvy lembra da pessoa.
+- Projetos e metas: etapas, prazos e conquistas. O peso fica aqui: peso de hoje, meta de peso e quanto falta (precisa autorizar dados de saúde). Dá para criar pelo chat: "nova meta juntar 5 mil até 30/06", "pesei 82,5", "minha meta é 78 kg". Rotina: hábitos e tarefas. Notas e memória: notas e o que o Torvy lembra da pessoa.
 - Relatórios: 7, 30 ou 90 dias, em PDF ou planilha. Relatório mensal por e-mail todo dia 2, às 20h (liga em Ajustes).
 - Empresas: receita, despesas, lucro e perfil de cada negócio, separados do pessoal.
-- Dieta: refeições, calorias e peso. Só funciona com a autorização de dados de saúde.
+- Dieta: refeições e calorias. Só funciona com a autorização de dados de saúde.
 - Plugins: lembretes e notificações, link da agenda para o calendário do celular (iPhone, Google ou Outlook), atalho da Siri, extrato dos bancos pelo Meu Pluggy (só lê, não move dinheiro), clima e câmbio.
 - Ajustes: conta, cor e tema, modelo da tela (Menu lateral, Menu embaixo, Torvy no meio ou Só o botão), segurança e aparelhos, perfil, acessibilidade (letra, zoom, contraste), idioma (português, inglês ou espanhol), preferências, horário dos avisos, relatório mensal, privacidade e backup.
 - No celular: passar o dedo da borda esquerda volta; puxar a barra de baixo para cima mostra os atalhos; segurar um item edita, copia ou apaga. No computador: N cria, / busca, ? mostra todos os atalhos.
@@ -92,7 +92,7 @@ Máximo de 50 convidados. Você nunca vê a senha de ninguém.
 
 COMO O TORVY FOI FEITO
 - Começou em 12/12/2026 como um portal de criação e um assistente no WhatsApp, programado com o Claude Code a partir dos seus pedidos. Em 15/12 a Meta restringiu a conta por automação; em 20/12 a versão 2.0 virou plataforma própria e o WhatsApp saiu do código.
-- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos. Versão deste servidor: ${VERSAO}.
+- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos; 2.9 criar conta com código por e-mail; 2.10 contas com data certa, repetição e edição, agenda, metas e avisos mais precisos, pedidos grandes e avisos do assessor. Versão deste servidor: ${VERSAO}.
 - O site é um arquivo só (index.html, em HTML, CSS e JavaScript, sem framework), publicado pelo GitHub Pages a partir da main do repositório, no domínio torvy.com.br. Juntar um pedido na main publica o site em poucos minutos.
 - O servidor é um Cloudflare Worker (código em whatsapp/src; o nome da pasta ficou da época do WhatsApp). Ele NÃO atualiza sozinho: é preciso abrir whatsapp/dist/torvy-whatsapp.js, copiar tudo, colar no Worker no Cloudflare e tocar em Implantar. O endereço do servidor com /saude no fim mostra a versão que está no ar. Se o app disser que o servidor está desatualizado, é esse passo que falta.
 - Banco de dados: D1, do Cloudflare. Dados criptografados com AES-256-GCM, com chave própria por pessoa.
