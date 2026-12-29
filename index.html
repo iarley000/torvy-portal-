@@ -1330,6 +1330,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
 /* o modelo da tela (Ajustes) marca o html: torvyCampo mostra a barra; menuB é o menu embaixo, e aí os atalhos já estão nele; torvyRola é a barra encolhida */
 .faleA{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:28px;background:var(--card);overflow:hidden}.faleA button{flex:1 1 0;min-width:0;display:grid;place-items:center;padding:0;border:0;border-radius:24px;background:none;color:var(--ink);cursor:pointer}.faleA svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.faleA [aria-current=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--accT,var(--acc))}
 @media(max-width:760px){html.torvyCampo{--falaB:calc(var(--menuB,0px) + 10px + env(safe-area-inset-bottom,0px));--falaH:64px}html.torvyCampo:not(.menuB,.torvyRola){--falaH:126px}
+ .torvyCampo main :is(button,input,select,textarea){scroll-margin-bottom:calc(var(--falaH,0px) + 14px)}
  .torvyCampo #faleT{display:block;position:fixed;z-index:40;left:12px;right:12px;bottom:var(--falaB);height:0}
  #faleT>*{position:absolute;bottom:0;box-shadow:0 8px 26px -8px rgb(0 0 0/.35);transition:left .26s cubic-bezier(.2,.8,.2,1),right .26s cubic-bezier(.2,.8,.2,1),bottom .26s cubic-bezier(.2,.8,.2,1)}
  #faleT .fale{left:0;right:0;bottom:62px}#faleT .faleA{left:0;right:62px;height:54px}.faleA button{transition:opacity .18s,flex-grow .26s}
@@ -5040,7 +5041,7 @@ function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='
 function semEntrar(){return $('#lock').classList.contains('on')}
 function cvRecente(){const u=cvMsgs(cvUlt()).at(-1);return!!u&&Date.now()-u.ts<18e5}
 /* op.id = conversa a abrir; op.novo = começa uma nova (com esse agente, se houver); sem nada, volta à última se for recente, ou começa uma nova; op.ctx = relatório aberto; op.foco=false não abre o teclado */
-function tvAbre(txt,op){op=op||{};const era=tvAberto,tx=typeof txt==='string'&&txt;
+function tvAbre(txt,op){if(semEntrar())return;op=op||{};const era=tvAberto,tx=typeof txt==='string'&&txt;
   if(op.id)cvVai(op.id);else if(op.novo!==undefined||tx||(!era&&!busy&&!cvRecente())){cvAt='novo';cvAg=CV_AG[op.novo]?op.novo:'';cvQtd=80}else if(!era)cvVai(busy&&busyCv||cvUlt());cvPag=document.querySelector('section[data-v].on')?.dataset.v||'';cvCtx=op.ctx||'';
   tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.state?.torvyRel?history.replaceState({torvy:1},''):history.pushState({torvy:1},'')}catch(e){}cvCfgFecha();cvGaveta(false);chatSig='';renderChat();if(op.foco!==false)$('#cIn')?.focus({preventScroll:true});/* no toque: o iPhone só abre o teclado aqui */
   setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input',{bubbles:true}))}if(op.foco===false||!tvAberto)return;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
