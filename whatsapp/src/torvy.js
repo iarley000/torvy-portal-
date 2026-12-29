@@ -136,7 +136,7 @@ export function estadoVazio() {
     chat: [{ w: "bot", x: AJUDA, ts: Date.now() }], u: 0 };
 }
 
-const MAX_ACOES = 120; // itens gravados por mensagem
+const MAX_ACOES = 300; // itens gravados por mensagem
 // Tudo o que mexe no estado S fica aqui dentro.
 export function torvy(S) {
   for (const k of ["emps", "contas", "cartoes", "mem", "tx", "ev", "hab", "tasks", "meals", "notes", "chat", "projetos", "peso", "lembretes", "parcelas"]) if (!Array.isArray(S[k])) S[k] = [];
@@ -316,17 +316,19 @@ export function torvy(S) {
     if (/di[áa]ri|todo dia|todos os dias|sempre|cada dia/.test(rep)) return [0, 1, 2, 3, 4, 5, 6];
     if (/[úu]te|seg\w* a sex/.test(rep)) return [1, 2, 3, 4, 5];
     if (/fim de semana|fins de semana/.test(rep)) return [0, 6];
-    const d = []; [[/dom/, 0], [/seg/, 1], [/ter/, 2], [/qua/, 3], [/qui/, 4], [/sex/, 5], [/s[áa]b/, 6]].forEach(([re, i]) => { if (re.test(rep)) d.push(i); });
+const x = norm(rep), D = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"], w = (x.match(/\b(dom|seg|ter|qua|qui|sex|sab)(ingos?|undas?|cas?|rtas?|ntas?|tas?|ados?)?(?=\b|-)/g) || []).map((y) => D.indexOf(y.slice(0, 3)));
+    const fx = x.match(/\b(dom|seg|ter|qua|qui|sex|sab)\w*(?:-feira)? (?:a|ate) (dom|seg|ter|qua|qui|sex|sab)/); if (fx) { const l = []; for (let i = D.indexOf(fx[1]); l.length < 7; i = (i + 1) % 7) { l.push(i); if (i === D.indexOf(fx[2])) break; } return l.sort(); }
+    const d = [...new Set(w)].sort();
     if (d.length) return d;
     if (serieDe(rep)) return [];
     if (/seman/.test(rep)) return [new Date((data || hoje()) + "T12:00:00").getDay()];
     return null; // não entendi a repetição: pergunta, em vez de virar "todo dia"
   }
   // Quinzenal, mensal e anual não cabem em dias da semana: viram compromissos já marcados no calendário
-  const serieDe = (rep) => { const x = norm(rep); return /quinz|(2|duas) (em (2|duas) )?semanas|15 em 15/.test(x) ? "q" : /\bmes(es)?\b|mensal/.test(x) ? "m" : /\bano\b|anual/.test(x) ? "a" : ""; };
+  const serieDe = (rep) => { const x = norm(rep); return /quinz|(2|duas) (em (2|duas) )?semanas|15 em 15/.test(x) ? "q" : /\bmes(es)?\b|mensal|\bdia \d/.test(x) ? "m" : /\bano\b|anual/.test(x) ? "a" : ""; };
   function criarSerie(a, h) {
     const q = serieDe(a.repetir), t = cap(a.texto).slice(0, 140), n = agora(), d0 = a.data ? dataFutura(a.data) : hoje(); if (!d0) return `Essa data (${dma(a.data)}) já passou. Qual é o primeiro dia de ${t}? Ainda não gravei.`;
-    const dia = Math.round(+a.dia || 0) || +d0.slice(8), l = []; let mk = d0.slice(0, 7);
+    const dia = Math.round(+a.dia || 0) || +(String(a.repetir).match(/dia (\d{1,2})/)?.[1] || 0) || +d0.slice(8), l = []; let mk = d0.slice(0, 7);
     for (let i = 0; l.length < (q === "a" ? 3 : 12) && i < 20; i++) { const d = q === "q" ? maisDias(d0, 14 * i) : diaIso(dia, mkMais(mk, q === "a" ? 12 * i : i)); if (d < d0 || d + h <= hoje() + pad(n.getHours()) + ":" + pad(n.getMinutes())) continue; if (!S.ev.some((e) => e.d === d && e.h === h && norm(e.t) === norm(t))) S.ev.push({ id: uid(), d, h, t }); l.push(d); }
     return `Agendado: ${t}, ${q === "q" ? "a cada 15 dias" : q === "a" ? "todo ano" : "todo mês no dia " + dia}, às ${h}. Marquei no calendário de ${dma(l[0])} até ${dma(l.at(-1))} e aviso em cada um.`;
   }
@@ -625,6 +627,7 @@ export function torvy(S) {
       const pc = a.parcelas != null ? Math.round(+a.parcelas) : /uma|unic/.test(norm(a.repetir)) ? 1 : 0; if (pc >= 1 && pc <= 120) { x.parc = pc; x.ini = x.ini || primeiroMes(x.dia); } else delete x.parc;
     }
     if (k === "receber" && a.repetir) { const fixo = !/uma|unic/.test(norm(a.repetir)), m = x.ini || x.mes || primeiroMes(x.dia); delete x.ini; delete x.mes; delete x.fixo; Object.assign(x, fixo ? { fixo: true, ini: m } : { mes: m }); }
+    if (k === "lembretes" && a.repetir && serieDe(a.repetir)) return `Não consegui mudar ${ant} para essa repetição. Apague este e me peça de novo, com o dia, que eu marco no calendário.`;
     if (k === "lembretes") { if (a.repetir && diasDe(a.repetir, dataA || x.d)) { x.dias = diasDe(a.repetir, dataA || x.d); x.d = x.dias.length ? null : dataFutura(dataA) || x.d || hoje(); } if (h || dataA || a.repetir) { x.on = true; if (!x.dias?.length && x.d + x.h <= hoje() + pad(agora().getHours()) + ":" + pad(agora().getMinutes())) x.d = ymd(addD(agora(), 1)); } }
     if (k === "ev" && a.antes != null) { if (a.antes >= 0 && a.antes <= 10080) x.an = Math.round(a.antes); }
     if (a.categoria && k === "tx") x.cat = a.categoria;
@@ -672,14 +675,20 @@ export function torvy(S) {
 
   // Aplica as ações e devolve uma linha de confirmação para cada uma
   function aplicar(acoes) {
-    const out = [];
+    const out = [], itens = [];
     const L = Array.isArray(acoes) ? acoes : [];
     let feitos = 0;
     for (const a of L.slice(0, MAX_ACOES)) {
-      try { const r = aplicarUma(a) || faltou(a); if (r) { out.push(r); if (!NAO_FEZ.test(r)) feitos++; } } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
+      try { const r = aplicarUma(a) || faltou(a); if (r) { const deu = !NAO_FEZ.test(r); out.push(r); itens.push([a, r, deu]); if (deu) feitos++; } } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
     }
     // passou do limite: diz o que ficou de fora, para ninguém achar que tudo foi gravado
     if (L.length > MAX_ACOES) out.push(`⚠️ Gravei só os ${MAX_ACOES} primeiros itens. Ficaram ${L.length - MAX_ACOES} de fora. Para fatura ou extrato, use Importar: o arquivo entra inteiro e você confere antes de salvar.`);
+    out.resumo = () => {
+      const N = { gasto: ["gasto", "gastos"], receita: ["entrada", "entradas"], conta_criar: ["conta a pagar", "contas a pagar"], receber_criar: ["valor a receber", "valores a receber"], conta_paga: ["conta paga", "contas pagas"], agendar: ["compromisso", "compromissos"], lembrete: ["lembrete", "lembretes"], tarefa: ["tarefa", "tarefas"], meta: ["meta", "metas"], criar_habito: ["hábito", "hábitos"], nota: ["nota", "notas"], projeto_etapa: ["etapa de projeto", "etapas de projeto"], criar_projeto: ["projeto", "projetos"] }, G = {};
+      for (const [a, r, deu] of itens) if (deu) { const ja = /\bjá (está|existe|estava)/.test(r), k = ja ? "ja" : a.tipo in N ? a.tipo : "outros"; (G[k] = G[k] || { n: 0, v: 0 }).n++; G[k].v += ["gasto", "receita", "conta_criar", "receber_criar"].includes(k) ? +a.valor || 0 : 0; }
+      const l = Object.entries(G).filter(([k]) => k !== "ja").map(([k, g]) => `• ${g.n} ${(N[k] || ["outro pedido", "outros pedidos"])[g.n > 1 ? 1 : 0]}${g.v ? `, ${brl(g.v)}` : ""}`), ruim = itens.filter((x) => !x[2]).map((x) => `• ${x[0].texto && !x[1].includes(x[0].texto) ? x[0].texto + ": " : ""}${x[1]}`), sobra = out.filter((x) => x.startsWith("⚠️ Gravei só"));
+      return `Registrei ${feitos - (G.ja?.n || 0)} itens:\n${l.join("\n")}` + (G.ja ? `\n${G.ja.n} já estava${G.ja.n > 1 ? "m" : ""} no app e não repeti.` : "") + (ruim.length ? `\n\nFaltou resolver:\n${ruim.join("\n")}` : "") + (sobra.length ? "\n\n" + sobra.join("\n") : "");
+    };
     out.falhou = out.length > feitos; // alguma parte não foi gravada: a resposta da IA não pode dizer "feito"
     return out;
   }

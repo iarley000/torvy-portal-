@@ -661,8 +661,9 @@ async function responder(env, quem, corpo, fim = null) {
   // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
   const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
   const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
-  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
+  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : ""));
   if (!texto) return [{ erro: "Sem mensagem." }, 400];
+  if (texto.length > MAX_TEXTO) return [{ comando: "", resposta: `Essa mensagem tem ${texto.length.toLocaleString("pt-BR")} letras e eu leio até ${MAX_TEXTO.toLocaleString("pt-BR")} por vez, então não gravei nada para não cortar no meio. Divida em duas partes, ou mande como arquivo em Importar.` }, 200];
   const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
   const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
   const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
@@ -706,7 +707,7 @@ async function responder(env, quem, corpo, fim = null) {
       // Relatório de fatura importada: os números vêm do sistema
       const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
       if (corpo.relFatura && !relF) return [{ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200];
-      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim }, quem);
+      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim, tarefa: !!fim }, quem);
       if (relF) ia = { ...ia, acoes: [] };
       // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
       const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
@@ -724,7 +725,7 @@ async function responder(env, quem, corpo, fim = null) {
     if (corpo.analise === true || !ia.acoes.length) return [{ erroIA: !!ia.erro || undefined, comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200];
     S.chat = chatSalvo;
     if (fim && !(await fim.vale())) return [{ cancelada: true }, 200];
-    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas);
+    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas) + (ia.parou ? `\n\n⚠️ O pedido era grande e parei depois de "${ia.parou}". Mande de novo só o que vem depois disso.` : "");
     fim?.poe(S, resposta); // tarefa em segundo plano: o resultado entra junto com o que foi gravado, de uma vez só
     if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta, aplicado: true }, 200];
   }
@@ -745,7 +746,7 @@ async function criarTarefa(env, quem, id, corpo) {
   const k = chaveTar(quem.k, id), agora = Date.now();
   const t = { id, tent: 1, ts: agora, conv: String(corpo.conv || "geral").slice(0, 60), titulo: String(corpo.titulo || corpo.texto).replace(/\s+/g, " ").trim().slice(0, 60),
     quem: { k: quem.k, amigo: !!quem.amigo, chave: quem.chave || "" },
-    corpo: { texto: String(corpo.texto).slice(0, 8000), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
+    corpo: { texto: String(corpo.texto).slice(0, MAX_TEXTO + 1), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, await fechar(env, "tarefa|" + k, JSON.stringify(t)), agora).run();
   return t;
 }
@@ -949,7 +950,8 @@ function variosPedidos(t) {
 
 // Junta a frase da IA com as confirmações de cada ação
 function juntarResposta(resposta, feitas) {
-  const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
+  // muita coisa de uma vez: um resumo por tipo e, por extenso, só o que precisa da pessoa
+  const lista = feitas.length > 12 && feitas.resumo ? feitas.resumo() : feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
   // alguma parte não foi gravada: o "feito" da IA não vale, fica só o que o sistema confirmou
   const r = String(resposta || "").trim(), partes = [lista, feitas.falhou && /\b(feito|pront[oa]|registr|anot|cri(ei|ad)|agend|adicion|salv|grav|lembr|marqu|marcad)/i.test(r) ? "" : r].filter(Boolean);
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
@@ -1012,7 +1014,33 @@ const DEPARTAMENTOS = {
   emp: { n: "Empresas", pg: "Empresas", spec: "receita, despesas e lucro de cada empresa ou projeto de venda (ex.: Mercado Livre), separados das contas pessoais; análise do que ganhou e perdeu." },
 };
 // Tempo total: o WhatsApp roda depois da resposta ao Meta e o Cloudflare dá cerca de 30 segundos para isso
-const TEMPO_IA = 26000, TEMPO_IA_FORTE = 70000;
+const TEMPO_IA = 26000, TEMPO_IA_FORTE = 70000, TEMPO_IA_TAREFA = 170000; // tarefa em segundo plano: ninguém está esperando na tela
+export const MAX_TEXTO = 30000; // letras por mensagem
+
+// Resposta cortada no meio (tamanho ou tempo): aproveita as ações que chegaram inteiras e o texto que já veio
+export function pedacos(txt) {
+  const acoes = [], s = String(txt || ""), ini = s.search(/"acoes"\s*:\s*\[/);
+  if (ini >= 0) {
+    let i = s.indexOf("[", ini) + 1, nivel = 0, de = -1, str = false;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (str) { if (c === "\\") i++; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true; else if (c === "{") { if (!nivel++) de = i; } else if (c === "}") { if (!--nivel) { try { acoes.push(JSON.parse(s.slice(de, i + 1))); } catch { /* pedaço ruim */ } } } else if (c === "]" && !nivel) break;
+    }
+  }
+  const m = /"resposta"\s*:\s*"((?:[^"\\]|\\.)*)/s.exec(s); let resposta = "";
+  if (m) try { resposta = JSON.parse('"' + m[1].replace(/\\u[0-9a-f]{0,3}$/i, "").replace(/\n/g, "\\n") + '"'); } catch { /* sem texto aproveitável */ }
+  return { acoes, resposta: resposta.trim() };
+}
+// Chama a IA lendo aos poucos. Devolve { r } inteiro, ou { corte, txt } quando parou no meio por tamanho ou por tempo.
+async function chamarIA(client, params, ms) {
+  const st = client.beta.messages.stream(params); let txt = "", estourou = false;
+  st.on("text", (d) => { txt += d; });
+  const t = setTimeout(() => { estourou = true; st.abort(); }, ms);
+  try { const r = await st.finalMessage(); return r.stop_reason === "max_tokens" ? { r, corte: "tamanho", txt } : { r }; }
+  catch (e) { if (estourou) { if (txt.length > 40) return { corte: "tempo", txt }; const x = new Error("timeout: a IA não respondeu a tempo"); x.name = "APIConnectionTimeoutError"; throw x; } throw e; }
+  finally { clearTimeout(t); }
+}
 
 // Pergunta que pede análise de verdade vai para o modelo forte (MODELO_FORTE, padrão Opus 5.6); o resto, para o rápido (MODELO).
 const PEDE_ANALISE = /plano|planilh|ajud[ae]|d[aá] pra|d[aá] para|vence|venc[ei]|treino|dieta|card[aá]pio|organiz|mont[ae]|fa[cç]a (um|uma)|faz (um|uma)|devo|vale a pena|analis|diagn[oó]st|compar|planej|estrat[eé]g|explic|por ?qu[eê]|resum|relat[oó]rio|simul|\be se\b|cen[aá]rio|conselho|avali|revis|audit|estud|redij|redig|escrev|crie|monte|elabor|ideia|sugest|melhor (forma|jeito)|o que (voc[eê] )?(acha|consegue|sabe)|como (funciona|fa[cç]o)|pesquis|internet|not[ií]cia|cota[cç][aã]o|pre[cç]o d/i;
@@ -1025,7 +1053,7 @@ export const rotaIA = (texto, { imagem, pdf, dinheiro, forte } = {}) => {
   const web = !registro && PEDE_INTERNET.test(t);
   return { forte: !!(forte || imagem || pdf || dinheiro || web || (!registro && (t.length > 400 || PEDE_ANALISE.test(t) || perguntaDinheiro || (/\?/.test(t) && t.length > 28)))), web };
 };
-async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, extra }, quem = { amigo: false }) {
+async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, tarefa, extra }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
@@ -1053,7 +1081,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
     : pedido;
 
   const model = rota.forte ? env.MODELO_FORTE || MODELO_FORTE : env.MODELO || MODELO_PADRAO;
-  const tempo = rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
+  const tempo = tarefa ? TEMPO_IA_TAREFA : rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
   const web = rota.web && env.PESQUISA !== "nao" ? [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }] : null;
   // Instruções em blocos com cache: o primeiro é igual para todos; o segundo só vai para dono ou administrador (guia.js).
   const cache = { cache_control: { type: "ephemeral" } }, soDele = guiaPara(quem);
@@ -1061,7 +1089,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
   const principal = {
     model,
-    max_tokens: rota.forte ? 16000 : 8000,
+    max_tokens: rota.forte ? 32000 : 12000, // é só o teto: o que segura de verdade é o tempo
     system,
     output_config: { effort: rota.forte ? "medium" : "low", format: FORMATO },
     messages: [{ role: "user", content }],
@@ -1076,27 +1104,49 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   // modelo padrão, sem o formato fixo, pedindo o mesmo JSON no texto
   const reserva = {
     model: MODELO_PADRAO,
-    max_tokens: 8000,
+    max_tokens: rota.forte ? 32000 : 12000,
     system: [...system, { type: "text", text: "Responda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois." }],
     output_config: { effort: rota.forte ? "medium" : "low" },
     messages: [{ role: "user", content }],
     ...(web ? { tools: web } : {}),
   };
 
+  // Pedido grande: a resposta parou no meio. Guarda o que veio inteiro e pede só o que falta, até acabar ou o tempo terminar.
+  const continuar = async (client, params, v) => {
+    let p = pedacos(v.txt), acoes = p.acoes, resposta = p.resposta, corte = v.corte;
+    for (let volta = 0; corte && acoes.length && volta < 4; volta++) {
+      const resta = Math.max(tempo, 55000) - (Date.now() - inicio) - 1000; if (resta < 8000) break;
+      const falta = `\n\n[Continuação. A sua resposta anterior foi cortada no meio, mas estas ${acoes.length} ações já estão garantidas, nesta ordem: ${JSON.stringify(acoesPlanas(acoes))}. Devolva agora só as ações que FALTAM da mensagem, a partir da seguinte, sem repetir nenhuma. Se não faltar nada, devolva acoes vazio.]`;
+      const c = params.messages[0].content, messages = [{ role: "user", content: typeof c === "string" ? c + falta : [...c, { type: "text", text: falta }] }];
+      let w; try { w = await chamarIA(client, { ...params, messages }, resta); } catch (e) { console.error("continuação da IA", codigoErro(e)); break; }
+      await somarUso(env).catch(() => {}); if (quem.amigo) await somarUso(env, quem).catch(() => {});
+      if (w.r && !["end_turn", "max_tokens"].includes(w.r.stop_reason)) break;
+      const txt = w.txt ?? w.r.content.filter((b) => b.type === "text").map((b) => b.text).join(""), q = pedacos(txt);
+      // às vezes ela repete o último item da emenda: não grava duas vezes
+      const fim = new Set(acoes.slice(-3).map((x) => JSON.stringify(x))); while (q.acoes.length && fim.has(JSON.stringify(q.acoes[0]))) q.acoes.shift();
+      acoes = [...acoes, ...q.acoes]; resposta = q.resposta || resposta; corte = w.corte && q.acoes.length ? w.corte : w.corte ? "parou" : "";
+      if (corte === "parou") break;
+    }
+    const planas = acoesPlanas(acoes);
+    if (corte && planas.length) { const u = planas.at(-1); return { acoes: planas, resposta: "", parou: String(u.texto || u.cartao || u.projeto || u.tipo).slice(0, 60) }; }
+    if (corte) return resposta ? { acoes: [], resposta: resposta + "\n\n(Parei aqui porque ficou longo. Escreva *continue* que eu sigo deste ponto.)" } : { acoes: [], resposta: "Esse pedido é grande e não deu tempo de terminar. Nada foi gravado. Mande de novo pedindo *em segundo plano*, que eu faço com calma e aviso quando ficar pronto.", erro: true };
+    return { acoes: planas, resposta };
+  };
   let ultimoErro = null;
   for (const [etapa, params] of [["principal", principal], ["reserva", reserva]]) {
     const resta = tempo - (Date.now() - inicio);
     if (resta < 6000) break;
     try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? (rota.forte ? resta - 14000 : Math.min(13000, resta - 9000)) : resta - 500, maxRetries: 0 });
-      let r = await client.beta.messages.create(params);
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), maxRetries: 0 });
+      const prazo = etapa === "principal" ? (rota.forte ? resta - 14000 : Math.min(17000, resta - 9000)) : resta - 500;
+      let v = await chamarIA(client, params, prazo), r = v.r;
       // pesquisa na internet longa: a API pausa a vez; continua de onde parou (até 2 vezes)
-      for (let i = 0; i < 2 && r.stop_reason === "pause_turn"; i++) r = await client.beta.messages.create({ ...params, messages: [...params.messages, { role: "assistant", content: r.content }] });
-      if (r.stop_reason === "schema_enforcement_failed" || r.stop_reason === "pause_turn") throw new Error("formato: " + r.stop_reason);
+      for (let i = 0; i < 2 && r?.stop_reason === "pause_turn" && !v.corte; i++) { v = await chamarIA(client, { ...params, messages: [...params.messages, { role: "assistant", content: r.content }] }, Math.max(5000, tempo - (Date.now() - inicio) - 500)); r = v.r; }
+      if (r?.stop_reason === "schema_enforcement_failed" || r?.stop_reason === "pause_turn") throw new Error("formato: " + r.stop_reason);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
-      if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
-      if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
+      if (r?.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
+      if (v.corte) return await continuar(client, params, v);
       // com pesquisa na internet pode vir texto antes: o JSON é o último bloco
       const partes = r.content.filter((b) => b.type === "text").map((b) => b.text), txt = partes.join("");
       const serve = (o) => (o && typeof o === "object" && ("resposta" in o || "acoes" in o) ? o : null);
