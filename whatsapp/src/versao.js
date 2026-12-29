@@ -15,6 +15,7 @@ export const NOVIDADES = {
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
+    "Cérebro > Erros de entrada mostra quem não conseguiu entrar e por quê. Você recebe um aviso no segundo erro seguido e outro quando a entrada trava",
     "Cérebro > E-mails do app mostra se cada e-mail chegou, voltou ou nem foi enviado, com o motivo",
     "Cérebro > Convidar usuário: Copiar link do convite, para mandar você mesmo quando o e-mail não chega",
   ],

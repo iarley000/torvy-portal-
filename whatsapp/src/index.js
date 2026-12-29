@@ -33,7 +33,7 @@ import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValid
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
 import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
-import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
+import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, nomeAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
@@ -301,14 +301,14 @@ async function tratarPedido(req, env, ctx) {
         const usuario = ident.includes("@") ? (await usuarioDoEmail(env, ident)) || ident.toLowerCase() : ident.slice(0, 60);
         const ku = await chaveUsuario(usuario), completo = ident.includes("@") ? "" : " Digite o seu e-mail completo (nome@email.com), não só o nome.",
           travada = { erro: "Entrada travada depois de " + MAX_ERROS + " senhas erradas." + completo + " Para criar uma senha nova, escreva o seu e-mail completo e toque em \"Esqueci a senha\".", travada: true };
-        if (await contaTravada(env, ku)) return json(travada, 423, env, origem);
+        if (await contaTravada(env, ku)) { ctx?.waitUntil?.(anotarErroEntrada(env, req, ident, usuario, 0)); return json(travada, 423, env, origem); }
         let dono = await senhaDonoOk(env, usuario, senha), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
         if (!chave) {
           await errouSenha(env, ip);
           const n = await errouConta(env, ku);
+          ctx?.waitUntil?.(anotarErroEntrada(env, req, ident, usuario, n));
           if (n >= MAX_ERROS) {
             ctx?.waitUntil?.(Promise.all([
-              alertar(env, "trava:" + ku, `Conta travada: erraram a senha ${MAX_ERROS} vezes seguidas no usuário "${normUsuario(usuario).slice(0, 30)}". Só entra de novo quem criar uma senha nova pelo e-mail confirmado da própria pessoa.`),
               env.RESEND_API_KEY ? recuperarAcesso(env, ident, url.origin) : null,
             ]).catch(() => {}));
             return json(travada, 423, env, origem);
@@ -415,7 +415,7 @@ async function tratarPedido(req, env, ctx) {
       // Cérebro: área do administrador (só o dono). Mostra uso e dificuldades por pessoa, nunca o conteúdo dos dados.
       if (url.pathname === "/cerebro") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
-        return json({ ...(await resumoCerebro(env)), emails: await emailsRecentes(env, !quem.amigo), emailPronto: !!env.RESEND_API_KEY, emailDe: env.EMAIL_DE || "Torvy <convite@torvy.com.br>" }, 200, env, origem);
+        return json({ ...(await resumoCerebro(env)), emails: await emailsRecentes(env, !quem.amigo), entradas: await errosDeEntrada(env), emailPronto: !!env.RESEND_API_KEY, emailDe: env.EMAIL_DE || "Torvy <convite@torvy.com.br>" }, 200, env, origem);
       }
       // Cérebro > E-mails do app: pergunta ao Resend se cada e-mail chegou, voltou ou foi bloqueado (só o dono)
       if (url.pathname === "/cerebro/emails") {
@@ -1096,6 +1096,7 @@ async function apagarPessoa(env, quem) {
     const a = await acessoDe(env, quem.chave).catch(() => null);
     await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?, ?)").bind("acesso:" + quem.chave, "login:" + (a?.u || ""), "convmail:" + quem.chave, "esq:" + quem.chave, "disp:" + quem.chave).run();
     await destravarTudo(env, a?.u, a?.e);
+    await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("tent:" + quem.chave).run();
     await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?) OR (k >= ? AND k < ?)").bind("esqn:" + quem.chave, "pedapn:" + quem.chave, "pedapd:" + quem.chave + ":", "pedapd:" + quem.chave + ";").run();
     await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND v LIKE ?").bind(quem.chave + "|%").run();
   }
@@ -1782,6 +1783,54 @@ async function bloqueado(env, alvo, max = MAX_IP) {
   const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("falha:" + alvo).first();
   return !!linha && Number(linha.v) >= max && Date.now() - Number(linha.u) < JANELA;
 }
+// Erros de entrada para o dono: Cérebro > Erros de entrada, e um aviso no 2º erro seguido (e outro quando trava).
+// Nunca guarda a senha nem o que foi digitado: quem não corresponde a uma conta aparece mascarado (a pessoa pode ter
+// escrito a senha no campo errado). Uma linha por pessoa, 30 dias; tentativas de desconhecidos dividem um aviso só por hora.
+async function quemErrou(env, ident, usuario) {
+  const nomeDe = (chave) => (chave === "dono" ? "você (dono)" : (env._conv || []).find((c) => chaveNumero(c.num) === chave)?.nome || "convidado final " + chave.slice(-4));
+  if (ident.includes("@")) {
+    const c = await contaDoEmail(env, ident);
+    if (c) return { id: c.chave, conta: true, quem: nomeDe(c.chave), obs: c.fora ? "Está fora da lista: libere a entrada em Convidar usuário." : c.pendente ? "Ainda não aceitou o convite: reenvie ou copie o link em Convidar usuário." : "Errou a senha." };
+    return { id: "x" + (await sha256(ident.toLowerCase())).slice(0, 20), quem: mascararEmail(ident) || "e-mail incompleto", obs: "Esse e-mail não tem conta no Torvy." };
+  }
+  const u = normUsuario(usuario);
+  if (env.USUARIO && u === normUsuario(env.USUARIO)) return { id: "dono", conta: true, quem: nomeDe("dono"), obs: "Errou a senha." };
+  const l = u && (await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + u).first());
+  if (l) return { id: l.v, conta: true, quem: nomeDe(l.v), obs: quemPelaChave(env, l.v) ? "Errou a senha." : "Está fora da lista: libere a entrada em Convidar usuário." };
+  const simples = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), p = simples(ident).split(/\s+/)[0];
+  const par = p.length >= 3 && (env._conv || []).find((c) => simples(c.nome).split(/\s+/)[0] === p);
+  if (par) return { id: "n" + chaveNumero(par.num), conta: true, quem: par.nome, obs: "Escreveu só o nome, e não o e-mail completo: peça para usar o e-mail." };
+  return { id: "x" + (await sha256(simples(ident))).slice(0, 20), quem: ident.slice(0, 2) + "***", obs: "Esse nome não é de nenhuma conta." };
+}
+async function anotarErroEntrada(env, req, ident, usuario, n) {
+  try {
+    if (!ident) return;
+    const q = await quemErrou(env, ident, usuario), k = "tent:" + q.id, agoraMs = Date.now();
+    if (!q.conta && (await contar(env, "tentx", 3600000)) > 20) return; // robô testando nomes não enche a lista
+    const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(k).first();
+    let a = {}; if (l) try { a = JSON.parse(await abrir(env, "tent", l.v)); } catch {}
+    const v = { quem: q.quem, obs: q.obs, conta: !!q.conta, n: a.ok ? 1 : (a.n || 0) + 1, travou: n === 0 || n >= MAX_ERROS, onde: nomeAparelho(req) };
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(k, await fechar(env, "tent", JSON.stringify(v)), agoraMs).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'tent:' AND k < 'tent;') AND u < ?").bind(agoraMs - 30 * 86400000).run();
+    if (n >= MAX_ERROS) await alertar(env, "trava:" + (q.conta ? q.id : "desconhecido"), `Entrada travada: ${q.quem} errou ${MAX_ERROS} vezes seguidas. ${q.obs} Você pode criar outra senha para a pessoa em Cérebro > Convidar usuário, e isso já destrava.`);
+    else if (n === MAX_ERROS - 1) await alertar(env, "errou:" + (q.conta ? q.id : "desconhecido"), `${q.conta ? q.quem : "Alguém (" + q.quem + ")"} errou a entrada ${n} vezes seguidas. ${q.obs} Falta 1 erro para travar. Veja em Cérebro > Erros de entrada.`);
+  } catch (e) { console.log("erro ao anotar entrada", e.message); }
+}
+export async function anotarAcertoEntrada(env, chave) {
+  try {
+    for (const k of ["tent:" + chave, "tent:n" + chave]) {
+      const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(k).first(); if (!l) continue;
+      const a = JSON.parse(await abrir(env, "tent", l.v)); if (a.ok) continue;
+      await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(await fechar(env, "tent", JSON.stringify({ ...a, travou: false, ok: Date.now() })), k).run();
+    }
+  } catch {}
+}
+async function errosDeEntrada(env) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'tent:' AND k < 'tent;') AND u > ? ORDER BY u DESC LIMIT 20").bind(Date.now() - 30 * 86400000).all(), out = [];
+  for (const l of r.results || []) { try { out.push({ ...JSON.parse(await abrir(env, "tent", l.v)), ts: Number(l.u) }); } catch {} }
+  return out;
+}
+
 async function errouSenha(env, alvo) {
   const agoraMs = Date.now();
   const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET
