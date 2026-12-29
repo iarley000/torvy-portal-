@@ -29,6 +29,9 @@ if(/(^|\.)github\.io$|(^|\.)torvy\.com\.br$|^localhost$|^127\.0\.0\.1$/.test(loc
    TYPE the device's own system font (fast, no download), 700 for titles and figures
    LAYOUT desktop: sidebar, page, chat panel; tablet: sidebar and page; phone: page with a bottom bar */
 @font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fontes/inter.woff2) format("woff2")}
+@font-face{font-family:"Torvy Leitura";font-weight:400;font-display:swap;src:url(fontes/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Torvy Leitura";font-weight:600 700;font-display:swap;src:url(fontes/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:"Torvy Redonda";font-weight:200 900;font-display:swap;src:url(fontes/nunito.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-style:normal;font-weight:600 700;font-display:swap;src:url(fontes/inter-tight.woff2) format("woff2")}
 /* paletas: cada uma tem claro e escuro, que seguem o aparelho (ou o que a pessoa escolher em Ajustes) */
 :root{color-scheme:light dark;--r:16px;--ok:light-dark(#2F7D4F,#6CC08B);--okS:light-dark(#E3F0E6,#1C2E22);--warn:light-dark(#9A5A06,#F0B35A);--warnS:light-dark(#F6EAD3,#33271A)}
@@ -1105,9 +1108,8 @@ section:is([data-v=aj],[data-v=plg])>.card{margin:0 0 10px!important}
  /* barra de cima fixa, com o Torvy nela: nada flutua por cima das páginas */
  main{padding-top:0}
  .mTop{position:sticky;top:0;z-index:30;margin:0 -16px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
- .mTop .casa{min-width:0}.mTop .mNovo{margin-left:50px}
- .fab,body.rolando .fab:not(.arrasta){left:auto!important;bottom:auto!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:66px!important;width:44px;height:44px;opacity:1;pointer-events:auto;box-shadow:none!important;animation:none!important;touch-action:manipulation}
- .fab svg{width:22px;height:22px}
+ .mTop .casa{min-width:0}
+ .fab{bottom:calc(16px + var(--menuB,0px) + env(safe-area-inset-bottom,0px));right:16px;width:52px;height:52px}.fab svg{width:25px;height:25px}html.torvyMeio .fab{display:none}
  .toTop{display:none!important}
  section[data-v]{scroll-margin-top:70px}section[data-v] :is(.card,.finAc,form){scroll-margin-top:74px}
  /* título e ações numa linha só */
@@ -1169,14 +1171,14 @@ section:is([data-v=aj],[data-v=plg])>.card{margin:0 0 10px!important}
  html.menuB{--menuB:76px}
  html.menuB .bb{display:flex!important;padding:4px;border-radius:22px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}html.menuB .bb.esconde{transform:none;opacity:1}html.menuB .bb[hidden],html.menuB .bb [hidden]{display:none!important}
  html.menuB .bb button{min-height:50px;min-width:0;font-size:11px}html.menuB .bb .bbAdd{flex:0 0 48px;height:48px;min-height:48px;border-radius:16px;margin:0 2px;box-shadow:none}
- html.menuB .mTop :is([data-mais],.mNovo){display:none}
+ html.menuB .mTop [data-mais],html.menuB:not(.torvyMeio) .mTop .mNovo,html:not(.torvyMeio) .bb .bbT,html.torvyMeio .bb .bbAdd:not(.bbT){display:none!important}html.menuB .mTop .casa{margin-right:auto}
  html.menuB main{padding-bottom:calc(40px + var(--menuB) + env(safe-area-inset-bottom,0px))}
  html.menuB :is(.desfz,.avCurto,#verNv,#novNv){margin-bottom:var(--menuB)}
  html.menuB body:has(:is(input:not([type=checkbox],[type=radio]),textarea):focus) .bb,html.menuB body:has(.chat.tela.on) .bb{display:none!important}
 }
 /* mês em quadrados: só o número no meio; pontos embaixo dizem que há algo no dia */
 .calM{gap:6px;overflow:visible}.calM .ch{padding:2px 0 4px}
-.calM .cd{position:relative;min-height:0;aspect-ratio:1.45;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,background-color .15s}
+.calM .cd,.calM .cd:nth-child(7n){position:relative;min-height:0;aspect-ratio:1.45;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,background-color .15s}
 .calM .cd .cn{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;margin:0;font:600 21px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;color:var(--mut);box-shadow:none;background:none}
 .calM .cd:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}.calM .cd .cn:hover{background:none}
 .calM .cd.hj{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.calM .cd.hj .cn{color:var(--accTx,var(--acc));font-weight:750;box-shadow:none}
@@ -1190,7 +1192,8 @@ section:is([data-v=aj],[data-v=plg])>.card{margin:0 0 10px!important}
 /* início: degradê leve no topo, na cor do tema */
 section[data-v=hoje]{isolation:isolate}
 .casaTopo{position:relative;padding:8px 0 20px}
-.casaTopo::before{content:"";position:absolute;z-index:-1;top:-44px;bottom:-10px;left:calc(-1*clamp(16px,5vw,64px));right:calc(-1*clamp(16px,5vw,64px));pointer-events:none;background:radial-gradient(70% 95% at 18% 0,color-mix(in srgb,var(--acc) 26%,transparent),transparent 78%),radial-gradient(46% 80% at 92% 6%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 76%);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.casaTopo::before{content:"";position:absolute;z-index:-1;top:-44px;bottom:-10px;left:calc(-1*clamp(16px,5vw,64px));right:calc(-1*clamp(16px,5vw,64px));pointer-events:none;background:radial-gradient(70% 95% at 18% 0,color-mix(in srgb,var(--acc) var(--degr,24%),transparent),transparent 78%),radial-gradient(46% 80% at 92% 6%,color-mix(in srgb,var(--acc) calc(var(--degr,24%)/2),transparent),transparent 76%);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+@media(max-width:760px){.casaTopo::before{top:-84px;left:-16px;right:-16px}body:not(.desceu):has(section[data-v=hoje].on) .mTop{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}}section[data-v=hoje] .expPg{display:none}
 .casaTopo #saud{margin:0;font-size:clamp(25px,7.6vw,34px);line-height:1.15;overflow-wrap:anywhere}.casaTopo .sub{margin:4px 0 0}
 .casaCl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:12px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;min-height:30px}button.casaCl{cursor:pointer}.casaCl b{font-size:19px;font-weight:650;white-space:nowrap}.casaCl .lk{min-height:32px;color:var(--mut)}#casaClima .clAl{margin-top:8px}
 .casaHoje{padding:14px 16px 6px}.casaHoje h3{margin:0 0 4px!important;font-size:15px}.casaHoje li{display:flex;align-items:center;gap:12px;min-height:46px}.casaHoje .chH{flex:none;min-width:42px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accTx,var(--acc))}.casaHoje .chH i{display:block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--acc)}.casaHoje .chT{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0;min-height:44px;overflow-wrap:anywhere}.casaHoje .chk{margin:0 12px 0 0}.casaHoje .foi{opacity:.5}.casaHoje .chMais{min-height:44px;color:var(--mut)}
@@ -1201,6 +1204,13 @@ section[data-v] .card.rev{transform:none}
 .expBt:is(:hover,:focus-visible){scale:1}
 :is(.btn,.sideAdd,.sideBusca,.bb button,.casa,.inNext,[data-tab]):focus-visible{scale:1!important;animation:none!important}
 #more .tile,#more .tile:hover{background:var(--card);border:1px solid var(--line);box-shadow:none}#more .tile[aria-current=true]{background:var(--soft);border-color:var(--acc)}#more .tile::before,#more .tile::after{display:none!important}
+/* Ajustes em cinco blocos, modelos de tela, zoom */
+.ajG>.card{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0;box-shadow:none!important}.ajG>.card::before{display:none!important}
+.ajG>.ajS>h3:first-child{display:none!important}.ajG>.ajP{border-top:1px solid var(--line)!important}.ajG>.ajS+.ajP{margin-top:14px!important}.ajG>.ajP>h3{min-height:50px;font-size:15px}.ajG .ajP.ab{padding-bottom:14px!important}
+section[data-v=aj] .ajP[hidden]{display:none!important}
+.telaM h4{margin:16px 0 8px;font-size:14px}.telas{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}.telas button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:12.5px;line-height:1.25;text-align:center;cursor:pointer;min-width:0}.telas button[hidden]{display:none}.telas svg{width:38px;height:60px;fill:var(--line);stroke:none}.telas .f{fill:none;stroke:var(--mut);stroke-width:1.5}.telas path{stroke:var(--mut);stroke-width:2;stroke-linecap:round}.telas .t{fill:var(--acc)}.telas button[aria-checked=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--soft)}
+.zoomC{display:flex;align-items:center;gap:6px}.zoomC b{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums}.zoomC .icb{width:44px;height:44px;font-size:20px}.zoomC .icb:disabled{opacity:.35}
+.bb .bbT .bbL{width:26px;height:26px;fill:currentColor;stroke:none!important}#nvMsg .lk{color:var(--accTx,var(--acc))}
 /* 2.6: Carteira em 3 blocos */
 .finAc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t v s" "m v s";gap:1px 12px}.finAc .faT{grid-area:t}.finAc .faS{grid-area:m;font-size:12.5px;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finAc .faV{grid-area:v;font-size:15px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}.finAc .faV.neg{color:light-dark(#B3261E,#FF8A80)}.finAc svg{grid-area:s}
@@ -1486,20 +1496,19 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
   </section>
   <section data-v="aj">
     <div class="pic"><svg data-ic="aj"></svg></div>
-    <h2>Ajustes</h2><p class="sub">Conta, aparência e seus dados.</p>
+    <h2>Ajustes</h2>
     <p class="verInfo" id="verInfo" role="status"></p>
-    <div class="card contaCard" id="contaCard"><h3>Sua conta <span class="papel" id="contaPapel" hidden></span></h3><p class="mut" id="contaQuem">Saia do app neste aparelho ou entre com outra conta.</p>
+    <div class="card contaCard" id="contaCard"><h3>Sua conta <span class="papel" id="contaPapel" hidden></span></h3><p class="mut" id="contaQuem"></p>
       <div class="contaBts"><button type="button" class="contaBt sair" id="contaSair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sair e entrar de novo</span></button>
       <button type="button" class="contaBt apagar" id="contaApagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Apagar minha conta</span></button></div>
       <p class="mut" id="contaMsg" role="status" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="card" id="temaCard">
       <h3>Aparência</h3>
-      <p class="mut" style="margin:-4px 0 10px">Escolha o tema e se quer claro ou escuro.</p>
-      <div class="temas" id="palBox" role="group" aria-label="Paleta"></div>
+            <div class="temas" id="palBox" role="group" aria-label="Paleta"></div>
       <div class="seg" id="temaSeg" role="radiogroup" aria-label="Claro ou escuro"><button type="button" role="radio" data-modo="auto">Igual ao aparelho</button><button type="button" role="radio" data-modo="claro">Claro</button><button type="button" role="radio" data-modo="escuro">Escuro</button></div>
-      <details class="aparMais" id="aparMais"><summary>Mais ajustes de aparência <span class="mut">(sua cor e detalhes)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="corBox" id="corBox">
+      <details class="aparMais" id="aparMais"><summary>Sua cor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="corBox" id="corBox">
         <h4>Sua cor</h4>
-        <p class="mut" style="margin:0 0 10px">Escolha qualquer cor em RGB. Ela vai para os botões, ícones e para os seus relatórios. Fica salva na sua conta e vale em todos os aparelhos em que você entrar.</p>
+        <p class="mut" style="margin:0 0 10px">Ela vai para títulos, botões, ícones e relatórios, em todos os seus aparelhos.</p>
         <div class="corGrid">
           <div class="corCtl">
             <div class="corProntas" id="corProntas" role="group" aria-label="Cores prontas"></div>
@@ -1530,7 +1539,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
     </div>
     <div class="card" id="perfilCard" style="margin-top:14px">
       <h3>Seu perfil</h3>
-      <p class="mut" style="margin:-4px 0 6px">Ajuda o Torvy a personalizar respostas, metas e planos. Tudo é opcional e só você vê. Renda e metas de saúde ficam guardadas só se você preencher. O Torvy não busca nada sobre você na internet.</p>
+      <p class="mut" style="margin:-4px 0 6px">Tudo é opcional e só você vê.</p>
       <div class="set"><label for="pfNome">Como quer ser chamado</label><input id="pfNome" style="width:14em" autocomplete="nickname"></div>
       <div class="set"><label for="pfFuncao">O que você faz (profissão ou função)</label><input id="pfFuncao" style="width:14em"></div>
       <div class="set"><label for="pfObj">Seu objetivo principal com o Torvy</label><input id="pfObj" style="width:14em" placeholder="Ex.: organizar o dinheiro"></div>
@@ -1544,31 +1553,32 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" type="button" id="pfApaga">Apagar meu perfil</button><span class="mut" id="pfMsg" aria-live="polite"></span></div>
     </div>
     <div class="card" id="acesCard">
-      <h3>Acessibilidade e idioma</h3>
-      <div class="set"><label for="prLang">Idioma <span class="mut">(Language · Idioma)</span></label><select id="prLang"><option value="pt">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select><p id="prLangP">Menus, títulos, microfone, voz e respostas do Torvy. O resto das páginas segue em português por enquanto.</p></div>
-      <div class="set"><label for="prFonte2">Tamanho do texto</label><select id="prFonte2"><option value="">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></div>
-      <div class="set"><label for="prMov">Reduzir animações</label><input type="checkbox" class="sw" id="prMov"><p>Tira movimentos e transições da tela.</p></div>
-      <div class="set"><label for="prContr">Alto contraste</label><input type="checkbox" class="sw" id="prContr"><p>Letras mais escuras, bordas mais fortes e links sublinhados.</p></div>
-      <p class="mut acesDica"><b>Gestos:</b> no celular, segure o dedo em um item para <b>Copiar, Editar ou Excluir</b>. No computador, clique com o <b>botão direito</b>. Esc fecha janelas e Tab percorre os botões.</p>
+      <h3>Acessibilidade</h3>
+      <div class="set"><label for="prLang">Idioma</label><select id="prLang"><option value="pt">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select><p id="prLangP">Muda menus, títulos, voz e respostas do Torvy.</p></div>
+      <div class="set"><label for="prLetra">Estilo da letra</label><select id="prLetra"><option value="">Padrão</option><option value="leitura">Fácil de ler</option><option value="redonda">Arredondada</option><option value="serifa">Com serifa</option><option value="aparelho">Do aparelho</option></select></div>
+      <div class="set"><label for="prFonte2">Tamanho da letra</label><select id="prFonte2"><option value="menor">Pequena</option><option value="">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></div>
+      <div class="set"><span id="prZoomL">Zoom</span><span class="zoomC" role="group" aria-labelledby="prZoomL"><button type="button" class="icb" data-zoom="-1" aria-label="Diminuir o zoom">−</button><b id="prZoom" aria-live="polite">100%</b><button type="button" class="icb" data-zoom="1" aria-label="Aumentar o zoom">+</button></span><p>Vale só neste aparelho.</p></div>
+      <div class="set"><label for="prMov">Reduzir animações</label><input type="checkbox" class="sw" id="prMov"></div>
+      <div class="set"><label for="prContr">Alto contraste</label><input type="checkbox" class="sw" id="prContr"></div>
+      <select id="prFonte" hidden aria-hidden="true" tabindex="-1"><option value="">Normal</option><option value="menor">Pequena</option><option value="grande">Grande</option><option value="maior">Maior</option></select>
     </div>
     <div class="card" id="prefCard">
       <h3>Preferências</h3>
       <div class="set"><span>Áreas que aparecem no menu</span><span></span><div id="mods" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap" class="tabs"></div></div>
-      <div class="set" hidden><label for="prFonte">Tamanho do texto</label><select id="prFonte"><option value="">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></div>
       <div class="set"><label for="prTreinos">Meta de treinos por semana</label><input id="prTreinos" inputmode="numeric" style="width:6em" placeholder="Ex.: 4"><p>Aparece no feedback de Relatórios.</p></div>
       <div class="set"><label for="prEcon">Quanto quer guardar por mês</label><input id="prEcon" inputmode="decimal" style="width:8em" placeholder="Ex.: 500"><p>O Torvy compara com o saldo do mês.</p></div>
       <div class="set"><span>Aparelhos conectados<br><span class="mut" style="font-size:13.5px">Saia de todos os celulares e computadores onde você entrou por link.</span></span><button class="btn ghost" type="button" id="prSairTodos">Sair de todos</button><span class="mut" id="prMsg" style="grid-column:1/-1"></span></div>
     </div>
     <div class="card" style="margin-top:14px">
-      <h3>Modo discreto</h3>
-      <div class="set"><span>Avisos só entre</span><span style="display:flex;gap:6px;align-items:center"><input id="cfgIni" type="time" aria-label="Início"> e <input id="cfgFim" type="time" aria-label="Fim"></span><p>Fora desse horário o Torvy guarda os avisos e manda tudo junto no começo da próxima janela. Bom para não mexer no celular durante o trabalho.</p></div>
-      <div class="set"><label for="cfgFds">Fins de semana livres</label><input type="checkbox" class="sw" id="cfgFds"><p>Sábado e domingo os avisos podem chegar a qualquer hora.</p></div>
-      <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes, que dá para ler na tela bloqueada sem abrir.</p></div>
+      <h3>Horário dos avisos</h3>
+      <div class="set"><span>Avisos só entre</span><span style="display:flex;gap:6px;align-items:center"><input id="cfgIni" type="time" aria-label="Início"> e <input id="cfgFim" type="time" aria-label="Fim"></span><p>Fora desse horário, o Torvy guarda os avisos e manda depois.</p></div>
+      <div class="set"><label for="cfgFds">Fins de semana livres</label><input type="checkbox" class="sw" id="cfgFds"></div>
+      <div class="set"><label for="cfgCurto">Avisos curtos</label><input type="checkbox" class="sw" id="cfgCurto"><p>Uma linha, sem detalhes.</p></div>
       <div class="set"><span>Agora</span><span class="st" id="cfgAgora"></span></div>
     </div>
     <div class="card" style="margin-top:14px" id="relMesCard">
       <h3>Relatório mensal por e-mail</h3>
-      <p class="mut" style="margin:-4px 0 8px">Todo dia 2, às 20h: quanto você gastou no mês anterior, por categoria e por cartão, quanto economizou e a comparação com o mês de antes.</p>
+      <p class="mut" style="margin:-4px 0 8px">Todo dia 2, às 20h, com o resumo do mês anterior.</p>
       <div class="set"><label for="rmOn">Receber o relatório</label><input type="checkbox" class="sw" id="rmOn"></div>
       <div class="set"><label for="rmMail">E-mail alternativo para notificações</label><input id="rmMail" type="email" style="width:14em" autocomplete="email" placeholder="voce@exemplo.com" maxlength="254"><p>Opcional. O relatório vai para o e-mail da sua conta e também para este.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button class="btn ghost" type="button" id="rmTeste">Enviar relatório de teste agora</button><span class="mut" id="rmMsg" aria-live="polite"></span></div>
@@ -1586,7 +1596,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
       <span class="mut" id="privMsg" style="display:block;margin-top:8px"></span>
     </div>
   <div class="card" style="margin-top:14px" id="bkCard">
-    <h3>Backup dos seus dados</h3><p class="mut" style="margin:0 0 12px">Um arquivo com tudo o que você registrou. Guarde no Google Drive ou no e-mail.</p>
+    <h3>Backup dos seus dados</h3><p class="mut" style="margin:0 0 12px">Um arquivo com tudo o que você registrou.</p>
     <button class="btn" id="bkSave" type="button">Baixar backup</button>
     <label class="btn ghost" for="bkFile" style="display:inline-grid;place-items:center">Restaurar backup</label><input id="bkFile" type="file" accept=".json,application/json" hidden>
     <span class="mut" id="bkMsg" style="display:block;margin-top:8px"></span>
@@ -1824,6 +1834,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
   <button data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel</button>
   <button data-t="ag"><svg data-ic="ag"></svg>Calendário</button>
   <button class="bbAdd" type="button" data-novo aria-label="Novo" aria-haspopup="dialog" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="bbAdd bbT" type="button" data-falatorvy aria-label="Falar com o Torvy"><svg aria-hidden="true" class="bbL"><use href="#logo"/></svg></button>
   <button data-t="fin"><svg data-ic="car"></svg>Carteira</button>
   <button data-mais type="button" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="M"><svg data-ic="mais"></svg>Mais</button>
 </nav>
@@ -2032,7 +2043,7 @@ function temaAplicar(corTeste){const r=document.documentElement,st=r.style,t=TEM
   const cor=hexOk(corTeste)?corTeste.toLowerCase():corConta();
   if(cor){const a=corLegivel(cor,P.bg[i]),on=textoSobre(a);st.setProperty('--acc',a);st.setProperty('--onacc',on);st.setProperty('--soft',misturar(a,P.card[i],esc?.78:.86));
     st.setProperty('--nav',a);st.setProperty('--navInk',on)}
-  {let tx=cor?corLegivel(cor,P.bg[i]):P.acc[i].toLowerCase();for(let n=0;n<30&&Math.min(contraste(tx,P.bg[i]),contraste(tx,P.card[i]))<4.6;n++)tx=misturar(tx,esc?'#ffffff':'#000000',.08);st.setProperty('--accTx',tx)}
+  {let tx=cor?corLegivel(cor,P.bg[i]):P.acc[i].toLowerCase();for(let n=0;n<30&&Math.min(contraste(tx,P.bg[i]),contraste(tx,P.card[i]))<4.6;n++)tx=misturar(tx,esc?'#ffffff':'#000000',.08);st.setProperty('--accTx',tx);const v=[1,3,5].map(q=>parseInt(tx.slice(q,q+2),16));st.setProperty('--degr',Math.max(...v)-Math.min(...v)<40?'9%':'24%')}
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.id==='preto'&&!esc?'#0E0E0D':P.bg[i])}
 temaAplicar();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{temaAplicar();try{renderTema()}catch(e){}});
@@ -2603,12 +2614,12 @@ function falaLimpa(t){let s=String(t||'').trim().replace(/^(ô |oi |ei )?torvy[,
   s=s.replace(/\b(\d+(?:[.,]\d+)?)\s+(conto|contos|pila)\b/gi,'$1 reais');return s}
 /* idioma: menus, títulos e botões principais; o Torvy responde no idioma (o servidor lê S.cfg.lang) */
 const LANG=()=>(S?.cfg?.lang==='en'||S?.cfg?.lang==='es')?S.cfg.lang:'pt',LANG_BCP=()=>({pt:'pt-BR',en:'en-US',es:'es-ES'})[LANG()];
-const I18N={'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
+const I18N={'Conta':['Account','Cuenta'],'Interface':['Interface','Interfaz'],'Acessibilidade':['Accessibility','Accesibilidad'],'Avisos e relatório':['Alerts and report','Avisos e informe'],'Privacidade e backup':['Privacy and backup','Privacidad y copia'],'Modelo da tela':['Screen layout','Diseño de pantalla'],'Menu embaixo':['Bottom menu','Menú abajo'],'Torvy no meio':['Torvy in the middle','Torvy en el centro'],'Menu lateral':['Side menu','Menú lateral'],'Só o botão':['Button only','Solo el botón'],'O que aparece no menu':['What shows in the menu','Qué aparece en el menú'],'Estilo da letra':['Font style','Estilo de letra'],'Tamanho da letra':['Text size','Tamaño de letra'],'Zoom':['Zoom','Zoom'],'Horário dos avisos':['Alert hours','Horario de avisos'],'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
  'Lançamentos':['Transactions','Movimientos'],'Contas':['Bills','Cuentas'],'Categorias':['Categories','Categorías'],'Cartões':['Cards','Tarjetas'],'Bancos':['Banks','Bancos'],'Acessibilidade e idioma':['Accessibility and language','Accesibilidad e idioma'],'Idioma':['Language','Idioma'],'Tamanho do texto':['Text size','Tamaño del texto'],'Reduzir animações':['Reduce motion','Reducir animaciones'],'Alto contraste':['High contrast','Alto contraste'],'Preferências':['Preferences','Preferencias'],'Aparência':['Appearance','Apariencia'],'Seu perfil':['Your profile','Tu perfil'],'Sua conta':['Your account','Tu cuenta'],'Modo discreto':['Quiet mode','Modo discreto'],'Privacidade e seus dados':['Privacy and your data','Privacidad y tus datos'],'Relatório mensal por e-mail':['Monthly e-mail report','Informe mensual por e-mail'],
  'Editar lançamento':['Edit transaction','Editar movimiento'],'Descrição':['Description','Descripción'],'Valor (R$)':['Amount (R$)','Valor (R$)'],'Data':['Date','Fecha'],'Tipo':['Type','Tipo'],'Categoria':['Category','Categoría'],'Como pagou':['Paid with','Cómo pagó'],'Cartão':['Card','Tarjeta'],'Banco':['Bank','Banco'],'Salvar':['Save','Guardar'],'Cancelar':['Cancel','Cancelar'],'Excluir':['Delete','Eliminar'],'Copiar':['Copy','Copiar'],'Editar':['Edit','Editar'],'Novo…':['New…','Nuevo…'],'Falar com o Torvy':['Talk to Torvy','Hablar con Torvy'],'Saída':['Expense','Gasto'],'Entrada':['Income','Ingreso'],'Mensagem':['Message','Mensaje']};
 const I18N_OR=new WeakMap();
 function i18nAplica(){const L=LANG(),ix=L==='en'?0:L==='es'?1:-1;document.documentElement.lang=LANG_BCP();
-  const raiz='nav.side,nav.bb,#more,main section>h2,#acesCard>h3,#acesCard .set>label,#prefCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx';
+  const raiz='nav.side,nav.bb,#more,main section>h2,#ajConta>h3,#ajInter>h3,#ajAces>h3,#ajAvisos>h3,#ajPriv>h3,#telaH,.telas span,#menuCard>h3,#acesCard .set>label,#prZoomL,#discCard>h3,#bkCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx';
   for(const r of document.querySelectorAll(raiz)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('select,option,input,textarea,kbd,.mut,.ntfN,#sideHor'))continue;
     if(!I18N_OR.has(n))I18N_OR.set(n,n.nodeValue);const o=I18N_OR.get(n),k=o.trim();let novo=o;
     if(ix>=0&&I18N[k])novo=o.replace(k,I18N[k][ix]);else if(ix>=0&&/^(Bom dia|Boa tarde|Boa noite)/.test(k))novo=o.replace(/^(\s*)(Bom dia|Boa tarde|Boa noite)/,(a,sp,g)=>sp+({'Bom dia':['Good morning','Buenos días'],'Boa tarde':['Good afternoon','Buenas tardes'],'Boa noite':['Good evening','Buenas noches']})[g][ix]);
@@ -3435,7 +3446,7 @@ function topo(){const r=rolador();(r||window).scrollTo({top:0,behavior:matchMedi
 let rolUlt=0,rolPend=false,rolT=0;
 function rolou(){if(rolPend)return;rolPend=true;requestAnimationFrame(()=>{rolPend=false;const y=posRol(),bb=document.querySelector('.bb');
   if(y>rolUlt+6&&y>90)bb.classList.add('esconde');else if(y<rolUlt-6||y<40)bb.classList.remove('esconde');
-  $('#toTop').hidden=y<700;rolUlt=y;document.body.classList.add('rolando');clearTimeout(rolT);rolT=setTimeout(()=>document.body.classList.remove('rolando'),700)})}
+  $('#toTop').hidden=y<700;rolUlt=y;document.body.classList.add('rolando');document.body.classList.toggle('desceu',y>10);clearTimeout(rolT);rolT=setTimeout(()=>document.body.classList.remove('rolando'),700)})}
 addEventListener('scroll',rolou,{passive:true});document.querySelector('main').addEventListener('scroll',rolou,{passive:true});
 $('#toTop').onclick=topo;
 /* gestos do celular: puxar para a direita abre o menu; para a esquerda vai para a próxima aba */
@@ -3730,7 +3741,7 @@ function renderPerfil(){if(!$('#perfilCard'))return;const p=PERFIL(),c=CFG();
   $('#mods').innerHTML=MODS.map(([t,n])=>`<button type="button" data-mod="${t}" aria-pressed="${modOn(t)}">${n}</button>`).join('');
   $('#prFonte').value=c.fonte||'';$('#prFonte2').value=c.fonte||'';$('#prLang').value=c.lang||'pt';$('#prMov').checked=!!c.semMov;$('#prContr').checked=!!c.contraste;document.documentElement.classList.toggle('semMov',!!c.semMov);document.documentElement.classList.toggle('contraste',!!c.contraste);if(document.activeElement!==$('#prTreinos'))$('#prTreinos').value=c.metaTreinos||'';if(document.activeElement!==$('#prEcon'))$('#prEcon').value=c.metaEcon?String(c.metaEcon).replace('.',','):'';
   document.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;if(MODS.some(m=>m[0]===t)&&b.closest('nav,.shv'))b.hidden=!modOn(t)});
-  document.documentElement.style.fontSize=c.fonte==='grande'?'17px':c.fonte==='maior'?'18.5px':'';document.body.style.fontSize=c.fonte==='grande'?'17px':c.fonte==='maior'?'18.5px':'';
+  $('#prLetra').value=c.letra||'';letraAplica(c);
   boasUpd()}
 let pfT=null;const pfSalva=()=>{clearTimeout(pfT);pfT=setTimeout(()=>{PERFIL().ok=PERFIL().ok||Date.now();save();$('#pfMsg').textContent='Salvo.';setTimeout(()=>$('#pfMsg').textContent='',1500)},500)};
 $('#pfNome').addEventListener('input',e=>{CFG().nome=e.target.value.trim().slice(0,40);pfSalva()});
@@ -3741,6 +3752,26 @@ $('#pfApaga').onclick=()=>{if(!confirm('Apagar todas as respostas do seu perfil?
 $('#mods').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(!b)return;const c=CFG();c.mods={...(c.mods||{}),[b.dataset.mod]:!modOn(b.dataset.mod)};save()});
 $('#prFonte').onchange=e=>{CFG().fonte=e.target.value;save()};
 $('#prFonte2').onchange=e=>{CFG().fonte=e.target.value;save()};
+$('#prLetra').onchange=e=>{if(e.target.value)CFG().letra=e.target.value;else delete CFG().letra;save()};
+/* letra: o estilo e o tamanho valem para toda regra do app. As medidas fixas viram contas com --tf e a família passa por --ff.
+   Só mexe nas regras quando a pessoa escolhe algo diferente do padrão. */
+var letraPronta=false;
+const LETRAS={leitura:'"Torvy Leitura",Verdana,sans-serif',redonda:'"Torvy Redonda",ui-rounded,sans-serif',serifa:'Georgia,"Noto Serif",serif',aparelho:'system-ui,-apple-system,Roboto,"Segoe UI",sans-serif'},TAMS={menor:.92,grande:1.12,maior:1.25};
+function letraAplica(c){const f=LETRAS[c.letra]||'',t=TAMS[c.fonte]||1,R=document.documentElement;
+  if((f||t!==1)&&!letraPronta){letraPronta=true;const anda=rs=>{for(const x of rs){if(x.cssRules?.length&&!(x instanceof CSSKeyframesRule))anda(x.cssRules);const st=x.style;if(!st||x instanceof CSSFontFaceRule||/\.(marcaNome|lkWord|cp[A-Z])/.test(x.selectorText||''))continue;
+      const fs=st.fontSize,ff=st.fontFamily;if(fs&&!/var\(--tf|%|em$|inherit/.test(fs)&&parseFloat(fs)!==0)st.setProperty('font-size',`calc(${fs}*var(--tf,1))`,st.getPropertyPriority('font-size'));
+      if(ff&&/Inter/.test(ff))st.setProperty('font-family',`var(--ff,${ff})`,st.getPropertyPriority('font-family'))}};
+    for(const h of document.styleSheets)try{anda(h.cssRules)}catch(e){}}
+  f?R.style.setProperty('--ff',f):R.style.removeProperty('--ff');t!==1?R.style.setProperty('--tf',t):R.style.removeProperty('--tf')}
+/* zoom por aparelho. No celular muda a largura da página (as medidas de tela continuam certas); no computador usa o zoom do navegador na raiz. */
+const ZOOMS=[90,100,110,125,150],ZK='torvy-zoom';
+function zoomLe(){const z=+localStorage.getItem(ZK);return ZOOMS.includes(z)?z:100}
+function zoomAplica(){const z=zoomLe(),toque=matchMedia('(hover:none) and (pointer:coarse)').matches,m=document.querySelector('meta[name=viewport]'),R=document.documentElement;
+  if(toque){const w=innerWidth>innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);m.content=z===100?'width=device-width, initial-scale=1, viewport-fit=cover':`width=${Math.max(272,Math.round(w*100/z))}, viewport-fit=cover`;R.style.zoom=''}
+  else{R.style.zoom=z===100?'':z/100;R.style.setProperty('--zv',z/100)}
+  const e=$('#prZoom');if(e){e.textContent=z+'%';document.querySelector('[data-zoom="-1"]').disabled=z===ZOOMS[0];document.querySelector('[data-zoom="1"]').disabled=z===ZOOMS[ZOOMS.length-1]}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(!b)return;const i=ZOOMS.indexOf(zoomLe())+(+b.dataset.zoom);if(!ZOOMS[i])return;try{localStorage.setItem(ZK,ZOOMS[i])}catch(x){}zoomAplica()});
+addEventListener('orientationchange',()=>setTimeout(zoomAplica,120));zoomAplica();
 $('#prLang').onchange=e=>{const v=e.target.value;if(v==='pt')delete CFG().lang;else CFG().lang=v;save();i18nAplica();avisoCurto({pt:'Idioma: português.',en:'Language: English.',es:'Idioma: español.'}[v])};
 $('#prMov').onchange=e=>{if(e.target.checked)CFG().semMov=1;else delete CFG().semMov;save()};
 $('#prContr').onchange=e=>{if(e.target.checked)CFG().contraste=1;else delete CFG().contraste;save()};
@@ -3766,9 +3797,9 @@ const diasRep=r=>!r?[]:/todo/.test(r)?[0,1,2,3,4,5,6]:/úteis/.test(r)?[1,2,3,4,
 function descDiasL(x){const d=x.dias||[];if(!d.length)return x.d?quando(x.d).toLowerCase():'uma vez';if(d.length===7)return 'todo dia';if(d.join()==='1,2,3,4,5')return 'dias úteis';if(d.join()==='0,6')return 'fim de semana';return d.map(i=>DSEM_C[i]).join(', ')}
 const tipoLem=t=>{t=t.toLowerCase();return /rem[ée]dio|medic|comprimido|insulina/.test(t)?'remedio':/suplement|creatina|whey|vitamina|[ôo]mega/.test(t)?'suplemento':/[áa]gua/.test(t)?'agua':/almo[çc]|jantar|janta|caf[ée] da manh|lanche|refei[çc]|comer/.test(t)?'refeicao':'outro'};
 const agoraHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
-function addLembrete(t,h,rep,tipo){t=t.trim();if(!t||!/^\d{2}:\d{2}$/.test(h))return 'Preencha o texto e o horário.';
+function addLembrete(t,h,rep,tipo,dia){t=t.trim();if(!t||!/^\d{2}:\d{2}$/.test(h))return 'Preencha o texto e o horário.';
   if(LEM().length>=40)return 'Você já tem 40 lembretes. Apague alguns antes.';
-  const dias=diasRep(rep),d=dias.length?null:(h>agoraHM()?hoje():ymd(addD(new Date(),1)));t=t[0].toUpperCase()+t.slice(1,140);
+  const dias=diasRep(rep),d=dias.length?null:dia&&dia>=hoje()?dia:(h>agoraHM()?hoje():ymd(addD(new Date(),1)));if(!dias.length&&d===hoje()&&dia&&h<=agoraHM())return 'Esse horário já passou. Escolha outro.';t=t[0].toUpperCase()+t.slice(1,140);
   if(LEM().some(x=>x.t.toLowerCase()===t.toLowerCase()&&x.h===h&&(x.dias||[]).join()===dias.join()&&(dias.length||x.d===d)))return `Já existe: ${t}, ${h}.`;
   const tp=tipo&&tipo!=='outro'?tipo:tipoLem(t);if(tp==='remedio'&&!saudeOk())return 'Lembrete de remédio é dado de saúde: autorize em Ajustes > Privacidade ("Usar dados de saúde") e tente de novo.';
   LEM().push({id:uid(),t,h,d,dias,tipo:tp,on:true,ts:Date.now()});return ''}
@@ -3827,7 +3858,7 @@ function avMostra(){try{localStorage.setItem('torvy-avst',JSON.stringify(avSt))}
   avFaixa()}
 function avFaixa(){const f=$('#agAviso');if(!f)return;const p=avProblemas();if(!p.length){f.hidden=true;return}
   f.hidden=false;f.className='avFaixa ruim';f.innerHTML='<b>Os avisos não vão chegar.</b> '+esc(p.join(' '))+' <button class="btn ghost" type="button" data-irplg>Resolver</button>'}
-document.addEventListener('click',e=>{if(e.target.closest('[data-irplg]')){irPara('plg');setTimeout(()=>{dobraAbre($('#lemCard'));$('#lemCard')?.scrollIntoView({behavior:'smooth'})},120)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-irplg]')){if(shAberta)shFecha(true);irPara('plg');setTimeout(()=>{dobraAbre($('#lemCard'));$('#lemCard')?.scrollIntoView({behavior:'smooth'})},120)}});
 /* agendador reserva (cron-job.org): link secreto do dono */
 $('#tickLink').onclick=async()=>{const el=$('#tickUrl');if(!SRV()){el.textContent='Conecte o app ao seu Torvy primeiro.';return}
   if(localStorage.getItem(LINKK('tick'))&&!confirm('Gerar outro link? O antigo para de funcionar e você precisa trocar no cron-job.org.'))return;
@@ -4419,7 +4450,7 @@ const NV={
   receber:{n:'A receber',ic:'fin',c:[['n','De quem ou o quê','text','Ex.: salário'],['val','Valor (R$)','dec','0,00'],['dia','Dia que cai','dmy',dmyEx(5)]],m:[['rep','Repete','opt:fixo=Todo mês|este=Só uma vez']]},
   compromisso:{n:'Compromisso',ic:'ag',c:[['t','O quê','text','Ex.: dentista'],['data','Dia','date'],['h','Hora','time']],m:[]},
   tarefa:{n:'Tarefa',ic:'rot',c:[['t','Tarefa','text','Ex.: pagar boleto']],m:[]},
-  lembrete:{n:'Lembrete',ic:'sino',c:[['t','Do que lembrar','text','Ex.: tomar água'],['h','Hora','time']],m:[['rep','Repetir','opt:todo dia=Todo dia|dias úteis=Dias úteis|fim de semana=Fim de semana|=Só uma vez']]},
+  lembrete:{n:'Lembrete',ic:'sino',c:[['t','Do que lembrar','text','Ex.: tomar água'],['h','Hora','time']],m:[['data','Dia (se for só uma vez)','date'],['rep','Repetir','opt:todo dia=Todo dia|dias úteis=Dias úteis|fim de semana=Fim de semana|=Só uma vez']]},
   meta:{n:'Meta',ic:'proj',c:[['t','Meta','text','Ex.: diminuir o peso'],['prazo','Prazo','date']],m:[['area','Área','opt:pessoal=Pessoal|dinheiro=Dinheiro|saude=Saúde|estudo=Estudo|trabalho=Trabalho']]},
   projeto:{n:'Projeto',ic:'proj',c:[['t','Nome do projeto','text','Ex.: app de receitas']],m:[]},
   cartao:{n:'Cartão',ic:'car',c:[['band','Bandeira','sel:caB'],['n','Apelido','text','Ex.: Nubank']],m:[['val','Limite ou valor do mês (R$)','dec',''],['tipo','Tipo','opt:credito=Crédito|debito=Débito|beneficio=Alimentação'],['dia','Dia que fecha ou renova','int','1']]},
@@ -4433,12 +4464,17 @@ function nvCampo([k,rot,tipo,ph=''],pre){const id='nv_'+k,v=pre[k]??'';
   else if(tipo==='area')inp=`<textarea id="${id}" rows="4" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
   else inp=`<input id="${id}" ${tipo==='dec'?'inputmode="decimal"':tipo==='int'?'inputmode="numeric"':tipo==='dmy'?'inputmode="numeric" data-dmy maxlength="8" autocomplete="off"':`type="${tipo}"`} placeholder="${esc(ph)}" value="${esc(v)}">`;
   return `<label class="nvC${tipo==='area'?' largo':''}"><span>${rot}</span>${inp}</label>`}
-function nvMonta(k,pre={}){nvTipo=NV[k]?k:'saida';const x=NV[nvTipo];
+var nvDia='';
+/* diz como o aviso chega; se este aparelho não recebe notificação, mostra onde ligar */
+function nvAviso(k){if(k!=='compromisso'&&k!=='lembrete')return '';const n=NOTIF(),an=+(n.antes??30),lig=n.ligado!==false,pu='Notification' in window&&Notification.permission==='granted';
+  return !lig?'Os avisos estão desligados. <button type="button" class="lk" data-irplg>Ligar</button>':(k==='compromisso'?(an?`Avisa ${an} min antes e na hora.`:'Avisa na hora.'):'Avisa na hora.')+(pu?'':' Para chegar neste aparelho, <button type="button" class="lk" data-irplg>ligue as notificações</button>.')}
+function nvMonta(k,pre={}){nvTipo=NV[k]?k:'saida';if(nvDia&&!pre.data&&['compromisso','lembrete','saida','entrada'].includes(nvTipo)&&(nvDia<=hoje()||!['saida','entrada'].includes(nvTipo)))pre={...pre,data:nvDia};const x=NV[nvTipo];
   $('#nvTipoSel').value=nvTipo;$('#nvSelTx').textContent=x.n;$('#nvSelIc').innerHTML=IC[x.ic]||'';
   $('#nvCampos').innerHTML=x.c.map(c=>nvCampo(c,pre)).join('');$('#nvMais').innerHTML=x.m.map(c=>nvCampo(c,pre)).join('');$('#nvMaisBox').hidden=!x.m.length;$('#nvMaisBox').open=false;
-  if(nvTipo==='compromisso'){if(!pre.data)$('#nv_data').value=hoje();$('#nv_data').min=hoje()}$('#nvMsg').textContent='';$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
+  if(nvTipo==='compromisso'){if(!pre.data)$('#nv_data').value=hoje();$('#nv_data').min=hoje()}if(nvTipo==='lembrete'&&pre.data){$('#nv_rep').value='';$('#nv_data').min=hoje();$('#nvMaisBox').open=true}
+  $('#nvMsg').innerHTML=nvAviso(nvTipo);$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
 function novoDaPg(){const v=document.querySelector('section[data-v].on')?.dataset.v;return v==='fin'?($('#cartNovo')?.dataset.novo||'saida'):({ag:'compromisso',proj:'meta',rot:'tarefa',not:'nota',plg:'lembrete'})[v]}
-function novoAbre(k,pre){if(bloqueioTela())return;shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
+function novoAbre(k,pre){if(bloqueioTela())return;nvDia=pre?.data||'';shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
 $('#nvTipoSel').addEventListener('change',e=>{nvMonta(e.target.value)});
 $('#nvFrase').onsubmit=e=>{e.preventDefault();const v=$('#nvFraseIn').value.trim();if(!v)return;$('#nvFraseIn').value='';shFecha(true);abreChat();enviar(v)};
 const nvv=k=>{const el=document.getElementById('nv_'+k);return !el?'':el.type==='checkbox'?el.checked:el.value.trim()};
@@ -4453,7 +4489,7 @@ $('#nvForm').onsubmit=e=>{e.preventDefault();const k=nvTipo,msg=t=>{$('#nvMsg').
   else if(k==='compromisso'&&nvv('data')<hoje()){msg('Essa data já passou. Escolha hoje ou um dia à frente.');$('#nv_data').focus();return}
   else if(k==='compromisso'){const d=nvv('data'),h=nvv('h'),conf=S.ev.find(x=>x.d===d&&minDe(x.h)!==null&&Math.abs(minDe(x.h)-minDe(h))<60);nvPreenche('fEv',{evT:nvv('t'),evD:d,evH:h});if(conf)dicaAtalho('⚠️ Conflito com "'+conf.t+'" às '+conf.h);else{const al=climaAlertas().find(x=>S.ev.find(y=>y.id===x.id&&y.d===d&&y.h===h));if(al)setTimeout(()=>dicaAtalho(al.txt),300)}}
   else if(k==='tarefa')nvPreenche('fTar',{tarT:nvv('t')});
-  else if(k==='lembrete')nvPreenche('fLem',{lemT:nvv('t'),lemH:nvv('h'),lemR:nvv('rep')});
+  else if(k==='lembrete'){const r=addLembrete(nvv('t'),nvv('h'),nvv('rep'),'outro',nvv('data'));if(r){msg(r);return}save()}
   else if(k==='projeto')nvPreenche('fProj',{projN:nvv('t')});
   else if(k==='cartao')nvPreenche('fCartao',{caB:nvv('band'),caN:nvv('n'),caV:nvv('val'),caT:nvv('tipo')||'credito',caD:nvv('dia')});
   else if(k==='meta'){METAS().push({id:uid(),t:nvv('t').slice(0,140),prazo:nvv('prazo')||'',area:nvv('area')||'pessoal',ts:Date.now()});save()}
@@ -4480,10 +4516,10 @@ $('#tvFecha').onclick=()=>tvFecha();
 $('#tvModo').onclick=()=>{const lado=$('#app').classList.contains('lado');tvModo=lado?'tela':'lado';try{localStorage.setItem('torvy-tvmodo',tvModo)}catch(e){}if(lado){tvAplica();try{history.pushState({torvy:1},'')}catch(e){}}else{if(history.state?.torvy)try{history.back()}catch(e){}tvAplica()}$('#cIn').focus()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-torvy]');if(t){e.preventDefault();tvAbre(t.dataset.torvy||undefined)}});
 (()=>{const f=$('#fab');let pos=null;try{pos=JSON.parse(localStorage.getItem('torvy-fab')||'null')}catch(e){}
-  const poe=(x,y)=>{const w=f.offsetWidth||56;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-w-8,y));f.style.left=x+'px';f.style.top=y+'px';f.style.right='auto';f.style.bottom='auto';return{x,y}};
+  const poe=(x,y)=>{const w=f.offsetWidth||56;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-w-8-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menuB'))||0),y));f.style.left=x+'px';f.style.top=y+'px';f.style.right='auto';f.style.bottom='auto';return{x,y}};
   if(pos)requestAnimationFrame(()=>poe(pos.x,pos.y));addEventListener('resize',()=>{if(pos)pos=poe(pos.x,pos.y)});
   let t=null,arr=false,ox=0,oy=0,ini=null;
-  f.addEventListener('pointerdown',e=>{if(e.button>0||menuCel())return;ini={x:e.clientX,y:e.clientY};const r=f.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;arr=false;
+  f.addEventListener('pointerdown',e=>{if(e.button>0)return;ini={x:e.clientX,y:e.clientY};const r=f.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;arr=false;
     t=setTimeout(()=>{arr=true;f.classList.add('arrasta');try{f.setPointerCapture(e.pointerId)}catch(x){}navigator.vibrate?.(15)},280)});
   f.addEventListener('pointermove',e=>{if(!ini)return;if(!arr&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)>8){clearTimeout(t);ini=null;return}if(arr){e.preventDefault();pos=poe(e.clientX-ox,e.clientY-oy)}});
   const fim=()=>{clearTimeout(t);if(arr){f.classList.remove('arrasta');try{localStorage.setItem('torvy-fab',JSON.stringify(pos))}catch(x){}f._arrastou=Date.now()}arr=false;ini=null};
@@ -4639,7 +4675,7 @@ function calDiaRender(){const el=$('#calDia'),g=$('#calGrid');if(!el)return;let 
   if(calDiaSel===hj)rot.push(...S.tasks.filter(x=>!x.ok).map(x=>`<li><button class="chk" data-tar="${esc(x.id)}" aria-label="Concluir ${esc(x.t)}"></button><span class="grow">${esc(x.t)}</span></li>`));
   el.setAttribute('role','region');el.setAttribute('aria-label','Rotina do dia');
   el.innerHTML=`<div class="calDiaH"><b class="grow">${esc(d.toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira','').replace(/^./,c=>c.toUpperCase()))}, ${d.getDate()} de ${MESES[d.getMonth()]}</b><button type="button" class="icb calX" data-calx aria-label="Fechar o dia">×</button></div>
-  <ul class="list">${itens.length?itens.join(''):'<li class="empty">Nada marcado.</li>'}</ul>${rot.length?`<h4 class="calRot">Rotina</h4><ul class="list">${rot.join('')}</ul>`:''}${calDiaSel<hj?'':`<div class="blAc"><button type="button" class="btn ghost" data-calnovo2="${calDiaSel}">+ Criar na agenda</button></div>`}`}
+  <ul class="list">${itens.length?itens.join(''):'<li class="empty">Nada marcado.</li>'}</ul>${rot.length?`<h4 class="calRot">Rotina</h4><ul class="list">${rot.join('')}</ul>`:''}${calDiaSel<hj?'':`<div class="blAc"><button type="button" class="btn ghost" data-calnovo2="${calDiaSel}">+ Acrescentar</button></div>`}`}
 function calDiaFecha(){const ds=calDiaSel;if(!ds)return;calDiaSel=null;calDiaRender();document.querySelector(`#calGrid [data-dia="${ds}"] .cn`)?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-calx]'))calDiaFecha()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calDiaSel&&!shAberta&&$('#ctx').hidden&&e.target.closest?.('section[data-v="ag"]'))calDiaFecha()});
@@ -4652,8 +4688,8 @@ const dobK=c=>c.id||c.dataset.card||c.querySelector(':scope>h3')?.firstChild?.te
 function dobraMuda(c,on){const k=dobK(c);on?dobAb.add(k):dobAb.delete(k);c.classList.toggle('ab',on);c.querySelector(':scope>h3').setAttribute('aria-expanded',on)}
 function dobra(c){const h=c?.querySelector(':scope>h3');if(!h)return;if(!h.querySelector('.dobS')){h.insertAdjacentHTML('beforeend',DOB_SETA);h.setAttribute('role','button');h.tabIndex=0}c.classList.add('dob');const on=dobAb.has(dobK(c));c.classList.toggle('ab',on);h.setAttribute('aria-expanded',on)}
 function dobraTira(c){const h=c.querySelector(':scope>h3');if(!h||!c.classList.contains('dob'))return;c.classList.remove('dob','ab');h.querySelector('.dobS')?.remove();h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}
-function dobraAbre(el){const c=el?.closest('.dob');if(c&&!c.classList.contains('ab'))dobraMuda(c,true);return el}
-function dobraPoe(){document.querySelectorAll('section[data-v="aj"]>.card,section[data-v="plg"]>.card,#perguntasCard,#rotPergCard,#memCard,#progCard,#relCharts>.card,section[data-v="cer"]>.grid>.card').forEach(dobra);const cel=menuCel();document.querySelectorAll('section[data-v="hoje"]>.grid>.card').forEach(c=>cel?dobra(c):dobraTira(c))}
+function dobraAbre(el){for(let c=el?.closest('.dob');c;c=c.parentElement?.closest('.dob'))if(!c.classList.contains('ab'))dobraMuda(c,true);return el}
+function dobraPoe(){document.querySelectorAll('section[data-v="aj"]>.card,.ajG>.ajP,section[data-v="plg"]>.card,#perguntasCard,#rotPergCard,#memCard,#progCard,#relCharts>.card,section[data-v="cer"]>.grid>.card').forEach(dobra);const cel=menuCel();document.querySelectorAll('section[data-v="hoje"]>.grid>.card').forEach(c=>cel?dobra(c):dobraTira(c))}
 document.addEventListener('click',e=>{const h=e.target.closest('.dob>h3');if(!h||e.target.closest('button,a,input'))return;dobraMuda(h.parentElement,!h.parentElement.classList.contains('ab'))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.dob>h3')){e.preventDefault();e.target.click()}});
 matchMedia('(max-width:760px)').addEventListener?.('change',()=>dobraPoe());dobraPoe();
@@ -4912,15 +4948,27 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   return `<div class="card evo"><h3>Evolução mês a mês</h3><p class="mut" style="margin:-4px 0 8px">${obj?`Seu objetivo: <b>${esc(obj)}</b>. `:''}Saldo de cada mês (acima da linha sobrou, abaixo faltou), hábitos feitos e metas conquistadas.</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo de cada mês nos últimos 6 meses"><line x1="0" x2="${W}" y1="${meio}" y2="${meio}" class="evZ"/>${bars}</svg></div>${tblDet(['Mês','Saldo','Hábitos feitos','Metas conquistadas'],M.map(m=>[m.n+'/'+m.k.slice(2,4),brl(m.b),m.hab==null?'—':m.hab+'%',String(m.mf)]))}</div>`}
 /* ---------- Ajustes: páginas no menu ---------- */
 const MENU_OPC=[['ntf','Notificações'],['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
+const telaModelo=()=>{const t=CFG().tela||'lado';return ['baixo','meio','lado','flut'].includes(t)?(t==='flut'&&!$('#faleT')?'lado':t):'lado'};
+const TELAS=[['lado','Menu lateral','<rect x="4" y="4" width="13" height="56" rx="4"/><circle class="t" cx="31" cy="54" r="4"/>'],['baixo','Menu embaixo','<rect x="6" y="50" width="28" height="9" rx="4"/><circle class="t" cx="31" cy="43" r="4"/>'],['meio','Torvy no meio','<rect x="6" y="50" width="28" height="9" rx="4"/><circle class="t" cx="20" cy="53" r="5.5"/>'],['flut','Só o botão','<path d="M7 9h8M7 13h8"/><circle class="t" cx="30" cy="53" r="5"/>']];
+/* Ajustes em cinco blocos: os cartões antigos viram partes de cada um */
+function ajAgrupa(){const sec=document.querySelector('section[data-v="aj"]');if(!sec||sec.querySelector('.ajG'))return;const g=(id,t,solto,partes)=>{const c=document.createElement('div');c.className='card ajG';c.id=id;c.innerHTML=`<h3>${t}</h3>`;for(const [l,flat] of [[solto,1],[partes,0]])for(const q of l){const e=$(q);if(!e)continue;e.style.marginTop='';e.classList.add(flat?'ajS':'ajP');c.appendChild(e)}return c};
+  $('#temaCard .temas')&&$('#temaSeg').insertAdjacentHTML('afterend',`<div class="soCel telaM"><h4 id="telaH">Modelo da tela</h4><div class="telas" role="radiogroup" aria-labelledby="telaH">${TELAS.map(([k,n,d])=>`<button type="button" role="radio" data-tela="${k}" aria-checked="false"><svg viewBox="0 0 40 64" aria-hidden="true"><rect class="f" x="1" y="1" width="38" height="62" rx="7"/>${d}</svg><span>${n}</span></button>`).join('')}</div></div>`);
+  const mods=$('#mods')?.closest('.set');if(mods)$('#menuCard').appendChild(mods);const sair=$('#prSairTodos')?.closest('.set');if(sair)$('#contaCard').appendChild(sair);
+  for(const q of ['#prTreinos','#prEcon']){const e=$(q)?.closest('.set');if(e)$('#pfEstilo').closest('.set').before(e)}$('#prefCard')?.remove();
+  const av=$('#cfgIni').closest('.card');av.id='discCard';
+  const fim=sec.querySelector('#zapFoot');for(const c of [g('ajConta','Conta',['#contaCard'],['#perfilCard','#segCard']),g('ajInter','Interface',['#temaCard'],['#menuCard']),g('ajAces','Acessibilidade',['#acesCard'],[]),g('ajAvisos','Avisos e relatório',['#discCard'],['#relMesCard']),g('ajPriv','Privacidade e backup',[],['#priv','#bkCard'])])fim.before(c)}
 function menuAplica(){const off=new Set(CFG().menuOff||[]);document.querySelectorAll('.side .nav[data-t],#more .tile[data-t]').forEach(b=>{if(MENU_OPC.some(([k])=>k===b.dataset.t))b.hidden=off.has(b.dataset.t)});
   document.querySelectorAll('.side .grp').forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('nav')&&!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});
-  const bx=!!CFG().menuBaixo;document.documentElement.classList.toggle('menuB',bx);document.querySelectorAll('[data-menutipo]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.menutipo==='baixo')===bx));document.querySelectorAll('.bb [data-t]').forEach(b=>b.hidden=off.has(b.dataset.t));
+  /* modelo de tela do celular. O campo "Fale com o Torvy" (#faleT) entra quando existir na página; sem ele, fica o botão redondo */
+  const tl=telaModelo(),H=document.documentElement.classList,campo=!!$('#faleT');H.toggle('menuB',tl==='baixo'||tl==='meio');H.toggle('torvyMeio',tl==='meio');H.toggle('torvyCampo',campo&&(tl==='baixo'||tl==='lado'));H.toggle('torvyFlut',tl==='flut'||(!campo&&tl!=='meio'));
+  document.querySelectorAll('[data-tela]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.tela===tl);if(b.dataset.tela==='flut')b.hidden=!campo});document.querySelectorAll('.bb [data-t]').forEach(b=>b.hidden=off.has(b.dataset.t));
   document.querySelectorAll('[data-menuopc]').forEach(i=>i.checked=!off.has(i.dataset.menuopc));
   const at=!!CFG().verAtalhos;document.documentElement.classList.toggle('verAt',at);const ck=$('#cfgVerAt');if(ck)ck.checked=at;atTitulos()}
 function atTitulos(){const at=!!CFG().verAtalhos;document.querySelectorAll('[title]').forEach(el=>{const t=el.dataset.titat||el.getAttribute('title');if(!/(Shift|Ctrl|Alt)\s*\+|\((\w|\d)\)$/.test(t))return;el.dataset.titat=t;el.setAttribute('title',at?t:t.replace(/\s*[·(]\s*(Shift|Ctrl|Alt)\s*\+\s*\w+\)?/g,'').replace(/\s*\(\w\)$/,'').trim())})}
 (()=>{const t=$('#temaCard');if(!t)return;const c=document.createElement('div');c.className='card';c.id='menuCard';c.style.marginTop='16px';
-  c.innerHTML=`<h3>Menu</h3><p class="mut" style="margin:-6px 0 10px">Desligue o que não usa. Nada é apagado.</p><div class="menuL">${MENU_OPC.map(([k,n])=>`<label class="menuI"><input type="checkbox" data-menuopc="${k}"> ${n}</label>`).join('')}</div><div class="soCel menuTipo"><span>Menu no celular</span><div class="seg" id="menuTipo" role="group" aria-label="Menu no celular"><button type="button" data-menutipo="lado">Lateral</button><button type="button" data-menutipo="baixo">Embaixo</button></div></div><label class="menuI soPc" style="margin-top:14px"><input type="checkbox" id="cfgVerAt"> Mostrar atalhos de teclado</label>`;t.after(c)})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-menutipo]');if(!b)return;CFG().menuBaixo=b.dataset.menutipo==='baixo';save();menuAplica()});
+  c.innerHTML=`<h3>O que aparece no menu</h3><p class="mut" style="margin:0 0 10px">Desligue o que não usa. Nada é apagado.</p><div class="menuL">${MENU_OPC.map(([k,n])=>`<label class="menuI"><input type="checkbox" data-menuopc="${k}"> ${n}</label>`).join('')}</div><label class="menuI soPc" style="margin-top:14px"><input type="checkbox" id="cfgVerAt"> Mostrar atalhos de teclado</label>`;t.after(c);ajAgrupa()})();
+document.addEventListener('click',e=>{if(e.target.closest('[data-falatorvy]'))tvAbre()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tela]');if(!b)return;const c=CFG();if(b.dataset.tela==='lado')delete c.tela;else c.tela=b.dataset.tela;delete c.menuBaixo;save();menuAplica()});
 document.addEventListener('change',e=>{if(e.target.id!=='cfgVerAt')return;CFG().verAtalhos=e.target.checked;save();menuAplica()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.menuopc;if(!k)return;const c=CFG(),off=new Set(c.menuOff||[]);e.target.checked?off.delete(k):off.add(k);c.menuOff=[...off];save();menuAplica()});
 /* Torvy flutuante: Consultar a memória (no mesmo cartão, depois volta à conversa) */

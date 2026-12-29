@@ -1,2 +1,3 @@
 Inter e Inter Tight (Rasmus Andersson), SIL Open Font License 1.1. https://rsms.me/inter  https://openfontlicense.org
 Guardadas aqui para o app não depender do Google Fonts (privacidade e funciona sem internet).
+Atkinson Hyperlegible (Braille Institute of America) e Nunito (The Nunito Project Authors), SIL Open Font License 1.1. Usadas em Ajustes > Acessibilidade > Estilo da letra.
