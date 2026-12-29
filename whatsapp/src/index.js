@@ -403,11 +403,13 @@ async function tratarPedido(req, env, ctx) {
       if (!quem) { if (!req.headers.get("X-Torvy-Sessao")) await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Entre de novo com seu e-mail e senha." : "Usuário ou senha incorretos." }, 401, env, origem); }
       // Áudio gravado no app: o Whisper da Cloudflare transforma em texto (o áudio não fica guardado)
       if (url.pathname === "/ouvir" && req.method === "POST") {
-        if (!(await ritmoOk(env, "ouvir:" + quem.k, 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
         if (!env.AI) return json({ erro: "A transcrição de áudio não está ligada no servidor (falta a ligação AI no Worker)." }, 400, env, origem);
         const bruto = await req.text();
         if (bruto.length > 4_500_000) return json({ erro: "Áudio longo demais. Grave até 1 minuto." }, 413, env, origem);
         let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        // Prévia ao vivo (o texto que aparece enquanto a pessoa fala) tem limite próprio, para nunca barrar a fala inteira
+        const previa = corpo?.parcial === true;
+        if (!(await ritmoOk(env, (previa ? "ouvirp:" : "ouvir:") + quem.k, previa ? 26 : 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
         const audio = String(corpo?.audio || "");
         if (!/^[A-Za-z0-9+/=]{100,}$/.test(audio)) return json({ erro: "Áudio inválido." }, 400, env, origem);
         return json({ texto: await transcreverBase64(audio, env, corpo?.lang) }, 200, env, origem);
