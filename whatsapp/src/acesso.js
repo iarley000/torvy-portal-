@@ -17,7 +17,7 @@ import { fechar, abrir } from "./cripto.js";
 import { assinaturas, enviarPush } from "./push.js";
 import {
   sha256, tokenAleatorio, alertar, permitidosDe, chaveNumero, quemPelaChave, acessoDe, iguais,
-  resumoSenha, b64, deB64, ITERACOES, normUsuario, mascararEmail, emailHtml, enviarEmail, paisDe, aparelhoDe, contatoVapid, convidadoBloqueado, conviteEmailDe,
+  resumoSenha, b64, deB64, ITERACOES, normUsuario, mascararEmail, emailHtml, enviarEmail, paisDe, aparelhoDe, contatoVapid, convidadoBloqueado, conviteEmailDe, anotarAcertoEntrada
 } from "./index.js";
 
 export const MAX_ERROS = 3;
@@ -111,6 +111,7 @@ export async function registrarAparelho(env, conta, disp, req, { principal = fal
 export async function criarSessao(env, conta, req, disp) {
   const sessao = tokenAleatorio();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("sessao:" + (await sha256(sessao)), [conta, paisDe(req), aparelhoDe(req), disp || ""].join("|"), Date.now() + 180 * DIA).run();
+  await anotarAcertoEntrada(env, conta); // Cérebro > Erros de entrada: esta pessoa conseguiu entrar
   return sessao;
 }
 export async function sairDoAparelho(env, conta, disp) {
