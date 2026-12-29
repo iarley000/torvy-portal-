@@ -25,8 +25,8 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
-import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro } from "./assessor.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes, diaIso, maisDias, diasEntre, recFeito } from "./torvy.js";
+import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro, assessorVence } from "./assessor.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -1221,7 +1221,7 @@ function icsDe(S) {
   for (const e of (S.ev || []).filter((x) => x.d >= lim)) {
     const [h, m] = String(e.h || "09:00").split(":").map(Number), ini = e.d.replace(/-/g, "") + "T" + String(h).padStart(2, "0") + String(m || 0).padStart(2, "0") + "00";
     const f = new Date(Date.UTC(2000, 0, 1, h, (m || 0) + 60)), fim = e.d.replace(/-/g, "") + "T" + String(f.getUTCHours()).padStart(2, "0") + String(f.getUTCMinutes()).padStart(2, "0") + "00";
-    L.push("BEGIN:VEVENT", "UID:" + e.id + "@torvy", "DTSTAMP:" + st, "DTSTART;TZID=America/Sao_Paulo:" + ini, "DTEND;TZID=America/Sao_Paulo:" + (fim > ini ? fim : ini), "SUMMARY:" + esc(e.t), ...alarmes(e.t, [antes, 0]), "END:VEVENT");
+    L.push("BEGIN:VEVENT", "UID:" + e.id + "@torvy", "DTSTAMP:" + st, "DTSTART;TZID=America/Sao_Paulo:" + ini, "DTEND;TZID=America/Sao_Paulo:" + (fim > ini ? fim : ini), "SUMMARY:" + esc(e.t), ...alarmes(e.t, [Number.isFinite(e.an) && e.an >= 0 ? Math.min(10080, e.an) : antes, 0]), "END:VEVENT");
   }
   // Lembretes (água, remédio, "me lembra de..."): evento curto no horário, com alarme na hora e repetição
   for (const x of (S.lembretes || []).filter((y) => y.on !== false && /^\d{1,2}:\d{2}$/.test(String(y.h || "")))) {
@@ -1233,9 +1233,14 @@ function icsDe(S) {
   for (const c of S.contas || []) for (let i = 0; i < 3; i++) {
     const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
     const d = a.toISOString().slice(0, 8) + String(Math.min(c.dia, nd)).padStart(2, "0"), mk = d.slice(0, 7);
-    if (c.pagos?.[mk] || !parcelaOk(c, mk)) continue;
+    if (c.pagos?.[mk] || !parcelaOk(c, mk) || d < (c.cri || "") || c.duv === mk) continue;
     const dd = d.replace(/-/g, ""), prox = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
     L.push("BEGIN:VEVENT", "UID:conta-" + c.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: " + c.n + " R$ " + Number(c.val).toFixed(2).replace(".", ",")), "END:VEVENT");
+  }
+  for (const r of S.receber || []) for (let i = 0; i < 3; i++) {
+    const mk = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)).toISOString().slice(0, 7), d = diaIso(r.dia, mk);
+    if (!r.dia || (r.fixo ? r.ini && r.ini > mk : r.mes !== mk) || d < (r.cri || "") || r.duv === mk || recFeito(S, r, mk)) continue;
+    L.push("BEGIN:VEVENT", "UID:receber-" + r.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + d.replace(/-/g, ""), "DTEND;VALUE=DATE:" + maisDias(d, 1).replace(/-/g, ""), "SUMMARY:" + esc("Entra: " + r.n + " R$ " + Number(r.val).toFixed(2).replace(".", ",")), "END:VEVENT");
   }
   for (let i = 0; i < 3; i++) {
     const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), mk = a.toISOString().slice(0, 7), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
@@ -1254,36 +1259,59 @@ export const contatoVapid = (env, url) => env.APP_URL || (url ? url.origin : APP
 const TXT_TIPO = { refeicao: "🍽️", agua: "💧", suplemento: "💊", remedio: "💊", outro: "⏰" };
 // Devolve a lista do que vence agora (e marca para não repetir). "agoraMs" permite testar.
 export function vencidos(S, agoraMs = Date.now()) {
-  const n = new Date(agoraMs - 3 * 3600000), dia = n.toISOString().slice(0, 10), dow = n.getUTCDay();
+  const n = new Date(agoraMs - 3 * 3600000), dia = n.toISOString().slice(0, 10);
   const min = n.getUTCHours() * 60 + n.getUTCMinutes(), hm = (x) => { const [a, b] = String(x || "").split(":").map(Number); return a * 60 + (b || 0); };
-  const noPrazo = (alvo) => alvo <= min && min - alvo < 15; // tolera atraso do cron
+  // "alvo" em minutos a partir da meia-noite de hoje: negativo é ontem, 1440 ou mais é amanhã. Assim nada se perde na virada do dia.
+  const noPrazo = (alvo, tol = 15) => alvo <= min && min - alvo < tol; // tolera atraso do cron
   const cfg = S.cfg || {}, notif = cfg.notif || {}, tipos = notif.tipos || {}, out = [];
   if (notif.ligado === false) return out;
+  const ontem = maisDias(dia, -1);
   for (const x of S.lembretes || []) {
-    if (x.on === false || tipos[x.tipo || "outro"] === false) continue;
-    const hoje = x.dias?.length ? x.dias.includes(dow) : x.d === dia;
-    const marca = dia + " " + x.h;
-    if (hoje && noPrazo(hm(x.h)) && x.ult !== marca) { x.ult = marca; if (!x.dias?.length) x.on = false; out.push((TXT_TIPO[x.tipo] || "⏰") + " Lembrete: " + x.t); }
+    if (x.on === false || tipos[x.tipo || "outro"] === false || !/^\d{1,2}:\d{2}$/.test(String(x.h || ""))) continue;
+    for (const d of [dia, ontem]) {
+      if (!(x.dias?.length ? x.dias.includes(new Date(d + "T12:00:00Z").getUTCDay()) : x.d === d)) continue;
+      const alvo = hm(x.h) - (d === dia ? 0 : 1440), marca = d + " " + x.h;
+      // criado depois da hora de hoje: começa na próxima vez. Lembrete de uma vez com o agendador parado ainda sai, até 2 horas depois
+      if (x.ult === marca || (x.ts && x.ts > agoraMs - (min - alvo - 1) * 60000)) continue;
+      if (!noPrazo(alvo, !x.dias?.length && x.ts ? 120 : 15)) continue;
+      x.ult = marca; if (!x.dias?.length) x.on = false;
+      out.push((TXT_TIPO[x.tipo] || "⏰") + " Lembrete: " + x.t + (min - alvo >= 15 ? ` (era às ${x.h})` : "")); break;
+    }
   }
-  // Compromissos: um aviso antes (30 min, ou o que a pessoa escolher) e outro na hora.
+  // Compromissos: um aviso antes (30 min, ou o que a pessoa escolher) e outro na hora. A marca leva dia e hora: remarcou, avisa de novo.
   // Marcado pouco antes da hora (ex.: teste para daqui a 5 min), o aviso "antes" sai na hora seguinte do agendador.
   const antes = Math.min(240, Math.max(0, Number.isFinite(+notif.antes) ? +notif.antes : 30));
   if (tipos.agenda !== false) for (const e of S.ev || []) {
-    if (e.d !== dia || !/^\d{1,2}:\d{2}$/.test(String(e.h || ""))) continue;
-    const alvo = hm(e.h);
-    if (e.avh !== dia && noPrazo(alvo)) { e.avh = dia; e.av = dia; out.push(`📅 Agora: ${e.t}, às ${e.h}.`); continue; }
-    if (antes && e.av !== dia && min >= alvo - antes && min < alvo) { e.av = dia; const f = alvo - min; out.push(`📅 Daqui a ${f} minuto${f > 1 ? "s" : ""}: ${e.t}, às ${e.h}.`); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.d || "")) || !/^\d{1,2}:\d{2}$/.test(String(e.h || ""))) continue;
+    const dd = diasEntre(dia, e.d); if (dd < -1 || dd > 8) continue;
+    const alvo = dd * 1440 + hm(e.h), marca = e.d + " " + e.h, ja = (v) => v === marca || v === e.d; // só o dia = marca das versões até a 2.9
+    const meu = Number.isFinite(e.an) && e.an >= 0 ? Math.min(10080, e.an) : null, perto = meu !== null && meu <= 240 ? meu : antes, falta = alvo - min;
+    if (!ja(e.avh) && noPrazo(alvo)) { e.avh = marca; e.av = marca; out.push(`📅 Agora: ${e.t}, às ${e.h}.`); continue; }
+    if (falta <= 0) continue;
+    if (meu > 240 && !ja(e.avl) && falta <= meu && falta > meu - 360 && falta > perto) { e.avl = marca; out.push(`📅 ${dd === 0 ? "Hoje" : dd === 1 ? "Amanhã" : `Daqui a ${dd} dias`}: ${e.t}, às ${e.h}.`); }
+    else if (perto && !ja(e.av) && falta <= perto) { e.av = marca; out.push(`📅 Daqui a ${falta} minuto${falta > 1 ? "s" : ""}: ${e.t}, às ${e.h}.`); }
   }
-  if (tipos.contas !== false && S.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
-    const mk = dia.slice(0, 7), nd = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate();
-    const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && parcelaOk(c, mk) && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
+  // Uma vez por dia, no horário escolhido (até 6 h depois, se o agendador atrasar): contas, faturas, a receber e prazos
+  const alvoDia = hm(notif.horaContas || "09:00"), amanha = maisDias(dia, 1), real = (v) => "R$ " + Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  if (tipos.contas !== false && S.contasAv !== dia && noPrazo(alvoDia, 360)) {
+    // cada vencimento em volta de hoje (também na virada do mês). Quem ainda vai confirmar a data (duv) não recebe cobrança.
+    const cai = (x, d) => diaIso(x.dia, d.slice(0, 7)) === d && !(x.duv === d.slice(0, 7) && d <= dia), l = [], rc = [];
+    for (const [d, q] of [[ontem, "venceu ontem e ainda está em aberto"], [dia, "vence hoje"], [amanha, "vence amanhã"]]) {
+      for (const c of S.contas || []) if (cai(c, d) && parcelaOk(c, d.slice(0, 7)) && !c.pagos?.[d.slice(0, 7)] && (d !== ontem || (c.cri && c.cri <= d))) l.push([c, q]);
+      if (d !== amanha) for (const r of S.receber || []) { const mk = d.slice(0, 7); if (cai(r, d) && (r.fixo ? !r.ini || r.ini <= mk : r.mes === mk) && !recFeito(S, r, mk) && (d === dia || (r.cri && r.cri <= d))) rc.push([r, d === dia]); }
+    }
     S.contasAv = dia;
-    if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
+    if (l.length) out.push("💳 " + l.map(([c, q]) => `${c.n} de ${real(c.val)} ${q}`).join("; ") + '. Responda "paguei ' + l[0][0].n.toLowerCase() + '" quando pagar.');
+    if (rc.length) out.push("💰 " + rc.map(([r, h]) => `${r.n} de ${real(r.val)} ${h ? "cai hoje" : "era para ter caído ontem"}`).join("; ") + ". Quando entrar, marque Recebi na Carteira.");
     // fatura do cartão que vence hoje ou amanhã (um dia 31 em mês curto conta como o último dia)
-    const mk1 = nd === n.getUTCDate() ? new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)).toISOString().slice(0, 7) : "", fv = [];
-    for (const f of faturasMes(S, mk)) { const q = Math.min(f.dia, nd) - n.getUTCDate(); if (f.dia && (q === 0 || q === 1)) fv.push([f, q]); }
-    if (mk1) for (const f of faturasMes(S, mk1)) if (f.dia === 1) fv.push([f, 1]);
-    if (fv.length) out.push("💳 " + fv.map(([f, q]) => `A fatura ${f.n} de R$ ${f.val.toFixed(2).replace(".", ",")} vence ${q ? "amanhã" : "hoje"}`).join("; ") + ".");
+    const fv = [];
+    for (const d of [dia, amanha]) for (const f of faturasMes(S, d.slice(0, 7))) if (f.dia && diaIso(f.dia, d.slice(0, 7)) === d) fv.push(`A fatura ${f.n} de ${real(f.val)} vence ${d === dia ? "hoje" : "amanhã"}`);
+    if (fv.length) out.push("💳 " + fv.join("; ") + ".");
+  }
+  if (tipos.agenda !== false && S.prazosAv !== dia && noPrazo(alvoDia, 360)) {
+    const pz = [...(S.metas || []).filter((m) => !m.feito).map((m) => [m.t, m.prazo, "a meta"]), ...(S.projetos || []).filter((p) => p.st === "ativo").map((p) => [p.n, p.prazo, "o projeto"])].filter(([t, p]) => t && (p === dia || p === amanha));
+    S.prazosAv = dia;
+    if (pz.length) out.push("🎯 " + pz.map(([t, p, q]) => `O prazo d${q} "${t}" é ${p === dia ? "hoje" : "amanhã"}`).join("; ") + ".");
   }
   // limpa lembretes de uma vez já passados há mais de 2 dias
   const corte = new Date(agoraMs - 3 * 3600000 - 2 * 86400000).toISOString().slice(0, 10);
@@ -1295,13 +1323,17 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
   for (const { k } of r.results || []) {
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const { S, u } = await lerEstado(env, k);
-      const msgs = vencidos(S, agoraMs);
-      if (!msgs.length) { break; }
+      const msgs = vencidos(S, agoraMs), av = assessorVence(S, agoraMs);
+      if (!msgs.length && !av) { break; }
       const texto = msgs.join("\n");
       S.chat = Array.isArray(S.chat) ? S.chat : [];
-      S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" }); S.chat = S.chat.slice(-MAX_CHAT);
+      if (texto) S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" });
+      // aviso do assessor: os números ficam na conversa e em Notificações; no aparelho vai só o título
+      if (av) S.chat.push({ w: "bot", x: av.t + (av.x ? "\n" + av.x : ""), ts: agoraMs, via: "assessor" });
+      S.chat = S.chat.slice(-MAX_CHAT);
       if (!(await gravar(env, S, u, k))) continue;
-      await dispararAviso(env, k, S, texto, agoraMs);
+      if (texto) await dispararAviso(env, k, S, texto, agoraMs);
+      if (av) await dispararAviso(env, k, S, av.t, agoraMs, false, { soPush: true, tag: "assessor" });
       break;
     }
   }
@@ -1309,10 +1341,10 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
 // Manda o aviso pelos canais que a pessoa deixou ligados (notificação do app e e-mail) e guarda o resultado (sem o texto).
 // canal: "auto" = notificação e e-mail; "push" = só notificação; "email" = só e-mail. Sem WhatsApp.
 const MAX_EMAIL_AVISO_DIA = 20;
-async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
+async function dispararAviso(env, k, S, texto, agoraMs, teste = false, op = {}) {
   const notif = S.cfg?.notif || {}, canal = ["auto", "push", "email"].includes(notif.canal) ? notif.canal : "auto";
   const res = { ts: agoraMs, push: "desligado", email: "desligado", teste: teste || undefined };
-  if (notif.email !== false && canal !== "push") {
+  if (notif.email !== false && canal !== "push" && !op.soPush) {
     const conta = k === "estado" ? "dono" : k.slice(7);
     const para = await emailDaConta(env, conta).catch(() => "");
     if (!para || !env.RESEND_API_KEY) res.email = !para ? "sem e-mail" : "e-mail não ligado";
@@ -1324,7 +1356,7 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
     if (!subs.length) res.push = "nenhum aparelho";
     else {
       const fica = []; let ok = 0;
-      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs, urgente: true }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
+      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: op.tag || "lembrete-" + agoraMs, urgente: !op.tag }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
       // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
       const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
       if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));

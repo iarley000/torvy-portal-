@@ -4584,7 +4584,7 @@ $('#fBoas').onsubmit=e=>{e.preventDefault();const p=PERFIL(),v=id=>$(id).value.t
 $('#bPular').onclick=()=>{PERFIL().pulou=Date.now();$('#boas').classList.remove('on');$('#app').inert=false;save()};
 /* ---------- Plugins: lembretes, notificações push, links pessoais, clima e câmbio ---------- */
 const NOTIF=()=>{const c=CFG();return c.notif||(c.notif={ligado:true,canal:'auto',tipos:{},horaContas:'09:00'})};
-const TIPOS_NT=[['agua','💧 Água'],['refeicao','🍽️ Refeições'],['suplemento','💊 Suplementos'],['remedio','💊 Remédios'],['outro','⏰ Outros pedidos'],['agenda','📅 Compromissos'],['contas','💳 Contas']];
+const TIPOS_NT=[['agua','💧 Água'],['refeicao','🍽️ Refeições'],['suplemento','💊 Suplementos'],['remedio','💊 Remédios'],['outro','⏰ Outros pedidos'],['agenda','📅 Compromissos'],['contas','💳 Contas'],['assessor','📊 Avisos do assessor']];
 const ICO_LEM={agua:'💧',refeicao:'🍽️',suplemento:'💊',remedio:'💊',outro:'⏰'};
 const LEM=()=>S.lembretes||(S.lembretes=[]);
 const DSEM_C=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -4813,7 +4813,7 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   if(r.status===401)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
-const LISTAS=['convs','fila','tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas'];
+const LISTAS=['convs','fila','tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas','assAv'];
 /* Junta o que está no aparelho com o que está no servidor (o assistente e outros aparelhos também gravam lá).
    "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
    item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o assistente apagou);
@@ -4847,8 +4847,8 @@ function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;out.ch
   const la=new Set([...(srv.lemApag||[]),...(loc.lemApag||[])]),lm=new Map((srv.lembretes||[]).map(x=>[x.id,x]));
   for(const x of loc.lembretes||[]){const y=lm.get(x.id);if(!y){lm.set(x.id,x);continue}const z={...y,...x};if((y.ult||'')>(x.ult||'')){z.ult=y.ult;z.on=y.on}lm.set(x.id,z)}
   out.lembretes=[...lm.values()].filter(x=>!la.has(x.id));if(la.size)out.lemApag=[...la].slice(-100);
-  const sev=new Map((srv.ev||[]).map(e=>[e.id,e]));for(const e of out.ev||[]){const y=sev.get(e.id);if(!y)continue;if(y.av&&(!e.av||y.av>e.av))e.av=y.av;if(y.avh&&(!e.avh||y.avh>e.avh))e.avh=y.avh}
-  if(srv.contasAv&&(!loc.contasAv||srv.contasAv>loc.contasAv))out.contasAv=srv.contasAv;
+  const sev=new Map((srv.ev||[]).map(e=>[e.id,e]));for(const e of out.ev||[]){const y=sev.get(e.id);if(!y)continue;for(const k of['av','avh','avl'])if(y[k])e[k]=y[k]} /* marcas de aviso: só o servidor escreve, então a dele vale */
+  if(srv.contasAv&&(!loc.contasAv||srv.contasAv>loc.contasAv))out.contasAv=srv.contasAv;if((srv.prazosAv||'')>(loc.prazosAv||''))out.prazosAv=srv.prazosAv;
   const cx={...(srv.convX||{})};for(const[k,v]of Object.entries(loc.convX||{}))if(cx[k]===undefined||Math.abs(v)>Math.abs(cx[k])||(Math.abs(v)===Math.abs(cx[k])&&v<0))cx[k]=v;if(Object.keys(cx).length)out.convX=cx;cvLimpa(out);
   out.exemplo=false;return out}
 function srvMudou(){if(!SRV())return;srvSujo=true;srvMarca();clearTimeout(srvT);srvT=setTimeout(srvSync,2500)}
@@ -5896,7 +5896,7 @@ function sairPergunta(fn){let d=$('#sairDlg');if(!d){d=document.createElement('d
 document.addEventListener('click',e=>{const b=e.target.closest('#srvSair');if(!b||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();sairPergunta(()=>b.click())},true);
 /* ---------- Notificações: caixa de entrada (todos) + extras do administrador ---------- */
 const NTF_SVG={nov:'<path d="M12 3.5 13.9 9l5.6.4-4.3 3.6 1.4 5.5L12 15.5l-4.6 3 1.4-5.5L4.5 9.4l5.6-.4z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',seg:'<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',usr:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.9c1.6.7 2.7 2.4 3 5.1"/>'};
-const NTF_CAT={tudo:['Tudo',''],novo:['Novidades','nov'],pend:['Pendências','car'],contas:['Contas','car'],agenda:['Agenda','ag'],rotina:['Rotina','rot'],metas:['Metas','proj'],correio:['Correio do app','mail'],seg:['Segurança','seg'],usr:['Usuários','usr']};
+const NTF_CAT={tudo:['Tudo',''],novo:['Novidades','nov'],ass:['Assessor','pla'],pend:['Pendências','car'],contas:['Contas','car'],agenda:['Agenda','ag'],rotina:['Rotina','rot'],metas:['Metas','proj'],correio:['Correio do app','mail'],seg:['Segurança','seg'],usr:['Usuários','usr']};
 const ntfIc=k=>{const i=NTF_CAT[k][1];return `<svg viewBox="0 0 24 24" aria-hidden="true">${NTF_SVG[i]||IC[i]||''}</svg>`};
 let ntfFiltro='tudo',ntfAdm=null,ntfAdmTs=0,ntfAdmBusy=false;
 const ntfOk=()=>{const c=CFG();if(!c.ntfOk||typeof c.ntfOk!=='object')c.ntfOk={};return c.ntfOk};
@@ -5926,6 +5926,8 @@ function ntfItens(){const out=[],h=hoje(),am=ymd(addD(new Date(),1)),mk=h.slice(
   const tk=(S.tasks||[]).filter(x=>!x.ok);if(tk.length)out.push({id:'t:'+h,cat:'rotina',t:tk.length===1?'1 tarefa pendente':tk.length+' tarefas pendentes',x:tk.slice(0,3).map(x=>x.t).join(' · '),ord:7,go:'rot'});
   METAS().filter(m=>!m.feito&&m.prazo).forEach(m=>{const dd=Math.round((parseD(m.prazo)-parseD(h))/864e5);if(dd<=7)out.push({id:'m:'+m.id+':'+m.prazo,cat:'metas',t:m.t||m.n||'Meta',x:dd<0?'Prazo passou há '+(-dd)+' dia(s)':dd===0?'Prazo é hoje':'Faltam '+dd+' dia(s) para o prazo',ord:dd,go:'proj'})});
   pendencias().forEach(p=>out.push(p));
+  /* avisos que o assessor manda sozinho (o servidor decide às 19h): ficam 15 dias */
+  (Array.isArray(S.assAv)?S.assAv:[]).filter(a=>a&&Date.now()-(+a.ts||0)<15*864e5).forEach(a=>out.push({id:a.id,cat:'ass',t:a.t,x:a.x,ts:a.ts,ord:-1,ass:1}));
   out.push(verItem());
   const A=ntfAdm;if(A&&souAdmin()){
     (A.correio||[]).forEach(m=>out.push({id:'cm:'+m.ts,cat:'correio',t:m.a||'E-mail do app',x:String(m.x||'').slice(0,400),ts:m.ts,ord:50}));
@@ -5938,11 +5940,13 @@ async function ntfAdmCarrega(forca){if(!souAdmin()||ntfAdmBusy)return;if(!forca&
     else{const r=await srvReq('/caixa');if(r?.st===200&&r.j)ntfAdm=r.j}}catch(e){}ntfAdmBusy=false;renderNtf()}
 function ntfBadge(n){document.querySelectorAll('.ntfN').forEach(b=>{b.textContent=n>99?'99+':String(n);b.hidden=!n})}
 let ntfUlt=[],ntfAbId=null,ntfFoco=null;
-const ntfAcoes=(i,ok)=>`${i.pend&&!ok[i.id]?`<button class="btn" type="button" data-pendinf="${esc(i.pend.c)}">Informar</button><button class="btn ghost" type="button" data-pendnao="${esc(i.pend.c)}" data-k="${i.pend.k}">Não vou informar</button>`:''}${i.duv?`<button class="btn" type="button" data-duv="${esc(i.duv)}">Responder</button>`:''}${i.pagar&&!ok[i.id]?`<button class="btn" type="button" data-ntfpaga="${esc(i.pagar)}" data-id="${esc(i.id)}">Paguei</button>`:''}${i.go?`<button class="btn ghost" type="button" data-ntfgo="${i.go}">Abrir</button>`:''}<button class="btn ghost" type="button" data-ntfok="${esc(i.id)}">${ok[i.id]?'Marcar como não lida':'Marcar como lida'}</button>`;
+const ntfAcoes=(i,ok)=>`${i.ass?`<button class="btn" type="button" data-ntfass="${esc(i.id)}">Conversar com o Torvy</button>`:''}${i.pend&&!ok[i.id]?`<button class="btn" type="button" data-pendinf="${esc(i.pend.c)}">Informar</button><button class="btn ghost" type="button" data-pendnao="${esc(i.pend.c)}" data-k="${i.pend.k}">Não vou informar</button>`:''}${i.duv?`<button class="btn" type="button" data-duv="${esc(i.duv)}">Responder</button>`:''}${i.pagar&&!ok[i.id]?`<button class="btn" type="button" data-ntfpaga="${esc(i.pagar)}" data-id="${esc(i.id)}">Paguei</button>`:''}${i.go?`<button class="btn ghost" type="button" data-ntfgo="${i.go}">Abrir</button>`:''}<button class="btn ghost" type="button" data-ntfok="${esc(i.id)}">${ok[i.id]?'Marcar como não lida':'Marcar como lida'}</button>`;
 function ntfAbre(id){if(semEntrar())return;const i=ntfUlt.find(x=>x.id===id);if(!i)return;const ok=ntfOk(),D=$('#ntfAb');ntfAbId=id;ntfFoco=document.activeElement;
   $('#ntfAbT').textContent=i.t;$('#ntfAbC').textContent=(ok[i.id]?'Lida':'Nova notificação')+' · '+(NTF_CAT[i.cat]||['Aviso'])[0];const dt=new Date(i.ts||Date.now()),hr=new Date().getHours(),nm=String((PERFIL().nome||CFG().nome||'')).trim().split(/\s+/)[0];$('#ntfAbQ').textContent=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('#ntfAbOla').textContent='Olá'+(nm?', '+nm:'')+', '+(hr<12?'bom dia':hr<18?'boa tarde':'boa noite')+'!';
   $('#ntfAbTx').textContent=i.x||'Sem mais detalhes.';$('#ntfAbAc').innerHTML=ntfAcoes(i,ok);D.hidden=false;D.dataset.app=$('#app').inert?'1':'';$('#app').inert=true;document.body.classList.add('ntfAberta');camPoe();setTimeout(()=>$('#ntfAbX').focus(),30)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ntfAb').hidden){e.preventDefault();e.stopPropagation();$('#ctx').hidden?ntfFecha():ctxFecha()}},true);
+/* aviso do assessor: abre o chat no Financeiro já com o aviso como assunto */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ntfass]');if(!b)return;e.preventDefault();const i=ntfUlt.find(x=>x.id===b.dataset.ntfass);if(!i)return;const ok=ntfOk();ok[i.id]=Date.now();tvAbre('',{novo:'fin',ctx:'Aviso do assessor: '+i.t+' '+(i.x||'')});save()});
 function ntfFecha(){const D=$('#ntfAb');if(!D||D.hidden)return;D.hidden=true;ntfAbId=null;camTira();if(!D.dataset.app)$('#app').inert=false;document.body.classList.remove('ntfAberta');try{(ntfFoco&&ntfFoco.isConnected?ntfFoco:$('#ntfList button'))?.focus()}catch(e){}}
 function verItem(){let ts=0;try{ts=+localStorage.getItem('torvy-ver-ts-'+VERSAO)||0;if(!ts){ts=Date.now();localStorage.setItem('torvy-ver-ts-'+VERSAO,ts)}}catch(e){ts=Date.now()}
   return{id:'v:'+VERSAO,cat:'novo',t:'Torvy '+VERSAO+': o que mudou',x:'O app foi atualizado para a versão '+VERSAO+'. O que mudou:\n\n'+NOVIDADES_APP.map(x=>'• '+x).join('\n'),ts,ord:-5}}
@@ -5991,7 +5995,7 @@ window.verNova=verNova;document.addEventListener('visibilitychange',()=>{if(docu
 function hojeLimpa(){for(const k of ['agenda','hab','tar','proj','contas']){const c=document.querySelector('section[data-v="hoje"] .card[data-card="'+k+'"]');if(!c)continue;const u=c.querySelector('ul');c.hidden=!!u&&!u.querySelector('li:not(.empty)');const h=c.querySelector(':scope>h3');if(h&&u)h.dataset.n=u.querySelectorAll(':scope>li:not(.empty)').length}}
 function renderNtf(){try{const ok=ntfOk(),todos=ntfItens(),ab=todos.filter(i=>!ok[i.id]);ntfBadge(ab.length);
   const L=$('#ntfList');if(!L)return;const adm=souAdmin();ntfAdmCarrega();
-  const cats=['tudo','novo','pend','contas','agenda','rotina','metas',...(adm?['correio','seg','usr']:[])];if(!cats.includes(ntfFiltro))ntfFiltro='tudo';
+  const cats=['tudo','novo','ass','pend','contas','agenda','rotina','metas',...(adm?['correio','seg','usr']:[])];if(!cats.includes(ntfFiltro))ntfFiltro='tudo';
   $('#ntfFil').innerHTML=cats.map(k=>{const n=k==='tudo'?ab.length:ab.filter(i=>i.cat===k).length;if(k!=='tudo'&&!n&&k!==ntfFiltro)return '';return `<button type="button" data-ntff="${k}" aria-pressed="${k===ntfFiltro}">${NTF_CAT[k][0]}${n?` <b>${n}</b>`:''}</button>`}).join('');
   const ver=$('#ntfVerOk').checked;let l=(ver?todos:ab).filter(i=>ntfFiltro==='tudo'||i.cat===ntfFiltro);
   l.sort((a,b)=>(!!ok[a.id])-(!!ok[b.id])||(a.ord-b.ord)||((b.ts||0)-(a.ts||0)));
