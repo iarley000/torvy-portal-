@@ -32,6 +32,8 @@ import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
 import { VERSAO, avisarVersaoNova } from "./versao.js";
+import { FORMATO, COMO_ESCREVER_ACOES, acoesPlanas } from "./acoes.js";
+import { GUIA, guiaPara } from "./guia.js";
 import { limparVencidos, cadastrar, confirmarCadastro, cadastroEsperando, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, nomeAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
@@ -61,6 +63,7 @@ Personalidade: direto, objetivo, profissional e próximo, como um bom treinador 
 Leia a mensagem nova e devolva:
 - "acoes": a lista do que deve ser registrado, alterado ou consultado no app (pode ser vazia, ou ter várias ações se a mensagem pedir várias coisas);
 - "resposta": texto para a pessoa.
+${COMO_ESCREVER_ACOES}
 - Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
@@ -114,34 +117,6 @@ Ações do assessor:
 - simular: subtipo (compra, renda, cancelar ou mensal), valor (compra: valor TOTAL; renda: a renda nova do mês; cancelar: valor por mês, se souber; mensal: gasto novo por mês), vezes (compra: número de parcelas, 1 = à vista; renda: quantos meses, vazio = todos), pagamento (credito ou pix), data (AAAA-MM-DD do mês em que começa, se disser), texto (o que é: "celular", "Netflix"). Só para "e se..."; nunca grava nada.
 - cartao_vencimento: cartao (apelido), dia (do vencimento da fatura) | banco_saldo: texto (nome do banco), valor (saldo de agora; nunca agência ou conta).
 - cartao_final: cartao (apelido), texto (só os 4 últimos dígitos que a pessoa disse; nunca o número inteiro) | pendencia_ignorar: cartao, texto ("final" ou "vencimento") quando a pessoa disser que não vai informar. Não insista no que ela recusou.`;
-
-const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "cartao_final", "pendencia_ignorar", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "simular", "cartao_vencimento", "banco_saldo"];
-const FORMATO = {
-  type: "json_schema",
-  schema: {
-    type: "object",
-    properties: {
-      acoes: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            tipo: { type: "string", enum: TIPOS },
-            texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
-            titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, pagamento: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" }, subtipo: { type: "string" }, vezes: { type: "integer" },
-          },
-          required: ["tipo"],
-          additionalProperties: false,
-        },
-      },
-      resposta: { type: "string" },
-    },
-    required: ["acoes", "resposta"],
-    additionalProperties: false,
-  },
-};
 
 export default {
   // Cron Trigger (Cloudflare > Worker > Configurações > Gatilhos > Eventos Cron, "* * * * *"): lembretes, compromissos, contas e Meu Pluggy
@@ -1080,12 +1055,14 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   const model = rota.forte ? env.MODELO_FORTE || MODELO_FORTE : env.MODELO || MODELO_PADRAO;
   const tempo = rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
   const web = rota.web && env.PESQUISA !== "nao" ? [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }] : null;
+  // Instruções em blocos com cache: o primeiro é igual para todos; o segundo só vai para dono ou administrador (guia.js).
+  const cache = { cache_control: { type: "ephemeral" } }, soDele = guiaPara(quem);
+  const system = [{ type: "text", text: SISTEMA + "\n\n" + GUIA, ...cache }, ...(soDele ? [{ type: "text", text: soDele, ...cache }] : [])];
   // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
   const principal = {
     model,
     max_tokens: rota.forte ? 16000 : 8000,
-    system: SISTEMA,
-    cache_control: { type: "ephemeral" },
+    system,
     output_config: { effort: rota.forte ? "medium" : "low", format: FORMATO },
     messages: [{ role: "user", content }],
     ...(web ? { tools: web } : {}),
@@ -1100,7 +1077,7 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   const reserva = {
     model: MODELO_PADRAO,
     max_tokens: 8000,
-    system: SISTEMA + "\n\nResponda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois.",
+    system: [...system, { type: "text", text: "Responda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois." }],
     output_config: { effort: rota.forte ? "medium" : "low" },
     messages: [{ role: "user", content }],
     ...(web ? { tools: web } : {}),
@@ -1120,19 +1097,21 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
       if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
       if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
-      const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-      const out = lerJSON(txt);
-      if (!out || typeof out !== "object") {
+      // com pesquisa na internet pode vir texto antes: o JSON é o último bloco
+      const partes = r.content.filter((b) => b.type === "text").map((b) => b.text), txt = partes.join("");
+      const serve = (o) => (o && typeof o === "object" && ("resposta" in o || "acoes" in o) ? o : null);
+      const out = serve(lerJSON(partes.at(-1))) || serve(lerJSON(txt));
+      if (!out) {
         if (etapa === "reserva" && txt.trim()) return { acoes: [], resposta: txt.trim() };
         throw new Error("resposta sem JSON");
       }
-      return { acoes: Array.isArray(out.acoes) ? out.acoes : [], resposta: String(out.resposta || "").trim() };
+      return { acoes: acoesPlanas(out.acoes), resposta: String(out.resposta || "").trim() };
     } catch (e) {
       ultimoErro = e;
       console.error("erro na IA (" + etapa + ")", codigoErro(e), e?.message);
       await guardarErroIA(env, e, etapa, params.model);
       if (e instanceof Anthropic.AuthenticationError) return { acoes: [], resposta: "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.", erro: true };
-      if (e instanceof Anthropic.RateLimitError) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
+      if (e instanceof Anthropic.RateLimitError && !/schema/i.test(String(e.message))) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
       if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) return { acoes: [], resposta: "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.", erro: true };
     }
   }
