@@ -1,7 +1,7 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.9";
+export const VERSAO = "2.10";
 export const NOVIDADES = {
   data: "29/12/2026",
   novo: [
