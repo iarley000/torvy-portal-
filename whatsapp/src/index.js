@@ -33,7 +33,7 @@ import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValid
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
 import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
-import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
+import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, nomeAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
 
@@ -175,6 +175,7 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
   // Versão nova implantada: avisa dono e convidados uma vez (notificação, e-mail e conversa do app)
   await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
+  await retomarTarefas(env).catch((e) => console.error("erro nas tarefas em segundo plano", e));
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -250,9 +251,10 @@ async function tratarPedido(req, env, ctx) {
       if (env.DB) { await prepararBanco(env); b = await batimentos(env); e = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'cron:erro'").first().catch(() => null); }
       const txt = "Torvy no ar · versão do servidor " + VERSAO + ".\n\n" + (!b ? "Agendador dos lembretes: SEM BANCO (falta a ligação DB no Worker)" : textoAgendador(b, Date.now()).join("\n")) + (e && Date.now() - Number(e.u) < 3600000 ? "\nÚltimo erro do agendador: " + e.v : "") + "\n";
       const np = env.DB ? await env.DB.prepare("SELECT COUNT(*) n FROM dados WHERE k LIKE 'push:%'").first().catch(() => null) : null;
+      const parado = env.DB ? await emailParado(env) : "";
       const conf = [
         "Criptografia dos dados: " + (temChaveMestra(env) ? "LIGADA" : "DESLIGADA (falta o segredo CHAVE_MESTRA)"),
-        "E-mail (Resend): " + (env.RESEND_API_KEY ? "pronto" : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
+        "E-mail (Resend): " + (env.RESEND_API_KEY ? (parado ? "NÃO ESTÁ SAINDO · " + parado : "pronto") : "FALTA o segredo RESEND_API_KEY") + (env.EMAIL_DONO ? "" : " · sem EMAIL_DONO, usa o e-mail da conta"),
         "WhatsApp: desligado (o Torvy não usa mais a Meta)",
         "IA: mensagens simples em " + (env.MODELO || MODELO_PADRAO) + " · análises, PDF e fotos em " + (env.MODELO_FORTE || MODELO_FORTE) + (env.MODELO_FORTE ? " (definido em MODELO_FORTE)" : " (padrão)") + " · pesquisa na internet " + (env.PESQUISA === "nao" ? "desligada" : "ligada"),
         "Voz do app (transcrição): " + (env.AI ? "pronto" : "FALTA a ligação AI (Workers AI) no Worker"),
@@ -271,7 +273,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -298,21 +300,22 @@ async function tratarPedido(req, env, ctx) {
         // entra com e-mail e senha (o usuário antigo ainda funciona); o e-mail vira o usuário da conta
         const ident = String(corpo?.email || corpo?.usuario || "").trim().slice(0, 254), senha = String(corpo?.senha || "").slice(0, 200);
         const usuario = ident.includes("@") ? (await usuarioDoEmail(env, ident)) || ident.toLowerCase() : ident.slice(0, 60);
-        const ku = await chaveUsuario(usuario), travada = { erro: "Conta travada depois de " + MAX_ERROS + " senhas erradas. Para entrar de novo, crie uma senha nova: toque em \"Esqueci a senha\" (o link vai para o seu e-mail confirmado).", travada: true };
-        if (await contaTravada(env, ku)) return json(travada, 423, env, origem);
+        const ku = await chaveUsuario(usuario), completo = ident.includes("@") ? "" : " Digite o seu e-mail completo (nome@email.com), não só o nome.",
+          travada = { erro: "Entrada travada depois de " + MAX_ERROS + " senhas erradas." + completo + " Para criar uma senha nova, escreva o seu e-mail completo e toque em \"Esqueci a senha\".", travada: true };
+        if (await contaTravada(env, ku)) { ctx?.waitUntil?.(anotarErroEntrada(env, req, ident, usuario, 0)); return json(travada, 423, env, origem); }
         let dono = await senhaDonoOk(env, usuario, senha), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
         if (!chave) {
           await errouSenha(env, ip);
           const n = await errouConta(env, ku);
+          ctx?.waitUntil?.(anotarErroEntrada(env, req, ident, usuario, n));
           if (n >= MAX_ERROS) {
             ctx?.waitUntil?.(Promise.all([
-              alertar(env, "trava:" + ku, `Conta travada: erraram a senha ${MAX_ERROS} vezes seguidas no usuário "${normUsuario(usuario).slice(0, 30)}". Só entra de novo quem criar uma senha nova pelo e-mail confirmado da própria pessoa.`),
-              env.RESEND_API_KEY ? pedirSenhaNova(env, normUsuario(usuario), url.origin) : null,
+              env.RESEND_API_KEY ? recuperarAcesso(env, ident, url.origin) : null,
             ]).catch(() => {}));
             return json(travada, 423, env, origem);
           }
           const resta = MAX_ERROS - n;
-          return json({ erro: `E-mail ou senha incorretos. ${resta === 1 ? "Mais 1 tentativa" : "Mais " + resta + " tentativas"} antes de travar a conta.`, restam: resta }, 401, env, origem);
+          return json({ erro: `E-mail ou senha incorretos.${completo} ${resta === 1 ? "Mais 1 tentativa" : "Mais " + resta + " tentativas"} antes de travar a conta.`, restam: resta }, 401, env, origem);
         }
         if (chave === "bloqueado") return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem);
         await acertouConta(env, ku);
@@ -325,14 +328,14 @@ async function tratarPedido(req, env, ctx) {
         if (sempre) {
           if (!disp) return json({ erro: "Feche e abra o app de novo para atualizar e tente outra vez." }, 403, env, origem);
           const r = await pedirAparelho(env, chave, disp, req, url.origin, { conhecido: true });
-          if (r.erro) return json({ erro: r.erro }, r.st || 400, env, origem);
+          if (r.erro) return json({ erro: r.erro, jaEnviado: r.jaEnviado }, r.st || 400, env, origem);
           return json({ verificar: true, conhecido: true, ...r }, 202, env, origem);
         }
         if (novo) {
           // Aparelho novo: precisa do código (e-mail) ou da aprovação no aparelho principal
           if (!disp) return json({ erro: "Este aparelho precisa ser confirmado. Feche e abra o app de novo para atualizar e tente outra vez." }, 403, env, origem);
           const r = await pedirAparelho(env, chave, disp, req, url.origin);
-          if (r.erro) return json({ erro: r.erro }, r.st || 400, env, origem);
+          if (r.erro) return json({ erro: r.erro, jaEnviado: r.jaEnviado }, r.st || 400, env, origem);
           return json({ verificar: true, ...r }, 202, env, origem);
         }
         await registrarAparelho(env, chave, disp, req);
@@ -363,23 +366,24 @@ async function tratarPedido(req, env, ctx) {
       if (url.pathname === "/convite-email/ver" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const t = await lerTokenEmail(env, String(corpo.token || ""));
-        if (!t) { await errouSenha(env, ip); return json({ erro: "Esse link venceu ou já foi usado. Peça um novo." }, 401, env, origem); }
+        if (!t) { await errouSenha(env, ip); return json({ erro: LINK_VENCEU }, 401, env, origem); }
         return json({ tipo: t.tipo, usuario: t.acesso?.u || "", email: mascararEmail(t.email) }, 200, env, origem);
       }
       if (url.pathname === "/convite-email/aceitar" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const t = await lerTokenEmail(env, String(corpo.token || ""));
-        if (!t) { await errouSenha(env, ip); return json({ erro: "Esse link venceu ou já foi usado. Peça um novo." }, 401, env, origem); }
+        if (!t) { await errouSenha(env, ip); return json({ erro: LINK_VENCEU }, 401, env, origem); }
         if (t.chave !== "dono" && (await convidadoBloqueado(env, t.chave))) return json({ erro: "Seu acesso de teste foi pausado pelo dono do Torvy." }, 403, env, origem);
         const novaSenha = t.tipo !== "convite";
         const r = t.chave === "dono" ? await definirSenhaDono(env, corpo.senha)
           : await definirAcesso(env, t.chave, { usuario: novaSenha ? t.acesso?.u : corpo.usuario, senha: corpo.senha, ...(t.email ? { email: t.email } : {}) });
         if (r.erro) return json(r, 400, env, origem);
-        await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(t.k).run();
-        if (!novaSenha) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run(); const cad = (env._conv || []).find((x) => chaveNumero(x.num) === t.chave); await registrarConvite(env, "aceito", { email: t.email, nome: cad?.nome, papel: cad?.papel }); }
-        else { // senha nova: sai dos outros aparelhos, destrava a conta e este aparelho vira o principal
+        await env.DB.prepare("DELETE FROM dados WHERE k = ? OR ((k >= 'mailtok:' AND k < 'mailtok;') AND v LIKE ?)").bind(t.k, t.chave + "|%").run(); // usou um link: os outros da mesma conta morrem junto
+        await destravarTudo(env, r.usuario, t.email); // senha criada agora: nenhuma trava antiga pode sobrar
+        if (t.email) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("convmail:" + t.chave).run(); // e-mail confirmado: o convite cumpriu o papel dele
+        if (!novaSenha) { const cad = (env._conv || []).find((x) => chaveNumero(x.num) === t.chave); await registrarConvite(env, "aceito", { email: t.email, nome: cad?.nome, papel: cad?.papel }); }
+        else { // senha nova: sai dos outros aparelhos e este aparelho vira o principal
           await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(t.chave, t.chave + "|%").run();
-          await destravarConta(env, await chaveUsuario(r.usuario));
         }
         const disp = await idAparelho(corpo.aparelho);
         await registrarAparelho(env, t.chave, disp, req, novaSenha ? { principal: true, unico: true } : {});
@@ -390,20 +394,22 @@ async function tratarPedido(req, env, ctx) {
       if (url.pathname === "/esqueci" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
         await errouSenha(env, ip); // conta como tentativa: no máximo 8 pedidos a cada 15 minutos por endereço
-        const idE = String(corpo.email || corpo.usuario || "").trim();
-        if (env.RESEND_API_KEY) await pedirSenhaNova(env, normUsuario(idE.includes("@") ? await usuarioDoEmail(env, idE) : idE), url.origin);
-        return json({ ok: true, email: !!env.RESEND_API_KEY }, 200, env, origem);
+        if (env.RESEND_API_KEY) await recuperarAcesso(env, String(corpo.email || corpo.usuario || ""), url.origin);
+        // falha: o serviço de e-mail está recusando tudo (domínio, chave, limite). Vale para qualquer pessoa, então não revela quem tem conta.
+        return json({ ok: true, email: !!env.RESEND_API_KEY, falha: !!(await emailParado(env)) }, 200, env, origem);
       }
       const quem = await quemNoApp(req, env);
       if (quem?.suspeito) return json({ erro: "Por segurança, encerrei esta entrada: ela foi usada em outro aparelho. Entre de novo com e-mail e senha." }, 401, env, origem);
       if (!quem) { if (!req.headers.get("X-Torvy-Sessao")) await errouSenha(env, ip); return json({ erro: req.headers.get("X-Torvy-Sessao") ? "Sua entrada venceu. Entre de novo com seu e-mail e senha." : "Usuário ou senha incorretos." }, 401, env, origem); }
       // Áudio gravado no app: o Whisper da Cloudflare transforma em texto (o áudio não fica guardado)
       if (url.pathname === "/ouvir" && req.method === "POST") {
-        if (!(await ritmoOk(env, "ouvir:" + quem.k, 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
         if (!env.AI) return json({ erro: "A transcrição de áudio não está ligada no servidor (falta a ligação AI no Worker)." }, 400, env, origem);
         const bruto = await req.text();
         if (bruto.length > 4_500_000) return json({ erro: "Áudio longo demais. Grave até 1 minuto." }, 413, env, origem);
         let corpo; try { corpo = JSON.parse(bruto); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        // Prévia ao vivo (o texto que aparece enquanto a pessoa fala) tem limite próprio, para nunca barrar a fala inteira
+        const previa = corpo?.parcial === true;
+        if (!(await ritmoOk(env, (previa ? "ouvirp:" : "ouvir:") + quem.k, previa ? 26 : 20))) return json({ erro: "Muitos áudios seguidos. Espere um minuto." }, 429, env, origem);
         const audio = String(corpo?.audio || "");
         if (!/^[A-Za-z0-9+/=]{100,}$/.test(audio)) return json({ erro: "Áudio inválido." }, 400, env, origem);
         return json({ texto: await transcreverBase64(audio, env, corpo?.lang) }, 200, env, origem);
@@ -412,7 +418,13 @@ async function tratarPedido(req, env, ctx) {
       // Cérebro: área do administrador (só o dono). Mostra uso e dificuldades por pessoa, nunca o conteúdo dos dados.
       if (url.pathname === "/cerebro") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
-        return json({ ...(await resumoCerebro(env)), emails: await emailsRecentes(env, !quem.amigo), emailPronto: !!env.RESEND_API_KEY, emailDe: env.EMAIL_DE || "Torvy <convite@torvy.com.br>" }, 200, env, origem);
+        return json({ ...(await resumoCerebro(env)), emails: await emailsRecentes(env, !quem.amigo), entradas: await errosDeEntrada(env), emailPronto: !!env.RESEND_API_KEY, emailDe: env.EMAIL_DE || "Torvy <convite@torvy.com.br>" }, 200, env, origem);
+      }
+      // Cérebro > E-mails do app: pergunta ao Resend se cada e-mail chegou, voltou ou foi bloqueado (só o dono)
+      if (url.pathname === "/cerebro/emails") {
+        if (quem.amigo) return json({ erro: "Área só do administrador." }, 403, env, origem);
+        const semPermissao = await conferirEntregas(env);
+        return json({ emails: await emailsRecentes(env, true), semPermissao }, 200, env, origem);
       }
       // Cérebro: editar a especificação de um departamento (vale para todos os usuários)
       if (url.pathname === "/cerebro/spec" && req.method === "POST") {
@@ -520,6 +532,7 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
         const chave = quem.amigo ? quem.chave : chaveNumero(String(corpo.num || ""));
         const r = await definirAcesso(env, chave, corpo);
         if (r.erro) return json(r, 400, env, origem);
+        if (!corpo.remover) await destravarTudo(env, r.usuario, r.email, (await conviteEmailDe(env, chave))?.email); // senha trocada: a trava antiga não vale mais
         return json(quem.amigo ? { ok: true, usuario: r.usuario } : { ok: true, convidados: await listaConvidados(env) }, 200, env, origem);
       }
       // Convite por e-mail (só o dono): manda um link para a pessoa confirmar o e-mail e criar a própria senha
@@ -531,17 +544,27 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
         if (r.erro) return json(r, r.st || 400, env, origem);
         return json({ ok: true, convidados: await listaConvidados(env) }, 200, env, origem);
       }
+      // Link do convite para o dono mandar por conta própria, quando o e-mail não chega. Só para quem ainda não criou a conta:
+      // de uma conta que já existe, nem o dono tira um link de entrada.
+      if (url.pathname === "/convite-link" && req.method === "POST") {
+        if (quem.amigo) return json({ erro: "Só o dono convida." }, 403, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const c = chaveNumero(String(corpo.num || "")), cv = quemPelaChave(env, c)?.amigo ? await conviteEmailDe(env, c) : null;
+        if (!cv || (await convidadoBloqueado(env, c))) return json({ erro: "Convide pelo e-mail primeiro." }, 400, env, origem);
+        if ((await acessoDe(env, c))?.u) return json({ erro: "Essa pessoa já criou a conta. Ela entra com o e-mail ou usa Esqueci a senha." }, 400, env, origem);
+        return json({ link: linkApp(env, "convite", await criarTokenEmail(env, c, "convite"), url.origin), email: cv.email }, 200, env, origem);
+      }
       // Convidados (só o dono): ver quem está liberado e bloquear ou desbloquear sem mexer no Cloudflare
       if (url.pathname === "/convidados") {
         if (quem.amigo) return json({ erro: "Só o dono vê os convidados." }, 403, env, origem);
         let extra = {};
         if (req.method === "POST") {
           let corpo = {}; try { corpo = await req.json(); } catch {}
-          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.papel ? await mudarPapel(env, String(corpo.num || ""), corpo.papel) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
+          const r = corpo.adicionar ? await adicionarConvidado(env, corpo.adicionar, url.origin) : corpo.papel ? await mudarPapel(env, String(corpo.num || ""), corpo.papel) : corpo.remover ? await removerConvidado(env, String(corpo.remover)) : corpo.religar ? await religarConta(env, String(corpo.religar)) : await bloquearConvidado(env, String(corpo.num || ""), corpo.bloquear !== false);
           if (r.erro) return json(r, 400, env, origem);
           extra = { aviso: r.aviso, enviado: r.enviado, para: r.email };
         }
-        return json({ convidados: await listaConvidados(env, true), historico: await historicoConvites(env), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
+        return json({ convidados: await listaConvidados(env, true), historico: await historicoConvites(env), fora: (await contasFora(env)).map(({ chave, u, e }) => ({ num: chave, final: chave.slice(-4), usuario: u, email: e })), email: !!env.RESEND_API_KEY, ...extra }, 200, env, origem);
       }
       // Notificações push: guarda a assinatura deste aparelho
       if (url.pathname === "/push") {
@@ -618,75 +641,25 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
       if (url.pathname === "/pensar" && req.method === "POST") {
         if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
-        // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
-        const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
-        const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
-        const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
-        if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
-        const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
-        const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
-        const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
-        // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
-        // acabado de ser criado e ainda não ter chegado ao servidor.
-        const info = corpo.projeto && typeof corpo.projeto === "object" ? corpo.projeto : null;
-        const idProj = info ? String(info.id || "").slice(0, 40) : String(corpo.projeto || "").slice(0, 40);
-        let ia = null;
-        for (let tentativa = 0; tentativa < 4; tentativa++) {
-          const { S, u } = await lerEstado(env, quem.k);
-          const chatSalvo = S.chat;
-          if (chatApp) S.chat = chatApp;
-          S.projetos = Array.isArray(S.projetos) ? S.projetos : [];
-          let pj = idProj ? S.projetos.find((x) => x.id === idProj) : null;
-          if (!pj && info && info.n && !(S.projApagados || []).includes(idProj)) {
-            pj = { id: idProj, n: String(info.n).slice(0, 80), st: String(info.st || "ativo"), ini: String(info.ini || hoje()),
-              notas: (Array.isArray(info.notas) ? info.notas : []).slice(-50).map((n) => ({ d: String(n.d || hoje()), x: String(n.x || "").slice(0, 2000), ts: +n.ts || Date.now() })),
-              etapas: (Array.isArray(info.etapas) ? info.etapas : []).slice(-60).map((e) => ({ id: String(e.id || "").slice(0, 20) || Math.random().toString(36).slice(2, 10), t: String(e.t || "").slice(0, 200), ok: !!e.ok, ts: +e.ts || Date.now() })).filter((e) => e.t),
-              ...(/^\d{4}-\d{2}-\d{2}$/.test(String(info.prazo || "")) ? { prazo: info.prazo } : {}) };
-            S.projetos.push(pj);
-          }
-          // Resposta curta à pergunta "Pix ou crédito?" e "fatura vence dia X": resolve sem IA
-          if (!ia && !pj && !dep && corpo.analise !== true && !img && !pdfB64 && texto.length <= 60) {
-            S.chat = chatSalvo;
-            const r = torvy(S).rapido(texto);
-            if (r) { if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: r, aplicado: true }, 200, env, origem); continue; }
-            if (chatApp) S.chat = chatApp;
-          }
-          if (!ia) {
-            const pedido = pj
-              ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}${pj.prazo ? ", prazo " + pj.prazo : ""}). Etapas: ${(pj.etapas || []).slice(-30).map((e) => (e.ok ? "[feita] " : "[aberta] ") + e.t).join(" | ") || "nenhuma"}. Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
-                `Ajude a planejar e decidir. Quando pedirem um plano, quebre em etapas curtas e acionáveis (projeto_etapa, uma ação por etapa, até 8). Etapa concluída: projeto_etapa_ok. Prazo: projeto_prazo. Decisões e ideias: projeto_nota. Use sempre projeto "${pj.n}". ` +
-                `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
-              : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
-              : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
-            let pedidoF = pedido;
-            if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
-              const R = await resumoCerebro(env);
-              pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
-            }
-            // Relatório de fatura importada: os números vêm do sistema
-            const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
-            if (corpo.relFatura && !relF) return json({ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200, env, origem);
-            ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF }, quem);
-            if (relF) ia = { ...ia, acoes: [] };
-            // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
-            const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
-            if (sims.length && !ia.erro) {
-              let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
-              if (res) {
-                const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
-                const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
-                ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
-              }
-            }
-          }
-          if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
-          // Análise do relatório: só lê, nunca grava nada
-          if (corpo.analise === true || !ia.acoes.length) return json({ comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200, env, origem);
-          S.chat = chatSalvo;
-          const feitas = torvy(S).aplicar(ia.acoes);
-          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
-        }
-        return json({ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200, env, origem);
+        const [r, st] = await responder(env, quem, corpo);
+        return json(r, st, env, origem);
+      }
+      // ----- tarefas em segundo plano: a pessoa pede no chat e continua usando o app -----
+      if (url.pathname === "/tarefas" && req.method === "GET") return json({ ids: await tarefasDe(env, quem.k) }, 200, env, origem);
+      if (url.pathname === "/tarefas" && req.method === "POST") {
+        let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        const id = String(corpo?.id || "");
+        if (!/^[\w-]{4,40}$/.test(id)) return json({ erro: "Pedido inválido." }, 400, env, origem);
+        if (corpo.cancelar === true) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(chaveTar(quem.k, id)).run(); return json({ ok: true }, 200, env, origem); }
+        if (!String(corpo.texto || "").trim()) return json({ erro: "Sem mensagem." }, 400, env, origem);
+        const ja = await tarefasDe(env, quem.k);
+        if (ja.includes(id)) return json({ ok: true, andando: true }, 200, env, origem); // mesmo pedido de novo (internet caiu): não faz duas vezes
+        if (ja.length >= MAX_TAREFAS) return json({ erro: `Já tenho ${MAX_TAREFAS} tarefas em andamento. Espere uma terminar.` }, 429, env, origem);
+        if (!(await ritmoOk(env, "tarefa:" + quem.k, 10))) return json({ erro: "Muitas tarefas seguidas. Espere um minuto." }, 429, env, origem);
+        const p = criarTarefa(env, quem, id, corpo).then((t) => rodarTarefa(env, t));
+        ctx?.waitUntil?.(p.catch(() => {})); // se a pessoa fechar o app, o servidor ainda tem 30 s; o que faltar o agendador termina
+        const r = await p;
+        return json(r, 200, env, origem);
       }
       return json({ erro: "Caminho inválido." }, 404, env, origem);
     }
@@ -694,6 +667,143 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
     if (req.method === "GET") return new Response("Torvy no ar.", { status: 200 });
     return new Response("", { status: 404 });
   }
+}
+
+// Responde uma mensagem do app. Devolve [corpo, status]. fim = tarefa em segundo plano (ver rodarTarefa)
+async function responder(env, quem, corpo, fim = null) {
+  // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
+  const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
+  const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
+  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
+  if (!texto) return [{ erro: "Sem mensagem." }, 400];
+  const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
+  const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
+  const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
+  // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
+  // acabado de ser criado e ainda não ter chegado ao servidor.
+  const info = corpo.projeto && typeof corpo.projeto === "object" ? corpo.projeto : null;
+  const idProj = info ? String(info.id || "").slice(0, 40) : String(corpo.projeto || "").slice(0, 40);
+  let ia = null;
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    const { S, u } = await lerEstado(env, quem.k);
+    const chatSalvo = S.chat;
+    if (chatApp) S.chat = chatApp;
+    S.projetos = Array.isArray(S.projetos) ? S.projetos : [];
+    let pj = idProj ? S.projetos.find((x) => x.id === idProj) : null;
+    if (!pj && info && info.n && !(S.projApagados || []).includes(idProj)) {
+      pj = { id: idProj, n: String(info.n).slice(0, 80), st: String(info.st || "ativo"), ini: String(info.ini || hoje()),
+        notas: (Array.isArray(info.notas) ? info.notas : []).slice(-50).map((n) => ({ d: String(n.d || hoje()), x: String(n.x || "").slice(0, 2000), ts: +n.ts || Date.now() })),
+        etapas: (Array.isArray(info.etapas) ? info.etapas : []).slice(-60).map((e) => ({ id: String(e.id || "").slice(0, 20) || Math.random().toString(36).slice(2, 10), t: String(e.t || "").slice(0, 200), ok: !!e.ok, ts: +e.ts || Date.now() })).filter((e) => e.t),
+        ...(/^\d{4}-\d{2}-\d{2}$/.test(String(info.prazo || "")) ? { prazo: info.prazo } : {}) };
+      S.projetos.push(pj);
+    }
+    // Resposta curta à pergunta "Pix ou crédito?" e "fatura vence dia X": resolve sem IA
+    if (!ia && !fim && !pj && !dep && corpo.analise !== true && !img && !pdfB64 && texto.length <= 60) {
+      S.chat = chatSalvo;
+      const r = torvy(S).rapido(texto);
+      if (r) { if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta: r, aplicado: true }, 200]; continue; }
+      if (chatApp) S.chat = chatApp;
+    }
+    if (!ia) {
+      const pedido = pj
+        ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}${pj.prazo ? ", prazo " + pj.prazo : ""}). Etapas: ${(pj.etapas || []).slice(-30).map((e) => (e.ok ? "[feita] " : "[aberta] ") + e.t).join(" | ") || "nenhuma"}. Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
+          `Ajude a planejar e decidir. Quando pedirem um plano, quebre em etapas curtas e acionáveis (projeto_etapa, uma ação por etapa, até 8). Etapa concluída: projeto_etapa_ok. Prazo: projeto_prazo. Decisões e ideias: projeto_nota. Use sempre projeto "${pj.n}". ` +
+          `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
+        : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
+        : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
+      let pedidoF = fim ? SEGUNDO + pedido : pedido;
+      if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
+        const R = await resumoCerebro(env);
+        pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
+      }
+      // Relatório de fatura importada: os números vêm do sistema
+      const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
+      if (corpo.relFatura && !relF) return [{ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200];
+      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim }, quem);
+      if (relF) ia = { ...ia, acoes: [] };
+      // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
+      const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
+      if (sims.length && !ia.erro) {
+        let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
+        if (res) {
+          const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
+          const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
+          ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
+        }
+      }
+    }
+    if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
+    // Análise do relatório: só lê, nunca grava nada
+    if (corpo.analise === true || !ia.acoes.length) return [{ erroIA: !!ia.erro || undefined, comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200];
+    S.chat = chatSalvo;
+    if (fim && !(await fim.vale())) return [{ cancelada: true }, 200];
+    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas);
+    fim?.poe(S, resposta); // tarefa em segundo plano: o resultado entra junto com o que foi gravado, de uma vez só
+    if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta, aplicado: true }, 200];
+  }
+  return [{ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200];
+}
+
+// ---------------- tarefas em segundo plano ----------------
+// Cada pedido fica guardado (cifrado) em tar:<conta>|<id> até terminar; u = quando começou a última tentativa.
+// O resultado entra na conversa e em S.fila, e o aparelho recebe uma notificação.
+const MAX_TAREFAS = 3, TAREFA_PARADA = 4 * 60000;
+const SEGUNDO = "[Tarefa em segundo plano: a pessoa pediu e continuou usando o app, então não está aqui para responder. Faça o trabalho inteiro agora e entregue o resultado pronto, com os números dos dados dela, em tópicos curtos. Não faça perguntas de volta: se faltar algo, use o mais provável e diga no fim o que você assumiu.]\n";
+const chaveTar = (k, id) => `tar:${k}|${id}`;
+async function tarefasDe(env, k) {
+  const { results } = await env.DB.prepare("SELECT k FROM dados WHERE k >= ? AND k < ?").bind(`tar:${k}|`, `tar:${k}}`).all();
+  return (results || []).map((r) => r.k.slice(`tar:${k}|`.length));
+}
+async function criarTarefa(env, quem, id, corpo) {
+  const k = chaveTar(quem.k, id), agora = Date.now();
+  const t = { id, tent: 1, ts: agora, conv: String(corpo.conv || "geral").slice(0, 60), titulo: String(corpo.titulo || corpo.texto).replace(/\s+/g, " ").trim().slice(0, 60),
+    quem: { k: quem.k, amigo: !!quem.amigo, chave: quem.chave || "" },
+    corpo: { texto: String(corpo.texto).slice(0, 8000), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, await fechar(env, "tarefa|" + k, JSON.stringify(t)), agora).run();
+  return t;
+}
+async function rodarTarefa(env, t) {
+  const { quem } = t, k = chaveTar(quem.k, t.id), apaga = () => env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
+  const vale = async () => !!(await env.DB.prepare("SELECT 1 AS s FROM dados WHERE k = ?").bind(k).first()); // cancelada ou conta apagada: a linha some
+  let deu = true;
+  const poe = (S, x) => {
+    const agora = Date.now(), item = { id: t.id, c: t.conv, t: t.titulo, a: t.corpo.dep || "", st: deu ? "ok" : "erro", ts: t.ts, m: agora, fim: agora };
+    S.fila = [...(Array.isArray(S.fila) ? S.fila : []).filter((f) => f && f.id !== t.id), item].slice(-40);
+    const msg = { w: "bot", x, ts: agora, tar: t.id, ...(t.corpo.dep ? { dep: t.corpo.dep } : {}) };
+    if (t.conv === "geral") S.chat = [...(S.chat || []), msg].slice(-MAX_CHAT);
+    else if (t.conv.startsWith("pj:")) { const p = (S.projetos || []).find((y) => y.id === t.conv.slice(3)); if (p) p.chat = [...(p.chat || []), msg].slice(-200); }
+    else if (!(S.convX?.[t.conv] > 0)) { S.chatPg = S.chatPg && typeof S.chatPg === "object" ? S.chatPg : {}; S.chatPg[t.conv] = [...(S.chatPg[t.conv] || []), msg].slice(-200); }
+  };
+  try {
+    const antes = await lerEstado(env, quem.k);
+    if ((quem.amigo && !antes.u) || (antes.S.fila || []).some((f) => f?.id === t.id && f.st === "ok" && f.fim >= t.ts)) { await apaga(); return { ok: true }; }
+    let r = null;
+    if (t.tent > 2) { deu = false; r = { resposta: "Não consegui terminar essa tarefa. Tente de novo, se possível com um pedido menor." }; }
+    else [r] = await responder(env, quem, t.corpo, { vale, poe });
+    if (r.cancelada || !(await vale())) return { cancelada: true };
+    if (!r.aplicado) {
+      if (r.erroIA || r.erro || !r.resposta) deu = false;
+      const x = r.resposta || r.erro || "Não consegui terminar essa tarefa agora.";
+      let foi = 0;
+      for (let i = 0; i < 5 && !foi; i++) { const { S, u } = await lerEstado(env, quem.k); poe(S, x); foi = await gravar(env, S, u, quem.k); }
+      if (!foi) return { ok: false }; // fica guardada: o agendador tenta de novo
+    }
+    await apaga();
+    // Notificação só com o nome da tarefa: o resultado pode ter dados de dinheiro e a tela pode estar bloqueada
+    const { S } = await lerEstado(env, quem.k), n = S.cfg?.notif || {};
+    await dispararAviso(env, quem.k, { ...S, cfg: { ...S.cfg, notif: { ...n, email: n.canal === "email" ? n.email : false } } }, deu ? `Pronto: ${t.titulo}` : `Não consegui terminar: ${t.titulo}`, Date.now()).catch((e) => console.error("aviso da tarefa", e));
+    return { ok: true, pronta: deu };
+  } catch (e) { console.error("tarefa em segundo plano", e); return { ok: false }; }
+}
+// Agendador: retoma uma tarefa que parou no meio (a pessoa fechou o app e o tempo do pedido acabou). Uma por volta.
+async function retomarTarefas(env) {
+  const agora = Date.now();
+  const l = await env.DB.prepare("SELECT k, v, u FROM dados WHERE k >= 'tar:' AND k < 'tar;' AND u < ? ORDER BY u LIMIT 1").bind(agora - TAREFA_PARADA).first();
+  if (!l) return;
+  let t; try { t = JSON.parse(await abrir(env, "tarefa|" + l.k, l.v)); } catch (e) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(l.k).run(); return; }
+  t.tent++;
+  const r = await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ? AND u = ?").bind(await fechar(env, "tarefa|" + l.k, JSON.stringify(t)), agora, l.k, l.u).run();
+  if (r?.meta?.changes === 1) await rodarTarefa(env, t);
 }
 
 // ---------------- contas: dono e convidados ----------------
@@ -730,6 +840,17 @@ export async function adicionarConvidado(env, corpo, base) {
   if (email && !EMAIL_OK.test(email)) return { erro: "E-mail inválido." };
   let num = String(corpo.num || "").trim() ? numeroBR(corpo.num) : "";
   if (String(corpo.num || "").trim() && !num) return { erro: "Celular inválido. Use DDD + número, por exemplo (11) 98888-7777, ou deixe em branco." };
+  if (email) {
+    const ja = await contaDoEmail(env, email);
+    if (ja?.chave === "dono") return { erro: "Essa é a sua própria conta." };
+    if (ja?.pendente && !ja.fora) { // já convidado e ainda sem conta: em vez de recusar, o convite sai de novo
+      if (!env.RESEND_API_KEY) return { erro: "Esse e-mail já foi convidado." };
+      const r = await convidarPorEmail(env, ja.chave, email, base);
+      return r.erro ? { erro: r.erro } : { ok: true, enviado: true, email, aviso: "Esse e-mail já estava convidado: o convite foi enviado de novo para " + email + "." };
+    }
+    if (ja && !ja.fora) return { erro: "Esse e-mail já tem conta no Torvy. A pessoa entra com ele ou usa Esqueci a senha.", temConta: true };
+    if (ja?.fora && !num) num = numeroDaChave(ja.chave); // conta antiga que ficou fora da lista: volta com os dados dela
+  }
   if (!num) {
     if (!email) return { erro: "Coloque o e-mail da pessoa." };
     num = "1" + (await sha256("convidado|" + email)).replace(/\D/g, "").padEnd(11, "7").slice(0, 11); // conta só por e-mail
@@ -741,6 +862,27 @@ export async function adicionarConvidado(env, corpo, base) {
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, papel, ts: Date.now() })), Date.now()).run();
   env._conv = [...(env._conv || []), { num, nome, papel, ts: Date.now() }];
   if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true, email }; }
+  return { ok: true };
+}
+const numeroDaChave = (chave) => (chave.length === 12 && chave.startsWith("1") ? chave : "55" + chave);
+// Contas que existem no banco mas saíram da lista de convidados (por exemplo, quando NUMEROS_PERMITIDOS foi apagado no Cloudflare).
+// A pessoa acerta a senha e mesmo assim não entra: o dono vê aqui e decide se libera.
+async function contasFora(env) {
+  const r = await env.DB.prepare("SELECT k, v FROM dados WHERE (k >= 'acesso:' AND k < 'acesso;')").all(), out = [];
+  for (const l of r.results || []) {
+    const chave = l.k.slice(7); if (chave === "dono" || chave === donoChave(env) || quemPelaChave(env, chave)) continue;
+    try { const a = JSON.parse(await abrir(env, "acesso|" + chave, l.v)); out.push({ chave, u: a.u || "", e: a.e || "" }); } catch {}
+  }
+  return out;
+}
+async function religarConta(env, num) {
+  const c = (await contasFora(env)).find((x) => x.chave === num);
+  if (!c) return { erro: "Essa conta não está mais fora da lista." };
+  if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
+  const novo = { num: numeroDaChave(c.chave), nome: c.u.slice(0, 40), papel: "usuario", ts: Date.now() };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind("conv:" + c.chave, await fechar(env, "conv|" + c.chave, JSON.stringify(novo)), Date.now()).run();
+  env._conv = [...(env._conv || []), novo];
+  await destravarTudo(env, c.u, c.e);
   return { ok: true };
 }
 // Troca o perfil do convidado: usuário normal ou administrador (vê o Cérebro e a caixa de entrada do administrador)
@@ -820,7 +962,8 @@ function variosPedidos(t) {
 // Junta a frase da IA com as confirmações de cada ação
 function juntarResposta(resposta, feitas) {
   const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
-  const partes = [lista, String(resposta || "").trim()].filter(Boolean);
+  // alguma parte não foi gravada: o "feito" da IA não vale, fica só o que o sistema confirmou
+  const r = String(resposta || "").trim(), partes = [lista, feitas.falhou && /\b(feito|pront[oa]|registr|anot|cri(ei|ad)|agend|adicion|salv|grav|lembr|marqu|marcad)/i.test(r) ? "" : r].filter(Boolean);
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
 }
 
@@ -1038,12 +1181,15 @@ async function donoDoLink(env, tipo, t) {
 async function apagarPessoa(env, quem) {
   const chave = quem.k === "estado" ? "estado" : quem.chave;
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
+  await env.DB.prepare("DELETE FROM dados WHERE k >= ? AND k < ?").bind(`tar:${quem.k}|`, `tar:${quem.k}}`).run(); // tarefas em andamento
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k, "aviso:" + quem.k).run();
   await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(chave, chave + "|%").run();
   if (quem.amigo) {
     const a = await acessoDe(env, quem.chave).catch(() => null);
     await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?, ?)").bind("acesso:" + quem.chave, "login:" + (a?.u || ""), "convmail:" + quem.chave, "esq:" + quem.chave, "disp:" + quem.chave).run();
-    if (a?.u) await destravarConta(env, await chaveUsuario(a.u));
+    await destravarTudo(env, a?.u, a?.e);
+    await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("tent:" + quem.chave).run();
+    await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?) OR (k >= ? AND k < ?)").bind("esqn:" + quem.chave, "pedapn:" + quem.chave, "pedapd:" + quem.chave + ":", "pedapd:" + quem.chave + ";").run();
     await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND v LIKE ?").bind(quem.chave + "|%").run();
   }
 }
@@ -1439,14 +1585,39 @@ export async function usuarioDoEmail(env, email) {
   const e = String(email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return "";
   if (env.EMAIL_DONO && e === String(env.EMAIL_DONO).trim().toLowerCase() && env.USUARIO) return normUsuario(env.USUARIO);
+  const c = await contaDoEmail(env, e);
+  return c && !c.fora ? c.u : "";
+}
+// Acha a conta pelo e-mail: {chave, u (usuário), e (e-mail), pendente (convidado que ainda não criou a senha), fora (saiu da lista)}.
+// Vale o e-mail confirmado e também o do convite: conta criada pelo dono em "Criar acesso" só tem o do convite.
+async function contaDoEmail(env, email) {
+  const e = String(email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return null;
+  if (env.EMAIL_DONO && e === String(env.EMAIL_DONO).trim().toLowerCase() && env.USUARIO) return { chave: "dono", u: normUsuario(env.USUARIO), e };
   const ki = "loginmail:" + (await sha256(e)).slice(0, 32);
   const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(ki).first();
-  if (l) { const a = await acessoDe(env, l.v).catch(() => null); if (a?.e === e && a.u) return a.u; }
-  for (const n of permitidosDe(env)) {
-    const c = chaveNumero(n), a = await acessoDe(env, c).catch(() => null);
-    if (a?.e === e && a.u) { await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(ki, c, Date.now()).run(); return a.u; }
+  if (l && quemPelaChave(env, l.v)?.amigo) { const a = await acessoDe(env, l.v).catch(() => null); if (a?.e === e && a.u) return { chave: l.v, u: a.u, e }; }
+  const ler = async (tipo) => {
+    const r = await env.DB.prepare("SELECT k, v, u FROM dados WHERE k >= ? AND k < ?").bind(tipo + ":", tipo + ";").all(), out = [];
+    for (const x of r.results || []) { const c = x.k.slice(tipo.length + 1); if (c === "dono") continue; try { out.push([c, await abrir(env, tipo + "|" + c, x.v), Number(x.u)]); } catch {} }
+    return out;
+  };
+  const acessos = new Map((await ler("acesso")).map(([c, v]) => { try { return [c, JSON.parse(v)]; } catch { return [c, null]; } }));
+  let fora = null;
+  for (const [c, a] of acessos) {
+    if (a?.e !== e || !a.u) continue;
+    if (!quemPelaChave(env, c)?.amigo) { fora = { chave: c, u: a.u, e, fora: true }; continue; }
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(ki, c, Date.now()).run();
+    return { chave: c, u: a.u, e };
   }
-  return "";
+  const cv = (await ler("convmail")).filter(([c, v]) => v === e && quemPelaChave(env, c)?.amigo && !acessos.get(c)?.e)
+    .sort((x, y) => (acessos.get(y[0])?.u ? 1 : 0) - (acessos.get(x[0])?.u ? 1 : 0) || y[2] - x[2])[0];
+  if (cv) { const u = acessos.get(cv[0])?.u || ""; return { chave: cv[0], u, e, pendente: !u }; }
+  return fora;
+}
+// Tira a trava de 3 senhas erradas do usuário e dos e-mails da conta (a trava pode ter nascido antes de a conta existir)
+async function destravarTudo(env, ...nomes) {
+  for (const n of new Set(nomes.map(normUsuario).filter(Boolean))) await destravarConta(env, await chaveUsuario(n));
 }
 // Usuário interno criado a partir do e-mail (a pessoa não precisa escolher um)
 async function usuarioLivre(env, email, chave) {
@@ -1481,7 +1652,7 @@ async function definirAcesso(env, chave, corpo) {
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("acesso:" + chave, v, Date.now()).run();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("login:" + usuario, chave, Date.now()).run();
   if (email) await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("loginmail:" + (await sha256(email)).slice(0, 32), chave, Date.now()).run();
-  return { ok: true, usuario };
+  return { ok: true, usuario, email };
 }
 // Devolve a chave do convidado, "bloqueado", ou null se usuário ou senha não conferem
 async function loginConvidado(env, usuario, senha) {
@@ -1519,13 +1690,16 @@ async function historicoConvites(env, n = 60) {
   for (const l of r.results || []) { try { out.push({ ts: Number(l.u), ...JSON.parse(await abrir(env, "hconv", l.v)) }); } catch {} }
   return out;
 }
-async function conviteEmailDe(env, chave) {
+export async function conviteEmailDe(env, chave) {
   const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("convmail:" + chave).first();
   return l ? { email: await abrir(env, "convmail|" + chave, l.v), ts: Number(l.u) } : null;
 }
-async function criarTokenEmail(env, chave, tipo) {
+const LINK_VENCEU = "Esse link venceu ou já foi usado. Toque em Voltar, escreva o seu e-mail e toque em \"Esqueci a senha\" para receber outro.";
+// Pedir de novo não mata o link anterior (os e-mails podem chegar fora de ordem): todos valem até vencer ou até um ser usado.
+// limpar: o e-mail do convite mudou, então os links mandados para o endereço antigo param de valer.
+async function criarTokenEmail(env, chave, tipo, limpar = false) {
   const t = tokenAleatorio(), agoraMs = Date.now();
-  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND (u < ? OR v = ?)").bind(agoraMs, chave + "|" + tipo).run(); // só o último link vale
+  await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mailtok:' AND k < 'mailtok;') AND (u < ? OR v = ?)").bind(agoraMs, limpar ? chave + "|" + tipo : "").run();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("mailtok:" + (await sha256(t)), chave + "|" + tipo, agoraMs + (tipo === "senha" ? 3600000 : tipo === "zap" ? 15 * 60000 : 48 * 3600000)).run();
   return t;
 }
@@ -1539,7 +1713,7 @@ async function lerTokenEmail(env, t) {
   if (chave === "dono") return tipo !== "convite" && env.USUARIO && (tipo === "zap" || env.EMAIL_DONO) ? { k, chave, tipo, email: tipo === "zap" ? "" : await emailDaConta(env, "dono"), acesso: { u: normUsuario(env.USUARIO) } } : null;
   if (!quemPelaChave(env, chave)?.amigo) return null;
   const acesso = await acessoDe(env, chave);
-  const email = tipo === "convite" ? (await conviteEmailDe(env, chave))?.email : tipo === "zap" ? "" : acesso?.e;
+  const email = tipo === "convite" ? (await conviteEmailDe(env, chave))?.email : tipo === "zap" ? "" : acesso?.e || (await conviteEmailDe(env, chave))?.email;
   if ((!email && tipo !== "zap") || (tipo !== "convite" && !acesso)) return null;
   return { k, chave, tipo, email, acesso };
 }
@@ -1567,26 +1741,64 @@ export function emailHtml(titulo, texto, botao, link, rodape) {
 </td></tr></table></td></tr></table></body></html>`;
 }
 export async function enviarEmail(env, para, assunto, html, texto) {
+  // a mesma chave nas duas tentativas: se a primeira saiu e só a resposta se perdeu, o Resend não manda repetido
+  const unico = tokenAleatorio(), corpo = JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto });
+  const mandar = () => buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": unico }, body: corpo, signal: AbortSignal.timeout(10000) });
   try {
-    const r = await buscar("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_DE || "Torvy <convite@torvy.com.br>", to: [para], subject: assunto, html, text: texto }) });
-    let erro = ""; if (!r.ok) { erro = (await r.text()).slice(0, 300); console.log("erro ao enviar e-mail", r.status, erro); }
-    await logEmail(env, para, assunto, r.ok, r.ok ? "" : "Resend " + r.status + ": " + (erro.match(/"message"\s*:\s*"([^"]+)"/)?.[1] || erro).slice(0, 200));
+    let r = null; try { r = await mandar(); } catch (e) { console.log("Resend não respondeu, tentando de novo", e.message); }
+    if (!r || r.status === 429 || r.status >= 500) { await new Promise((x) => setTimeout(x, 1100)); r = await mandar(); }
+    const resp = (await r.text().catch(() => "")).slice(0, 300), erro = r.ok ? "" : resp; if (erro) console.log("erro ao enviar e-mail", r.status, erro);
+    const motivo = r.ok ? "" : "Resend " + r.status + ": " + (erro.match(/"message"\s*:\s*"([^"]+)"/)?.[1] || erro).slice(0, 200);
+    await logEmail(env, para, assunto, r.ok, motivo, r.ok ? resp.match(/"id"\s*:\s*"([^"]+)"/)?.[1] : "");
+    await marcarEmail(env, r.ok ? "" : [401, 403, 429].includes(r.status) || r.status >= 500 ? motivo : null);
     if (env.EMAIL_DONO && String(para).trim().toLowerCase() === String(env.EMAIL_DONO).trim().toLowerCase()) await guardarCorreio(env, assunto, texto, r.ok);
     return r.ok;
-  } catch (e) { console.log("erro ao enviar e-mail", e.message); await logEmail(env, para, assunto, false, "Sem conexão com o Resend: " + e.message); return false; }
+  } catch (e) { console.log("erro ao enviar e-mail", e.message); await logEmail(env, para, assunto, false, "Sem conexão com o Resend: " + e.message); await marcarEmail(env, "Sem conexão com o Resend"); return false; }
+}
+// Guarda se o serviço de e-mail está recusando tudo (domínio, chave, limite do dia) e avisa o dono. "" = voltou a funcionar; null = erro só daquele endereço.
+async function marcarEmail(env, motivo) {
+  try {
+    if (!env.DB || motivo === null) return;
+    if (!motivo) { await env.DB.prepare("DELETE FROM dados WHERE k = 'mailst'").run(); return; }
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('mailst', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(motivo.slice(0, 260), Date.now()).run();
+    await alertar(env, "email-parado", "Os e-mails do Torvy não estão saindo: " + motivo + ". Convites, códigos e senha nova ficam parados até resolver. Veja em Cérebro > E-mails do app.");
+  } catch (e) { console.log("erro ao marcar e-mail", e.message); }
+}
+async function emailParado(env) {
+  const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = 'mailst'").first().catch(() => null);
+  return l && Date.now() - Number(l.u) < 30 * 60000 ? l.v : "";
+}
+// O Resend aceitar não quer dizer que chegou: pergunta o que aconteceu com cada e-mail recente (chegou, voltou, bloqueado).
+// Devolve true se a chave do Resend só permite enviar (aí não dá para consultar).
+const EV_FIM = ["delivered", "bounced", "complained", "suppressed", "failed", "canceled", "opened", "clicked"];
+async function conferirEntregas(env) {
+  if (!env.RESEND_API_KEY) return false;
+  const r = await env.DB.prepare("SELECT k, v, u FROM dados WHERE (k >= 'mlog:' AND k < 'mlog;') AND u > ? ORDER BY k DESC LIMIT 40").bind(Date.now() - 7 * 86400000).all();
+  let n = 0;
+  for (const l of r.results || []) {
+    let x; try { x = JSON.parse(await abrir(env, "mlog", l.v)); } catch { continue; }
+    if (!x.id || EV_FIM.includes(x.ev)) continue;
+    if (++n > 8) break;
+    let q; try { q = await buscar("https://api.resend.com/emails/" + encodeURIComponent(x.id), { headers: { "Authorization": "Bearer " + env.RESEND_API_KEY }, signal: AbortSignal.timeout(6000) }); } catch { return false; }
+    if (q.status === 401 || q.status === 403) return true;
+    if (!q.ok) { if (q.status === 429) return false; continue; }
+    const ev = String((await q.json().catch(() => null))?.last_event || "").slice(0, 30);
+    if (ev && ev !== x.ev) await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(await fechar(env, "mlog", JSON.stringify({ ...x, ev })), l.k).run();
+  }
+  return false;
 }
 // Registro de cada e-mail que o app manda (Cérebro > E-mails do app): para quem, assunto, se saiu e o motivo do erro. 60 dias.
-async function logEmail(env, para, assunto, ok, erro) {
+async function logEmail(env, para, assunto, ok, erro, id) {
   try {
     if (!env.DB) return; const t = Date.now();
-    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("mlog:" + t + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "mlog", JSON.stringify({ p: String(para).slice(0, 254), a: String(assunto || "").replace(/\d{6}/g, "••••••").slice(0, 120), ok: !!ok, e: erro || "" })), t).run();
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("mlog:" + t + ":" + tokenAleatorio().slice(0, 6), await fechar(env, "mlog", JSON.stringify({ p: String(para).slice(0, 254), a: String(assunto || "").replace(/\d{6}/g, "••••••").slice(0, 120), ok: !!ok, e: erro || "", ...(id ? { id } : {}) })), t).run();
     await env.DB.prepare("DELETE FROM dados WHERE (k >= 'mlog:' AND k < 'mlog;') AND u < ?").bind(t - 60 * 86400000).run();
   } catch (e) { console.log("erro no registro de e-mail", e.message); }
 }
 async function emailsRecentes(env, inteiro, n = 40) {
   const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'mlog:' AND k < 'mlog;') ORDER BY k DESC LIMIT ?").bind(n).all();
   const out = [];
-  for (const l of r.results || []) { try { const x = JSON.parse(await abrir(env, "mlog", l.v)); out.push({ ts: Number(l.u), para: inteiro ? x.p : mascararEmail(x.p), assunto: x.a, ok: x.ok, erro: x.e }); } catch {} }
+  for (const l of r.results || []) { try { const x = JSON.parse(await abrir(env, "mlog", l.v)); out.push({ ts: Number(l.u), para: inteiro || x.p.includes("*") ? x.p : mascararEmail(x.p), assunto: x.a, ok: x.ok, erro: x.e, ev: x.ev || "" }); } catch {} }
   return out;
 }
 async function convidarPorEmail(env, chave, email, base) {
@@ -1595,33 +1807,58 @@ async function convidarPorEmail(env, chave, email, base) {
   if (!chave || chave === dono || !quemPelaChave(env, chave)?.amigo) return { erro: "Esse número não está na lista de convidados." };
   if (await convidadoBloqueado(env, chave)) return { erro: "Esse convidado está bloqueado. Libere antes de convidar." };
   if (!EMAIL_OK.test(email) || email.length > 254) return { erro: "E-mail inválido." };
-  const ant = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("convmail:" + chave).first();
-  if (ant && Date.now() - Number(ant.u) < 60000) return { erro: "Espere um minuto para mandar de novo.", st: 429 };
+  const ant = await conviteEmailDe(env, chave).catch(() => null);
+  if (ant && ant.email === email && Date.now() - ant.ts < 60000) return { erro: "Espere um minuto para mandar de novo.", st: 429 };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("convmail:" + chave, await fechar(env, "convmail|" + chave, email), Date.now()).run();
-  const t = await criarTokenEmail(env, chave, "convite"), link = linkApp(env, "convite", t, base);
+  const t = await criarTokenEmail(env, chave, "convite", !!ant && ant.email !== email), link = linkApp(env, "convite", t, base);
   const ok = await enviarEmail(env, email, "Seu convite para o Torvy",
     emailHtml("Você foi convidado para o Torvy", "Treino, rotina, dieta, agenda e projetos num lugar só. Toque no botão para confirmar este e-mail e criar o seu usuário e a sua senha.", "Criar meu acesso", link, "O link vale 48 horas e funciona uma vez. Se você não esperava este convite, ignore este e-mail: nada é criado sem você abrir o link."),
     `Você foi convidado para o Torvy. Abra o link para confirmar este e-mail e criar o seu usuário e a sua senha (vale 48 horas, uma vez só):\n${link}\n\nSe você não esperava este convite, ignore este e-mail.`);
   const cad = (env._conv || []).find((x) => chaveNumero(x.num) === chave);
   await registrarConvite(env, ok ? (ant ? "reenviado" : "enviado") : "falhou", { email, nome: cad?.nome, papel: cad?.papel });
-  if (!ok) return { erro: "Não deu para mandar o e-mail agora. Confira a RESEND_API_KEY e o domínio no Resend.", st: 502 };
+  if (!ok) { // não saiu: libera tentar de novo na hora, sem esperar 1 minuto
+    await env.DB.prepare("UPDATE dados SET u = ? WHERE k = ?").bind(Date.now() - 61000, "convmail:" + chave).run();
+    const motivo = await emailParado(env);
+    return { erro: "O e-mail não saiu" + (motivo ? " (" + motivo + ")" : "") + ". Na lista, toque em Copiar link do convite e mande você mesmo para a pessoa.", st: 502 };
+  }
   return { ok: true, email };
 }
-async function pedirSenhaNova(env, usuario, base) {
-  if (env.USUARIO && usuario && usuario === normUsuario(env.USUARIO)) return env.EMAIL_DONO ? mandarSenhaNova(env, "dono", String(env.EMAIL_DONO).trim(), usuario, base) : undefined;
-  if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) return;
-  const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + usuario).first(); if (!l) return;
-  const a = await acessoDe(env, l.v); if (!a?.e || a.u !== usuario || !quemPelaChave(env, l.v)?.amigo || (await convidadoBloqueado(env, l.v))) return;
-  return mandarSenhaNova(env, l.v, a.e, usuario, base);
+// "Esqueci a senha" e trava de 3 erros. Quem tem conta recebe o link de senha nova; quem foi convidado e ainda não criou a conta
+// recebe o convite de novo. Quando nada pode ser enviado, a pessoa vê a resposta de sempre (não revela quem tem conta)
+// e o motivo aparece para o dono em Cérebro > E-mails do app.
+async function recuperarAcesso(env, ident, base) {
+  ident = normUsuario(ident).slice(0, 254); if (!ident) return;
+  let c = null;
+  if (ident.includes("@")) c = await contaDoEmail(env, ident);
+  else if (env.USUARIO && ident === normUsuario(env.USUARIO)) c = { chave: "dono", u: ident, e: String(env.EMAIL_DONO || "").trim() };
+  else if (/^[a-z0-9._-]{3,30}$/.test(ident)) {
+    const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + ident).first(), a = l && (await acessoDe(env, l.v).catch(() => null));
+    if (a?.u === ident) c = { chave: l.v, u: a.u, e: a.e || (await conviteEmailDe(env, l.v).catch(() => null))?.email || "", fora: !quemPelaChave(env, l.v)?.amigo };
+  }
+  const nada = (motivo) => semEnvio(env, ident, c?.e, motivo);
+  if (!c) return nada(ident.includes("@") ? "Nenhuma conta nem convite com esse e-mail. Confira se está escrito igual ao do convite." : "A pessoa digitou só um nome. Precisa ser o e-mail completo.");
+  if (!c.e) return nada("Essa conta não tem e-mail guardado.");
+  if (c.fora) return nada("A conta existe, mas está fora da lista de convidados. Libere em Convidar usuário.");
+  if (c.chave !== "dono" && (await convidadoBloqueado(env, c.chave))) return nada("Convidado bloqueado.");
+  // no máximo um a cada minuto e 6 por hora por pessoa; só conta o que saiu
+  const ke = "esq:" + c.chave, kn = "esqn:" + c.chave, agora = Date.now();
+  const ult = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind(ke).first();
+  if (ult && agora - Number(ult.u) < 60000) return;
+  if ((await contar(env, kn, 3600000)) > 6) return nada("Muitos pedidos na última hora. Os links já enviados continuam valendo.");
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind(ke, agora).run();
+  const ok = c.pendente ? !!(await convidarPorEmail(env, c.chave, c.e, base)).ok : await mandarSenhaNova(env, c.chave, c.e, base);
+  if (!ok) await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind(ke, kn).run();
 }
-async function mandarSenhaNova(env, conta, email, usuario, base) {
-  const ult = await env.DB.prepare("SELECT u FROM dados WHERE k = ?").bind("esq:" + conta).first();
-  if (ult && Date.now() - Number(ult.u) < 10 * 60000) return; // no máximo um e-mail a cada 10 minutos por pessoa
-  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET u = excluded.u").bind("esq:" + conta, Date.now()).run();
+// Anota para o dono um pedido que não gerou e-mail (até 30 por hora; o que foi digitado fica mascarado se não é de ninguém)
+async function semEnvio(env, ident, email, motivo) {
+  if ((await contar(env, "semenvio", 3600000)) > 30) return;
+  await logEmail(env, email || (ident.includes("@") ? mascararEmail(ident) : ident.slice(0, 2) + "***"), "Esqueci a senha: nenhum e-mail enviado", false, motivo);
+}
+async function mandarSenhaNova(env, conta, email, base) {
   const t = await criarTokenEmail(env, conta, "senha"), link = linkApp(env, "senha", t, base);
-  await enviarEmail(env, email, "Sua senha nova do Torvy",
-    emailHtml("Criar uma senha nova", `Alguém pediu uma senha nova para o usuário "${usuario}", ou a conta foi travada depois de 3 senhas erradas. Se foi você, toque no botão.`, "Criar senha nova", link, "O link vale 1 hora e funciona uma vez. Se não foi você, ignore este e-mail: ninguém entra sem a senha nova."),
-    `Alguém pediu uma senha nova para o usuário "${usuario}" no Torvy, ou a conta foi travada depois de 3 senhas erradas. Se foi você, abra o link (vale 1 hora, uma vez só):\n${link}\n\nSe não foi você, ignore este e-mail.`);
+  return enviarEmail(env, email, "Sua senha nova do Torvy",
+    emailHtml("Criar uma senha nova", `Recebemos um pedido de senha nova para a sua conta (${email}), ou a entrada foi travada depois de 3 senhas erradas. Se foi você, toque no botão.`, "Criar senha nova", link, "O link vale 1 hora e funciona uma vez. Se não foi você, ignore este e-mail: ninguém entra sem a senha nova."),
+    `Recebemos um pedido de senha nova para a sua conta do Torvy (${email}), ou a entrada foi travada depois de 3 senhas erradas. Se foi você, abra o link (vale 1 hora, uma vez só):\n${link}\n\nSe não foi você, ignore este e-mail.`);
 }
 
 const JANELA = 15 * 60 * 1000;
@@ -1638,6 +1875,54 @@ async function bloqueado(env, alvo, max = MAX_IP) {
   const linha = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind("falha:" + alvo).first();
   return !!linha && Number(linha.v) >= max && Date.now() - Number(linha.u) < JANELA;
 }
+// Erros de entrada para o dono: Cérebro > Erros de entrada, e um aviso no 2º erro seguido (e outro quando trava).
+// Nunca guarda a senha nem o que foi digitado: quem não corresponde a uma conta aparece mascarado (a pessoa pode ter
+// escrito a senha no campo errado). Uma linha por pessoa, 30 dias; tentativas de desconhecidos dividem um aviso só por hora.
+async function quemErrou(env, ident, usuario) {
+  const nomeDe = (chave) => (chave === "dono" ? "você (dono)" : (env._conv || []).find((c) => chaveNumero(c.num) === chave)?.nome || "convidado final " + chave.slice(-4));
+  if (ident.includes("@")) {
+    const c = await contaDoEmail(env, ident);
+    if (c) return { id: c.chave, conta: true, quem: nomeDe(c.chave), obs: c.fora ? "Está fora da lista: libere a entrada em Convidar usuário." : c.pendente ? "Ainda não aceitou o convite: reenvie ou copie o link em Convidar usuário." : "Errou a senha." };
+    return { id: "x" + (await sha256(ident.toLowerCase())).slice(0, 20), quem: mascararEmail(ident) || "e-mail incompleto", obs: "Esse e-mail não tem conta no Torvy." };
+  }
+  const u = normUsuario(usuario);
+  if (env.USUARIO && u === normUsuario(env.USUARIO)) return { id: "dono", conta: true, quem: nomeDe("dono"), obs: "Errou a senha." };
+  const l = u && (await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + u).first());
+  if (l) return { id: l.v, conta: true, quem: nomeDe(l.v), obs: quemPelaChave(env, l.v) ? "Errou a senha." : "Está fora da lista: libere a entrada em Convidar usuário." };
+  const simples = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), p = simples(ident).split(/\s+/)[0];
+  const par = p.length >= 3 && (env._conv || []).find((c) => simples(c.nome).split(/\s+/)[0] === p);
+  if (par) return { id: "n" + chaveNumero(par.num), conta: true, quem: par.nome, obs: "Escreveu só o nome, e não o e-mail completo: peça para usar o e-mail." };
+  return { id: "x" + (await sha256(simples(ident))).slice(0, 20), quem: ident.slice(0, 2) + "***", obs: "Esse nome não é de nenhuma conta." };
+}
+async function anotarErroEntrada(env, req, ident, usuario, n) {
+  try {
+    if (!ident) return;
+    const q = await quemErrou(env, ident, usuario), k = "tent:" + q.id, agoraMs = Date.now();
+    if (!q.conta && (await contar(env, "tentx", 3600000)) > 20) return; // robô testando nomes não enche a lista
+    const l = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind(k).first();
+    let a = {}; if (l) try { a = JSON.parse(await abrir(env, "tent", l.v)); } catch {}
+    const v = { quem: q.quem, obs: q.obs, conta: !!q.conta, n: a.ok ? 1 : (a.n || 0) + 1, travou: n === 0 || n >= MAX_ERROS, onde: nomeAparelho(req) };
+    await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(k, await fechar(env, "tent", JSON.stringify(v)), agoraMs).run();
+    await env.DB.prepare("DELETE FROM dados WHERE (k >= 'tent:' AND k < 'tent;') AND u < ?").bind(agoraMs - 30 * 86400000).run();
+    if (n >= MAX_ERROS) await alertar(env, "trava:" + (q.conta ? q.id : "desconhecido"), `Entrada travada: ${q.quem} errou ${MAX_ERROS} vezes seguidas. ${q.obs} Você pode criar outra senha para a pessoa em Cérebro > Convidar usuário, e isso já destrava.`);
+    else if (n === MAX_ERROS - 1) await alertar(env, "errou:" + (q.conta ? q.id : "desconhecido"), `${q.conta ? q.quem : "Alguém (" + q.quem + ")"} errou a entrada ${n} vezes seguidas. ${q.obs} Falta 1 erro para travar. Veja em Cérebro > Erros de entrada.`);
+  } catch (e) { console.log("erro ao anotar entrada", e.message); }
+}
+export async function anotarAcertoEntrada(env, chave) {
+  try {
+    for (const k of ["tent:" + chave, "tent:n" + chave]) {
+      const l = await env.DB.prepare("SELECT v, u FROM dados WHERE k = ?").bind(k).first(); if (!l) continue;
+      const a = JSON.parse(await abrir(env, "tent", l.v)); if (a.ok) continue;
+      await env.DB.prepare("UPDATE dados SET v = ? WHERE k = ?").bind(await fechar(env, "tent", JSON.stringify({ ...a, travou: false, ok: Date.now() })), k).run();
+    }
+  } catch {}
+}
+async function errosDeEntrada(env) {
+  const r = await env.DB.prepare("SELECT v, u FROM dados WHERE (k >= 'tent:' AND k < 'tent;') AND u > ? ORDER BY u DESC LIMIT 20").bind(Date.now() - 30 * 86400000).all(), out = [];
+  for (const l of r.results || []) { try { out.push({ ...JSON.parse(await abrir(env, "tent", l.v)), ts: Number(l.u) }); } catch {} }
+  return out;
+}
+
 async function errouSenha(env, alvo) {
   const agoraMs = Date.now();
   const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET

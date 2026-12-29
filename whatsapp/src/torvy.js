@@ -17,7 +17,7 @@ const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|pad
 const CATN = [...Object.keys(CATS), "Outros"];
 // "Mercado Livre" e "Mercado Pago" não são supermercado
 export const guessCat = (t) => { const x = String(t || "").replace(/mercado ?pago/ig, " "); return /mercado ?livre|netshoes/i.test(x) ? "Compras" : CATN.find((c) => CATS[c] && CATS[c].test(x)) || "Outros"; };
-const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
+const num = (s) => { s = String(s).replace(/r\$\s*/i, "").trim(); if (/,\d{1,2}$/.test(s) || /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); return parseFloat(s); };
 // Cartões: só apelido e bandeira (nunca número, validade ou código). Saldo = valor do mês − gastos do ciclo.
 // Bandeiras que operam no Brasil: crédito/débito e benefícios (alimentação/refeição)
 export const BANDEIRAS_CREDITO = ["Visa", "Mastercard", "Elo", "American Express", "Hipercard", "Hiper", "Diners Club", "Discover", "JCB", "Cabal", "UnionPay", "Banescard", "Sorocred", "Credsystem", "Aura"];
@@ -226,6 +226,7 @@ export function torvy(S) {
       `a receber: ${(Array.isArray(S.receber) ? S.receber : []).slice(0, 20).map((r) => r.n + " " + brl(+r.val) + " dia " + r.dia + (r.fixo ? " todo mês" : r.mes ? " em " + r.mes : "")).join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => { const p = e.perfil || {}; const d = [p.cargo && "papel: " + p.cargo, p.tipo, p.serve && "faz: " + String(p.serve).slice(0, 140), p.quem && "atende " + p.quem, p.como, Array.isArray(p.canais) && p.canais.length && "canais: " + p.canais.join("/"), p.fase, p.obj && "objetivo: " + p.obj].filter(Boolean).join("; "); return e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "") + (d ? " [" + d + "]" : ""); }).join(", ") || "nenhuma"}`,
       `contas do mês: ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc ? " parcela " + parcelaNum(c, ymd(agora()).slice(0, 7)) + "/" + c.parc : "")).join(", ") || "nenhuma"}`,
+      `contas que começam nos próximos meses: ${S.contas.filter((c) => c.ini && c.ini > ymd(agora()).slice(0, 7)).slice(0, 15).map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + " a partir de " + c.ini).join(", ") || "nenhuma"}`,
       `faturas do cartão deste mês: ${faturasMes(S, ymd(agora()).slice(0, 7)).map((f) => f.n + " " + brl(f.val) + (f.dia ? " vence dia " + f.dia : "")).join("; ") || "nenhuma"}`,
       `próximos meses, total a pagar (contas fixas, parcelas e faturas do cartão já conhecidas): ${[1, 2, 3, 4, 5, 6].map((i) => { const mk = mkMais(ymd(agora()).slice(0, 7), i), l = (S.contas || []).filter((c) => parcelaOk(c, mk)), f = faturasMes(S, mk); const ult = [...l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n), ...f.flatMap((x) => x.ult)]; return mk + " " + brl([...l, ...f].reduce((t, c) => t + (+c.val || 0), 0)) + (f.length ? " (" + f.map((x) => "fatura " + x.n + " " + brl(x.val)).join(", ") + ")" : "") + (ult.length ? " (última parcela de " + ult.slice(0, 6).join(", ") + ")" : ""); }).join("; ")}`,
       `cartões (apelido, bandeira e final): ${S.cartoes.map((c) => c.n + (c.fim ? " *" + c.fim : "") + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
@@ -558,12 +559,25 @@ export function torvy(S) {
   function aplicar(acoes) {
     const out = [];
     const L = Array.isArray(acoes) ? acoes : [];
+    let feitos = 0;
     for (const a of L.slice(0, MAX_ACOES)) {
-      try { const r = aplicarUma(a); if (r) out.push(r); } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
+      try { const r = aplicarUma(a) || faltou(a); if (r) { out.push(r); if (!NAO_FEZ.test(r)) feitos++; } } catch (e) { out.push("Não consegui fazer uma das partes. Pode repetir só ela?"); }
     }
     // passou do limite: diz o que ficou de fora, para ninguém achar que tudo foi gravado
     if (L.length > MAX_ACOES) out.push(`⚠️ Gravei só os ${MAX_ACOES} primeiros itens. Ficaram ${L.length - MAX_ACOES} de fora. Para fatura ou extrato, use Importar: o arquivo entra inteiro e você confere antes de salvar.`);
+    out.falhou = out.length > feitos; // alguma parte não foi gravada: a resposta da IA não pode dizer "feito"
     return out;
+  }
+  // A IA mandou a ação sem um dado obrigatório: nada foi gravado, então diz o que falta em vez de ficar calado
+  const NAO_FEZ = /^(Não achei|Não consegui|Qual |A que horas|Que dia|Ainda não|Falt|De qual|A Dieta está desligada|Lembrete de remédio|Cadastre|Por segurança|Me diga)/;
+  function faltou(a) {
+    const t = String(a?.texto || "").trim(), v = +a?.valor || 0, de = t ? ` de ${t}` : "";
+    if (a?.tipo === "gasto" || a?.tipo === "receita") return `Qual foi o valor${de}? Ainda não anotei.`;
+    if (a?.tipo === "conta_criar") { const f = [!t && "o nome", !(v > 0) && "o valor", !(+a.dia >= 1 && +a.dia <= 31) && "o dia do vencimento"].filter(Boolean); return `Falta ${f.join(" e ")} para criar a conta${t ? " " + t : ""}. Ainda não gravei.`; }
+    if (a?.tipo === "agendar") return "Qual é o compromisso, que dia e a que horas? Ainda não agendei.";
+    if (a?.tipo === "lembrete") return t ? `A que horas eu te lembro de ${t}? Ainda não criei o lembrete.` : "Me diga do que eu te lembro e a que horas. Ainda não criei o lembrete.";
+    if (a?.tipo === "refeicao") return `Faltam as calorias${de}. Ainda não registrei.`;
+    return null;
   }
   function aplicarUma(a) {
     const t = String(a.texto || "").trim(), v = +a.valor || 0, d = dataOk(a.data);
@@ -593,7 +607,10 @@ export function torvy(S) {
       case "meta_empresa": { const e = empPorNome(a.empresa || t); if (!e || !(v > 0)) return null; e.meta = v; return `Meta de ${e.n}: ${brl(v)} por mês.`; }
       case "agendar": {
         if (!t) return null; const hh = horaOk(a.hora);
-        const ev = { id: uid(), d, h: hh || "09:00", t: cap(t) }; S.ev.push(ev);
+        const h0 = hh || "09:00", n = agora(), passou = !/^\d{4}-\d{2}-\d{2}$/.test(a.data || "") && h0 <= pad(n.getHours()) + ":" + pad(n.getMinutes()); // sem dia dito e a hora já passou: amanhã
+        const ev = { id: uid(), d: passou ? ymd(addD(n, 1)) : d, h: h0, t: cap(t) };
+        if (S.ev.some((e) => e.d === ev.d && e.h === ev.h && norm(e.t) === norm(ev.t))) return `${ev.t} já está na agenda, ${quando(ev.d).toLowerCase()} às ${ev.h}.`;
+        S.ev.push(ev);
         return `Agendado: ${ev.t}, ${quando(ev.d).toLowerCase()} às ${ev.h}.${hh ? "" : " (Sem horário, coloquei 09:00.)"}`;
       }
       case "desmarcar": {
@@ -626,7 +643,10 @@ export function torvy(S) {
       case "conta_criar": {
         const dia = Math.round(+a.dia || 0); if (!t || !(v > 0) || dia < 1 || dia > 31) return null;
         const pc = Math.round(+a.parcelas || 0), parc = pc >= 2 && pc <= 120 ? pc : 0;
-        const e = a.empresa ? empPorNome(a.empresa) : null; S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc, ini: ymd(agora()).slice(0, 7) } : {}) });
+        const e = a.empresa ? empPorNome(a.empresa) : null;
+        const ja = S.contas.find((c) => norm(c.n) === norm(t) && +c.val === v && +c.dia === dia && (+c.parc || 0) === parc); if (ja) return `${ja.n}, ${brl(v)}, dia ${dia}, já está nas suas contas.`;
+        const n = agora(), mk = ymd(n).slice(0, 7), nd = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), prox = Math.min(dia, nd) < n.getDate(); // o dia deste mês já passou: começa no mês que vem, para não nascer atrasada
+        S.contas.push({ id: uid(), n: cap(t), val: v, dia, emp: e?.id, pagos: {}, ...(parc ? { parc } : {}), ...(parc || prox ? { ini: prox ? mkMais(mk, 1) : mk } : {}) });
         return parc ? `Conta parcelada criada: ${cap(t)}, ${parc}x de ${brl(v)}, todo dia ${dia}. Some sozinha depois da última parcela.` : `Conta fixa criada: ${cap(t)}, ${brl(v)}, todo dia ${dia}.`;
       }
       case "conta_paga": { const c = achaConta(t); if (!c) return `Não achei a conta "${t}".`; if (contaSt(c).k === "ok") return `${c.n} já está paga este mês.`; pagar(c); return `${c.n} marcada como paga (${brl(+c.val)}).`; }

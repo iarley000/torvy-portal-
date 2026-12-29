@@ -1,35 +1,22 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.2";
+export const VERSAO = "2.8";
 export const NOVIDADES = {
-  data: "28/12/2026",
+  data: "29/12/2026",
   novo: [
-    "Importar lê a planilha do banco (.xlsx), além de CSV, OFX e PDF. Também dá para anexar na conversa",
-    "Antes de salvar, abre uma prévia: desmarque o que não é seu e acerte as categorias",
-    "Planejamento > Próximos meses: quanto você já tem para pagar em cada mês, com a fatura e as parcelas abertas item por item",
-    "Na fatura seguinte, as parcelas não contam duas vezes e o que você tirou já vem desmarcado",
-    "Aviso quando a fatura do cartão vence hoje ou amanhã",
-    "Assessor financeiro: o Torvy faz as contas (sobra dos próximos meses, parcelas que acabam, padrões de gasto, aperto e plano) e a IA explica, sem inventar número",
-    "\"E se...\": pergunte \"e se eu parcelar um celular de 1.200 em 3x?\" e veja se cabe, mês a mês, sem gravar nada",
-    "Depois de importar, a IA analisa o arquivo: confere o total, organiza os gastos, mostra o que acaba e dá o próximo passo",
-    "Celular sem a barra de baixo: puxe da esquerda para a direita para abrir o menu e da direita para a esquerda para ir à próxima aba",
-    "Cartão com os 4 últimos dígitos (vem do arquivo da fatura ou você informa). Quando faltar algo importante, o Torvy avisa e pergunta; dá para responder \"não vou informar\"",
-    "IA mais forte para análises, PDF, fotos e perguntas abertas, com pesquisa na internet quando precisa",
-    "Chamada de voz com o Torvy: você fala, ele responde em voz e volta a escutar. Escolha voz feminina ou masculina e a velocidade",
-    "Cérebro: a IA faz o diagnóstico do app, responde qualquer pergunta e pode mexer nos seus dados quando você pedir",
+    "O chat faz na hora o que você pede do seu jeito: gasto, conta, compromisso, lembrete e tarefa. Se faltar o dia ou o valor, ele pergunta",
+    "Importar entende quase qualquer planilha e entrega o resumo pronto: para onde foi o dinheiro, os próximos meses e o que fazer",
+    "Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto",
+    "Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto",
   ],
   testar: [
-    "Importar > Escolher arquivo: abra a planilha da sua fatura e confira se o total bate",
-    "Desmarque uma compra que não é sua, salve e toque em Ver próximos meses",
-    "Pergunte ao Torvy: como fecha o mês que vem? e: e se meu salário vier 500 a menos?",
-    "Na conversa, toque no telefone e faça uma pergunta falando",
+    "No chat, escreva \"gastei 20 no uber e me lembra de pagar a luz amanhã às 9h\"",
+    "No chat, escreva \"analise meu mês em segundo plano\", feche a conversa e espere o aviso",
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
-    "Colar o código novo no Cloudflare e Implantar (o servidor também mudou nesta versão)",
-    "Conferir em /saude: versão 2.2 e avisos automáticos OK",
-    "Opcional: MODELO_FORTE muda o modelo das análises (padrão claude-opus-5-6) e PESQUISA=nao desliga a pesquisa na internet",
+    "Ative as notificações no aparelho (Plugins), para o aviso de tarefa pronta chegar com o app fechado",
   ],
 };
 export function textoVersao(dono) {
