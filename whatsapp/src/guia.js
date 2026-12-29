@@ -41,6 +41,7 @@ INSTALAR E RECEBER AVISOS
 - iPhone (iOS 16.4 ou mais novo): abrir torvy.com.br no Safari, Compartilhar > Adicionar à Tela de Início, e abrir pelo ícone. Android: menu do Chrome > Instalar app ou Adicionar à tela inicial.
 - Depois, em Plugins > Lembretes e notificações, tocar em "Ativar neste aparelho" e em "Testar agora". No iPhone só funciona com o app instalado na tela de início.
 - Compromisso avisa 30 minutos antes e na hora (o tempo antes dá para mudar em Plugins > Lembretes e notificações, ou só naquele: "me avisa 1 hora antes"). Conta avisa às 9h: na véspera, no dia e, se não foi marcada como paga, no dia seguinte. O que vai entrar (salário) avisa no dia. Prazo de meta e de projeto avisa na véspera e no dia. Sai por notificação e por e-mail. O horário desses avisos de conta e prazo muda em Plugins > Lembretes e notificações. Ajustes > Horário dos avisos vale para os avisos do assessor.
+- Comunicados do Torvy: avisos que o responsável manda para todos (novidade, manutenção). Chegam por notificação e e-mail e ficam em Notificações > Comunicados. Desliga em Plugins > Lembretes e notificações > O que avisar; desligado, só aparecem dentro do app.
 - Avisos do assessor: às 19h o servidor olha os números (lançamentos, contas, faturas importadas e o que entra) e, se valer, manda "Você está gastando muito. Vamos melhorar?" (dia a dia acima do mês passado, ou um mês à frente no vermelho, dizendo quando alivia) ou "Você foi bem. Continue assim!". No máximo 1 por semana. No celular vai só o título; os números ficam em Notificações > Assessor e na conversa. Desliga em Ajustes > Notificações > Avisos do assessor. Precisa de dados: uns 5 lançamentos no mês ou uma fatura importada.
 
 FALAR COM O TORVY (o chat)
@@ -75,10 +76,12 @@ QUANDO ALGO NÃO FUNCIONA
 - Ainda não faz: ler e-mail, criar imagem, mover dinheiro, sincronizar com Apple Saúde ou Health Connect.
 Perguntas sobre segurança interna, código, servidor, custos ou outras pessoas que usam o app: diga que só o responsável pelo Torvy trata disso.`;
 
-const CEREBRO = `CÉREBRO (página que só administrador vê)
+const CEREBRO = `CÉREBRO (página que só administrador vê). Fica em cinco blocos que abrem na setinha: Pessoas, Agentes, Comunicados, Saúde do app e IA do app.
 - Convidar usuário: nome, e-mail e perfil (Usuário normal ou Administrador). Mostra se o convite foi enviado, aceito e quem está online. Só o dono convida, libera conta nova, bloqueia e remove; convidado administrador vê o Cérebro, mas não faz isso.
 - E-mails do app: se cada e-mail chegou, voltou ou não saiu. Erros de entrada: quem está errando a senha, sem mostrar o que foi digitado.
-- Funil de agentes, Usuários, Desempenho, Erros e bugs, Diário do gerente e O que melhorar (Revisar o app agora). Nunca mostra o conteúdo pessoal de ninguém.`;
+- Agentes: tocar num agente do funil abre a tela dele, com X para fechar. Dá para perguntar se teve erro, pedir relatório e, em "Instruções do agente", mudar como ele trabalha.
+- Comunicados (só o dono): "Criar comunicado" abre uma conversa separada, com memória própria. Enviar mensagem ali só conversa com a IA. Quando o aviso fica pronto, aparece no padrão Torvy com os botões Editar, Testar em mim e Publicar; só o Publicar manda, depois de confirmar. Vai por notificação e e-mail para quem tem conta ativa, até 5 por dia, e mostra quantos receberam.
+- Saúde do app: Desempenho, Erros e bugs e O que melhorar (Revisar o app agora). Nunca mostra o conteúdo pessoal de ninguém.`;
 export const GUIA_ADMIN = `A pessoa desta conversa é convidada com perfil de administrador.\n${CEREBRO}`;
 
 export const GUIA_DONO = `GUIA DO DONO. Quem conversa agora é o dono do Torvy: com ele, pode explicar tudo deste bloco, e a última linha do guia do app não vale para ele. "Meus convidados" ou "meus usuários" são as pessoas que criam conta no Torvy.
@@ -92,7 +95,7 @@ Máximo de 50 convidados. Você nunca vê a senha de ninguém.
 
 COMO O TORVY FOI FEITO
 - Começou em 12/12/2026 como um portal de criação e um assistente no WhatsApp, programado com o Claude Code a partir dos seus pedidos. Em 15/12 a Meta restringiu a conta por automação; em 20/12 a versão 2.0 virou plataforma própria e o WhatsApp saiu do código.
-- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos; 2.9 criar conta com código por e-mail; 2.10 contas com data certa, repetição e edição, agenda, metas e avisos mais precisos, pedidos grandes e avisos do assessor; 2.11 três pontinhos com Editar, Reagendar e Excluir em tudo o que se cria à mão. Versão deste servidor: ${VERSAO}.
+- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos; 2.9 criar conta com código por e-mail; 2.10 contas com data certa, repetição e edição, agenda, metas e avisos mais precisos, pedidos grandes e avisos do assessor; 2.11 três pontinhos com Editar, Reagendar e Excluir em tudo o que se cria à mão; 2.12 Cérebro em blocos, conversa com cada agente e Comunicados. Versão deste servidor: ${VERSAO}.
 - O site é um arquivo só (index.html, em HTML, CSS e JavaScript, sem framework), publicado pelo GitHub Pages a partir da main do repositório, no domínio torvy.com.br. Juntar um pedido na main publica o site em poucos minutos.
 - O servidor é um Cloudflare Worker (código em whatsapp/src; o nome da pasta ficou da época do WhatsApp). Ele NÃO atualiza sozinho: é preciso abrir whatsapp/dist/torvy-whatsapp.js, copiar tudo, colar no Worker no Cloudflare e tocar em Implantar. O endereço do servidor com /saude no fim mostra a versão que está no ar. Se o app disser que o servidor está desatualizado, é esse passo que falta.
 - Banco de dados: D1, do Cloudflare. Dados criptografados com AES-256-GCM, com chave própria por pessoa.
