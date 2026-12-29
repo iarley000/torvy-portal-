@@ -41,6 +41,7 @@ INSTALAR E RECEBER AVISOS
 - iPhone (iOS 16.4 ou mais novo): abrir torvy.com.br no Safari, Compartilhar > Adicionar à Tela de Início, e abrir pelo ícone. Android: menu do Chrome > Instalar app ou Adicionar à tela inicial.
 - Depois, em Plugins > Lembretes e notificações, tocar em "Ativar neste aparelho" e em "Testar agora". No iPhone só funciona com o app instalado na tela de início.
 - Compromisso avisa 30 minutos antes e na hora (o tempo antes dá para mudar). Conta avisa às 9h, na véspera e no dia. Sai por notificação e por e-mail. Avisos só entre certas horas: Ajustes > Horário dos avisos.
+- Avisos do assessor: às 19h o servidor olha os números (lançamentos, contas, faturas importadas e o que entra) e, se valer, manda "Você está gastando muito. Vamos melhorar?" (dia a dia acima do mês passado, ou um mês à frente no vermelho, dizendo quando alivia) ou "Você foi bem. Continue assim!". No máximo 1 por semana. No celular vai só o título; os números ficam em Notificações > Assessor e na conversa. Desliga em Ajustes > Notificações > Avisos do assessor. Precisa de dados: uns 5 lançamentos no mês ou uma fatura importada.
 
 FALAR COM O TORVY (o chat)
 - Celular: barra "Fale com o Torvy", embaixo. Computador: botão flutuante ou tecla C.

@@ -26,7 +26,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
-import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro } from "./assessor.js";
+import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro, assessorVence } from "./assessor.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
@@ -1295,13 +1295,17 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
   for (const { k } of r.results || []) {
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const { S, u } = await lerEstado(env, k);
-      const msgs = vencidos(S, agoraMs);
-      if (!msgs.length) { break; }
+      const msgs = vencidos(S, agoraMs), av = assessorVence(S, agoraMs);
+      if (!msgs.length && !av) { break; }
       const texto = msgs.join("\n");
       S.chat = Array.isArray(S.chat) ? S.chat : [];
-      S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" }); S.chat = S.chat.slice(-MAX_CHAT);
+      if (texto) S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" });
+      // aviso do assessor: os números ficam na conversa e em Notificações; no aparelho vai só o título
+      if (av) S.chat.push({ w: "bot", x: av.t + (av.x ? "\n" + av.x : ""), ts: agoraMs, via: "assessor" });
+      S.chat = S.chat.slice(-MAX_CHAT);
       if (!(await gravar(env, S, u, k))) continue;
-      await dispararAviso(env, k, S, texto, agoraMs);
+      if (texto) await dispararAviso(env, k, S, texto, agoraMs);
+      if (av) await dispararAviso(env, k, S, av.t, agoraMs, false, { soPush: true, tag: "assessor" });
       break;
     }
   }
@@ -1309,10 +1313,10 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
 // Manda o aviso pelos canais que a pessoa deixou ligados (notificação do app e e-mail) e guarda o resultado (sem o texto).
 // canal: "auto" = notificação e e-mail; "push" = só notificação; "email" = só e-mail. Sem WhatsApp.
 const MAX_EMAIL_AVISO_DIA = 20;
-async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
+async function dispararAviso(env, k, S, texto, agoraMs, teste = false, op = {}) {
   const notif = S.cfg?.notif || {}, canal = ["auto", "push", "email"].includes(notif.canal) ? notif.canal : "auto";
   const res = { ts: agoraMs, push: "desligado", email: "desligado", teste: teste || undefined };
-  if (notif.email !== false && canal !== "push") {
+  if (notif.email !== false && canal !== "push" && !op.soPush) {
     const conta = k === "estado" ? "dono" : k.slice(7);
     const para = await emailDaConta(env, conta).catch(() => "");
     if (!para || !env.RESEND_API_KEY) res.email = !para ? "sem e-mail" : "e-mail não ligado";
@@ -1324,7 +1328,7 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
     if (!subs.length) res.push = "nenhum aparelho";
     else {
       const fica = []; let ok = 0;
-      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs, urgente: true }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
+      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: op.tag || "lembrete-" + agoraMs, urgente: !op.tag }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
       // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
       const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
       if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));
