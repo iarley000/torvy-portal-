@@ -532,7 +532,7 @@ body:has(#lock.on) #fab{display:none}
 .wids:empty{display:none}
 .pjGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}
 .pjCard{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;color:inherit;font:inherit;transition:border-color .2s,transform .2s}
-.pjCard:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}.pjCard[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pjCard:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}.pjCard[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .pjCard b{font-size:16px}.pjCard .pjProx{font-size:13.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pjTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .pill{font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
@@ -713,7 +713,7 @@ body.tvTela{overflow:hidden}
 .clBt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.clBt .btn{min-height:38px;padding:6px 14px}
 .avFaixa.clima{border-color:var(--warn);background:var(--warnS);color:var(--ink)}
 section[data-v] .card{box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 18px -14px rgb(0 0 0/.18)}
-section[data-v] .card::before{background:conic-gradient(from var(--ang),transparent 0 58%,color-mix(in srgb,color-mix(in srgb,var(--acc) 55%,#fff) 90%,transparent) 78%,transparent 92%)!important;padding:2px!important}
+section[data-v] .card::before{background:conic-gradient(from var(--ang),transparent 0 58%,var(--acc) 78%,transparent 92%)!important;padding:2px!important}
 
 /* 2.0: calendário, conversa por página, evolução, menu */
 .calBar{align-items:center}
@@ -750,9 +750,9 @@ section[data-v=fin] .calBar{margin:0 0 12px}
 .pgAnx{margin:6px 0 0;font-size:13px}
 .nav[hidden],.tile[hidden]{display:none!important}
 html.travaFundo,html.travaFundo body{overflow:hidden!important;overscroll-behavior:none}html.travaFundo body{position:fixed;left:0;right:0;width:100%}
-#more .tile{position:relative;z-index:1;background:linear-gradient(155deg,color-mix(in srgb,var(--ink) 13%,var(--card)),color-mix(in srgb,var(--ink) 6%,var(--card)));border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 2px 6px -3px rgb(0 0 0/.35);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,background .2s}
-#more .tile[aria-current=true],#more .tile:active{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 34%,var(--card)) 0%,color-mix(in srgb,var(--acc) 16%,var(--card)) 48%,color-mix(in srgb,var(--acc) 26%,var(--card)) 100%);border-color:color-mix(in srgb,var(--acc) 45%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 38%,transparent),inset 0 -1px 0 rgb(0 0 0/.25),0 10px 22px -10px rgb(0 0 0/.6),0 3px 8px -4px color-mix(in srgb,var(--acc) 50%,transparent);transform:translateY(-2px)}
-#more .tile[aria-current=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,#fff 22%,transparent) 45%,transparent 60%)}
+#more .tile{position:relative;z-index:1;border:1px solid transparent;transition:background .2s,border-color .2s}
+#more .tile[aria-current=true],#more .tile:active{background:var(--soft);border-color:var(--acc)}
+#more .tile[aria-current=true]{box-shadow:0 0 14px -2px color-mix(in srgb,var(--acc) 70%,transparent)}
 #more .tile:active{transform:translateY(0) scale(.98)}#more .tile:focus:not(:focus-visible){outline:none}
 .menuDeco{display:none}
 @media(max-width:760px){
@@ -769,7 +769,7 @@ html.travaFundo,html.travaFundo body{overflow:hidden!important;overscroll-behavi
  #more .tile svg{width:20px;height:20px}
  #more .blk{position:relative;z-index:1}
  .menuDeco{display:block;position:absolute;top:0;bottom:0;right:0;width:46px;pointer-events:none;z-index:0;overflow:hidden}
- .menuDeco i{position:absolute;right:var(--r);top:var(--t);width:var(--s);height:var(--s);border-radius:var(--br,50%);background:radial-gradient(circle at 32% 28%,color-mix(in srgb,#fff 70%,var(--acc)),color-mix(in srgb,var(--acc) 85%,transparent) 45%,color-mix(in srgb,var(--acc) 15%,transparent) 75%);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent);opacity:.55;animation:menuFlut var(--d) ease-in-out infinite alternate;animation-delay:var(--a)}
+ .menuDeco i{position:absolute;right:var(--r);top:var(--t);width:var(--s);height:var(--s);border-radius:var(--br,50%);background:var(--acc);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent);opacity:.55;animation:menuFlut var(--d) ease-in-out infinite alternate;animation-delay:var(--a)}
  .menuDeco i:nth-child(1){--r:10px;--t:12%;--s:14px;--d:4.2s;--a:-1s}
  .menuDeco i:nth-child(2){--r:24px;--t:28%;--s:8px;--d:5.6s;--a:-2.4s}
  .menuDeco i:nth-child(3){--r:6px;--t:45%;--s:20px;--br:7px;--d:6.4s;--a:-.6s}
@@ -791,19 +791,16 @@ html.travaFundo,html.travaFundo body{overflow:hidden!important;overscroll-behavi
 .sairDlg{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}.sairDlg[hidden]{display:none}.sairBox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px -20px rgb(0 0 0/.5)}.sairBox h3{margin:0 0 8px;font-size:19px}.sairBox p{margin:0 0 18px;font-size:14.5px;line-height:1.5}.sairAc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.sairAc .btn{min-height:44px;padding:10px 18px}
 /* Notificações: caixa de entrada */
 .objLinha{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.objLinha h3{margin:0 0 2px}.objLinha p{margin:0;font-size:14.5px}.objLinha .btn{flex:none}
-.carRail{display:block;position:relative;overflow:visible;scroll-snap-type:none;padding:0;margin:30px auto 6px;width:min(340px,100%);aspect-ratio:1.586;touch-action:pan-y}
-.carRail .ccard{position:absolute;inset:0;width:100%;height:100%;flex:none;aspect-ratio:auto;opacity:1;transform-origin:50% 0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.carRail .ccard[data-pos="0"]{z-index:5;transform:none;box-shadow:0 18px 34px -16px rgb(0 0 0/.55)}
-.carRail .ccard[data-pos="1"]{z-index:4;transform:translateY(-12px) scale(.94);opacity:.75;pointer-events:none}
-.carRail .ccard[data-pos="2"]{z-index:3;transform:translateY(-22px) scale(.88);opacity:.45;pointer-events:none}
-.carRail .ccard[data-pos="x"]{z-index:1;transform:translateY(-22px) scale(.86);opacity:0;pointer-events:none}
-.carRail .ccard[data-pos="-1"]{z-index:6;transform:translateX(-115%) rotate(-7deg);opacity:0;pointer-events:none}
-.carRail .ccard.novoC[data-pos="0"]{background:var(--card)!important;box-shadow:none}
-.carRail .ccard.novoC:not([data-pos="0"]){background:var(--card)!important}
-.carNav{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 14px}.carNav[hidden]{display:none}
+/* pilha: um cartão atrás do outro, com o alto de cada um aparecendo; tocar ou puxar para o lado abre a fatura */
+.carRail{--ponta:60px;display:block;position:relative;overflow:visible;scroll-snap-type:none;padding:0;margin:12px auto 6px;width:min(340px,100%);touch-action:pan-y;container-type:inline-size;height:var(--alt);transition:height .38s cubic-bezier(.2,.8,.2,1)}
+.carRail .ccard{position:absolute;left:0;top:0;width:100%;height:calc(100cqw/1.586);flex:none;aspect-ratio:auto;opacity:1;overflow:hidden;justify-content:flex-start;padding:0 18px 16px;border-top:1px solid color-mix(in srgb,var(--navInk) 26%,transparent);box-shadow:0 -8px 18px -10px rgb(0 0 0/.42);z-index:calc(var(--i) + 1);transform:translate(var(--dx,0px),calc(var(--i)*var(--ponta)));transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.carRail .ccard.puxa{transition:none}.carRail .ccTop{flex:none;height:var(--ponta);align-items:center;gap:10px;font-size:13.5px}.carRail .ccTop b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.carRail .ccTop>span{flex:none;font-variant-numeric:tabular-nums}.carRail .ccMeio{margin:auto 0}
+.carRail.aberta .ccard{opacity:0;visibility:hidden;transform:translateY(40px) scale(.96)}.carRail.aberta .ccard.sel{opacity:1;visibility:visible;transform:translate(var(--dx,0px),0);box-shadow:0 14px 28px -16px rgb(0 0 0/.5)}
+.carRail .ccard.novoC{z-index:0;height:112px;transform:translateY(calc(var(--i)*var(--ponta) - var(--ponta) + 100cqw/1.586 - 56px));background:var(--card)!important;flex-direction:row;align-items:flex-end;justify-content:center;gap:8px;padding:0 0 14px;font-weight:600;font-size:14.5px;box-shadow:none}.carRail .ccard.novoC span{font-size:20px;line-height:1}
+.carRail.vazia .ccard.novoC{height:100%;transform:none;align-items:center;padding:0}
+.carNav{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 14px}.carTd{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;font-family:inherit;cursor:pointer}.carNav[hidden]{display:none}
 .carV{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}.carV:disabled{opacity:.35;cursor:default}
 .carV svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.carDots{display:flex;gap:6px}.carDots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.carDots i.on{background:var(--ink);width:18px;border-radius:4px}.carDots i.mais{outline:1px dashed var(--mut);background:none}.carDots i.mais.on{background:var(--ink);outline:0}
 #fatSeg{display:none!important}
 #fatCard .fatTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#fatCard .fatTop .lk{flex:none;font-size:14px}
 @media (prefers-reduced-motion:reduce){.carRail .ccard{transition:none}}
@@ -891,13 +888,13 @@ section[data-v="cer"] .grid>.card{margin:0!important}.cerKpi{grid-template-colum
 .cmpMenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;font:500 14.5px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}
 .cmpMenu button:hover,.cmpMenu button:focus-visible{background:var(--hov);outline:none}.cmpMenu svg{width:19px;height:19px;flex:none;color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.cmpMenu:not([hidden]){animation:surge .16s ease-out}}
-/* botão do Torvy: flutuando, com moldura metálica brilhante */
+/* botão do Torvy: cor lisa do tema, com um brilho da mesma cor correndo em volta */
 @property --fabAng{syntax:'<angle>';inherits:false;initial-value:0deg}
-.fab{border:2.5px solid transparent!important;background:linear-gradient(var(--nav),var(--nav)) padding-box,conic-gradient(from var(--fabAng),#fdfdfd,color-mix(in srgb,var(--acc) 60%,#8d9096),#e9ebee,color-mix(in srgb,var(--acc) 75%,#5f636a),#f7f8fa,color-mix(in srgb,var(--acc) 50%,#a3a6ac),#fdfdfd) border-box!important;box-shadow:0 14px 30px -10px rgb(0 0 0/.5),0 2px 6px rgb(0 0 0/.18),inset 0 1px 0 rgb(255 255 255/.25)!important}
-.fab::after{content:"";position:absolute;inset:-2.5px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,rgb(255 255 255/.55),transparent 38%,transparent 62%,rgb(255 255 255/.25));mix-blend-mode:overlay}
+.fab{border:0!important;box-shadow:0 10px 24px -10px rgb(0 0 0/.4)}
+.fab::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:50%;pointer-events:none;background:conic-gradient(from var(--fabAng),color-mix(in srgb,var(--acc) 22%,transparent),var(--acc) 30%,color-mix(in srgb,var(--acc) 22%,transparent) 60%,color-mix(in srgb,var(--acc) 60%,transparent) 82%,color-mix(in srgb,var(--acc) 22%,transparent));filter:blur(2.5px)}
 @keyframes fabFlut{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes fabBrilho{to{--fabAng:360deg}}
-@media(prefers-reduced-motion:no-preference){.fab{animation:fabFlut 3.2s ease-in-out infinite,fabBrilho 6s linear infinite}.fab:hover,.fab:focus-visible{animation-play-state:paused}.fab.arrasta{animation:none}}
+@media(prefers-reduced-motion:no-preference){.fab{animation:fabFlut 3.2s ease-in-out infinite}.fab::before{animation:fabBrilho 6s linear infinite}.fab:hover,.fab:focus-visible{animation-play-state:paused}.fab.arrasta{animation:none}}
 .btn.ghost:is(#objTorvy,#rotTorvy,[for=ofx],[data-cerordem],[data-cerspec],[data-cerfala]),.pergLivre .btn,.umaLinha .btn,form.add .btn,#nNova{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
 .pgClip{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
 .pgBig{background:transparent!important;border-color:transparent!important;color:var(--mut)}
@@ -1237,7 +1234,7 @@ section[data-v=fin] .cartFig{grid-template-columns:1fr 1fr;margin:4px 0 6px;gap:
 ul.list li.txDia{display:block;font-size:13px;font-weight:600;color:var(--mut);padding:14px 0 2px;border:0;cursor:default}ul.list li.txDia+li{border-top:0}
 .maisD summary{list-style:none;cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
 .blAc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}.blAc .lk{min-height:44px;font-size:14px}
-[data-ftp=car] .carRail{margin-top:34px}#relPdf{display:none}.relLk{min-height:44px;font-size:14px;margin:0 0 4px}.carDica{text-align:center;margin:0;font-size:13px}
+#relPdf{display:none}.relLk{min-height:44px;font-size:14px;margin:0 0 4px}.carDica{text-align:center;margin:0;font-size:13px}
 :is(#contasRes,#recRes,#bancosRes):empty{display:none}#cartoes>li:not(.cEd){display:none}[data-ftp=car]:has(.cEd) :is(#fatCard,.carDica){display:none}#cartoesCard .aviso{display:none}
 section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:center;justify-content:center;gap:10px}.fatNav b{flex:1;text-align:center;font-weight:600;font-size:15px}
 #fatCard .big{text-align:center;margin:2px 0 10px}.fatFt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin:0 0 10px;text-align:center}.fatFt>span>span,.fatFt b{display:block}.fatFt .mut{font-size:12.5px}.fatFt b{font-weight:600;font-size:14.5px}.fatFt .lk{min-height:44px;font-size:14px}
@@ -1323,7 +1320,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
 .cvAgs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0}.cvAgs button{min-height:40px;padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}.cvAgs button:hover{background:var(--hov)}.cvAgs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .cvAgBt{display:flex;align-items:center;gap:3px;min-width:0;min-height:36px;padding:4px 6px 4px 10px;border:0;border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}.cvAgBt[hidden],#fChat.gravando .cvAgBt{display:none}.cvAgBt:hover{background:var(--hov)}.cvAgBt.on{color:var(--ink);font-weight:600}.cvAgBt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvAgBt svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* "Fale com o Torvy": celular, fixo embaixo com o botão do Torvy na mesma linha; computador, só o botão flutuante */
-#fab.fab{background:linear-gradient(var(--acc),var(--acc)) padding-box,conic-gradient(from var(--fabAng),color-mix(in srgb,var(--acc) 12%,#fff),color-mix(in srgb,var(--acc) 70%,#777),color-mix(in srgb,var(--acc) 25%,#fff),color-mix(in srgb,var(--acc) 80%,#333),color-mix(in srgb,var(--acc) 12%,#fff)) border-box!important;color:var(--onacc)}
+#fab.fab{background:var(--acc)!important;color:var(--onacc)}
 .fale{display:flex;align-items:center;height:54px;border:1px solid var(--line);border-radius:27px;background:var(--card);color:var(--ink)}
 .fale button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;height:100%}.faleB{flex:1;min-width:0;padding:0 4px 0 20px!important;text-align:left;font-size:16px!important;color:var(--mut)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:27px 0 0 27px}.faleM{flex:none;width:50px;display:grid;place-items:center;color:var(--acc)!important;border-radius:0 27px 27px 0}.faleM svg{width:20px;height:20px}
 #faleT{display:none}
@@ -1364,6 +1361,27 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
 @media(max-width:420px){#tvModo{display:none}#tarChip:not([hidden])~*{flex-shrink:0}}
 .msgs .cvTk{flex:none}.cvPanBt{flex:none}#fab.tarN::after{inset:-1px -1px auto auto;margin:0;padding:0;animation:none;opacity:1;transform:none;filter:none;mask:none;-webkit-mask:none}
 @media(max-width:480px){.cmp:has(#tarChip:not([hidden])) #cvAgBt{display:none}}
+/* ---------- cores lisas da paleta ---------- */
+:root:not([data-pal=preto]) .side .nav[aria-current=true]{background:color-mix(in srgb,var(--acc) 15%,var(--side));color:var(--ink)}
+.pjBar span,.semana i.on{background:var(--acc)}
+.lanP button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.lanSe{background:var(--acc);color:var(--onacc)}
+.faleA [aria-current=true]{color:var(--accTx,var(--acc))}
+/* cor clara ou escura demais para o fundo: ícone num quadro da cor exata, texto na tinta normal */
+html.corSuave :is(.side .nav,.nvT,.bb button:not(.bbAdd),#more .tile)>svg,html.corSuave :is(.pic,.cvOla svg,.falaPg svg:first-child){background:var(--acc);color:var(--onacc)!important;border-radius:7px;padding:4px;box-sizing:content-box;margin:-4px}
+html.corSuave :is(.brand svg,.marcaNome,.mTop .lkWord,.mTop svg,.cvTopo .casa,.phh .cvTit b,.cvOla h3,.cvCfg h3,.cvPanC h3,.cvAgN,.calMais,.ccard.novoC span,.convPassos span.ok){color:var(--accTx)!important}
+html.corSuave :is(.calM .cd:not(.hj,.sel) .ci,.chH i,.ntfList li small i){background:var(--accTx)!important}html.corSuave .calM .cd:not(.sel) .ci.conta{background:color-mix(in srgb,var(--accTx) 45%,var(--card))!important}html.corSuave .calM .cd.hj .ci{background:var(--onacc)!important}html.corSuave :is(.pjBar,.track){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+html.corSuave .mTop .mNovo svg{color:var(--onacc)!important}
+html.corSuave :is(.side .nav[aria-current=true],.faleA [aria-current=true],.cd.hj,.telas button[aria-checked=true],#more .tile[aria-current=true]){background:var(--acc)!important;color:var(--onacc)!important}
+html.corSuave .calM .cd.hj .cn{color:var(--onacc)}html.corSuave .telas .t{fill:var(--accTx)}
+html.corSuave .ntfIc,html.corSuave .faleM svg{background:var(--acc);color:var(--onacc)}html.corSuave .faleM svg{padding:7px;border-radius:50%;box-sizing:content-box}
+/* filtros das Atividades em tela cheia */
+#txFS .shBox{padding-bottom:0;gap:0;overflow:hidden;height:100dvh;min-height:0}.txFX{align-self:flex-end;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--ink)}
+.txFB{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 18px}#txFS #txFT{margin:10px 0 0;font-size:clamp(30px,9vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--accTx,var(--acc))}#txFS h4{font-size:18px;margin:24px 0 12px}
+#txFS .chipsF{display:flex;flex-wrap:wrap;gap:10px}#txFS .chipsF button{min-height:46px;padding:0 18px;border-radius:999px;font-size:15px}#txFSelB{border-bottom:1px solid var(--line);padding-bottom:22px}#txFS .txFSel button{display:inline-flex;align-items:center;gap:10px;background:var(--hov);color:var(--ink)}.txFSel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.txFPe{flex:none;display:grid;gap:2px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}.txFPe p{margin:0 0 6px;font-size:13.5px;text-align:center}.txFPe .btn{min-height:54px;border-radius:999px;font-size:16px;justify-content:center;margin:0}.txFPe .lk{min-height:44px;margin:0;text-decoration:none;color:var(--mut)}
+@media(max-height:560px){#txFS #txFT{margin-top:0;font-size:26px}#txFS h4{margin:14px 0 8px}.txFPe .btn{min-height:46px}}
+/* Ajustes > Interface: remover animações dos ícones */
+html.icoParado .fab,html.icoParado .fab::before{animation:none!important}html.icoParado .fab::before,html.icoParado .menuDeco{display:none!important}html.icoParado #more .tile{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1379,8 +1397,9 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
   <button class="nav" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button>
   <button class="nav" data-t="cer" hidden><svg data-ic="cer"></svg>Cérebro</button>
   <button class="nav" data-t="ag"><svg data-ic="ag"></svg>Calendário<kbd class="navK">2</kbd></button>
-  <div class="grp">Dinheiro</div>
+  <div class="grp">Financeiro</div>
   <button class="nav" data-t="fin"><svg data-ic="car"></svg>Carteira<kbd class="navK">3</kbd></button>
+  <button class="nav" data-t="lan"><svg data-ic="lan"></svg>Atividades</button>
   <button class="nav" data-t="pla"><svg data-ic="pla"></svg>Planejamento<kbd class="navK">4</kbd></button>
   <button class="nav" data-t="imp"><svg data-ic="imp"></svg>Importar<kbd class="navK">5</kbd></button>
   <div class="grp">Organização</div>
@@ -1462,9 +1481,9 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
       <details class="subD" id="sd-ban"><summary><span>Bancos</span><b id="sv-ban"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="subC"><p class="mut" style="margin:0 0 10px" id="bancosRes"></p><ul class="list" id="bancos"></ul>
       <details class="maisD"><summary>+ Adicionar banco</summary><form class="add" id="fBanco" style="margin:8px 0 0"><select id="bN" aria-label="Banco" required><option value="">Banco</option></select><input id="bV" inputmode="decimal" placeholder="Saldo de agora (R$)" required><select id="bM" aria-label="Moeda"><option>BRL</option><option>USD</option><option>EUR</option><option>GBP</option></select><button class="btn">Adicionar banco</button></form>
       <p class="mut aviso">Só o saldo, nunca senha, agência ou número da conta. Pix e débito saem do banco principal; entradas entram nele.</p></details></div></details>
-      <button type="button" class="subIr" id="sd-lan" data-t="lan"><span>Lançamentos</span><b id="sv-lan"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <button type="button" class="subIr" id="sd-lan" data-t="lan"><span>Atividades</span><b id="sv-lan"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
 
-    <div class="ftP" data-ftp="car" hidden><div class="carRail" id="carRail" role="group" aria-roledescription="pilha de cartões" aria-label="Cartões: puxe para o lado para trocar, toque para ver a fatura"></div><div class="carNav" id="carNav"></div>
+    <div class="ftP" data-ftp="car" hidden><div class="carRail" id="carRail" role="group" aria-roledescription="pilha de cartões" aria-label="Cartões, um atrás do outro: toque ou puxe para ver a fatura"></div><div class="carNav" id="carNav"></div>
       <p class="mut carDica" id="carDica"></p><div id="fatCard" hidden></div>
       <div id="cartoesCard"><ul class="list" id="cartoes"></ul>
       <form class="add" id="fCartao" style="margin:12px 0 0"><select id="caB" aria-label="Bandeira" required><option value="">Bandeira</option></select><input id="caV" inputmode="decimal" placeholder="Valor (R$)" title="Quanto o cartão tem por mês (alimentação) ou o limite (crédito). Ex.: 1000"><input id="caN" placeholder="Apelido (opcional)" title="Opcional. Ex.: Nubank, BB, Empresa. Nunca o número do cartão." maxlength="40" autocomplete="off"><select id="caT" aria-label="Tipo"><option value="credito">Crédito</option><option value="debito">Débito</option><option value="beneficio">Alimentação</option></select><input id="caD" inputmode="numeric" placeholder="Dia que renova" title="Dia do mês em que o saldo volta (ou a fatura fecha). Padrão: dia 1."><button class="btn">Adicionar cartão</button></form>
@@ -1472,8 +1491,8 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
   </section>
 
   <section data-v="lan">
-    <div class="lanTop"><div class="lanE"><button type="button" class="olho lanV" data-t="fin" aria-label="Voltar para a Carteira" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="olho" data-olho aria-pressed="false" aria-label="Esconder os valores" title="Esconder os valores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="olR" d="M4 4l16 16"/></svg></button></div><b class="lanMini" aria-hidden="true">Lançamentos</b><button type="button" class="lanMais" data-novo="saida" aria-label="Novo lançamento" title="Novo lançamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <h2 class="lanT">Lançamentos</h2>
+    <div class="lanTop"><div class="lanE"><button type="button" class="olho lanV" data-t="fin" aria-label="Voltar para a Carteira" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="olho" data-olho aria-pressed="false" aria-label="Esconder os valores" title="Esconder os valores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="olR" d="M4 4l16 16"/></svg></button></div><b class="lanMini" aria-hidden="true">Atividades</b><button type="button" class="lanMais" data-novo="saida" aria-label="Novo lançamento" title="Novo lançamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <h2 class="lanT">Atividades</h2>
     <div class="lanB"><input id="txBusca" class="busca" type="search" placeholder="Buscar" aria-label="Pesquisar lançamento, categoria ou cartão"></div>
     <div class="lanP" id="txF" role="group" aria-label="Filtros"><button type="button" id="txFiltro" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>Filtros</button><button type="button" data-txf="entrada" aria-pressed="false">Entradas</button><button type="button" data-txf="saida" aria-pressed="false">Saídas</button><button type="button" data-txf="pago" aria-pressed="false">Pagamentos</button></div>
     <p class="lanS mut"><span id="txFiltroTx">Mês atual</span><span id="txSoma" role="status"></span></p>
@@ -1658,10 +1677,11 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
             <div class="cpBody"><b>Prévia</b><div class="cpBar"><i style="width:62%"></i></div><div class="cpRow"><span class="cpBtn">Botão</span><span class="cpChip">Ícone ✓</span></div></div>
           </div>
         </div>
-        <p class="mut" id="corAj" style="font-size:13px;margin:8px 0 0" hidden>Nesta paleta, a cor aparece um pouco mais clara ou escura nos botões para dar para ler. No relatório ela sai exata.</p>
+        <p class="mut" id="corAj" style="font-size:13px;margin:8px 0 0" hidden>Botões e ícones usam esta cor exata. Os títulos ficam na cor normal do texto, para dar para ler.</p>
         <div class="corAcoes"><button class="btn" type="button" id="corSalvar" disabled>Salvar cor</button><button class="btn ghost" type="button" id="corDesfaz">Desfazer prévia</button><button class="btn ghost" type="button" id="corPadrao" hidden>Usar a cor da paleta</button><span class="mut" id="corMsg" aria-live="polite"></span></div>
       </div></details>
-      <div class="set" style="margin-top:12px"><span>Introdução do app</span><button class="btn ghost" type="button" id="verIntro">Ver de novo</button></div>
+      <div class="set" style="margin-top:12px"><label for="prIco">Remover animações dos ícones</label><input type="checkbox" class="sw" id="prIco"><p>Tira o brilho e o movimento em volta dos ícones.</p></div>
+      <div class="set"><span>Introdução do app</span><button class="btn ghost" type="button" id="verIntro">Ver de novo</button></div>
       <div class="set soPc"><span>Atalhos do teclado e de acessibilidade</span><button class="btn ghost" type="button" data-atalhos>Ver atalhos</button></div>
     </div>
     <div class="card" id="segCard" style="margin-top:14px" hidden>
@@ -1997,8 +2017,8 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
     <div class="shHead"><h3>Menu</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <div class="blk"><h4>Dia a dia</h4><div class="tiles">
       <button class="tile" data-t="hoje"><svg data-ic="hoje"></svg>Painel</button><button class="tile" data-t="ntf"><svg data-ic="ntf"></svg>Notificações<span class="ntfN" hidden></span></button><button class="tile" data-t="cer" hidden><svg data-ic="cer"></svg>Cérebro</button><button class="tile" data-t="ag"><svg data-ic="ag"></svg>Calendário</button><button class="tile" data-t="rot"><svg data-ic="rot"></svg>Rotina</button><button class="tile" data-t="not"><svg data-ic="not"></svg>Notas</button></div></div>
-    <div class="blk"><h4>Dinheiro</h4><div class="tiles">
-      <button class="tile" data-t="fin"><svg data-ic="car"></svg>Carteira</button><button class="tile" data-t="pla"><svg data-ic="pla"></svg>Planejamento</button><button class="tile" data-t="imp"><svg data-ic="imp"></svg>Importar</button></div></div>
+    <div class="blk"><h4>Financeiro</h4><div class="tiles">
+      <button class="tile" data-t="fin"><svg data-ic="car"></svg>Carteira</button><button class="tile" data-t="lan"><svg data-ic="lan"></svg>Atividades</button><button class="tile" data-t="pla"><svg data-ic="pla"></svg>Planejamento</button><button class="tile" data-t="imp"><svg data-ic="imp"></svg>Importar</button></div></div>
     <div class="blk"><h4>Organização</h4><div class="tiles">
       <button class="tile" data-t="proj"><svg data-ic="proj"></svg>Projetos e metas</button><button class="tile" data-t="rel"><svg data-ic="rel"></svg>Relatórios</button><button class="tile" data-t="emp"><svg data-ic="emp"></svg>Empresas</button><button class="tile" data-t="plg"><svg data-ic="plg"></svg>Plugins</button></div></div>
     <div class="blk"><h4>Conta</h4><div class="tiles">
@@ -2043,14 +2063,17 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
     <div class="impPe"><button type="button" class="btn" id="impOk">Salvar</button><button type="button" class="btn ghost" id="impNao">Cancelar</button></div>
   </div>
 </div>
-<div class="shv" id="txFS" role="dialog" aria-modal="true" aria-labelledby="txFT" hidden>
+<div class="shv novoFull" id="txFS" role="dialog" aria-modal="true" aria-labelledby="txFT" hidden>
   <div class="shBack" data-fecha></div>
-  <div class="shBox" tabindex="-1"><div class="shGrab" aria-hidden="true"></div>
-    <div class="shHead"><h3 id="txFT">Filtros</h3><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
-    <h4>Período</h4><div class="chipsF" id="txFPer" role="group" aria-label="Período"></div>
-    <div class="txFDt" id="txFDatas" hidden><label>De<input type="date" id="txFDe"></label><label>Até<input type="date" id="txFAte"></label></div>
-    <div id="txFOndeB"><h4>Banco ou cartão</h4><div class="chipsF" id="txFOnde" role="group" aria-label="Banco ou cartão"></div></div>
-    <button type="button" class="btn txFGo" id="txFOk">Mostrar</button><button type="button" class="lk txFGo" id="txFLimpa">Limpar tudo</button>
+  <div class="shBox" tabindex="-1">
+    <button type="button" class="x txFX" data-fecha aria-label="Fechar">×</button>
+    <div class="txFB"><h3 id="txFT">Filtros</h3>
+      <div id="txFSelB" hidden><h4>Selecionado</h4><div class="chipsF txFSel" id="txFSel" role="group" aria-label="Selecionado"></div></div>
+      <h4>Período</h4><div class="chipsF" id="txFPer" role="group" aria-label="Período"></div>
+      <div class="txFDt" id="txFDatas" hidden><label>De<input type="date" id="txFDe"></label><label>Até<input type="date" id="txFAte"></label></div>
+      <div id="txFOndeB"><h4>Banco ou cartão</h4><div class="chipsF" id="txFOnde" role="group" aria-label="Banco ou cartão"></div></div>
+      <h4>Tipo</h4><div class="chipsF" id="txFTipo" role="group" aria-label="Tipo"></div></div>
+    <div class="txFPe"><p class="mut" id="txFN" role="status"></p><button type="button" class="btn txFGo" id="txFOk">Mostrar resultados</button><button type="button" class="lk txFGo" id="txFLimpa">Limpar tudo</button></div>
   </div>
 </div>
 <div class="shv" id="txEdS" role="dialog" aria-modal="true" aria-labelledby="txEdT" hidden>
@@ -2166,7 +2189,7 @@ const LK='assessor-v1';
 const VERSAO='2.8'; /* versão do app (site) */
 const VERSAO_SRV='2.8'; /* versão do servidor que este app espera: igual a whatsapp/src/versao.js. Só suba quando o Worker mudar */
 /* novidades desta versão: o próprio app avisa uma vez (página de notificação + aviso no aparelho), sem depender do servidor */
-const NOVIDADES_APP=['O chat faz na hora o que você pede do seu jeito: gasto, conta, compromisso, lembrete e tarefa, até vários na mesma frase. Se faltar o dia ou o valor, ele pergunta','Importar entende quase qualquer planilha: gastos anotados, contas do mês, parcelas, meses em colunas, extratos e faturas. Mande por lá ou pelo clipe da conversa','O resumo sai na hora: para onde foi o dinheiro, o que vem nos próximos meses e o que fazer agora','A categoria que você corrige numa loja vale para as compras iguais e fica lembrada','Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto','Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto','No celular, o campo Fale com o Torvy fica embaixo, com atalhos, e encolhe quando você rola a página','Página inicial limpa: bom dia, previsão do tempo, a programação do dia e quatro quadros','Carteira em três blocos com seta: Contas a pagar, Saldo da carteira e Cartões. Toque no cartão para ver a fatura, os lançamentos e o vencimento','Calendário novo: toque na data para ver a rotina do dia, acrescentar algo e feche no X','Lançamentos em página própria: busca, filtros e o olho, que esconde os valores na tela','Ajustes em cinco blocos, com Acessibilidade: idioma, estilo e tamanho da letra e zoom','No celular, escolha o modelo de tela em Ajustes > Interface','Atualizar e importar mostram quanto falta, em porcentagem','Entrada e recuperação de senha mais claras: o app avisa quando falta o e-mail completo e não perde o código','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque'];
+const NOVIDADES_APP=['A cor que você escolhe em Ajustes > Interface > Sua cor aparece exata nos botões e ícones, sem efeito metálico. Há seis tons pastel prontos e a opção Remover animações dos ícones','O chat faz na hora o que você pede do seu jeito: gasto, conta, compromisso, lembrete e tarefa, até vários na mesma frase. Se faltar o dia ou o valor, ele pergunta','Importar entende quase qualquer planilha: gastos anotados, contas do mês, parcelas, meses em colunas, extratos e faturas. Mande por lá ou pelo clipe da conversa','O resumo sai na hora: para onde foi o dinheiro, o que vem nos próximos meses e o que fazer agora','A categoria que você corrige numa loja vale para as compras iguais e fica lembrada','Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto','Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto','No celular, o campo Fale com o Torvy fica embaixo, com atalhos, e encolhe quando você rola a página','Página inicial limpa: bom dia, previsão do tempo, a programação do dia e quatro quadros','Carteira em três blocos com seta: Contas a pagar, Saldo da carteira e Cartões. Toque no cartão para ver a fatura, os lançamentos e o vencimento','Calendário novo: toque na data para ver a rotina do dia, acrescentar algo e feche no X','Atividades, no menu Financeiro: tudo que entrou e saiu por dia, com busca, filtros por período e banco, e o olho, que esconde os valores na tela','Ajustes em cinco blocos, com Acessibilidade: idioma, estilo e tamanho da letra e zoom','No celular, escolha o modelo de tela em Ajustes > Interface','Atualizar e importar mostram quanto falta, em porcentagem','Entrada e recuperação de senha mais claras: o app avisa quando falta o e-mail completo e não perde o código','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque'];
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -2185,8 +2208,6 @@ const TEMA=()=>{const c=S.cfg||(S.cfg={});const t=c.tema||(c.tema={id:'branco',m
 /* cor livre da pessoa (Ajustes > Sua cor). Fica na conta: vale em todo aparelho e é a cor dos relatórios */
 const corConta=()=>hexOk(S.cfg?.cor)?S.cfg.cor.toLowerCase():'';
 const escuroAgora=()=>{const m=TEMA().modo;return m==='escuro'||(m!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)};
-/* deixa a cor legível sobre o fundo (ícones e botões); o relatório usa a cor exata */
-function corLegivel(cor,bg){let c=cor;const clarear=luz(bg)<.35;for(let i=0;i<24&&contraste(c,bg)<3;i++)c=misturar(c,clarear?'#ffffff':'#000000',.1);return c}
 const textoSobre=c=>contraste(c,'#ffffff')>=contraste(c,'#111111')?'#ffffff':'#111111';
 /* cor dos relatórios: a escolhida pela pessoa, senão a da paleta (versão clara, que vai no papel) */
 const corRelatorio=()=>corConta()||PALETAS[TEMA().id].acc[0];
@@ -2194,9 +2215,11 @@ function temaAplicar(corTeste){const r=document.documentElement,st=r.style,t=TEM
   r.dataset.pal=t.id;r.dataset.theme=t.modo==='claro'?'light':t.modo==='escuro'?'dark':'';if(!r.dataset.theme)delete r.dataset.theme;
   for(const k of ['--acc','--onacc','--soft','--nav','--navInk'])st.removeProperty(k);
   const cor=hexOk(corTeste)?corTeste.toLowerCase():corConta();
-  if(cor){const a=corLegivel(cor,P.bg[i]),on=textoSobre(a);st.setProperty('--acc',a);st.setProperty('--onacc',on);st.setProperty('--soft',misturar(a,P.card[i],esc?.78:.86));
+  /* a cor escolhida fica exata em botões e ícones. Quando é clara (ou escura) demais para ler sobre o fundo, o texto usa a tinta normal e o ícone vai sobre um quadro nessa cor */
+  const suave=!!cor&&contraste(cor,P.bg[i])<3;r.classList.toggle('corSuave',suave);
+  if(cor){const a=cor,on=textoSobre(a);st.setProperty('--acc',a);st.setProperty('--onacc',on);st.setProperty('--soft',misturar(a,P.card[i],esc?.78:.86));
     st.setProperty('--nav',a);st.setProperty('--navInk',on)}
-  {let tx=cor?corLegivel(cor,P.bg[i]):P.acc[i].toLowerCase();for(let n=0;n<30&&Math.min(contraste(tx,P.bg[i]),contraste(tx,P.card[i]))<4.6;n++)tx=misturar(tx,esc?'#ffffff':'#000000',.08);st.setProperty('--accTx',tx);const v=[1,3,5].map(q=>parseInt(tx.slice(q,q+2),16));st.setProperty('--degr',Math.max(...v)-Math.min(...v)<40?'9%':'24%')}
+  {let tx=suave?(esc?'#f2f2f2':'#1a1a1a'):cor||P.acc[i].toLowerCase();for(let n=0;!suave&&n<30&&Math.min(contraste(tx,P.bg[i]),contraste(tx,P.card[i]))<4.6;n++)tx=misturar(tx,esc?'#ffffff':'#000000',.08);st.setProperty('--accTx',tx);const v=rgbDe(cor||tx);st.setProperty('--degr',Math.max(...v)-Math.min(...v)<40?'9%':'24%')}
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.id==='preto'&&!esc?'#0E0E0D':P.bg[i])}
 temaAplicar();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{temaAplicar();try{renderTema()}catch(e){}});
@@ -2358,24 +2381,30 @@ function renderFinVis(){const pes=S.tx.some(x=>!x.emp),nc=(S.contas||[]).length,
   for(const[id,t]of Object.entries(tem)){const el=document.getElementById(id);if(!el)continue;const v=true;el.hidden=false;const b=document.querySelector(`#finAdd [data-abre="${id}"]`);if(b)b.hidden=v}}
 document.addEventListener('click',e=>{const b=e.target.closest('#finAdd [data-abre]');if(!b)return;const id=b.dataset.abre;finAberto.add(id);renderFinVis();const el=document.getElementById(id);el?.scrollIntoView({block:'nearest'});(el?.querySelector('form input,form select')||el?.querySelector('label.btn'))?.focus()});
 /* filtros dos lançamentos: tipo (em cima da lista), período, banco e cartão (tela Filtros) */
-const TXPER={hoje:'Hoje',ontem:'Ontem',d7:'Últimos 7 dias',d15:'Últimos 15 dias',mes:'Mês atual',mesp:'Mês passado',m6:'Últimos 6 meses',ano:'Este ano',per:'Personalizado'};
+const TXPER={hoje:'Hoje',ontem:'Ontem',d7:'Últimos 7 dias',d15:'Últimos 15 dias',mes:'Mês atual',mesp:'Mês passado',m6:'Últimos 6 meses',ano:'Este ano',anop:'Ano passado',per:'Personalizado'};
 var txMax=120,txF='',txFil={per:'mes',de:'',ate:'',onde:''};
-function txJanela(f=txFil){const h=hoje(),t=parseD(h),dd=n=>ymd(addD(t,-n)),mk=h.slice(0,7);return({hoje:[h,h],ontem:[dd(1),dd(1)],d7:[dd(6),h],d15:[dd(14),h],mes:[mk+'-01',mk+'-31'],mesp:[mkMais(mk,-1)+'-01',mkMais(mk,-1)+'-31'],m6:[mkMais(mk,-5)+'-01',mk+'-31'],ano:[mk.slice(0,4)+'-01-01',mk.slice(0,4)+'-12-31'],per:[f.de||'0000',f.ate||'9999']})[f.per]}
+function txJanela(f=txFil){const h=hoje(),t=parseD(h),dd=n=>ymd(addD(t,-n)),mk=h.slice(0,7);return({hoje:[h,h],ontem:[dd(1),dd(1)],d7:[dd(6),h],d15:[dd(14),h],mes:[mk+'-01',mk+'-31'],mesp:[mkMais(mk,-1)+'-01',mkMais(mk,-1)+'-31'],m6:[mkMais(mk,-5)+'-01',mk+'-31'],ano:[mk.slice(0,4)+'-01-01',mk.slice(0,4)+'-12-31'],anop:[+mk.slice(0,4)-1+'-01-01',+mk.slice(0,4)-1+'-12-31'],per:[f.de||'0000',f.ate||'9999']})[f.per]}
 const TXTIPO={'':()=>true,entrada:x=>x.tipo==='entrada',saida:x=>x.tipo==='saida',pago:x=>x.tipo==='saida'&&!!x.conta};
-function txLista(f=txFil){const[a,b]=txJanela(f);return S.tx.filter(x=>x.d>=a&&x.d<=b&&(!f.onde||x.banco===f.onde||x.cartao===f.onde)&&TXTIPO[txF](x))}
+function txLista(f=txFil){const[a,b]=txJanela(f);return S.tx.filter(x=>x.d>=a&&x.d<=b&&(!f.onde||x.banco===f.onde||x.cartao===f.onde)&&TXTIPO[f.tipo??txF](x))}
 function txOndeN(id){return BANCOS().find(b=>b.id===id)?.n||(c=>c?(c.n||c.band)+cFim(c):'')(CARTOES().find(c=>c.id===id))}
-/* a tela de filtros mexe numa cópia: só vale ao tocar em Mostrar */
+const TXTIPO_N={'':'Todos',entrada:'Entradas',saida:'Saídas',pago:'Pagamentos'};
+function txTipo(t){txF=t;txMax=120;document.querySelectorAll('[data-txf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.txf===txF))}
+/* a tela de filtros mexe numa cópia: só vale ao tocar em Mostrar resultados */
 var txTmp=null;
 function txFilPinta(){const pl=(l,at,k)=>l.map(([v,n])=>`<button type="button" ${k}="${esc(v)}" aria-pressed="${v===at}">${esc(n)}</button>`).join(''),o=[['','Todos'],...BANCOS().map(b=>[b.id,b.n]),...CARTOES().map(c=>[c.id,(c.n||c.band)+cFim(c)])];
-  $('#txFPer').innerHTML=pl(Object.entries(TXPER),txTmp.per,'data-txper');$('#txFDatas').hidden=txTmp.per!=='per';$('#txFOndeB').hidden=o.length<2;$('#txFOnde').innerHTML=pl(o,txTmp.onde,'data-txonde');txFilConta()}
-function txFilConta(){const n=txLista(txTmp).length;$('#txFOk').textContent=n?`Mostrar ${n} lançamento${n>1?'s':''}`:'Nenhum lançamento'}
-document.addEventListener('click',e=>{const t=e.target;if(t.closest('#txFiltro')){txTmp={...txFil};$('#txFDe').value=txTmp.de;$('#txFAte').value=txTmp.ate;txFilPinta();shAbre('txFS',t.closest('#txFiltro'));return}
+  $('#txFPer').innerHTML=pl(Object.entries(TXPER),txTmp.per,'data-txper');$('#txFDatas').hidden=txTmp.per!=='per';$('#txFOndeB').hidden=o.length<2;$('#txFOnde').innerHTML=pl(o,txTmp.onde,'data-txonde');$('#txFTipo').innerHTML=pl(Object.entries(TXTIPO_N),txTmp.tipo,'data-txtp');
+  const se=[txTmp.per!=='mes'&&['per',TXPER[txTmp.per]],txTmp.onde&&['onde',txOndeN(txTmp.onde)],txTmp.tipo&&['tipo',TXTIPO_N[txTmp.tipo]]].filter(Boolean);
+  $('#txFSelB').hidden=!se.length;$('#txFSel').innerHTML=se.map(([k,n])=>`<button type="button" data-txtira="${k}" aria-label="Tirar ${esc(n)}">${esc(n)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`).join('');txFilConta()}
+function txFilConta(){const n=txLista(txTmp).length;$('#txFN').textContent=n?`${n} ${n>1?'lançamentos':'lançamento'}`:'Nenhum lançamento neste filtro'}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#txFiltro')){txTmp={...txFil,tipo:txF};$('#txFDe').value=txTmp.de;$('#txFAte').value=txTmp.ate;txFilPinta();shAbre('txFS',t.closest('#txFiltro'));return}
   const p=t.closest('[data-txper]');if(p){txTmp.per=p.dataset.txper;txFilPinta();$(`[data-txper="${txTmp.per}"]`)?.focus({preventScroll:true});return}
   const o=t.closest('[data-txonde]');if(o){txTmp.onde=o.dataset.txonde;txFilPinta();$(`[data-txonde="${txTmp.onde}"]`)?.focus({preventScroll:true});return}
-  if(t.closest('#txFOk')){txFil=txTmp;shFecha();renderFin();return}
-  if(t.closest('#txFLimpa')){txFil={per:'mes',de:'',ate:'',onde:''};shFecha();renderFin()}});
+  const tp=t.closest('[data-txtp]');if(tp){txTmp.tipo=tp.dataset.txtp;txFilPinta();$(`[data-txtp="${txTmp.tipo}"]`)?.focus({preventScroll:true});return}
+  const x=t.closest('[data-txtira]');if(x){const k=x.dataset.txtira;txTmp[k]=k==='per'?'mes':'';txFilPinta();($('[data-txtira]')||$('#txFOk')).focus({preventScroll:true});return}
+  if(t.closest('#txFOk')){const{tipo,...f}=txTmp;txFil=f;txTipo(tipo);shFecha();renderFin();return}
+  if(t.closest('#txFLimpa')){txFil={per:'mes',de:'',ate:'',onde:''};txTipo('');shFecha();renderFin()}});
 document.addEventListener('change',e=>{if(e.target.id==='txFDe'||e.target.id==='txFAte'){txTmp.de=$('#txFDe').value;txTmp.ate=$('#txFAte').value;txFilConta()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-txf]');if(!b)return;txF=txF===b.dataset.txf?'':b.dataset.txf;txMax=120;document.querySelectorAll('[data-txf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.txf===txF));renderFin()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-txf]');if(!b)return;txTipo(txF===b.dataset.txf?'':b.dataset.txf);renderFin()});
 document.addEventListener('click',e=>{if(e.target.closest('#txVer')){txMax+=200;renderFin()}});
 /* ícone de cada categoria e selo do banco ou cartão na lista de lançamentos */
 const CAT_IC={'Alimentação':'<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7h-2.2V7.5C14.8 5 15.8 3.4 17 3z"/>','Transporte':'<path d="M4 16.500v-4l2-5.500h12l2 5.500v4zM4 12.500h16M6 16.500V19M18 16.500V19"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/>','Moradia':'<path d="m4 11 8-7 8 7v9h-5.500v-5.500h-5V20H4z"/>','Saúde':'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>','Beleza':'<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.7 7.8 20 16M8.7 16.2 20 8"/>','Compras':'<path d="M5.5 8h13l1 12h-15zM9 8V7a3 3 0 0 1 6 0v1"/>','Assinaturas':'<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.5"/>','Lazer':'<path d="M4 7h16v3.500a1.8 1.8 0 0 0 0 3.500v3.500H4V14a1.8 1.8 0 0 0 0-3.500zM14 7v10.5"/>','Educação':'<path d="m2.5 9 9.5-4 9.5 4-9.5 4zM6.5 11v5c2.5 2 8.5 2 11 0v-5"/>',ent:'<path d="M12 4v14M6 12.500l6 6 6-6"/>',Outros:'<path d="M6 3.500h12V21l-3-1.800L12 21l-3-1.800L6 21zM9 8.500h6M9 12.500h6"/>'};
@@ -3023,11 +3052,11 @@ function falaLimpa(t){let s=String(t||'').trim().replace(/^(ô |oi |ei )?torvy[,
 /* idioma: menus, títulos e botões principais; o Torvy responde no idioma (o servidor lê S.cfg.lang) */
 const LANG=()=>(S?.cfg?.lang==='en'||S?.cfg?.lang==='es')?S.cfg.lang:'pt',LANG_BCP=()=>({pt:'pt-BR',en:'en-US',es:'es-ES'})[LANG()];
 const I18N={'Agenda':['Agenda','Agenda'],'Conta':['Account','Cuenta'],'Interface':['Interface','Interfaz'],'Acessibilidade':['Accessibility','Accesibilidad'],'Avisos e relatório':['Alerts and report','Avisos e informe'],'Privacidade e backup':['Privacy and backup','Privacidad y copia'],'Modelo da tela':['Screen layout','Diseño de pantalla'],'Menu embaixo':['Bottom menu','Menú abajo'],'Torvy no meio':['Torvy in the middle','Torvy en el centro'],'Menu lateral':['Side menu','Menú lateral'],'Só o botão':['Button only','Solo el botón'],'O que aparece no menu':['What shows in the menu','Qué aparece en el menú'],'Estilo da letra':['Font style','Estilo de letra'],'Tamanho da letra':['Text size','Tamaño de letra'],'Zoom':['Zoom','Zoom'],'Horário dos avisos':['Alert hours','Horario de avisos'],'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
- 'Lançamentos':['Transactions','Movimientos'],'Contas':['Bills','Cuentas'],'Categorias':['Categories','Categorías'],'Cartões':['Cards','Tarjetas'],'Bancos':['Banks','Bancos'],'Acessibilidade e idioma':['Accessibility and language','Accesibilidad e idioma'],'Idioma':['Language','Idioma'],'Tamanho do texto':['Text size','Tamaño del texto'],'Reduzir animações':['Reduce motion','Reducir animaciones'],'Alto contraste':['High contrast','Alto contraste'],'Preferências':['Preferences','Preferencias'],'Aparência':['Appearance','Apariencia'],'Seu perfil':['Your profile','Tu perfil'],'Sua conta':['Your account','Tu cuenta'],'Modo discreto':['Quiet mode','Modo discreto'],'Privacidade e seus dados':['Privacy and your data','Privacidad y tus datos'],'Relatório mensal por e-mail':['Monthly e-mail report','Informe mensual por e-mail'],
+ 'Lançamentos':['Transactions','Movimientos'],'Atividades':['Activity','Actividad'],'Financeiro':['Finance','Finanzas'],'Contas':['Bills','Cuentas'],'Categorias':['Categories','Categorías'],'Cartões':['Cards','Tarjetas'],'Bancos':['Banks','Bancos'],'Acessibilidade e idioma':['Accessibility and language','Accesibilidad e idioma'],'Idioma':['Language','Idioma'],'Tamanho do texto':['Text size','Tamaño del texto'],'Reduzir animações':['Reduce motion','Reducir animaciones'],'Remover animações dos ícones':['Remove icon animations','Quitar animaciones de los iconos'],'Alto contraste':['High contrast','Alto contraste'],'Preferências':['Preferences','Preferencias'],'Aparência':['Appearance','Apariencia'],'Seu perfil':['Your profile','Tu perfil'],'Sua conta':['Your account','Tu cuenta'],'Modo discreto':['Quiet mode','Modo discreto'],'Privacidade e seus dados':['Privacy and your data','Privacidad y tus datos'],'Relatório mensal por e-mail':['Monthly e-mail report','Informe mensual por e-mail'],
  'Editar lançamento':['Edit transaction','Editar movimiento'],'Descrição':['Description','Descripción'],'Valor (R$)':['Amount (R$)','Valor (R$)'],'Data':['Date','Fecha'],'Tipo':['Type','Tipo'],'Categoria':['Category','Categoría'],'Como pagou':['Paid with','Cómo pagó'],'Cartão':['Card','Tarjeta'],'Banco':['Bank','Banco'],'Salvar':['Save','Guardar'],'Cancelar':['Cancel','Cancelar'],'Excluir':['Delete','Eliminar'],'Copiar':['Copy','Copiar'],'Editar':['Edit','Editar'],'Novo…':['New…','Nuevo…'],'Falar com o Torvy':['Talk to Torvy','Hablar con Torvy'],'Saída':['Expense','Gasto'],'Entrada':['Income','Ingreso'],'Mensagem':['Message','Mensaje'],'Nova conversa':['New chat','Nueva conversación'],'Conversas':['Chats','Conversaciones'],'Projetos':['Projects','Proyectos'],'Fixadas':['Pinned','Fijadas'],'Memória e ajustes':['Memory and settings','Memoria y ajustes'],'Fale com o Torvy':['Talk to Torvy','Habla con Torvy'],'Renomear':['Rename','Renombrar'],'Fixar':['Pin','Fijar'],'Desafixar':['Unpin','Desfijar'],'Apagar':['Delete','Eliminar'],'Hoje':['Today','Hoy'],'Últimos 7 dias':['Last 7 days','Últimos 7 días'],'Mais antigas':['Older','Más antiguas']};
 const I18N_OR=new WeakMap();
 function i18nAplica(){const L=LANG(),ix=L==='en'?0:L==='es'?1:-1;document.documentElement.lang=LANG_BCP();
-  const raiz='nav.side,nav.bb,#more,main section>h2,#ajConta>h3,#ajInter>h3,#ajAces>h3,#ajAvisos>h3,#ajPriv>h3,#telaH,.telas span,#menuCard>h3,#acesCard .set>label,#prZoomL,#discCard>h3,#bkCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx,#cvNova,#tvMemBt,#cvLista h4,#cvLista summary';
+  const raiz='nav.side,nav.bb,#more,main section>h2,#ajConta>h3,#ajInter>h3,#ajAces>h3,#ajAvisos>h3,#ajPriv>h3,#telaH,.telas span,#menuCard>h3,#temaCard .set>label,#acesCard .set>label,#prZoomL,#discCard>h3,#bkCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx,#cvNova,#tvMemBt,#cvLista h4,#cvLista summary';
   for(const r of document.querySelectorAll(raiz)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('select,option,input,textarea,kbd,.mut,.ntfN,#sideHor'))continue;
     if(!I18N_OR.has(n))I18N_OR.set(n,n.nodeValue);const o=I18N_OR.get(n),k=o.trim();let novo=o;
     if(ix>=0&&I18N[k])novo=o.replace(k,I18N[k][ix]);else if(ix>=0&&/^(Bom dia|Boa tarde|Boa noite)/.test(k))novo=o.replace(/^(\s*)(Bom dia|Boa tarde|Boa noite)/,(a,sp,g)=>sp+({'Bom dia':['Good morning','Buenos días'],'Boa tarde':['Good afternoon','Buenas tardes'],'Boa noite':['Good evening','Buenas noches']})[g][ix]);
@@ -3698,7 +3727,7 @@ $('#apagaTudo').onclick=e=>dois(e.currentTarget,'Confirmar: apagar tudo para sem
   selNote=null;location.hash='hoje';show('hoje');save();$('#privMsg').textContent=SRV()?'Tudo apagado, aqui e no servidor (dados, notificações, links e chaves do Pluggy).':'Tudo apagado.'});
 
 /* ---------- navigation (hash routing) ---------- */
-const IC={ntf:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+const IC={lan:'<path d="M4 8.5h15M15 4.5l4 4-4 4"/><path d="M20 15.5H5M9 11.5l-4 4 4 4"/>',ntf:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',hoje:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  fin:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
  proj:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/>',
  emp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
@@ -3724,7 +3753,7 @@ let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
   if(v==='zap'){setTimeout(()=>tvAbre(undefined,{id:'geral'}));v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
   if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='ntf')setTimeout(()=>{try{ntfAdmCarrega(true)}catch(e){}},0);if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
-  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===(v==='lan'?'fin':v)));
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===v));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   shFecha(true);
   {document.querySelector('main').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0)}document.querySelector('.bb')?.classList.remove('esconde');if(v==='aj')setTimeout(segCarrega,50);if(v==='rel')setTimeout(renderRel);if(v==='plg')setTimeout(()=>{plgCarrega();pushEstado()});gateUpd();}
@@ -3850,7 +3879,7 @@ document.addEventListener('click',e=>{
     shFecha(true);irPara(v);return}
 });
 /* busca de funções (Ctrl K / ⌘ K) */
-const CMD=[['hoje','Painel','hoje'],['ntf','Notificações (caixa de entrada)','ntf'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
+const CMD=[['hoje','Painel','hoje'],['ntf','Notificações (caixa de entrada)','ntf'],['ag','Calendário','ag'],['fin','Carteira: cartões, contas e gastos','fin'],['lan','Atividades: tudo que entrou e saiu','lan'],['pla','Planejamento','pla'],['imp','Importar extrato ou fatura','imp'],['proj','Projetos e metas','proj'],['rot','Rotina','rot'],['not','Notas','not'],['rel','Relatórios','rel'],['emp','Empresas','emp'],['zap','Conversar com o Torvy','zap'],['plg','Plugins (lembretes, agenda, Siri, clima…)','plg'],['aj','Ajustes','aj'],['leg','Privacidade e termos','leg'],
   ['!novo:saida','Novo gasto','fin'],['!novo:pagar','Nova conta a pagar','fin'],['!novo:receber','Novo a receber','fin'],['!novo:compromisso','Novo compromisso','ag'],['!novo:tarefa','Nova tarefa','rot'],['!novo:meta','Nova meta','proj'],['!novo:cartao','Novo cartão','fin'],['!novo:nota','Nova nota','not'],['!cor','Escolher a minha cor (RGB)','aj'],['#gastei ','Falar: gastei…','fin'],['#me lembra de ','Criar lembrete','sino'],['#marca ','Marcar compromisso','ag'],['#anota ','Anotar','not'],['#','Falar com o Torvy','zap'],
   ['!exp:resumo','Expandir resumo do dia','hoje'],['!exp:clima','Expandir previsão do tempo','hoje'],['!exp:saldo','Expandir saldo pessoal','fin'],['!exp:contas','Expandir contas a pagar','fin'],['!exp:agenda','Expandir agenda','ag'],['!exp:proj','Expandir projetos','proj'],['!exp:hab','Expandir hábitos','rot'],['!exp:tar','Expandir tarefas','rot'],
   ['!tema','Trocar entre claro e escuro','aj'],['!intro','Ver a introdução','hoje'],['!atalhos','Ver atalhos do teclado','kbd'],['!backup','Baixar backup dos dados','aj']];
@@ -4242,14 +4271,14 @@ $('#temaSeg').addEventListener('click',e=>{const b=e.target.closest('[data-modo]
 $('#temaSeg').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const bs=[...$('#temaSeg').children],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];n.focus();n.click()});
 $('#palBox').addEventListener('click',e=>{const b=e.target.closest('[data-pal]');if(b)temaMudar({id:b.dataset.pal})});
 /* painel RGB: mexer mostra a prévia na hora (no app todo); Salvar grava na conta */
-const CORES_PRONTAS=[['#002855','Azul marinho'],['#0B3D91','Azul royal'],['#C4501A','Laranja Torvy'],['#B3261E','Vermelho'],['#2F7D4F','Verde'],['#7048C2','Roxo'],['#C2255C','Rosa'],['#111111','Preto']];
+const CORES_PRONTAS=[['#002855','Azul marinho'],['#0B3D91','Azul royal'],['#C4501A','Laranja Torvy'],['#B3261E','Vermelho'],['#2F7D4F','Verde'],['#7048C2','Roxo'],['#C2255C','Rosa'],['#111111','Preto'],['#FFE58A','Amarelo pastel'],['#FFC9A3','Pêssego pastel'],['#F9C6D3','Rosa pastel'],['#D9C8F5','Lilás pastel'],['#BFDDF8','Azul pastel'],['#BFE6CB','Verde pastel']];
 $('#corProntas').innerHTML=CORES_PRONTAS.map(([c,n])=>`<button type="button" class="corP" data-cor="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
 function corPinta(c,editando=true){if(!hexOk(c))return;c=c.toLowerCase();const [r,g,b]=rgbDe(c);
   for(const [k,v] of [['R',r],['G',g],['B',b]]){$('#cor'+k).value=v;$('#cor'+k+'n').value=v;$('#cor'+k).style.setProperty('--fim',k==='R'?`rgb(255 ${g} ${b})`:k==='G'?`rgb(${r} 255 ${b})`:`rgb(${r} ${g} 255)`);$('#cor'+k).style.setProperty('--ini',k==='R'?`rgb(0 ${g} ${b})`:k==='G'?`rgb(${r} 0 ${b})`:`rgb(${r} ${g} 0)`)}
   if(document.activeElement!==$('#corHex'))$('#corHex').value=c.toUpperCase();$('#corNat').value=c;
-  const P=PALETAS[TEMA().id],bg=P.bg[escuroAgora()?1:0],a=corLegivel(c,bg),tx=textoSobre(c);
+  const P=PALETAS[TEMA().id],bg=P.bg[escuroAgora()?1:0],a=c,tx=textoSobre(c);
   const pv=$('#corPrev');pv.style.setProperty('--pc',c);pv.style.setProperty('--pa',a);pv.style.setProperty('--pt',textoSobre(a));pv.style.setProperty('--prt',tx);
-  $('#corAj').hidden=a===c;
+  $('#corAj').hidden=contraste(c,bg)>=3;
   if(editando){corEd=c;temaAplicar(c)}
   const salva=corConta();$('#corSalvar').disabled=!editando||c===salva;$('#corMsg').textContent=editando&&c!==salva?'Prévia. Toque em Salvar para manter.':salva?'Sua cor está salva na conta.':'Usando a cor da paleta.';$('#corPadrao').hidden=!salva&&!corEd}
 $('#corProntas').addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(b)corPinta(b.dataset.cor)});
@@ -4273,7 +4302,7 @@ function renderPerfil(){if(!$('#perfilCard'))return;const p=PERFIL(),c=CFG();
   if(document.activeElement!==$('#pfDiaPag'))$('#pfDiaPag').value=p.diaPag||'';
   $('#pfSaudeSet').style.display=saudeOk()?'':'none';
   $('#mods').innerHTML=MODS.map(([t,n])=>`<button type="button" data-mod="${t}" aria-pressed="${modOn(t)}">${n}</button>`).join('');
-  $('#prFonte').value=c.fonte||'';$('#prFonte2').value=c.fonte||'';$('#prLang').value=c.lang||'pt';$('#prMov').checked=!!c.semMov;$('#prContr').checked=!!c.contraste;document.documentElement.classList.toggle('semMov',!!c.semMov);document.documentElement.classList.toggle('contraste',!!c.contraste);if(document.activeElement!==$('#prTreinos'))$('#prTreinos').value=c.metaTreinos||'';if(document.activeElement!==$('#prEcon'))$('#prEcon').value=c.metaEcon?String(c.metaEcon).replace('.',','):'';
+  $('#prFonte').value=c.fonte||'';$('#prFonte2').value=c.fonte||'';$('#prLang').value=c.lang||'pt';$('#prMov').checked=!!c.semMov;$('#prIco').checked=!!c.icoParado;document.documentElement.classList.toggle('icoParado',!!c.icoParado);$('#prContr').checked=!!c.contraste;document.documentElement.classList.toggle('semMov',!!c.semMov);document.documentElement.classList.toggle('contraste',!!c.contraste);if(document.activeElement!==$('#prTreinos'))$('#prTreinos').value=c.metaTreinos||'';if(document.activeElement!==$('#prEcon'))$('#prEcon').value=c.metaEcon?String(c.metaEcon).replace('.',','):'';
   document.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;if(MODS.some(m=>m[0]===t)&&b.closest('nav,.shv'))b.hidden=!modOn(t)});
   $('#prLetra').value=c.letra||'';letraAplica(c);
   boasUpd()}
@@ -4307,6 +4336,7 @@ function zoomAplica(){const z=zoomLe(),toque=matchMedia('(hover:none) and (point
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(!b)return;const i=ZOOMS.indexOf(zoomLe())+(+b.dataset.zoom);if(!ZOOMS[i])return;try{localStorage.setItem(ZK,ZOOMS[i])}catch(x){}zoomAplica()});
 addEventListener('orientationchange',()=>setTimeout(zoomAplica,120));zoomAplica();
 $('#prLang').onchange=e=>{const v=e.target.value;if(v==='pt')delete CFG().lang;else CFG().lang=v;save();i18nAplica();avisoCurto({pt:'Idioma: português.',en:'Language: English.',es:'Idioma: español.'}[v])};
+$('#prIco').onchange=e=>{if(e.target.checked)CFG().icoParado=1;else delete CFG().icoParado;save()};
 $('#prMov').onchange=e=>{if(e.target.checked)CFG().semMov=1;else delete CFG().semMov;save()};
 $('#prContr').onchange=e=>{if(e.target.checked)CFG().contraste=1;else delete CFG().contraste;save()};
 $('#prTreinos').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=14)CFG().metaTreinos=v;else delete CFG().metaTreinos;pfSalva()});
@@ -4899,11 +4929,13 @@ const SETA_E='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6
 function fatDoCartao(c,mk){return faturasMes(mk).find(f=>f.id===c.id)||{val:0,itens:[]}}
 function fatAtual(c){const mk=hoje().slice(0,7),f=fatDoCartao(c,mk);return f.val>0&&(!c.venc||+c.venc>=+hoje().slice(8,10))?mk:mkMais(mk,1)}
 function carValor(c){return c.tipo==='credito'?fatDoCartao(c,fatAtual(c)).val:saldoCartao(c).gasto}
-function renderCar(){const r=$('#carRail');if(!r)return;const l=CARTOES();if(selCar!=='novo'&&!l.find(c=>c.id===selCar)){selCar=l[0]?.id||'novo';fatMk=null}const idx=selCar==='novo'?l.length:l.findIndex(c=>c.id===selCar),pos=i=>{const d=i-idx;return d<0?'-1':d>2?'x':String(d)};
-  const ab=fatAb&&selCar!=='novo';
-  r.innerHTML=l.map((c,ci)=>{const sc=saldoCartao(c),cr=c.tipo==='credito';return `<button type="button" class="ccard${c.id===selCar?' sel':''}" data-pos="${pos(ci)}" aria-hidden="${ci!==idx}" tabindex="${ci===idx?0:-1}" aria-expanded="${ab&&ci===idx}" aria-controls="fatCard" aria-label="${esc((c.n||c.band)+(c.fim?' final '+c.fim:''))}, cartão ${ci+1} de ${l.length}. Toque para ver ${cr?'a fatura':'os gastos'}" data-car="${esc(c.id)}"><span class="ccTop"><b>${esc(c.n||c.band)}${c.fim?` <small>*${esc(c.fim)}</small>`:''}</b><span>${esc({credito:'Crédito',debito:'Débito',beneficio:'Alimentação'}[c.tipo]||'')}</span></span><span class="ccMeio"><small>${cr?'Fatura de '+esc(MESES[+fatAtual(c).slice(5)-1]):'Gasto no mês'}</small><span class="ccVal">${brl(carValor(c))}</span></span><span class="ccBot"><span>${sc.tem?'Resta '+brl(sc.resta):''}</span>${c.band?bandLogo(c.band):''}</span></button>`}).join('')+`<button type="button" class="ccard novoC" data-pos="${pos(l.length)}" aria-hidden="${idx!==l.length}" tabindex="${idx===l.length?0:-1}" data-novo="cartao"><span>+</span>Adicionar cartão</button>`;
-  const nv=$('#carNav');if(nv){const tot=l.length+1;nv.hidden=tot<2;nv.innerHTML=`<button type="button" class="carV" data-carv="-1" aria-label="Cartão anterior" ${idx<=0?'disabled':''}>${SETA_E}</button><span class="carDots" aria-hidden="true">${Array.from({length:tot},(_,i)=>`<i class="${i===idx?'on':''}${i===l.length?' mais':''}"></i>`).join('')}</span><span class="sr" aria-live="polite">${idx<l.length?'Cartão '+(idx+1)+' de '+l.length:'Adicionar cartão'}</span><button type="button" class="carV" data-carv="1" aria-label="${idx===l.length-1?'Adicionar cartão':'Próximo cartão'}" ${idx>=l.length?'disabled':''}>${SETA_D}</button>`}
-  const dc=$('#carDica');dc.hidden=ab||selCar==='novo';dc.textContent='Toque no cartão para ver a fatura.';
+function renderCar(){const r=$('#carRail');if(!r)return;const l=CARTOES();if(!l.find(c=>c.id===selCar)){selCar=l[0]?.id||null;fatMk=null;fatAb=false}const idx=l.findIndex(c=>c.id===selCar),ab=fatAb&&idx>=0;
+  const html=l.map((c,ci)=>{const sc=saldoCartao(c),cr=c.tipo==='credito',v=brl(carValor(c)),alto=!ab&&ci<l.length-1;return `<button type="button" class="ccard${c.id===selCar?' sel':''}" style="--i:${ci}" aria-expanded="${ab&&ci===idx}" aria-controls="fatCard" aria-label="${esc((c.n||c.band)+(c.fim?' final '+c.fim:''))}, ${v}, cartão ${ci+1} de ${l.length}. Toque para ${ab&&ci===idx?'voltar aos cartões':cr?'ver a fatura':'ver os gastos'}" data-car="${esc(c.id)}"><span class="ccTop"><b>${esc(c.n||c.band)}${c.fim?` <small>*${esc(c.fim)}</small>`:''}</b><span>${alto?v:esc({credito:'Crédito',debito:'Débito',beneficio:'Alimentação'}[c.tipo]||'')}</span></span><span class="ccMeio"><small>${cr?'Fatura de '+esc(MESES[+fatAtual(c).slice(5)-1]):'Gasto no mês'}</small><span class="ccVal">${v}</span></span><span class="ccBot"><span>${sc.tem?'Resta '+brl(sc.resta):''}</span>${c.band?bandLogo(c.band):''}</span></button>`}).join('')+`<button type="button" class="ccard novoC" style="--i:${l.length}" data-novo="cartao"><span aria-hidden="true">+</span>Adicionar cartão</button>`;
+  /* os mesmos botões ficam na tela, para o cartão deslizar em vez de piscar */
+  const vs=[...r.children],ks=l.map(c=>c.id).join();if(r.dataset.ks===ks&&vs.length===l.length+1){const t=document.createElement('div');t.innerHTML=html;[...t.children].forEach((n,i)=>{for(const k of ['class','style','aria-expanded','aria-label'])if(n.hasAttribute(k))vs[i].setAttribute(k,n.getAttribute(k));if(vs[i].innerHTML!==n.innerHTML)vs[i].innerHTML=n.innerHTML})}else{r.innerHTML=html;r.dataset.ks=ks}
+  r.classList.toggle('aberta',ab);r.classList.toggle('vazia',!l.length);r.style.setProperty('--alt',!l.length?'120px':ab?'calc(min(340px,100cqw)/1.586)':`calc(${l.length-1}*var(--ponta) + min(340px,100cqw)/1.586 + 56px)`);
+  const nv=$('#carNav');if(nv){nv.hidden=!ab;nv.innerHTML=ab?`${l.length>1?`<button type="button" class="carV" data-carv="-1" aria-label="Cartão anterior" ${idx<=0?'disabled':''}>${SETA_E}</button>`:''}<button type="button" class="carTd" data-cartodos>Todos os cartões</button><span class="sr" aria-live="polite">Cartão ${idx+1} de ${l.length}</span>${l.length>1?`<button type="button" class="carV" data-carv="1" aria-label="Próximo cartão" ${idx>=l.length-1?'disabled':''}>${SETA_D}</button>`:''}`:''}
+  const dc=$('#carDica');dc.hidden=ab||!l.length;dc.textContent='Toque ou puxe um cartão para ver a fatura.';
   const f=$('#fatCard');f.hidden=!ab;if(!ab){f.innerHTML='';return}
   const c=l[idx],cr=c.tipo==='credito',sc=saldoCartao(c),d2=x=>x.slice(8,10)+'/'+x.slice(5,7);let itens,val,tit,nav='';
   if(cr){const mk=fatMk||fatAtual(c),F=fatDoCartao(c,mk);itens=[...F.itens].sort((a,b)=>(b.d||'').localeCompare(a.d||''));val=F.val;tit=mesNome(mk);tit=tit[0].toUpperCase()+tit.slice(1);
@@ -4921,12 +4953,17 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-fatm]');if
 /* abre o formulário do cartão dentro do bloco Cartões */
 function cartaoEdita(id){finTabVai('car');cartaoEd=id;renderCartoes();setTimeout(()=>{$('#fCaEd')?.scrollIntoView({block:'center'});$('#eaN')?.focus({preventScroll:true})},60)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-verprog]'))return;irPara('pla');setTimeout(()=>dobraAbre($('#progCard')).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),120)});
-function carVai(d){const l=CARTOES(),idx=selCar==='novo'?l.length:Math.max(0,l.findIndex(c=>c.id===selCar)),n=Math.max(0,Math.min(l.length,idx+d));if(n===idx)return false;selCar=n===l.length?'novo':l[n].id;fatMk=null;fatTudo=false;renderCar();setTimeout(()=>{const f=$('#carRail [data-pos="0"]');if(f&&$('#carRail').contains(document.activeElement))f.focus({preventScroll:true})},20);return true}
-let carTx=null,carArr=false;$('#carRail').addEventListener('touchstart',e=>{const p=e.touches[0];carTx={x:p.clientX,y:p.clientY}},{passive:true});
-$('#carRail').addEventListener('touchend',e=>{if(!carTx)return;const p=e.changedTouches[0],dx=p.clientX-carTx.x,dy=p.clientY-carTx.y;carTx=null;if(Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)){carArr=true;setTimeout(()=>{carArr=false},450);carVai(dx<0?1:-1)}},{passive:true});
-$('#carRail').addEventListener('click',e=>{if(carArr){e.preventDefault();e.stopPropagation();return}const b=e.target.closest('[data-car]');if(!b)return;selCar=b.dataset.car;fatAb=b.dataset.pos!=='0'||!fatAb;fatMk=null;fatTudo=false;renderCar();$('#carRail [data-pos="0"]')?.focus({preventScroll:true})},true);
-document.addEventListener('click',e=>{const v=e.target.closest('[data-carv]');if(v){carVai(+v.dataset.carv)}});
-$('#carRail').addEventListener('keydown',e=>{if(/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();carVai(e.key==='ArrowRight'?1:-1)}return;const bs=[...$('#carRail').querySelectorAll('[data-car]')],i=bs.findIndex(b=>b.dataset.car===selCar);if(i<0)return;e.preventDefault();const n=bs[Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)))];n.click();n.focus()});
+function carAbre(id){selCar=id;fatAb=true;fatMk=null;fatTudo=false;renderCar();const r=$('#carRail');setTimeout(()=>{const y=r.getBoundingClientRect().top;if(y<60||y>innerHeight*.45)r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},60)}
+function carFecha(){fatAb=false;fatMk=null;fatTudo=false;renderCar();$('#carRail .ccard.sel')?.focus({preventScroll:true})}
+function carVai(d){const l=CARTOES(),i=l.findIndex(c=>c.id===selCar),n=Math.max(0,Math.min(l.length-1,i+d));if(n===i||i<0)return false;const tinha=$('#carRail').contains(document.activeElement);selCar=l[n].id;fatMk=null;fatTudo=false;renderCar();if(tinha)$('#carRail .ccard.sel')?.focus({preventScroll:true});return true}
+/* puxar o cartão para o lado: na pilha, abre a fatura dele; com a fatura aberta, troca de cartão */
+let carTx=null,carArr=false;$('#carRail').addEventListener('touchstart',e=>{const b=e.target.closest('[data-car]'),p=e.touches[0];carTx=b&&e.touches.length===1?{b,x:p.clientX,y:p.clientY,on:false}:null},{passive:true});
+$('#carRail').addEventListener('touchmove',e=>{if(!carTx)return;const p=e.touches[0],dx=p.clientX-carTx.x,dy=p.clientY-carTx.y;if(!carTx.on){if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){carTx=null;return}if(Math.abs(dx)<10)return;carTx.on=true;carTx.b.classList.add('puxa')}carTx.b.style.setProperty('--dx',Math.max(-120,Math.min(120,dx*.7))+'px')},{passive:true});
+function carSolta(e){const c=carTx;carTx=null;if(!c||!c.on)return;c.b.classList.remove('puxa');c.b.style.removeProperty('--dx');carArr=true;setTimeout(()=>{carArr=false},450);if(e.type==='touchcancel')return;const dx=e.changedTouches[0].clientX-c.x;if(Math.abs(dx)<=40)return;if(fatAb)carVai(dx<0?1:-1);else carAbre(c.b.dataset.car)}
+$('#carRail').addEventListener('touchend',carSolta,{passive:true});$('#carRail').addEventListener('touchcancel',carSolta,{passive:true});
+$('#carRail').addEventListener('click',e=>{if(carArr){e.preventDefault();e.stopPropagation();return}const b=e.target.closest('[data-car]');if(!b)return;if(fatAb&&b.dataset.car===selCar)carFecha();else carAbre(b.dataset.car)},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-cartodos]')){carFecha();return}const v=e.target.closest('[data-carv]');if(v){const d=v.dataset.carv;carVai(+d);($(`[data-carv="${d}"]:not(:disabled)`)||$('[data-cartodos]'))?.focus({preventScroll:true})}});
+$('#carRail').addEventListener('keydown',e=>{if(!/^Arrow(Up|Down|Left|Right)$/.test(e.key))return;const d=/Down|Right/.test(e.key)?1:-1;e.preventDefault();if(fatAb){carVai(d);return}const bs=[...$('#carRail').querySelectorAll('.ccard')];bs[bs.indexOf(document.activeElement)+d]?.focus()});
 /* ---------- Planejamento ---------- */
 function renderPla(){const i=$('#objIn');if(!i)return;const o=PERFIL().objetivo||'';$('#objVe').textContent=o||'Conte o que quer e o Torvy monta o caminho.';$('#objAdd').textContent=o?'Mudar':'Adicionar';if(document.activeElement!==i)i.value=o;$('#objMsg').textContent=o?'Objetivo salvo: '+o:''}
 $('#objAdd').onclick=()=>abreChat(PERFIL().objetivo?'Quero mudar o meu objetivo para: ':'Quero definir o meu objetivo: ');
@@ -5422,7 +5459,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form.cm
 function faleHtml(){return`<button type="button" class="faleB" data-fale>Fale com o Torvy</button><button type="button" class="faleM" data-falem aria-label="Falar por áudio com o Torvy" title="Falar por áudio">${MIC_SVG}</button>`}
 /* barra do celular, como o usuário pediu: no topo da página fica aberta (campo em cima, atalhos e o T embaixo); ao rolar encolhe para uma linha só: a página atual, o campo e o T */
 $('#faleT').innerHTML=`<div class="fale">${faleHtml()}</div><div class="faleA" role="navigation" aria-label="Atalhos"></div>`;
-function faleAR(){const v=document.querySelector('section[data-v].on')?.dataset.v||'hoje',at=v==='lan'?'fin':v,off=new Set(CFG().menuOff||[]),ks=['hoje',...['fin','ag'].filter(k=>!off.has(k)||k===at)];if(!ks.includes(at))ks.push(at);
+function faleAR(){const v=document.querySelector('section[data-v].on')?.dataset.v||'hoje',at=v,off=new Set(CFG().menuOff||[]),ks=['hoje',...['fin','ag'].filter(k=>!off.has(k)||k===at)];if(!ks.includes(at))ks.push(at);
   const sig=ks+'|'+at,b=$('.faleA');if(b.dataset.sig===sig)return;b.dataset.sig=sig;
   b.innerHTML=ks.map(k=>{const n=document.querySelector(`.side .nav[data-t="${k}"]`),t=k==='hoje'?'Início':n?[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():'Esta página',sv=k==='hoje'?'<path d="M4 11 12 4l8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>':n?.querySelector('svg')?.innerHTML||'<circle cx="12" cy="12" r="7"/>';return`<button type="button" data-t="${k}" aria-current="${k===at}" aria-label="${esc(t)}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${sv}</svg></button>`}).join('')}
 new MutationObserver(faleAR).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']});faleAR();
@@ -5521,7 +5558,7 @@ function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   const obj=PERFIL().objetivo;
   return `<div class="card evo"><h3>Evolução mês a mês</h3><p class="mut" style="margin:-4px 0 8px">${obj?`Seu objetivo: <b>${esc(obj)}</b>. `:''}Saldo de cada mês (acima da linha sobrou, abaixo faltou), hábitos feitos e metas conquistadas.</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo de cada mês nos últimos 6 meses"><line x1="0" x2="${W}" y1="${meio}" y2="${meio}" class="evZ"/>${bars}</svg></div>${tblDet(['Mês','Saldo','Hábitos feitos','Metas conquistadas'],M.map(m=>[m.n+'/'+m.k.slice(2,4),brl(m.b),m.hab==null?'—':m.hab+'%',String(m.mf)]))}</div>`}
 /* ---------- Ajustes: páginas no menu ---------- */
-const MENU_OPC=[['ntf','Notificações'],['ag','Calendário'],['fin','Carteira'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
+const MENU_OPC=[['ntf','Notificações'],['ag','Calendário'],['fin','Carteira'],['lan','Atividades'],['pla','Planejamento'],['imp','Importar'],['proj','Projetos e metas'],['rot','Rotina'],['not','Notas'],['rel','Relatórios'],['emp','Empresas'],['plg','Plugins']];
 const telaModelo=()=>{const t=CFG().tela||'lado';return ['baixo','meio','lado','flut'].includes(t)?(t==='flut'&&!$('#faleT')?'lado':t):'lado'};
 const TELAS=[['lado','Menu lateral','<rect x="4" y="4" width="13" height="56" rx="4"/><circle class="t" cx="31" cy="54" r="4"/>'],['baixo','Menu embaixo','<rect x="6" y="50" width="28" height="9" rx="4"/><circle class="t" cx="31" cy="43" r="4"/>'],['meio','Torvy no meio','<rect x="6" y="50" width="28" height="9" rx="4"/><circle class="t" cx="20" cy="53" r="5.5"/>'],['flut','Só o botão','<path d="M7 9h8M7 13h8"/><circle class="t" cx="30" cy="53" r="5"/>']];
 /* Ajustes em cinco blocos: os cartões antigos viram partes de cada um */
