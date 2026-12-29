@@ -1,35 +1,22 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.2";
+export const VERSAO = "2.5";
 export const NOVIDADES = {
   data: "28/12/2026",
   novo: [
-    "Importar lê a planilha do banco (.xlsx), além de CSV, OFX e PDF. Também dá para anexar na conversa",
-    "Antes de salvar, abre uma prévia: desmarque o que não é seu e acerte as categorias",
-    "Planejamento > Próximos meses: quanto você já tem para pagar em cada mês, com a fatura e as parcelas abertas item por item",
-    "Na fatura seguinte, as parcelas não contam duas vezes e o que você tirou já vem desmarcado",
-    "Aviso quando a fatura do cartão vence hoje ou amanhã",
-    "Assessor financeiro: o Torvy faz as contas (sobra dos próximos meses, parcelas que acabam, padrões de gasto, aperto e plano) e a IA explica, sem inventar número",
-    "\"E se...\": pergunte \"e se eu parcelar um celular de 1.200 em 3x?\" e veja se cabe, mês a mês, sem gravar nada",
-    "Depois de importar, a IA analisa o arquivo: confere o total, organiza os gastos, mostra o que acaba e dá o próximo passo",
-    "Celular sem a barra de baixo: puxe da esquerda para a direita para abrir o menu e da direita para a esquerda para ir à próxima aba",
-    "Cartão com os 4 últimos dígitos (vem do arquivo da fatura ou você informa). Quando faltar algo importante, o Torvy avisa e pergunta; dá para responder \"não vou informar\"",
-    "IA mais forte para análises, PDF, fotos e perguntas abertas, com pesquisa na internet quando precisa",
-    "Chamada de voz com o Torvy: você fala, ele responde em voz e volta a escutar. Escolha voz feminina ou masculina e a velocidade",
-    "Cérebro: a IA faz o diagnóstico do app, responde qualquer pergunta e pode mexer nos seus dados quando você pedir",
+    "Esqueci a senha funciona para todo mundo: quem tem conta recebe o link de senha nova, e quem foi convidado e ainda não criou a conta recebe o convite de novo",
+    "O app avisa quando falta o e-mail completo na entrada e quando o envio de e-mails está com problema",
+    "O código de entrada não se perde se o celular recarregar a página quando você vai olhar o e-mail",
+    "O menu não abre mais por cima da tela de entrar",
   ],
   testar: [
-    "Importar > Escolher arquivo: abra a planilha da sua fatura e confira se o total bate",
-    "Desmarque uma compra que não é sua, salve e toque em Ver próximos meses",
-    "Pergunte ao Torvy: como fecha o mês que vem? e: e se meu salário vier 500 a menos?",
-    "Na conversa, toque no telefone e faça uma pergunta falando",
+    "Na entrada, toque em Esqueci a senha com o seu e-mail completo e veja se o link chega",
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
-    "Colar o código novo no Cloudflare e Implantar (o servidor também mudou nesta versão)",
-    "Conferir em /saude: versão 2.2 e avisos automáticos OK",
-    "Opcional: MODELO_FORTE muda o modelo das análises (padrão claude-opus-5-6) e PESQUISA=nao desliga a pesquisa na internet",
+    "Cérebro > E-mails do app mostra se cada e-mail chegou, voltou ou nem foi enviado, com o motivo",
+    "Cérebro > Convidar usuário: Copiar link do convite, para mandar você mesmo quando o e-mail não chega",
   ],
 };
 export function textoVersao(dono) {

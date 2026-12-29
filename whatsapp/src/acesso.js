@@ -17,7 +17,7 @@ import { fechar, abrir } from "./cripto.js";
 import { assinaturas, enviarPush } from "./push.js";
 import {
   sha256, tokenAleatorio, alertar, permitidosDe, chaveNumero, quemPelaChave, acessoDe, iguais,
-  resumoSenha, b64, deB64, ITERACOES, normUsuario, mascararEmail, emailHtml, enviarEmail, paisDe, aparelhoDe, contatoVapid, convidadoBloqueado,
+  resumoSenha, b64, deB64, ITERACOES, normUsuario, mascararEmail, emailHtml, enviarEmail, paisDe, aparelhoDe, contatoVapid, convidadoBloqueado, conviteEmailDe,
 } from "./index.js";
 
 export const MAX_ERROS = 3;
@@ -150,7 +150,7 @@ export async function contar(env, k, janelaMs) {
 }
 export async function pedirAparelho(env, conta, disp, req, base, { conhecido = false } = {}) {
   // no máximo 1 pedido por minuto por aparelho e 3 a cada 10 minutos por conta, contados antes de mandar qualquer código
-  if ((await contar(env, "pedapd:" + conta + ":" + disp, 60000)) > 1) return { erro: "Acabei de mandar um código para este aparelho. Use esse código ou espere 1 minuto para pedir outro.", st: 429 };
+  if ((await contar(env, "pedapd:" + conta + ":" + disp, 60000)) > 1) return { erro: "Acabei de mandar um código para este aparelho. Use esse código ou espere 1 minuto para pedir outro.", st: 429, jaEnviado: true };
   if ((await contar(env, "pedapn:" + conta, PEDIDO_MIN * 60000)) > 3) return { erro: "Muitos pedidos de aparelho novo agora. Espere 10 minutos.", st: 429 };
   const ativos = (await pedidosAtivos(env)).filter((p) => p.c === conta);
   for (const p of ativos.filter((p) => p.d === disp)) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(p.k).run();
@@ -159,12 +159,20 @@ export async function pedirAparelho(env, conta, disp, req, base, { conhecido = f
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind(kp, await fechar(env, "pedap", JSON.stringify(p)), agora + PEDIDO_MIN * 60000).run();
 
   const por = [], texto = conhecido ? `Seu código para entrar no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova.` : `Código para liberar um aparelho novo no Torvy: ${cod}\nAparelho: ${lugar(p)}.\nVale ${PEDIDO_MIN} minutos. Se não foi você, não passe esse código para ninguém e crie uma senha nova: alguém sabe a sua senha.`;
-  const email = await emailDaConta(env, conta);
+  // conta criada pelo dono só tem o e-mail do convite: o código vai para ele
+  const email = (await emailDaConta(env, conta)) || (conta !== "dono" && (await conviteEmailDe(env, conta).catch(() => null))?.email) || "";
   if (email && env.RESEND_API_KEY) {
     const ok = await enviarEmail(env, email, "Código do Torvy: " + cod,
       emailHtml("Seu código: " + cod, conhecido ? `Use o código ${cod} para entrar no Torvy (${lugar(p)}). Ele vale ${PEDIDO_MIN} minutos.` : `Alguém entrou com o seu e-mail e senha num aparelho novo (${lugar(p)}). Se foi você, digite o código ${cod} na tela do Torvy. Ele vale ${PEDIDO_MIN} minutos.`, "Abrir o Torvy", String(env.APP_URL || "https://torvy.com.br"), "Se não foi você, não passe esse código para ninguém e crie uma senha nova em \"Esqueci a senha\": alguém sabe a sua senha."),
       texto);
     if (ok) por.push("e-mail " + mascararEmail(email));
+  }
+  if (!por.length) { // o código não saiu: não conta como pedido, para dar para tentar de novo na hora
+    await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?)").bind("pedapd:" + conta + ":" + disp, "pedapn:" + conta).run();
+    if (conhecido) {
+      await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(kp).run();
+      return { erro: "E-mail e senha certos, mas o código não saiu: o envio de e-mails está com problema. O responsável já foi avisado. Tente de novo em alguns minutos.", st: 503 };
+    }
   }
   if (conhecido) return { pedido: token, por, minutos: PEDIDO_MIN };
   // Aviso no aparelho principal (se as notificações estiverem ligadas nele)
@@ -174,7 +182,7 @@ export async function pedirAparelho(env, conta, disp, req, base, { conhecido = f
     for (const sub of subs) await enviarPush(env, sub, { titulo: "Torvy: aparelho novo", texto: `${lugar(p)} quer entrar na sua conta. Para aprovar, abra Ajustes > Segurança no aparelho principal.`, tag: "aparelho" }, contatoVapid(env, base ? new URL(base) : null)).catch(() => {});
   }
   if (conta === "dono") await alertar(env, "aparelho:" + disp, `Pedido de entrada na sua conta de dono por um aparelho novo: ${lugar(p)}. Se não foi você, crie uma senha nova.`);
-  return { pedido: token, por, minutos: PEDIDO_MIN };
+  return { pedido: token, por, minutos: PEDIDO_MIN, ...(por.length ? {} : { semCodigo: true }) };
 }
 // Conclui o pedido (código certo ou aprovado no principal): libera o aparelho e cria a sessão
 async function concluir(env, p, req) {
