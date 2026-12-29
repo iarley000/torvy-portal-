@@ -1,23 +1,19 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.5";
+export const VERSAO = "2.7";
 export const NOVIDADES = {
-  data: "28/12/2026",
+  data: "29/12/2026",
   novo: [
-    "Esqueci a senha funciona para todo mundo: quem tem conta recebe o link de senha nova, e quem foi convidado e ainda não criou a conta recebe o convite de novo",
-    "O app avisa quando falta o e-mail completo na entrada e quando o envio de e-mails está com problema",
-    "O código de entrada não se perde se o celular recarregar a página quando você vai olhar o e-mail",
-    "O menu não abre mais por cima da tela de entrar",
+    "Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto",
+    "Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto",
   ],
   testar: [
-    "Na entrada, toque em Esqueci a senha com o seu e-mail completo e veja se o link chega",
+    "No chat, escreva \"analise meu mês em segundo plano\", feche a conversa e espere o aviso",
   ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
-    "Cérebro > Erros de entrada mostra quem não conseguiu entrar e por quê. Você recebe um aviso no segundo erro seguido e outro quando a entrada trava",
-    "Cérebro > E-mails do app mostra se cada e-mail chegou, voltou ou nem foi enviado, com o motivo",
-    "Cérebro > Convidar usuário: Copiar link do convite, para mandar você mesmo quando o e-mail não chega",
+    "Ative as notificações no aparelho (Plugins), para o aviso de tarefa pronta chegar com o app fechado",
   ],
 };
 export function textoVersao(dono) {

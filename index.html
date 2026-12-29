@@ -364,14 +364,6 @@ body:has(#lock.on) #fab{display:none}
 .skel i{display:block;height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,var(--hov) 25%,var(--line) 50%,var(--hov) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}.skel i.g{height:24px;width:60%}@keyframes skel{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 .gaAviso{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}.gaAviso[hidden]{display:none}.gaAviso p{margin:0;flex:1 1 260px}.gaAviso div{display:flex;gap:8px}@media(min-width:761px){.gaAviso{bottom:20px}}
 .m small .av{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);font-style:normal;font-size:10px;font-weight:700;margin-right:5px;vertical-align:-3px}
-.cham{position:fixed;inset:0;z-index:70;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}
-.cham[hidden]{display:none}.chamBox{width:min(440px,100%);display:grid;gap:14px;justify-items:center;text-align:center;color:var(--ink)}
-.chamTit{margin:0;font-weight:700;font-size:18px}.chamBola{width:132px;height:132px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;transition:transform .2s}.chamBola svg{width:56px;height:56px;color:var(--bg)}
-.cham[data-st=ouvindo] .chamBola{animation:chamPulsa 1.4s ease-in-out infinite}.cham[data-st=falando] .chamBola{animation:chamFala .5s ease-in-out infinite alternate}.cham[data-st=pensando] .chamBola{opacity:.6}
-@keyframes chamPulsa{50%{transform:scale(1.08)}}@keyframes chamFala{to{transform:scale(1.04)}}
-.chamSt{margin:0;font-size:16px;font-weight:600}.chamTx{margin:0;min-height:2.6em;max-height:30svh;overflow-y:auto;font-size:15px;line-height:1.45;color:var(--mut);white-space:pre-wrap}
-.chamVoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;text-align:left;font-size:13px}.chamVoz label{display:grid;gap:4px}.chamVoz select{min-height:40px}.chamVoz .btn{grid-column:1/-1}
-.chamBt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chamBt .btn{min-height:46px}.chamFim{background:#c53030!important;color:#fff!important;border-color:#c53030!important}.chamNota{font-size:12.5px;margin:0}
 .confDlg{z-index:80;border-color:var(--line);background:var(--bg);color:var(--ink);top:50%;bottom:auto!important;transform:translateY(-50%);box-shadow:0 0 0 100vmax rgb(0 0 0/.55),0 10px 30px rgb(0 0 0/.3);padding:18px;font-size:15px}.confDlg #confSim{background:#c53030;color:#fff;border-color:#c53030}.confDlg #confNao{color:var(--ink);border-color:var(--line);background:transparent}.confDlg p{color:var(--ink)}.desfz{z-index:79;padding:10px 12px 10px 16px}.desfz .btn{min-height:36px}
 .impBox{padding-bottom:0!important}@media(min-width:761px){.impBox{width:min(720px,100%)!important}}
 .impNum{display:flex;gap:10px 28px;flex-wrap:wrap;align-items:end}.impNum div{display:grid}.impNum b{font-size:20px}.impNum b.big{font-size:28px;margin:0}.impNum span{font-size:14px}
@@ -641,7 +633,7 @@ form[hidden]{display:none!important}
 .chat.tela .cin{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .chat.tela .m{font-size:15.5px}
 body.tvTela{overflow:hidden}
-.phh{gap:8px}.phh .voz{margin-left:auto}.phh .voz[hidden]+.tvModo{margin-left:auto}.phh .icb{width:36px;height:36px}
+.phh{gap:8px}.phh .icb{width:36px;height:36px}
 @media(prefers-reduced-motion:no-preference){.chat.tela{animation:tvIn .28s cubic-bezier(.2,.8,.2,1)}.app.lado .chat{animation:tvLado .28s cubic-bezier(.2,.8,.2,1)}}
 @keyframes tvIn{from{opacity:0;transform:scale(.985) translateY(10px)}}@keyframes tvLado{from{opacity:0;transform:translateX(24px)}}
 .fab{position:fixed;right:22px;bottom:24px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--nav);color:var(--navInk);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px -8px rgb(0 0 0/.45);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -787,14 +779,12 @@ html.travaFundo,html.travaFundo body{overflow:hidden!important;overscroll-behavi
 .tbl{max-width:100%}.tbl table{display:block;overflow-x:auto;max-width:100%}
 .aparMais{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.aparMais>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;padding:6px 0;color:var(--accTx,var(--acc))}
 .aparMais>summary::-webkit-details-marker{display:none}.aparMais>summary .mut{font-weight:400;font-size:13.5px}.aparMais>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-left:auto;transition:transform .2s}.aparMais[open]>summary svg{transform:rotate(180deg)}
-.pgMem{display:none}.pgChat.memOn .pgcM,.pgChat.memOn .pgcF,.pgChat.memOn .pgAnx{display:none!important}.pgChat.memOn .pgMem{display:block}
-.pgMem ul{margin:6px 0 0;padding-left:18px}.pgMem li{margin:3px 0}.memBt{min-height:32px!important;padding:4px 12px!important;font-size:13px!important}
 /* marca e botões importantes na cor escolhida */
 .marcaNome{color:var(--acc)!important}.marcaNome small{color:color-mix(in srgb,var(--acc) 55%,transparent)!important;opacity:1!important}
 .mTop svg,.mTop .lkWord{color:var(--acc)!important}.mTop .lkWord small{color:color-mix(in srgb,var(--acc) 55%,transparent)!important;opacity:1!important}
 .bb .bbAdd{background:var(--acc)!important;color:var(--onacc)!important}.bb .bbAdd svg{color:var(--onacc)!important;stroke:var(--onacc)!important}
 .aparMais>summary{flex-wrap:wrap;row-gap:2px}@media(max-width:520px){.aparMais>summary .mut{display:none}}
-.chat.memOn #msgs,.chat.memOn #chips,.chat.memOn #fChat{display:none!important}.chat.memOn #tvMem{display:block;flex:1;overflow:auto;padding:16px 18px}.phh .memBt{white-space:nowrap}.phh .voz{white-space:nowrap}#tvModo[hidden]{display:none!important}.mSm{display:none}@media(max-width:520px){.mLg{display:none}.mSm{display:inline}.phh>div{min-width:0}.phh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.memBt{padding:4px 12px!important}.phh .voz{font-size:0!important;padding:0 10px}.phh .voz::before{content:"Ouvir";font-size:12.5px}}
+#tvModo[hidden]{display:none!important}
 .sairDlg{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}.sairDlg[hidden]{display:none}.sairBox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px -20px rgb(0 0 0/.5)}.sairBox h3{margin:0 0 8px;font-size:19px}.sairBox p{margin:0 0 18px;font-size:14.5px;line-height:1.5}.sairAc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.sairAc .btn{min-height:44px;padding:10px 18px}
 /* Notificações: caixa de entrada */
 .objLinha{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.objLinha h3{margin:0 0 2px}.objLinha p{margin:0;font-size:14.5px}.objLinha .btn{flex:none}
@@ -979,10 +969,6 @@ main li:has(button[data-deltx],button[data-delconta],button[data-delrec],button[
 /* 2.3: conversa com topo fixo, botão de áudio, Carteira em blocos, relatório em página nova, espaços */
 .chat .phh{flex-shrink:0}.chat .msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media(max-width:760px){.chat.tela{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}.chat.tela .phh{padding-top:max(14px,env(safe-area-inset-top,0px))}}
-#voz{margin-left:auto}#voz svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#voz[aria-pressed=false] .vzOn,#voz[aria-pressed=true] .vzOff{display:none}.phh #voz{padding:0;border-radius:50%;min-height:0;font-size:0!important;background:var(--card);color:var(--ink);border:1px solid var(--line)}.phh #voz::before{content:none}
-.phh #voz[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
-.phh .voz[hidden]+.tvModo{margin-left:0}
 /* Carteira: cada seção é um bloco só, com a setinha; sem título repetido */
 section[data-v=fin] #fatCard{margin:0 0 18px}
 section[data-v=fin] .carNav{margin-bottom:16px}
@@ -1262,6 +1248,118 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
  .relTop>.grow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.subD summary svg{transition:none}}
+/* ---------- Conversas: tela cheia com histórico na lateral; nas páginas, um campo só ---------- */
+.chat{flex-direction:row;position:relative}
+.cvMain{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;height:100%}
+.cvLat{flex:none;width:280px;min-height:0;display:flex;flex-direction:column;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--ink) 4%,var(--bg));border-right:1px solid var(--line);z-index:3}
+.cvFundo{display:none}
+.cvTopo{display:flex;align-items:center;gap:6px;padding:0 0 4px 6px}
+.cvTopo .casa{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--acc)}.cvTopo .casa svg{width:28px;height:28px;flex:none}
+.cvMarca{font-size:21px;font-weight:700;letter-spacing:-.03em}.cvMarca small{font-size:.6em;font-weight:600}
+.cvTopo .icb,.phh .icb,.cvVoz .icb{width:40px;height:40px;background:transparent;border-color:transparent}.cvTopo .icb:hover,.phh .icb:hover{background:var(--hov)}
+.cvLin{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.cvLin:hover,.cvLin[aria-pressed=true]{background:var(--hov)}.cvLin svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cvNova svg{padding:3px;border-radius:50%;background:var(--acc);color:var(--onacc);width:24px;height:24px;margin:0 -2px}
+.cvLat .busca{width:100%;min-height:40px;border-radius:10px;font-size:16px}
+.cvLista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:4px -4px 0;padding:0 4px}
+.cvLista h4,.cvLista summary{display:flex;align-items:center;gap:6px;margin:0;padding:12px 10px 4px;font-size:12.5px;font-weight:600;color:var(--mut);letter-spacing:0;cursor:default}
+.cvLista summary{cursor:pointer;list-style:none;min-height:36px}.cvLista summary::-webkit-details-marker{display:none}.cvLista summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .18s}.cvLista details[open]>summary svg{transform:none}
+.cvFil{display:block;width:100%;margin:8px 0 0;min-height:38px;font-size:14px;border-radius:10px;background-color:transparent}
+.cvI{display:flex;align-items:center;border-radius:10px;min-width:0}.cvI:hover{background:var(--hov)}.cvI.on{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.cvI>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 4px 6px 10px;background:none;border:0;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.cvI b{flex:1;min-width:0;font-weight:450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvI.on b{font-weight:600}
+.cvI small{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mut)}
+.cvI .cvOp{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;display:none;place-items:center}.cvI .cvOp svg{width:18px;height:18px;fill:currentColor}
+.chat.cfg .cvI.on:not(:hover){background:none}.cvI.on .cvOp,.cvI:hover .cvOp,.cvI:focus-within .cvOp{display:grid}
+.cvPonto{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.cvVazio{padding:14px 10px;margin:0;font-size:14px;color:var(--mut)}
+.cvPe{border-top:1px solid var(--line);padding-top:6px}.cvPe small{display:block;padding:2px 10px 0;font-size:12px;color:var(--mut)}
+.chat .phh{gap:4px;padding:8px 10px;border-bottom:0}.chat.tela .phh{padding:max(8px,env(safe-area-inset-top,0px)) 10px 8px}
+.phh .icb svg{width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}#cvLatBt{position:relative}#cvLatBt.novo::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
+.cvTit{min-width:0;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 8px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer;font:inherit}.cvTit:hover{background:var(--hov)}.cvTit[hidden]{display:none}
+.phh .cvTit b{display:block;min-width:0;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phh .cvTit svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cvTit.fixo{cursor:default;pointer-events:none}.cvTit.fixo svg{display:none}
+.cvTitIn{flex:1 1 200px;min-width:0;max-width:420px;min-height:40px;font-size:16px;border-radius:10px}
+.chat.tela .msgs,.chat .msgs{padding:18px max(14px,calc(50% - 370px)) 24px;gap:14px;background:var(--bg)}
+.chat.tela .chips,.chat.tela .cin,.chat .cin{padding:6px max(12px,calc(50% - 382px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.chat .chips{border-top:0}.chat .chips:empty{display:none}.chat .cin,.chat.tela .cin{border-top:0;background:var(--bg)}
+.chat .m{font-size:16px;line-height:1.55}
+.chat .m.bot{align-self:stretch;max-width:100%;background:none!important;border:0;padding:0 2px}
+.chat .m.eu{max-width:min(85%,560px);padding:10px 15px;border-radius:18px;background:color-mix(in srgb,var(--ink) 9%,var(--bg));color:var(--ink)}
+.chat .m small{display:block;margin-top:4px;font-size:12px;color:var(--mut);opacity:1;text-align:left}.chat .m.eu small{text-align:right}
+.chat .m.bot.dig{padding:6px 2px}
+.cvMais{align-self:center;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:38px;font:inherit;font-size:14px;cursor:pointer}
+.cvOla{margin:auto;text-align:center;max-width:460px;padding:12px}.cvOla svg{width:44px;height:44px;color:var(--acc)}.cvOla h3{margin:12px 0 6px;font-size:clamp(22px,6vw,30px);font-weight:600;letter-spacing:-.02em;text-wrap:balance}.cvOla p{margin:0;color:var(--mut);font-size:15.5px}
+.cvCfg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px max(16px,calc(50% - 340px)) calc(32px + env(safe-area-inset-bottom,0px))}.cvCfg[hidden]{display:none}
+.chat.cfg #msgs,.chat.cfg #chips,.chat.cfg .cin,.chat.cfg #cham{display:none!important}
+.cvCfg section{display:block!important;padding:18px 0;border-top:1px solid var(--line)}.cvCfg section:first-child{border-top:0}.cvCfg h3{margin:0 0 4px;font-size:17px}.cvCfg p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.cvCfg li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.cvCfg ul{list-style:none;margin:0 0 10px;padding:0}.cvCfg li:last-child{border-bottom:0}
+.cvCfg .cvAdd{display:flex;gap:8px}.cvCfg .cvAdd input{flex:1;min-width:0}.cvCfg input:not([type=checkbox],[type=range]),.cvCfg select,.cvCfg textarea{font-size:16px;min-height:44px;border-radius:12px;width:100%}.cvCfg textarea{resize:vertical;padding:10px 12px;font-family:inherit}
+.cvCfg label.l{display:grid;gap:5px;margin:0 0 12px;font-size:14px;color:var(--mut)}.cvCfg label.ck{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;font-size:15px}.cvCfg label.ck input{width:20px;height:20px;margin:0;flex:none}.cvCfg input[type=range]{width:100%}
+.cmpVoz{display:none;flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc);place-items:center;cursor:pointer}.cmpVoz svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#fChat:not(.gravando,.temAnx) .cmpTxt:placeholder-shown~.cmpBar .cmpVoz{display:grid}#fChat:not(.gravando,.temAnx) .cmpTxt:placeholder-shown~.cmpBar .cmpEnv{display:none!important}
+/* voz dentro da conversa: uma barra no lugar do campo */
+.cvVoz{display:flex;align-items:center;gap:10px;margin:6px max(12px,calc(50% - 382px)) calc(12px + env(safe-area-inset-bottom,0px));padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:26px;background:var(--card)}.cvVoz[hidden]{display:none}.chat.emVoz .cin{display:none!important}
+.cvOnda{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer}.cvOnda i{width:3px;height:8px;border-radius:3px;background:var(--onacc);transform-origin:50% 50%}
+.cvVozT{flex:1;min-width:0}.cvVozT span{display:block;font-size:15px;font-weight:550;line-height:1.3}.cvVozT small{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cvVoz .icb svg{width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}#chamFim{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+@keyframes cvBarra{0%,100%{transform:scaleY(1)}50%{transform:scaleY(2.7)}}
+.cvVoz:is([data-st=ouvindo],[data-st=falando]) .cvOnda i{animation:cvBarra 1.1s ease-in-out infinite}.cvVoz[data-st=falando] .cvOnda i{animation-duration:.6s}.cvOnda i:nth-child(2){animation-delay:.12s!important}.cvOnda i:nth-child(3){animation-delay:.24s!important}.cvOnda i:nth-child(4){animation-delay:.36s!important}.cvOnda i:nth-child(5){animation-delay:.48s!important}.cvVoz[data-st=pensando] .cvOnda{opacity:.6}
+@media(prefers-reduced-motion:reduce){.cvOnda i{animation:none!important}}
+/* computador: lateral fixa, recolhível. Celular e conversa fixada ao lado: gaveta */
+@media(min-width:900px){.chat.tela.semLat .cvLat{display:none}.chat.tela:not(.semLat) :is(#cvLatBt,#cvNova2){display:none}}
+@media(max-width:899px){.chat.tela .cvLat{position:absolute;inset:0 auto 0 0;width:min(320px,86%);transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+ .chat.tela.gav .cvLat{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+ .chat.tela.gav .cvFundo{display:block;position:absolute;inset:0;z-index:2;background:rgb(0 0 0/.45)}}
+.app.lado .cvLat{position:absolute;inset:0 auto 0 0;width:min(300px,88%);display:none}.app.lado .chat.gav .cvLat{display:flex}.app.lado .chat.gav .cvFundo{display:block;position:absolute;inset:0;z-index:2;background:rgb(0 0 0/.35)}
+@media(max-width:340px){.cvVoz{gap:6px;padding-left:10px}.cvOnda{width:42px;height:42px}.cvVoz .icb{width:36px;height:36px}.cvVozT span{font-size:14px}.phh .icb{width:36px}.chat .phh{gap:2px;padding-left:6px;padding-right:6px}}
+/* agentes */
+.chat .m small,.cvI small,.cvPe small,.cvLista h4,.cvLista summary{color:color-mix(in srgb,var(--mut) 72%,var(--ink))}
+.cvAgN{display:block;margin:0 0 2px;font-size:13px;font-weight:650;color:color-mix(in srgb,var(--acc) 78%,var(--ink))}
+.phh .cvTit b,.cvOla h3,.cvCfg h3,.cvTopo .casa{color:color-mix(in srgb,var(--acc) 72%,var(--ink))}.cvCfg :is(input[type=checkbox],input[type=range]){accent-color:var(--acc)}
+.chat .m.bot.dig{display:block}.chat .m.dig span{display:flex;gap:5px;padding:6px 0}.chat .m.dig i{background:var(--acc)}
+.cvAgs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0}.cvAgs button{min-height:40px;padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}.cvAgs button:hover{background:var(--hov)}.cvAgs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.cvAgBt{display:flex;align-items:center;gap:3px;min-width:0;min-height:36px;padding:4px 6px 4px 10px;border:0;border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}.cvAgBt[hidden],#fChat.gravando .cvAgBt{display:none}.cvAgBt:hover{background:var(--hov)}.cvAgBt.on{color:var(--ink);font-weight:600}.cvAgBt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvAgBt svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* "Fale com o Torvy": celular, fixo embaixo com o botão do Torvy na mesma linha; computador, só o botão flutuante */
+#fab.fab{background:linear-gradient(var(--acc),var(--acc)) padding-box,conic-gradient(from var(--fabAng),color-mix(in srgb,var(--acc) 12%,#fff),color-mix(in srgb,var(--acc) 70%,#777),color-mix(in srgb,var(--acc) 25%,#fff),color-mix(in srgb,var(--acc) 80%,#333),color-mix(in srgb,var(--acc) 12%,#fff)) border-box!important;color:var(--onacc)}
+.fale{display:flex;align-items:center;height:54px;border:1px solid var(--line);border-radius:27px;background:var(--card);color:var(--ink)}
+.fale button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;height:100%}.faleB{flex:1;min-width:0;padding:0 4px 0 20px!important;text-align:left;font-size:16px!important;color:var(--mut)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:27px 0 0 27px}.faleM{flex:none;width:50px;display:grid;place-items:center;color:var(--acc)!important;border-radius:0 27px 27px 0}.faleM svg{width:20px;height:20px}
+#faleT{display:none}
+/* o modelo da tela (Ajustes) marca o html: torvyCampo mostra a barra; menuB é o menu embaixo, e aí os atalhos já estão nele; torvyRola é a barra encolhida */
+.faleA{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:28px;background:var(--card);overflow:hidden}.faleA button{flex:1 1 0;min-width:0;display:grid;place-items:center;padding:0;border:0;border-radius:24px;background:none;color:var(--ink);cursor:pointer}.faleA svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.faleA [aria-current=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--accT,var(--acc))}
+@media(max-width:760px){html.torvyCampo{--falaB:calc(var(--menuB,0px) + 10px + env(safe-area-inset-bottom,0px));--falaH:64px}html.torvyCampo:not(.menuB,.torvyRola){--falaH:126px}
+ .torvyCampo #faleT{display:block;position:fixed;z-index:40;left:12px;right:12px;bottom:var(--falaB);height:0}
+ #faleT>*{position:absolute;bottom:0;box-shadow:0 8px 26px -8px rgb(0 0 0/.35);transition:left .26s cubic-bezier(.2,.8,.2,1),right .26s cubic-bezier(.2,.8,.2,1),bottom .26s cubic-bezier(.2,.8,.2,1)}
+ #faleT .fale{left:0;right:0;bottom:62px}#faleT .faleA{left:0;right:62px;height:54px}.faleA button{transition:opacity .18s,flex-grow .26s}
+ .torvyRola #faleT .fale{left:62px;right:62px;bottom:0}.torvyRola #faleT .faleA{right:calc(100% - 54px)}.torvyRola .faleA{gap:0}.torvyRola .faleA button:not([aria-current=true]){flex:0 0 0;opacity:0;visibility:hidden}.torvyRola .faleA [aria-current=true]{background:none}
+ .menuB #faleT .faleA{display:none}.menuB #faleT .fale{left:0;right:62px;bottom:0}
+ .torvyCampo #fab.fab{left:auto!important;top:auto!important;right:12px!important;bottom:var(--falaB)!important;width:54px;height:54px;animation:none}
+ .torvyCampo body.rolando #fab.fab{opacity:1;pointer-events:auto}
+ .torvyCampo main{padding-bottom:calc(var(--menuB,0px) + 160px + env(safe-area-inset-bottom,0px))}
+ .torvyCampo :is(.toTop,.desfz,.avCurto){bottom:calc(var(--menuB,0px) + var(--falaH) + 16px + env(safe-area-inset-bottom,0px))}
+ .torvyCampo body:is(.tvTela,.relAberta,.ntfAberta) #faleT,.torvyCampo body:has(#lock.on,.intro.on) #faleT,.torvyCampo body:has(main :is(textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button])):focus) :is(#faleT,#fab){display:none}
+ body.tvTela :is(.desfz,.avCurto){bottom:calc(120px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:350px){.torvyRola #faleT .faleM{display:none}.torvyRola #faleT .faleB{padding:0 10px!important;font-size:15px!important;text-align:center}}
+@media(prefers-reduced-motion:reduce){#faleT>*,.faleA button{transition:none!important}}
+/* tarefas em segundo plano e painel da direita */
+.cvTk{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.cvTk:hover{background:var(--hov)}.cvTk span{flex:1;min-width:0}.cvTk b{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.cvTk small{display:block;margin-top:2px;font-size:13px;color:color-mix(in srgb,var(--mut) 72%,var(--ink))}
+.msgs .cvTk{align-self:flex-end;max-width:min(86%,420px)}
+.cvTk i,.panS i{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:2px solid var(--mut)}.panS i{margin:0}:is(.cvTk,.panS).ok i{background:var(--acc);border-color:var(--acc)}:is(.cvTk,.panS).erro i{border-color:var(--bad,#c0392b)}:is(.cvTk,.panS).rod i{border-color:var(--acc);border-right-color:transparent}
+@media(prefers-reduced-motion:no-preference){:is(.cvTk,.panS).rod i{animation:tarGira 1s linear infinite}}@keyframes tarGira{to{transform:rotate(1turn)}}
+.cvTk.nova{border-color:var(--acc)}
+.cvPan{display:none;flex-direction:column;flex:none;width:330px;min-height:0;background:color-mix(in srgb,var(--ink) 4%,var(--bg));border-left:1px solid var(--line)}
+.chat.tela.pan .cvPan{display:flex}.chat.panAb .cvPan{display:flex;position:absolute;inset:0 0 0 auto;z-index:4;width:min(350px,90%)}.chat.panAb .cvFundo{display:block!important;position:absolute;inset:0;z-index:3;background:rgb(0 0 0/.45)}
+@media(prefers-reduced-motion:no-preference){.chat.panAb .cvPan{animation:panIn .24s cubic-bezier(.2,.8,.2,1)}}@keyframes panIn{from{transform:translateX(60px);opacity:0}}
+.cvPanT{display:flex;align-items:center;gap:4px;padding:max(8px,env(safe-area-inset-top,0px)) 8px 8px 12px}.cvPanT [role=tablist]{display:flex;gap:2px}.cvPanT [role=tab]{position:relative;min-height:36px;padding:6px 14px;border:0;border-radius:10px;background:none;color:color-mix(in srgb,var(--mut) 72%,var(--ink));font:inherit;font-size:14.5px;cursor:pointer}.cvPanT [role=tab][hidden]{display:none}.cvPanT [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font-weight:600}
+.cvPanT .icb{width:40px;height:40px;background:transparent;border-color:transparent}.cvPanT .icb svg{width:20px;height:20px}
+.cvPanC{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px calc(18px + env(safe-area-inset-bottom,0px));font-size:14.5px;line-height:1.5}.cvPanC p{margin:0 0 10px;color:color-mix(in srgb,var(--mut) 72%,var(--ink))}.cvPanC h3{margin:8px 0 6px;font-size:17px;overflow-wrap:anywhere;color:color-mix(in srgb,var(--acc) 72%,var(--ink))}.cvPanC h4{margin:16px 0 4px;font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--mut) 72%,var(--ink))}.cvPanC section:first-child h4{margin-top:4px}
+.cvPanC ul{margin:0;padding:0;list-style:none}.cvPanC li{padding:5px 0;overflow-wrap:anywhere}.panL{display:grid;gap:8px}.panI{display:block;width:100%;min-height:42px;margin:0;padding:8px 10px;margin-left:-10px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.panI:hover{background:var(--hov)}.panI b{display:block;font-weight:550}.panI small{font-size:13px;color:color-mix(in srgb,var(--mut) 72%,var(--ink))}
+.panV{margin-left:-10px;width:auto!important}.panS{display:flex;align-items:center;gap:8px;font-size:13.5px}.panP{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow-wrap:anywhere}.panR{white-space:pre-wrap;overflow-wrap:anywhere}.panB{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#fab.tarN::after,#cvPanBt.tarN::after,.cvPanT .tarN::after,#faleT .fale.tarN::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}#cvPanBt{position:relative}#fab.tarN::after{top:0;right:0;width:12px;height:12px;background:var(--bg);box-shadow:0 0 0 3px var(--acc)}#faleT .fale.tarN::after{top:-1px;right:14px}.cvPanT .tarN::after{box-shadow:none;top:7px;right:5px;width:6px;height:6px}
+#tarAv{z-index:95}#tarAv[hidden]{display:none}
+@media(max-width:899px){.chat .cmpTxt,.cvJeito,#cvMemX{font-size:16px!important}}
+@media(max-width:420px){#tvModo{display:none}#tarChip:not([hidden])~*{flex-shrink:0}}
+.msgs .cvTk{flex:none}.cvPanBt{flex:none}#fab.tarN::after{inset:-1px -1px auto auto;margin:0;padding:0;animation:none;opacity:1;transform:none;filter:none;mask:none;-webkit-mask:none}
+@media(max-width:480px){.cmp:has(#tarChip:not([hidden])) #cvAgBt{display:none}}
 </style>
 </head>
 <body>
@@ -1752,11 +1850,26 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
   <footer class="lfoot" id="lfoot"></footer>
 </div></main>
 <aside class="chat" id="phone">
-  <div class="phh"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><b>Torvy</b><small id="zapSt">Assistente de IA</small></div><span class="grow"></span><button type="button" class="btn memBt" id="tvMemBt"><span class="mLg">Consultar a memória</span><span class="mSm">Memória</span></button><button type="button" class="icb voz" id="voz" aria-pressed="false" aria-label="Ouvir as respostas em voz alta" title="Ouvir as respostas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z"/><path class="vzOn" d="M15.6 9.3a3.8 3.8 0 0 1 0 5.4M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="vzOff" d="m16 9.8 4.4 4.4m0-4.4L16 14.2"/></svg></button><button type="button" class="icb" id="tvLigar" aria-label="Chamada de voz com o Torvy" title="Chamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button type="button" class="icb tvModo" id="tvModo" aria-label="Fixar ao lado" title="Fixar ao lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button><button type="button" class="icb" id="tvFecha" aria-label="Fechar o Torvy (Esc)" title="Fechar · Esc">×</button></div>
+  <div class="cvLat" id="cvLat" role="navigation" aria-label="Histórico de conversas">
+    <div class="cvTopo"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para o Painel"><svg aria-hidden="true"><use href="#logo"/></svg><span class="cvMarca">torvy<small>.AI</small></span></button><span class="grow"></span><button type="button" class="icb" id="cvLatX" aria-label="Fechar o histórico" title="Fechar o histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button></div>
+    <button type="button" class="cvLin" id="cvNova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova conversa</span></button>
+    <input type="search" class="busca" id="cvBusca" placeholder="Buscar conversas" aria-label="Buscar conversas" autocomplete="off" enterkeyhint="search">
+    <div class="cvLista" id="cvLista"></div>
+    <div class="cvPe"><button type="button" class="cvLin" id="tvMemBt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Memória e ajustes</span></button><small id="zapSt">Assistente de IA</small></div>
+  </div>
+  <div class="cvFundo" id="cvFundo"></div>
+  <div class="cvMain" id="cvMain">
+  <div class="phh"><button type="button" class="icb" id="cvLatBt" aria-controls="cvLat" aria-expanded="false" aria-label="Abrir o histórico" title="Histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button><button type="button" class="cvTit" id="cvTit" aria-haspopup="menu"><b id="cvTitTx">Nova conversa</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><input class="cvTitIn" id="cvTitIn" maxlength="60" aria-label="Nome da conversa" hidden><span class="grow"></span><button type="button" class="icb" id="cvNova2" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icb tvModo" id="tvModo" aria-label="Fixar ao lado" title="Fixar ao lado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 4-6 6m0-4.5V10h4.5M4 20l6-6m0 4.5V14H5.5"/></svg></button><button type="button" class="icb" id="cvPanBt" aria-controls="cvPan" aria-expanded="false" aria-label="Tarefas e contexto" title="Tarefas e contexto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button><button type="button" class="icb" id="tvFecha" aria-label="Fechar o Torvy (Esc)" title="Fechar · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="msgs" id="msgs"></div>
-  <div class="tvMem pgMem" id="tvMem"></div>
+  <div class="cvCfg" id="tvMem" hidden></div>
   <div class="chips" id="chips"></div>
-  <div class="cin cinW"><div class="pgAnx" hidden></div><form class="cmp" id="fChat"><textarea class="cmpTxt " id="cIn" rows="1" placeholder="Mensagem" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy"></textarea><div class="cmpOnda" aria-hidden="true"><canvas></canvas><span class="cmpT">0:00</span></div><div class="cmpBar"><button type="button" class="cmpMais" aria-label="Anexar e importar" aria-haspopup="menu" title="Anexar e importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="pgArq" accept="image/*,application/pdf,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv,.txt,.ofx,text/plain,.xls,application/vnd.ms-excel,application/octet-stream" hidden><span class="grow"></span><button type="button" class="mic cmpMic " id="mic" aria-label="Gravar áudio" title="Gravar áudio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn cmpEnv" aria-label="Enviar" title="Enviar (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form></div>
+  <div id="cham" class="cvVoz" role="group" aria-label="Conversa por voz" data-st="" hidden><button type="button" class="cvOnda" id="chamBola" aria-label="Interromper a fala"><i></i><i></i><i></i><i></i><i></i></button><div class="cvVozT"><span id="chamSt" aria-live="polite"></span><small id="chamTx"></small></div><button type="button" class="icb" id="chamPausa" aria-label="Pausar" title="Pausar"></button><button type="button" class="icb" id="chamFim" aria-label="Encerrar a voz" title="Encerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="cin cinW"><div class="pgAnx" hidden></div><form class="cmp" id="fChat"><textarea class="cmpTxt " id="cIn" rows="1" placeholder="Mensagem" maxlength="2000" autocomplete="off" aria-label="Mensagem para o Torvy"></textarea><div class="cmpOnda" aria-hidden="true"><canvas></canvas><span class="cmpT">0:00</span></div><div class="cmpBar"><button type="button" class="cmpMais" aria-label="Anexar e importar" aria-haspopup="menu" title="Anexar e importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="pgArq" accept="image/*,application/pdf,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv,.txt,.ofx,text/plain,.xls,application/vnd.ms-excel,application/octet-stream" hidden><button type="button" class="cvAgBt" id="cvAgBt" aria-haspopup="menu" title="Escolher o agente"><span>Torvy</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><button type="button" class="cvAgBt on" id="tarChip" aria-label="Segundo plano ligado. Tocar para desligar" hidden><span>Segundo plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span class="grow"></span><button type="button" class="mic cmpMic " id="mic" aria-label="Gravar áudio" title="Gravar áudio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cmpVoz" id="tvLigar" aria-label="Conversar por voz" title="Conversar por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></svg></button><button class="btn cmpEnv" aria-label="Enviar" title="Enviar (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form></div>
+</div>
+  <aside class="cvPan" id="cvPan" aria-label="Tarefas e contexto">
+    <div class="cvPanT"><div role="tablist" aria-label="Painel"><button type="button" role="tab" id="cvAbaT" aria-controls="cvPanC" aria-selected="true">Tarefas</button><button type="button" role="tab" id="cvAbaC" aria-controls="cvPanC" aria-selected="false">Contexto</button></div><span class="grow"></span><button type="button" class="icb" id="cvPanX" aria-label="Fechar o painel" title="Fechar o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cvPanC" id="cvPanC" role="tabpanel"></div>
+  </aside>
 </aside>
 </div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
@@ -1862,6 +1975,7 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
 </div>
 <div id="tip" role="tooltip" hidden></div>
 <button type="button" class="fab" id="fab" aria-label="Falar com o Torvy (C). Segure e arraste para mudar de lugar" title="Torvy · segure para arrastar"><svg aria-hidden="true"><use href="#logo"/></svg></button>
+<div class="noprint" id="faleT"></div>
 <div class="ctx" id="ctx" role="menu" hidden></div>
 <nav class="bb" aria-label="Menu principal">
   <button data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel</button>
@@ -1992,12 +2106,6 @@ section[data-v=fin] #fatCard{margin:4px 0 0}.fatNav{display:flex;align-items:cen
     <div class="expFoot"><span class="mut" id="expDica"></span><button type="button" class="btn ghost" id="expIr" hidden></button></div>
   </div>
 </div>
-<div id="cham" class="cham" role="dialog" aria-modal="true" aria-label="Chamada de voz com o Torvy" hidden>
-  <div class="chamBox"><p class="chamTit">Chamada com o Torvy</p><div class="chamBola" id="chamBola" aria-hidden="true"><svg><use href="#logo"/></svg></div>
-    <p class="chamSt" id="chamSt" aria-live="polite">Toque em Começar</p><p class="chamTx" id="chamTx"></p>
-    <div class="chamVoz"><label>Voz<select id="chamVoz"></select></label><label>Velocidade <span id="chamVelN">1,1x</span><input type="range" id="chamVel" min="0.8" max="1.5" step="0.05" value="1.1"></label><button type="button" class="btn ghost" id="chamTeste">Ouvir a voz</button></div>
-    <div class="chamBt"><button type="button" class="btn ghost" id="chamResumo">Resumo do dia por voz</button><button type="button" class="btn ghost" id="chamPausa">Pausar</button><button type="button" class="btn chamFim" id="chamFim">Encerrar</button></div>
-    <p class="mut chamNota">O Torvy escuta, responde em voz e volta a escutar. A voz sai do próprio aparelho; só a sua fala vai para o servidor ser transcrita.</p></div></div>
 <div id="ntfAb" class="ntfAb" role="dialog" aria-modal="true" aria-labelledby="ntfAbT" hidden><div class="ntfAbBox"><div class="ntfAbTop"><span class="ntfAbMarca"><svg aria-hidden="true"><use href="#logo"/></svg><span class="ntfAbW">torvy<small>.AI</small></span><span class="ntfAbCx">Notificações</span></span><button type="button" class="ntfAbX" id="ntfAbX" aria-label="Fechar notificação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ntfAbCab"><p class="ntfAbDe">De <b>Torvy</b> · <span id="ntfAbQ"></span></p><p class="ntfAbC" id="ntfAbC"></p><p class="ntfAbL">Assunto</p><h3 id="ntfAbT"></h3></div><p class="ntfAbOla" id="ntfAbOla"></p><div class="ntfAbTx" id="ntfAbTx"></div><p class="ntfAbAss">Até logo,<br><b>Torvy</b></p><div class="ntfAc ntfAbAc" id="ntfAbAc"></div></div></div>
 <div id="relPg" class="relPg" role="dialog" aria-modal="true" aria-labelledby="relT" hidden><div class="relBox"><div class="relHead"><button type="button" class="icb" id="relX" aria-label="Fechar o relatório (Esc)" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="grow"><small class="mut" id="relC">Relatório</small><h2 id="relT">Relatório</h2></div></div><div class="relCorpo" id="relCorpo"></div><div class="relPerg" id="relPerg"></div></div></div>
 <div id="carga" class="carga" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="cargaT" tabindex="-1" hidden><p id="cargaT"><b id="cargaA"></b><span><span id="cargaB"></span> <b id="cargaC"></b></span></p><div class="cargaR"><svg id="cargaS" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="cargaN"><b id="cargaN">0</b><small>%</small></div></div><small class="mut" id="cargaD"></small></div>
@@ -2045,10 +2153,10 @@ function exemplo(){
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
-const VERSAO='2.6'; /* versão do app (site) */
-const VERSAO_SRV='2.5'; /* versão do servidor que este app espera: igual a whatsapp/src/versao.js. Só suba quando o Worker mudar */
+const VERSAO='2.7'; /* versão do app (site) */
+const VERSAO_SRV='2.7'; /* versão do servidor que este app espera: igual a whatsapp/src/versao.js. Só suba quando o Worker mudar */
 /* novidades desta versão: o próprio app avisa uma vez (página de notificação + aviso no aparelho), sem depender do servidor */
-const NOVIDADES_APP=['Página inicial limpa: bom dia, previsão do tempo, a programação do dia e quatro quadros','Carteira em três blocos com seta: Contas a pagar, Saldo da carteira e Cartões. Toque no cartão para ver a fatura, os lançamentos e o vencimento','Calendário novo: toque na data para ver a rotina do dia, acrescentar algo e feche no X','Lançamentos em página própria: busca, filtros e o olho, que esconde os valores na tela','Ajustes em cinco blocos, com Acessibilidade: idioma, estilo e tamanho da letra e zoom','No celular, escolha o modelo de tela em Ajustes > Interface','Atualizar e importar mostram quanto falta, em porcentagem','Entrada e recuperação de senha mais claras: o app avisa quando falta o e-mail completo e não perde o código','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque'];
+const NOVIDADES_APP=['Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto','Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto','No celular, o campo Fale com o Torvy fica embaixo, com atalhos, e encolhe quando você rola a página','Página inicial limpa: bom dia, previsão do tempo, a programação do dia e quatro quadros','Carteira em três blocos com seta: Contas a pagar, Saldo da carteira e Cartões. Toque no cartão para ver a fatura, os lançamentos e o vencimento','Calendário novo: toque na data para ver a rotina do dia, acrescentar algo e feche no X','Lançamentos em página própria: busca, filtros e o olho, que esconde os valores na tela','Ajustes em cinco blocos, com Acessibilidade: idioma, estilo e tamanho da letra e zoom','No celular, escolha o modelo de tela em Ajustes > Interface','Atualizar e importar mostram quanto falta, em porcentagem','Entrada e recuperação de senha mais claras: o app avisa quando falta o e-mail completo e não perde o código','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque'];
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -2461,13 +2569,112 @@ function renderNotes(){
   if(n){if(document.activeElement!==$('#nT'))$('#nT').value=n.t;if(document.activeElement!==$('#nB'))$('#nB').value=n.b;$('#nInfo').textContent='Editada '+new Date(n.u).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
 }
 const EQUIPE={fin:['Torvy','Finanças'],rot:['Torvy','Rotina e treino'],die:['Torvy','Alimentação'],ag:['Torvy','Agenda e projetos']};
-var chatSig='';
+/* ---------- Conversas: cada uma é uma lista de mensagens em S.chatPg (a geral é S.chat; a de um projeto fica no projeto).
+   S.convs guarda assunto, nome e se está fixada; S.convX marca o que foi apagado, para não voltar de outro aparelho (negativo = desfeito) ---------- */
+var chatSig='',cvAt='geral',cvAg='',cvPag='',cvCtx='',busyAg='',busyCv=null,cvQtd=80,cvLatSig='',cvFil='',cvAnal='',cvProjAb=false;
+const CV_MAX=700000;
+function CONVS(){return Array.isArray(S.convs)?S.convs:(S.convs=[])}
+function cvMeta(id){return CONVS().find(c=>c.id===id)}
+function cvProj(id){return String(id).startsWith('pj:')?PROJ().find(p=>p.id===id.slice(3)):null}
+function cvMsgs(id){if(id==='geral')return Array.isArray(S.chat)?S.chat:(S.chat=[]);if(id==='novo')return[];if(id.startsWith('pj:'))return cvProj(id)?.chat||[];const l=S.chatPg?.[id];return Array.isArray(l)?l:[]}
+function cvHa(id){return id==='geral'||id==='novo'||(id.startsWith('pj:')?!!cvProj(id):Array.isArray(S.chatPg?.[id])||!!cvMeta(id))}
+/* agentes: o Torvy chama o certo pelo assunto da mensagem, ou a pessoa escolhe um no campo. Os nomes são os mesmos do Cérebro */
+const CV_AG={fin:'Financeiro',ag:'Agenda',rot:'Rotina',proj:'Metas e projetos',pla:'Planejamento',rel:'Relatórios',emp:'Empresas'};
+const CV_RE=[['rel',/\b(relatorios?|evolucao|comparativo)\b/],['pla',/\b(planej\w*|objetivo|planos? (de|para|pra|do)|monte um plano)\b/],['emp',/\b(empresas?|faturamento|faturei|vendi|vendas?|lucro|mercado livre|shopee|cnpj|mei)\b/],
+  ['fin',/(\br\$|\b(gast\w+|pagu?ei|pagar|comprei|compras?|recebi|receber|salario|dinheiro|saldo|contas?|boletos?|pix|cart(ao|oes)|orcamento|invest\w+|reais|extrato|faturas?|parcelas?|bancos?|dividas?|economizar|juros|nubank|itau|bradesco|santander|inter|picpay|mercado pago)\b)/],
+  ['rot',/\b(trein\w+|academia|musculacao|corrida|correr|habitos?|rotina|exercicios?|tarefas?|acordar|dormir)\b/],['proj',/\b(projetos?|metas?|etapas?|prazos?)\b/],['ag',/\b(agend\w+|reuni(ao|oes)|compromissos?|marcar|marque|desmar\w+|remarcar|lembr(ar|e|a|ete|etes) (de|do|da|me|as)|me lembr\w+|calendario|consulta)\b/]];
+function cvAgQual(t,id){if(cvAg)return cvAg;const q=semAc(String(t||'')).replace(/\b(me|te|nos|se da|por) conta\b/g,''),l=CV_RE.filter(x=>x[1].test(q)).map(x=>x[0]);
+  if(l.length){if(l.length===1||/^(rel|pla|emp)$/.test(l[0]))return l[0];return l.length===2&&l.includes('fin')&&l.includes('ag')&&/agend|lembr/.test(q)?'ag':''}
+  const u=cvMsgs(id).filter(m=>m.w==='bot').at(-1);if(q.length<=60&&id!=='geral'&&id!=='novo')return CV_AG[u?.dep]?u.dep:'';return id==='novo'&&q.length<=40&&/\b(resum\w*|como (estou|vou|esta)|analis\w*|dica)\b/.test(q)&&CV_AG[cvPag]?cvPag:''}
+function cvAgFixo(id){return id.startsWith('pj:')||id==='cer'||id.startsWith('ag_')}
+function cvAgN(id,m){return id.startsWith('ag_')?CER_NOME(id.slice(3)):CV_AG[m?.dep]||(EQUIPE[m?.dep]?EQUIPE[m.dep][1]:m&&!m.dep&&CV_AG[id]||'Torvy')}
+function cvAgR(){const b=$('#cvAgBt');if(!b)return;b.hidden=cvAgFixo(cvAt);b.querySelector('span').textContent=cvAg?CV_AG[cvAg]:'Torvy';b.classList.toggle('on',!!cvAg)}
+function cvAgPoe(k){cvAg=CV_AG[k]?k:'';cvAgR();chatSig='';renderChat()}
+/* assunto de cada conversa: o primeiro agente que respondeu */
+function cvAss(id){if(id==='novo')return cvAg;if(id==='geral'||id.startsWith('pj:'))return'';if(id==='cer'||id.startsWith('ag_'))return'cer';return PG_CHAT[id]?id:cvMeta(id)?.a||''}
+function cvAssN(a){return a==='cer'?'Cérebro':CV_AG[a]||PG_CHAT[a]?.n||''}
+function cvResumo(t){t=String(t||'').replace(/^📎\s*/,'').replace(/\s+/g,' ').trim();if(t.length<=46)return t;const c=t.slice(0,46),i=c.lastIndexOf(' ');return(i>24?c.slice(0,i):c)+'…'}
+function cvNome(id){if(id==='novo')return'Nova conversa';if(id==='geral')return'Conversa geral';if(id.startsWith('pj:'))return cvProj(id)?.n||'Projeto';
+  return cvMeta(id)?.t||cvResumo(cvMsgs(id).find(m=>m.w==='eu')?.x)||(id.startsWith('ag_')?CER_NOME(id.slice(3)):cvAssN(cvAss(id)))||'Conversa'}
+function cvPoe(id,m){if(id==='geral'){cvMsgs(id).push(m);if(S.chat.length>300)S.chat=S.chat.slice(-300);return}
+  if(id.startsWith('pj:')){const p=cvProj(id);if(p){p.chat.push(m);p.chat=p.chat.slice(-200)}return}
+  if(id.startsWith('c_')&&(S.convX?.[id]||0)>0)return;/* apagada enquanto a resposta vinha */
+  const l=CHATPG(id);l.push(m);if(l.length>200)S.chatPg[id]=l.slice(-200)}
+function cvCria(a,txt){const id='c_'+uid();CONVS().push({id,a:a||'',t:cvResumo(txt),ts:Date.now()});CHATPG(id);return id}
+function cvVai(id){cvAt=cvHa(id)?id:'geral';cvAg='';cvCtx='';cvQtd=80;cvGuarda()}
+function cvGuarda(){if(cvAt!=='novo')try{localStorage.setItem('torvy-cv',cvAt)}catch(e){}}
+function cvUlt(){let id='geral';try{id=localStorage.getItem('torvy-cv')||'geral'}catch(e){}return cvHa(id)?id:'geral'}
+/* tira do estado o que foi apagado (chamado sempre que chega um estado do servidor) */
+function cvLimpa(st){const X=st?.convX;if(!X||typeof X!=='object')return st;
+  for(const[id,t]of Object.entries(X)){if(!(t>0))continue;
+    if(id==='geral'){if(Array.isArray(st.chat))st.chat=st.chat.filter(m=>m.ts>t);continue}
+    if(id.startsWith('pj:')){const p=(st.projetos||[]).find(p=>p.id===id.slice(3));if(p&&Array.isArray(p.chat))p.chat=p.chat.filter(m=>m.ts>t);continue}
+    if(id.startsWith('c_')){if(st.chatPg)delete st.chatPg[id];if(Array.isArray(st.convs))st.convs=st.convs.filter(c=>c.id!==id);continue}
+    if(Array.isArray(st.chatPg?.[id])){const l=st.chatPg[id].filter(m=>m.ts>t);if(l.length)st.chatPg[id]=l;else{delete st.chatPg[id];if(Array.isArray(st.convs))st.convs=st.convs.filter(c=>c.id!==id)}}}
+  return st}
+function cvMarcaX(ids,sinal){const X=S.convX&&typeof S.convX==='object'?S.convX:(S.convX={}),t=Date.now();for(const id of ids)X[id]=sinal*t;
+  const k=Object.keys(X);if(k.length>400)k.sort((a,b)=>Math.abs(X[a])-Math.abs(X[b])).slice(0,k.length-400).forEach(i=>delete X[i])}
+function cvApaga(ids,txt){for(const f of FILA())if(f.st==='rod'&&ids.includes(f.c))tarCancela(f.id);const ant=ids.map(id=>({id,m:cvMsgs(id).slice(),c:cvMeta(id)?{...cvMeta(id)}:null})),at=cvAt;cvMarcaX(ids,1);cvLimpa(S);
+  if(ids.includes('geral')&&!S.chat.length)S.chat=[{w:'bot',x:OI_TORVY,ts:Date.now()+1}];
+  if(ids.includes(cvAt)&&cvAt!=='geral'&&!cvAt.startsWith('pj:')){cvAt='novo';cvAg='';cvCtx='';try{localStorage.removeItem('torvy-cv')}catch(e){}}
+  save();renderChat(true);desfazerMostra(txt||'Conversa apagada.',()=>{cvMarcaX(ids,-1);for(const{id,m,c}of ant){if(id==='geral')S.chat=m;else if(id.startsWith('pj:')){const p=cvProj(id);if(p)p.chat=m}else{CHATPG(id);S.chatPg[id]=m;if(c&&!cvMeta(id))CONVS().push(c)}}cvAt=at;save();renderChat(true)})}
+/* o servidor aceita até 1,5 MB por pessoa: se o histórico crescer demais, saem as conversas mais antigas que não estão fixadas */
+function cvPoda(){let n=JSON.stringify(S.chatPg||{}).length;if(n<=CV_MAX)return;const l=cvTodas().filter(c=>!c.fix&&c.id!==cvAt&&c.id!=='geral').sort((a,b)=>a.ts-b.ts),ids=[];
+  for(const c of l){if(n<=CV_MAX)break;n-=JSON.stringify(cvMsgs(c.id)).length;ids.push(c.id)}if(!ids.length)return;cvMarcaX(ids,1);cvLimpa(S);avisoCurto('Histórico cheio: apaguei '+(ids.length>1?'as '+ids.length+' conversas mais antigas':'a conversa mais antiga')+'. Fixe as que quiser manter.')}
+/* todas as conversas, de qualquer página, agente ou da geral (as de projeto ficam na lista de projetos) */
+function cvTodas(){const ids=new Set(['geral']);for(const[k,l]of Object.entries(S.chatPg||{}))if(Array.isArray(l)&&l.length)ids.add(k);
+  return[...ids].map(id=>{const l=cvMsgs(id),c=cvMeta(id);return{id,a:cvAss(id),t:cvNome(id),ts:l[l.length-1]?.ts||c?.ts||0,fix:!!c?.fix}}).sort((a,b)=>b.ts-a.ts)}
+function cvGeralNovo(){const l=cvMsgs('geral'),u=l[l.length-1];if(!u||u.w!=='bot'||l.length<2)return false;let v=0;try{v=+localStorage.getItem('torvy-geral-visto')||0;if(!v){localStorage.setItem('torvy-geral-visto',u.ts);return false}}catch(e){return false}return u.ts>v}
+const CV_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',CV_PTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+function cvLatR(forca){const box=$('#cvLista');if(!box||!tvAberto)return;const q=semAc(($('#cvBusca').value||'').trim()),todas=cvTodas(),novo=cvGeralNovo()&&cvAt!=='geral',pj=PROJ().filter(p=>!q||semAc(p.n).includes(q)||p.chat.some(m=>semAc(String(m.x)).includes(q)));
+  const as=[...new Set(todas.map(c=>c.a))].filter(Boolean);if(cvFil&&!as.includes(cvFil))cvFil='';
+  let l=todas.filter(c=>(!cvFil||c.a===cvFil)&&(!q||semAc(c.t+' '+cvAssN(c.a)).includes(q)||cvMsgs(c.id).some(m=>semAc(String(m.x)).includes(q))));
+  const h=hoje(),d7=ymd(new Date(Date.now()-6*864e5)),grupo=c=>{const d=ymd(new Date(c.ts));return d>=h?'Hoje':d>=d7?'Últimos 7 dias':'Mais antigas'};
+  const sig=JSON.stringify([l,pj.map(p=>[p.id,p.n]),as,cvAt,cvFil,q,novo,cvProjAb,h,LANG()]);$('#cvLatBt').classList.toggle('novo',novo);if(!forca&&sig===cvLatSig)return;cvLatSig=sig;
+  const li=(id,t,a,x)=>`<div class="cvI${id===cvAt?' on':''}"><button type="button" data-cv="${esc(id)}"${id===cvAt?' aria-current="true"':''}><b>${esc(t)}</b>${x||''}${a?`<small>${esc(a)}</small>`:''}</button>${id.startsWith('pj:')?'':`<button type="button" class="cvOp" data-cvop="${esc(id)}" aria-label="Opções de ${esc(t)}">${CV_PTS}</button>`}</div>`,it=c=>li(c.id,c.t,cvAssN(c.a),c.id==='geral'&&novo?'<i class="cvPonto" title="Mensagem nova"></i>':'');
+  const rol=box.scrollTop,ger=l.find(c=>c.id==='geral'),fx=l.filter(c=>c.fix&&c.id!=='geral'),rs=l.filter(c=>!c.fix&&c.id!=='geral');let html='';
+  if(pj.length&&!cvFil)html+=`<details id="cvPj"${cvProjAb||q||cvAt.startsWith('pj:')?' open':''}><summary>${CV_SETA}<span>Projetos</span></summary>${pj.map(p=>li('pj:'+p.id,p.n)).join('')}</details>`;
+  if(fx.length||ger)html+=`<h4>Fixadas</h4>`+(ger?it(ger):'')+fx.map(it).join('');
+  if(rs.length||as.length){if(as.length>1&&!q)html+=`<select class="cvFil" id="cvFilS" aria-label="Mostrar conversas de"><option value="">Todos os assuntos</option>${as.map(a=>`<option value="${esc(a)}"${a===cvFil?' selected':''}>${esc(cvAssN(a))}</option>`).join('')}</select>`;
+    let g='';for(const c of rs){const k=grupo(c);if(k!==g){g=k;html+=`<h4>${k}</h4>`}html+=it(c)}}
+  if(!html)html='<p class="cvVazio">Nada encontrado.</p>';box.innerHTML=html;box.scrollTop=rol;if(LANG()!=='pt')try{i18nAplica()}catch(e){}}
+function cvOps(id){const c=cvMeta(id),ops=[];if(id==='novo')return ops;
+  if(id==='geral')return[['Apagar mensagens',()=>cvApaga(['geral'],'Mensagens apagadas.'),'perigo']];
+  if(id.startsWith('pj:'))return[['Abrir o projeto',()=>{const p=cvProj(id);if(!p)return;selProj=p.id;tvFecha('proj');renderProj()}],['Apagar mensagens',()=>cvApaga([id],'Mensagens apagadas.'),'perigo']];
+  ops.push(['Renomear',()=>cvRenomeia(id)],[c?.fix?'Desafixar':'Fixar',()=>{let m=cvMeta(id);if(!m){m={id,ts:Date.now()};CONVS().push(m)}if(m.fix)delete m.fix;else m.fix=1;save();cvLatR(true)}],['Apagar',()=>cvApaga([id]),'perigo']);return ops}
+function cvRenomeia(id){if(cvAt!==id)cvAbre(id);cvGaveta(false);const i=$('#cvTitIn');i.value=cvNome(id);i.hidden=false;$('#cvTit').hidden=true;i.dataset.id=id;setTimeout(()=>{i.focus();i.select()},30)}
+function cvRenFim(ok){const i=$('#cvTitIn');if(i.hidden)return;const id=i.dataset.id,t=i.value.replace(/\s+/g,' ').trim();i.hidden=true;$('#cvTit').hidden=false;if(ok&&t&&t!==cvNome(id)){let m=cvMeta(id);if(!m){m={id,ts:Date.now()};CONVS().push(m)}m.t=t.slice(0,60);save()}renderChat(true)}
+function cvAbre(id){cvVai(id);cvCfgFecha();cvGaveta(false);chatSig='';renderChat(true);const m=$('#msgs');m.scrollTop=m.scrollHeight;if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#cIn').focus()}
+function cvNovaAbre(a){cvAt='novo';cvAg=CV_AG[a]?a:'';cvCtx='';cvCfgFecha();cvGaveta(false);chatSig='';renderChat(true);$('#cIn').focus()}
+/* lateral: fixa no computador (dá para recolher), gaveta no celular e na conversa fixada ao lado */
+function cvLarga(){return $('#phone').classList.contains('tela')&&matchMedia('(min-width:900px)').matches}
+function cvLatEstado(){const ph=$('#phone');let f=false;try{f=localStorage.getItem('torvy-cvlat')==='0'}catch(e){}ph.classList.toggle('semLat',f);const vis=cvLarga()?!f:ph.classList.contains('gav');$('#cvLatBt').setAttribute('aria-expanded',vis);$('#cvLat').inert=!vis}
+function cvGaveta(on){const ph=$('#phone'),era=ph.classList.contains('gav');if(cvLarga()){ph.classList.remove('gav');return}ph.classList.toggle('gav',!!on);$('#cvMain').inert=!!on;cvLatEstado();if(on){if(ph.classList.contains('panAb'))cvPanAbre(false);cvLatR(true);if(!era)try{document.activeElement?.blur?.()}catch(e){}}else if(era)try{$('#cvLatBt').focus({preventScroll:true})}catch(e){}}
+function cvLatAlterna(on){if(cvLarga()){try{localStorage.setItem('torvy-cvlat',on?'1':'0')}catch(e){}cvLatEstado();cvLatR(true)}else cvGaveta(on)}
+/* voltar do aparelho e Esc: fecha primeiro o que está por cima */
+function cvVolta(){if(!$('#cvTitIn').hidden){cvRenFim(false);return true}if($('#phone').classList.contains('gav')){cvGaveta(false);return true}if($('#phone').classList.contains('panAb')){cvPanAbre(false);return true}if($('#phone').classList.contains('cfg')){cvCfgFecha();return true}return false}
 function renderChat(forca){
-  const box=$('#msgs');if(!Array.isArray(S.chat))S.chat=[];const ult=S.chat[S.chat.length-1],sig=S.chat.length+'|'+(ult?ult.ts+':'+String(ult.x).length:'')+'|'+busy+'|'+lembrete();
-  if(!forca&&sig===chatSig&&box.childElementCount)return;const perto=!chatSig||box.scrollHeight-box.scrollTop-box.clientHeight<160||ult?.w==='eu';chatSig=sig;
-  box.innerHTML=S.chat.slice(-80).map(c=>`<div class="m ${c.w}">${c.w==='bot'?msgHtml(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x):esc(c.x)}<small>${c.dep&&EQUIPE[c.dep]?`<i class="av" aria-hidden="true">${EQUIPE[c.dep][0][0]}</i>${EQUIPE[c.dep][0]} · ${EQUIPE[c.dep][1]} · `:''}${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')+(lembrete()?`<div class="m bot">${esc(lembrete())}<small>agora</small></div>`:'')+(busy?'<div class="m bot">digitando…</div>':'');
+  const box=$('#msgs');if(!Array.isArray(S.chat))S.chat=[];if(!cvHa(cvAt)){cvAt='novo';cvAg=''}
+  const l=cvMsgs(cvAt),ult=l[l.length-1],pen=busy&&(!busyCv||busyCv===cvAt),lem=cvAt==='geral'?lembrete():'',nome=cvNome(cvAt),sig=[cvAt,l.length,ult?ult.ts+':'+String(ult.x).length:'',pen,lem,cvQtd,nome,cvAg,busyAg,...FILA().filter(f=>f.c===cvAt).map(f=>f.id+f.st)].join('|');
+  if(tvAberto){if(cvAt==='geral'&&ult)try{localStorage.setItem('torvy-geral-visto',Math.max(ult.ts,Date.now()))}catch(e){}cvLatR();cvPanR();tarAvisa()}
+  if(!forca&&sig===chatSig&&box.childElementCount)return;const perto=!chatSig||!chatSig.startsWith(cvAt+'|')||box.scrollHeight-box.scrollTop-box.clientHeight<160||ult?.w==='eu';chatSig=sig;
+  cvAgR();$('#cvTitTx').textContent=nome;$('#cvTit').classList.toggle('fixo',cvAt==='novo');$('#cvTit').setAttribute('aria-label',cvAt==='novo'?nome:nome+': opções da conversa');
+  if(!l.length&&!pen){const p=cvProj(cvAt);box.innerHTML=`<div class="cvOla"><svg aria-hidden="true"><use href="#logo"/></svg><h3>${esc($('#saud')?.textContent||'Olá')}</h3><p>${p?'Pergunte ou peça um plano para o projeto '+esc(p.n)+'.':cvAgFixo(cvAt)?'Como posso ajudar?':cvAg?esc(CV_AG[cvAg])+' vai responder. Pode perguntar.':'Tire suas dúvidas. Eu chamo o agente certo, ou escolha um:'}</p>${cvAgFixo(cvAt)?'':`<div class="cvAgs" role="group" aria-label="Agentes">${Object.entries(CV_AG).map(([k,n])=>`<button type="button" data-cvag="${k}" aria-pressed="${k===cvAg}">${n}</button>`).join('')}</div>`}</div>`;return}
+  const nEu=l.filter(m=>m.w==='eu').length;
+  box.innerHTML=(l.length>cvQtd?`<button type="button" class="cvMais" id="cvMais">Ver mensagens anteriores</button>`:'')+l.slice(-cvQtd).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}"${c.tar&&c.w!=='eu'?` data-tarm="${esc(c.tar)}"`:''}>${c.w==='bot'?`<b class="cvAgN">${esc(cvAgN(cvAt,c))}</b>`+msgHtml(c.dep&&EQUIPE[c.dep]?c.x.replace(/^\*[^*\n]+\*\n/,''):c.x):esc(c.x)}<small>${cvHora(c.ts)}</small></div>`+(c.tar&&c.w==='eu'?tarCartao(c.tar):'')).join('')+(lem?`<div class="m bot">${esc(lem)}<small>agora</small></div>`:'')+(pen?`<div class="m bot dig" role="status" aria-label="${esc(cvAgN(cvAt,{dep:busyAg}))} está escrevendo"><b class="cvAgN">${esc(cvAgN(cvAt,{dep:busyAg}))}</b><span><i></i><i></i><i></i></span></div>`:'');
   if(perto)box.scrollTop=box.scrollHeight;
 }
+function cvHora(ts){const d=new Date(ts),h=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k=ymd(d);return k===hoje()?h:k.slice(8,10)+'/'+k.slice(5,7)+' '+h}
+/* memória e ajustes da IA, dentro da conversa */
+const CV_JEITO='ia-jeito',CV_JPRE='Como a pessoa quer que você responda: ';
+function cvCfgR(){const D=$('#tvMem');if(D.hidden)return;const f=MEM().filter(m=>m.id!==CV_JEITO),j=MEM().find(m=>m.id===CV_JEITO),P=PERFIL(),n=cvTodas().length;
+  D.innerHTML=`<section><h3>Memória</h3><p>O que o Torvy sabe de você e usa em todas as conversas.</p><ul id="cvMemL">${f.length?[...f].reverse().map(m=>`<li><span class="grow">${esc(m.x)}</span><button type="button" class="x" data-cvmemx="${esc(m.id)}" aria-label="Esquecer: ${esc(String(m.x).slice(0,40))}">×</button></li>`).join(''):'<li class="mut">Nada guardado ainda. Diga "lembre que…" em qualquer conversa.</li>'}</ul><form class="cvAdd" id="cvMemF"><input id="cvMemX" placeholder="Algo para lembrar" maxlength="300" aria-label="Algo para o Torvy lembrar" required><button class="btn">Guardar</button></form></section>
+  <section><h3>Como o Torvy responde</h3><label class="l">Tamanho das respostas<select id="cvEst"><option value="">Normal</option><option value="curto">Curtas</option><option value="detalhado">Detalhadas</option></select></label><label class="l">Seu jeito<textarea id="cvJeito" rows="2" maxlength="300" placeholder="Ex.: fale simples, sem termos técnicos"></textarea></label></section>
+  <section><h3>Voz</h3><label class="ck"><input type="checkbox" id="voz"${vozOn?' checked':''}${tts?'':' disabled'}> Ler as respostas em voz alta</label><label class="l">Voz<select id="chamVoz"></select></label><label class="l"><span>Velocidade <span id="chamVelN"></span></span><input type="range" id="chamVel" min="0.8" max="1.5" step="0.05"></label><button type="button" class="btn ghost" id="chamTeste">Ouvir a voz</button><p style="margin:10px 0 0">A voz sai do próprio aparelho. Só a sua fala vai ao servidor, para virar texto, e não fica guardada.</p></section>
+  <section><h3>Conversas</h3><p>${n} conversa${n===1?'':'s'} na sua conta. Só você vê.</p><button type="button" class="btn ghost perigo" id="cvApTudo">Apagar todas as conversas</button></section>`;
+  $('#cvEst').value=P.estilo||'';if($('#cvEst').selectedIndex<0)$('#cvEst').value='';$('#cvJeito').value=j?String(j.x).replace(CV_JPRE,''):'';chamVozes()}
+function cvCfgAbre(){cvRenFim(false);const ph=$('#phone');if(CH.on)chamFim();ph.classList.add('cfg');$('#tvMem').hidden=false;cvGaveta(false);cvCfgR();$('#tvMem').scrollTop=0;$('#cvTitTx').textContent='Memória e ajustes';$('#cvTit').classList.add('fixo');$('#tvMemBt').setAttribute('aria-pressed','true')}
+function cvCfgFecha(){const ph=$('#phone');if(!ph.classList.contains('cfg'))return;const j=$('#cvJeito');if(j&&document.activeElement===j)j.blur();ph.classList.remove('cfg');$('#tvMem').hidden=true;$('#tvMem').innerHTML='';$('#tvMemBt').setAttribute('aria-pressed','false');chatSig='';renderChat(true)}
 /* ---------- projetos ---------- */
 const PROJ=()=>{const l=S.projetos||(S.projetos=[]);l.forEach(p=>{p.notas=p.notas||[];p.chat=p.chat||[];p.st=p.st||'ativo'});return l};
 let selProj=null,projBusy=false;
@@ -2535,7 +2742,7 @@ Responda em português do Brasil no padrão do Torvy: uma linha com o resultado,
   return r?.resposta||'Não entendi, pode reformular?'}
 
 var renderPend=false;
-function render(){const ph0=document.getElementById('phone');if(ph0&&ph0.classList.contains('tela')&&ph0.classList.contains('aberto')){renderPend=true;renderChat();return}renderPend=false;temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{expGInjeta();renderCer();renderNtf();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();try{i18nAplica()}catch(e){}if(novoPronto){clearTimeout(tPend);tPend=setTimeout(pendAvisa,2500)}}
+function render(){const ph0=document.getElementById('phone');if(ph0&&ph0.classList.contains('tela')&&ph0.classList.contains('aberto')){renderPend=true;renderChat();return}renderPend=false;temaAplicar();renderTema();renderPerfil();renderProj();renderPeso();renderRel();try{renderPlg()}catch(e){}renderEmp();renderContas();renderCartoes();renderAj();renderRelMes();renderHoje();renderFin();renderAg();renderRot();if(novoPronto)try{expGInjeta();renderCer();renderNtf();menuAplica();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}renderDie();renderNotes();renderChat();renderLeg();try{i18nAplica()}catch(e){}if(novoPronto){clearTimeout(tPend);tPend=setTimeout(pendAvisa,2500)}}
 
 /* ---------- chat assistant (entende frases do dia a dia) ---------- */
 const num=s=>{s=String(s).replace(/r\$\s*/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
@@ -2670,40 +2877,123 @@ function falaLimpa(t){let s=String(t||'').trim().replace(/^(ô |oi |ei )?torvy[,
 const LANG=()=>(S?.cfg?.lang==='en'||S?.cfg?.lang==='es')?S.cfg.lang:'pt',LANG_BCP=()=>({pt:'pt-BR',en:'en-US',es:'es-ES'})[LANG()];
 const I18N={'Agenda':['Agenda','Agenda'],'Conta':['Account','Cuenta'],'Interface':['Interface','Interfaz'],'Acessibilidade':['Accessibility','Accesibilidad'],'Avisos e relatório':['Alerts and report','Avisos e informe'],'Privacidade e backup':['Privacy and backup','Privacidad y copia'],'Modelo da tela':['Screen layout','Diseño de pantalla'],'Menu embaixo':['Bottom menu','Menú abajo'],'Torvy no meio':['Torvy in the middle','Torvy en el centro'],'Menu lateral':['Side menu','Menú lateral'],'Só o botão':['Button only','Solo el botón'],'O que aparece no menu':['What shows in the menu','Qué aparece en el menú'],'Estilo da letra':['Font style','Estilo de letra'],'Tamanho da letra':['Text size','Tamaño de letra'],'Zoom':['Zoom','Zoom'],'Horário dos avisos':['Alert hours','Horario de avisos'],'Painel':['Dashboard','Panel'],'Notificações':['Notifications','Notificaciones'],'Calendário':['Calendar','Calendario'],'Dinheiro':['Money','Dinero'],'Carteira':['Wallet','Billetera'],'Planejamento':['Planning','Planificación'],'Importar':['Import','Importar'],'Organização':['Organization','Organización'],'Projetos e metas':['Projects and goals','Proyectos y metas'],'Rotina':['Routine','Rutina'],'Notas':['Notes','Notas'],'Relatórios':['Reports','Informes'],'Negócios':['Business','Negocios'],'Empresas':['Companies','Empresas'],'Conta':['Account','Cuenta'],'Plugins':['Plugins','Plugins'],'Cérebro':['Brain','Cerebro'],'Ajustes':['Settings','Ajustes'],'Privacidade e termos':['Privacy and terms','Privacidad y términos'],'Novo':['New','Nuevo'],'Buscar':['Search','Buscar'],'Atalhos':['Shortcuts','Atajos'],'Mais':['More','Más'],'Menu':['Menu','Menú'],'Dia a dia':['Day to day','Día a día'],'Dieta':['Diet','Dieta'],'Notas e memória':['Notes and memory','Notas y memoria'],
  'Lançamentos':['Transactions','Movimientos'],'Contas':['Bills','Cuentas'],'Categorias':['Categories','Categorías'],'Cartões':['Cards','Tarjetas'],'Bancos':['Banks','Bancos'],'Acessibilidade e idioma':['Accessibility and language','Accesibilidad e idioma'],'Idioma':['Language','Idioma'],'Tamanho do texto':['Text size','Tamaño del texto'],'Reduzir animações':['Reduce motion','Reducir animaciones'],'Alto contraste':['High contrast','Alto contraste'],'Preferências':['Preferences','Preferencias'],'Aparência':['Appearance','Apariencia'],'Seu perfil':['Your profile','Tu perfil'],'Sua conta':['Your account','Tu cuenta'],'Modo discreto':['Quiet mode','Modo discreto'],'Privacidade e seus dados':['Privacy and your data','Privacidad y tus datos'],'Relatório mensal por e-mail':['Monthly e-mail report','Informe mensual por e-mail'],
- 'Editar lançamento':['Edit transaction','Editar movimiento'],'Descrição':['Description','Descripción'],'Valor (R$)':['Amount (R$)','Valor (R$)'],'Data':['Date','Fecha'],'Tipo':['Type','Tipo'],'Categoria':['Category','Categoría'],'Como pagou':['Paid with','Cómo pagó'],'Cartão':['Card','Tarjeta'],'Banco':['Bank','Banco'],'Salvar':['Save','Guardar'],'Cancelar':['Cancel','Cancelar'],'Excluir':['Delete','Eliminar'],'Copiar':['Copy','Copiar'],'Editar':['Edit','Editar'],'Novo…':['New…','Nuevo…'],'Falar com o Torvy':['Talk to Torvy','Hablar con Torvy'],'Saída':['Expense','Gasto'],'Entrada':['Income','Ingreso'],'Mensagem':['Message','Mensaje']};
+ 'Editar lançamento':['Edit transaction','Editar movimiento'],'Descrição':['Description','Descripción'],'Valor (R$)':['Amount (R$)','Valor (R$)'],'Data':['Date','Fecha'],'Tipo':['Type','Tipo'],'Categoria':['Category','Categoría'],'Como pagou':['Paid with','Cómo pagó'],'Cartão':['Card','Tarjeta'],'Banco':['Bank','Banco'],'Salvar':['Save','Guardar'],'Cancelar':['Cancel','Cancelar'],'Excluir':['Delete','Eliminar'],'Copiar':['Copy','Copiar'],'Editar':['Edit','Editar'],'Novo…':['New…','Nuevo…'],'Falar com o Torvy':['Talk to Torvy','Hablar con Torvy'],'Saída':['Expense','Gasto'],'Entrada':['Income','Ingreso'],'Mensagem':['Message','Mensaje'],'Nova conversa':['New chat','Nueva conversación'],'Conversas':['Chats','Conversaciones'],'Projetos':['Projects','Proyectos'],'Fixadas':['Pinned','Fijadas'],'Memória e ajustes':['Memory and settings','Memoria y ajustes'],'Fale com o Torvy':['Talk to Torvy','Habla con Torvy'],'Renomear':['Rename','Renombrar'],'Fixar':['Pin','Fijar'],'Desafixar':['Unpin','Desfijar'],'Apagar':['Delete','Eliminar'],'Hoje':['Today','Hoy'],'Últimos 7 dias':['Last 7 days','Últimos 7 días'],'Mais antigas':['Older','Más antiguas']};
 const I18N_OR=new WeakMap();
 function i18nAplica(){const L=LANG(),ix=L==='en'?0:L==='es'?1:-1;document.documentElement.lang=LANG_BCP();
-  const raiz='nav.side,nav.bb,#more,main section>h2,#ajConta>h3,#ajInter>h3,#ajAces>h3,#ajAvisos>h3,#ajPriv>h3,#telaH,.telas span,#menuCard>h3,#acesCard .set>label,#prZoomL,#discCard>h3,#bkCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx';
+  const raiz='nav.side,nav.bb,#more,main section>h2,#ajConta>h3,#ajInter>h3,#ajAces>h3,#ajAvisos>h3,#ajPriv>h3,#telaH,.telas span,#menuCard>h3,#acesCard .set>label,#prZoomL,#discCard>h3,#bkCard>h3,#temaCard>h3,#perfilCard>h3,#contaCard>h3,#relMesCard>h3,#priv>h3,#txEdS,#ctx,#cvNova,#tvMemBt,#cvLista h4,#cvLista summary';
   for(const r of document.querySelectorAll(raiz)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('select,option,input,textarea,kbd,.mut,.ntfN,#sideHor'))continue;
     if(!I18N_OR.has(n))I18N_OR.set(n,n.nodeValue);const o=I18N_OR.get(n),k=o.trim();let novo=o;
     if(ix>=0&&I18N[k])novo=o.replace(k,I18N[k][ix]);else if(ix>=0&&/^(Bom dia|Boa tarde|Boa noite)/.test(k))novo=o.replace(/^(\s*)(Bom dia|Boa tarde|Boa noite)/,(a,sp,g)=>sp+({'Bom dia':['Good morning','Buenos días'],'Boa tarde':['Good afternoon','Buenas tardes'],'Boa noite':['Good evening','Buenas noches']})[g][ix]);
     if(n.nodeValue!==novo)n.nodeValue=novo}}
-  const ci=$('#cIn');if(ci&&!ci.dataset.ph0)ci.dataset.ph0=ci.placeholder;if(ci&&!ci.disabled&&!$('#mic')?.classList.contains('on'))ci.placeholder=ix>=0?I18N['Mensagem'][ix]:ci.dataset.ph0}
+  const ci=$('#cIn');if(ci&&!ci.dataset.ph0)ci.dataset.ph0=ci.placeholder;if(ci&&!ci.disabled&&!$('#mic')?.classList.contains('on'))ci.placeholder=ix>=0?I18N['Mensagem'][ix]:ci.dataset.ph0;document.querySelectorAll('[data-fale]').forEach(i=>{i.textContent=ix>=0?I18N['Fale com o Torvy'][ix]:'Fale com o Torvy'})}
 /* análise do que foi importado: o servidor calcula os números (assessor) e a IA escreve */
 var impUlt=null;
 async function analisaImport(id,abrir=true){if(!SRV()){avisoCurto('A análise com IA funciona com o app conectado ao servidor.');return}const f=(S.faturasImp||[]).find(x=>x.id===id);if(!f)return;
   const t=f.tipo==='extrato'?`Analise o extrato importado (${dm2(f.de)} a ${dm2(f.ate)}).`:`Analise a fatura importada de ${mesNome(f.fat)}.`;
-  S.chat.push({w:'eu',x:t,ts:Date.now()});busy=true;renderChat();if(abrir)try{tvAbre()}catch(e){}
+  if(busy){avisoCurto('Espere a resposta que está em andamento.');return}
+  const cv=cvAnal=cvCria('fin',t.replace(/\.$/,''));cvPoe(cv,{w:'eu',x:t,ts:Date.now()});busy=true;busyCv=cv;busyAg='fin';if(abrir)try{tvAbre(undefined,{id:cv,foco:false})}catch(e){}else renderChat();
+  const falha='Não consegui analisar agora. Tente de novo pelo botão Analisar com o Torvy.';let rs=falha;
   try{for(let i=0;i<24&&(srvSujo||srvRodando);i++){await srvSync();await new Promise(r=>setTimeout(r,500))}
-    let r=await pensarSrv(t,S.chat,null,{relFatura:id});if(/Ainda não recebi/.test(r?.resposta||'')){await new Promise(x=>setTimeout(x,2500));await srvSync();r=await pensarSrv(t,S.chat,null,{relFatura:id})}
-    S.chat.push({w:'bot',x:r?.resposta||'Não consegui analisar agora. Tente de novo pelo botão Analisar com o Torvy.',ts:Date.now()})}
-  catch(e){S.chat.push({w:'bot',x:'Não consegui analisar agora. Tente de novo pelo botão Analisar com o Torvy.',ts:Date.now()})}finally{busy=false}save();if(!abrir){const o=$('#ofxMsg');if(o&&!o.querySelector('[data-veranal]'))o.insertAdjacentHTML('beforeend',' <b>Análise pronta.</b> <button type="button" class="lk" data-veranal>Ver análise</button>');try{avisoCurto('Análise do arquivo pronta na conversa.')}catch(e){}}}
+    let r=await pensarSrv(t,cvMsgs(cv),null,{relFatura:id});if(/Ainda não recebi/.test(r?.resposta||'')){await new Promise(x=>setTimeout(x,2500));await srvSync();r=await pensarSrv(t,cvMsgs(cv),null,{relFatura:id})}
+    rs=r?.resposta||falha}
+  catch(e){}finally{busy=false;busyCv=null;busyAg=''}cvPoe(cv,{w:'bot',x:rs,ts:Date.now(),dep:'fin'});save();if(!abrir){const o=$('#ofxMsg');if(o&&!o.querySelector('[data-veranal]'))o.insertAdjacentHTML('beforeend',' <b>Análise pronta.</b> <button type="button" class="lk" data-veranal>Ver análise</button>');try{avisoCurto('Análise do arquivo pronta na conversa.')}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-analimp]');if(b){e.preventDefault();analisaImport(b.dataset.analimp)}
-  if(e.target.closest('[data-veranal]')){e.preventDefault();try{tvAbre()}catch(_){}}
-  if(e.target.closest('[data-analprox]')){e.preventDefault();if(!SRV()){avisoCurto('A análise com IA funciona com o app conectado ao servidor.');return}try{tvAbre()}catch(_){}enviar('Analise minhas próximas faturas e parcelas: o que vence em cada mês, quais parcelas acabam e quais continuam, quanto sobra, o que preciso cuidar e qual o próximo passo.')}});
+  if(e.target.closest('[data-veranal]')){e.preventDefault();try{tvAbre(undefined,{id:cvAnal||'geral'})}catch(_){}}
+  if(e.target.closest('[data-analprox]')){e.preventDefault();if(!SRV()){avisoCurto('A análise com IA funciona com o app conectado ao servidor.');return}try{tvAbre(undefined,{novo:'fin',foco:false})}catch(_){}enviar('Analise minhas próximas faturas e parcelas: o que vence em cada mês, quais parcelas acabam e quais continuam, quanto sobra, o que preciso cuidar e qual o próximo passo.')}});
 /* conversa: tabela "| item | valor |" vira tabela, *negrito* vira negrito (o resto é texto) */
-const negr=h=>h.replace(/\*([^*\n]{1,120})\*/g,'<b>$1</b>');
+const negr=h=>h.replace(/\*\*(?!\s)([^*\n]{1,200}?)\s*\*\*/g,'<b>$1</b>').replace(/\*(?!\s)([^*\n]{0,159}[^*\s])\*/g,'<b>$1</b>');
 function msgHtml(x){const L=String(x||'').split('\n'),out=[];let tb=[];const fl=()=>{if(tb.length){out.push('<table class="mTb">'+tb.map(r=>'<tr>'+r.map(c=>`<td>${negr(esc(c))}</td>`).join('')+'</tr>').join('')+'</table>');tb=[]}};
-  for(const l of L){const m=l.trim();if(/^\|.*\|$/.test(m)){if(/^\|[\s:|-]+\|$/.test(m))continue;tb.push(m.slice(1,-1).split('|').map(c=>c.trim()));continue}fl();out.push(negr(esc(l))+'\n')}fl();return out.join('').replace(/\n$/,'')}
-async function enviar(t){
-  t=t.trim();if(!t||busy)return;
-  S.chat.push({w:'eu',x:t,ts:Date.now()});try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
-  // Vários pedidos na mesma mensagem: deixa a IA separar (se houver IA)
-  let r=(variosPedidos(t)&&(SRV()||window.claude))?null:interpretar(falaLimpa(t));
-  if(r===null){busy=true;renderChat();try{r=await pensar(t)}catch(e){r='Não consegui responder agora. Tente de novo em instantes.'}finally{busy=false}}
-  S.chat.push({w:'bot',x:r||'Não consegui responder agora. Tente de novo em instantes.',ts:Date.now()});if(S.chat.length>300)S.chat=S.chat.slice(-300);save();
-  if(vozOn&&tts)tts.speak(r.replace(/[•]/g,''),{language:'pt-BR'}).catch(()=>{});
-}
+  for(const l of L){const m=l.trim();if(/^\|.*\|$/.test(m)){if(/^\|[\s:|-]+\|$/.test(m))continue;tb.push(m.slice(1,-1).split('|').map(c=>c.trim()));continue}fl();out.push(negr(esc(l.replace(/^(\s*)[-*]\s+(?=\S)/,'$1• ').replace(/^#{1,4}\s+\**([^*]+?)\**\s*$/,'*$1*')))+'\n')}fl();return out.join('').replace(/\n$/,'')}
+/* envia na conversa aberta. A resposta volta para a mesma conversa, mesmo se a pessoa trocar de conversa enquanto espera */
+async function enviar(t,anx,semFala){
+  t=String(t||'').trim();if(!t&&!anx)return;if(busy){avisoCurto('Espere a resposta que está em andamento.');return}
+  const ag=cvAgFixo(cvAt)?'':cvAgQual(t,cvAt);if(cvAt==='novo'){cvAt=cvCria(ag,t||anx.nome);cvGuarda()}
+  const id=cvAt,a=cvAss(id),pj=cvProj(id),ctx=cvCtx,mt=cvMeta(id);cvCtx='';if(ag&&mt&&!mt.a)mt.a=ag;
+  /* resposta curta e pergunta sobre o próprio app vão sem departamento: o servidor resolve essas na conversa geral */
+  const dep=ag&&(cvAg||ctx||t.length>60||/\?/.test(t))&&(cvAg||!/\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(t))?ag:undefined;
+  cvPoe(id,{w:'eu',x:(anx?'📎 '+anx.nome+(t?' · ':''):'')+t,ts:Date.now()});try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
+  // Vários pedidos na mesma mensagem: deixa a IA separar (se houver IA). Nas páginas, resumo, plano e análise também vão à IA
+  const ia=SRV()||window.claude,soIA=!!anx||!!pj||a==='cer'||!!ctx||(ia&&(variosPedidos(t)||((cvAg||a)&&/resum|plano|analis|análise|como (est|vou|t[oô])/i.test(t))));let r=soIA?null:interpretar(falaLimpa(t));
+  if(r===null){busy=true;busyCv=id;busyAg=ag;renderChat();
+    try{r=anx?await anexoEnvia(anx,t,ag||undefined,cvMsgs(id)):pj?await pensarProj(pj,t):id==='cer'?await cerResp(t,cvMsgs(id)):a==='cer'?await cerAgResp(id.slice(3),t,cvMsgs(id))
+      :await pensar(ctx?`[A pessoa está vendo o relatório: ${ctx}. Responda sobre ele.]\n${t}`:t,cvMsgs(id),dep)}
+    catch(e){r=anx?'Não consegui ler o arquivo agora. Tente de novo.':'Não consegui responder agora. Tente de novo em instantes.'}finally{busy=false;busyCv=null;busyAg=''}}
+  r=r||'Não consegui responder agora. Tente de novo em instantes.';cvPoe(id,{w:'bot',x:r,ts:Date.now(),...(ag?{dep:ag}:{})});cvPoda();save();renderChat();
+  if(!semFala&&vozOn&&tts)tts.speak(String(r).replace(/[•*_]/g,''),{language:'pt-BR'}).catch(()=>{});
+  return r}
+/* ---------- tarefas em segundo plano: o servidor trabalha, a pessoa segue usando o app e recebe um aviso.
+   S.fila = [{id, c: conversa, t: nome, a: agente, st: rod|ok|erro|x, ts, m: última mudança, fim}]; o resultado é uma mensagem da conversa com o mesmo tar ---------- */
+var tarOn=false,tarAb='',panAba='tar',panSig='',tarVoo=new Set(),tarNome='';
+const TAR_RE=/\b(em|no) segundo plano\b|\bme avis\w* (quando|assim que) (ficar |estiver |tiver |voce |você )?(pront|termin|acab|conclu)/i;
+function FILA(){return Array.isArray(S.fila)?S.fila:(S.fila=[])}
+function tarOk(){const v=String(srvInfo.versao||'').split('.').map(Number);return !!SRV()&&(v[0]>2||v[0]===2&&v[1]>=7)}
+function tarPode(){return tarOk()&&cvAt!=='cer'&&!cvAt.startsWith('ag_')}
+function tarLiga(on){tarOn=!!on&&tarPode();const b=$('#tarChip');b.hidden=!tarOn}
+function tarVistos(){try{return JSON.parse(localStorage.getItem('torvy-tar-visto')||'[]')}catch(e){return[]}}
+function tarVe(ids){const v=tarVistos(),n=ids.filter(i=>!v.includes(i));if(n.length)try{localStorage.setItem('torvy-tar-visto',JSON.stringify([...v,...n].slice(-80)))}catch(e){}}
+function tarNovas(){const v=tarVistos(),d=Date.now()-432e5;return FILA().filter(f=>(f.st==='ok'||f.st==='erro')&&f.fim>d&&!v.includes(f.id)&&cvHa(f.c))}
+async function tarSinc(){for(let i=0;i<40&&srvRodando;i++)await new Promise(r=>setTimeout(r,150));await srvSync()}
+function enviarFundo(t){t=String(t||'').trim();if(!t)return;const ag=cvAgFixo(cvAt)?'':cvAgQual(t,cvAt),nome=(x=>x.charAt(0).toUpperCase()+x.slice(1))(cvResumo(t.replace(/[,.;]?\s*\b(e )?(me avis\w* (quando|assim que) .*$|(faça |faz )?(em|no) segundo plano[,:]?)/gi,' ').trim()||t));
+  if(FILA().filter(f=>f.st==='rod').length>=3){avisoCurto('Já tenho 3 tarefas em andamento. Espere uma terminar.');return false}
+  if(cvAt==='novo'){cvAt=cvCria(ag,nome);cvGuarda()}const id=uid()+uid(),ts=Date.now(),mt=cvMeta(cvAt);if(ag&&mt&&!mt.a)mt.a=ag;
+  cvPoe(cvAt,{w:'eu',x:t,ts,tar:id,...(cvCtx?{ctx:cvCtx}:{})});cvCtx='';FILA().push({id,c:cvAt,t:nome,a:ag||'',st:'rod',ts,m:ts});S.fila=S.fila.slice(-40);tarLiga(false);save();renderChat();cvPanR();tarManda(id);return true}
+async function tarManda(id){const f=FILA().find(x=>x.id===id);if(!f||tarVoo.has(id))return;const l=cvMsgs(f.c),i=l.findIndex(m=>m.tar===id&&m.w==='eu');if(i<0){tarFalha(id,'A mensagem foi apagada.');return}
+  const u=l[i],p=cvProj(f.c);tarVoo.add(id);
+  try{await srvReq('/tarefas',{method:'POST',body:JSON.stringify({id,conv:f.c,titulo:f.t,dep:f.a||undefined,texto:u.ctx?`[A pessoa está vendo o relatório: ${u.ctx}. Responda sobre ele.]\n${u.x}`:u.x,chat:l.slice(Math.max(0,i-12),i+1).map(m=>({w:m.w,x:String(m.x).slice(0,2000),ts:m.ts})),...(p?{projeto:{id:p.id,n:p.n,st:p.st,ini:p.ini,prazo:p.prazo,notas:p.notas,etapas:p.etapas}}:{})})});await tarSinc();tarVoo.delete(id)}
+  catch(e){tarVoo.delete(id);await tarConfere(id,e.message)}}
+/* o pedido não voltou (internet, app fechado): pergunta ao servidor se ele ainda está trabalhando */
+async function tarConfere(id,msg){if(tarVoo.has(id))return;const rod=()=>FILA().find(x=>x.id===id&&x.st==='rod');
+  try{await tarSinc();if(!rod())return;const r=await srvReq('/tarefas');if((r?.j?.ids||[]).includes(id))return;await tarSinc();if(rod())tarFalha(id,/^(Já tenho|Muitas)/.test(msg||'')?msg:'O pedido não chegou ao servidor.')}
+  catch(e){if(rod()&&Date.now()-rod().m>18e4)tarFalha(id,'Sem conexão com o servidor.')}}
+function tarFalha(id,e){const f=FILA().find(x=>x.id===id);if(!f)return;Object.assign(f,{st:'erro',e,m:Date.now(),fim:Date.now()});save();tarAvisa();renderChat();cvPanR()}
+function tarDeNovo(id){const f=FILA().find(x=>x.id===id);if(!f||f.st==='rod')return;f.st='rod';f.m=Date.now();delete f.fim;delete f.e;const v=tarVistos().filter(i=>i!==id);try{localStorage.setItem('torvy-tar-visto',JSON.stringify(v))}catch(e){}save();renderChat();cvPanR();tarManda(id)}
+function tarCancela(id){const f=FILA().find(x=>x.id===id);if(!f||f.st!=='rod')return;Object.assign(f,{st:'x',m:Date.now(),fim:Date.now()});save();renderChat();cvPanR();srvReq('/tarefas',{method:'POST',body:JSON.stringify({id,cancelar:true})})?.catch(()=>{})}
+setInterval(()=>{if(document.hidden||!tarOk())return;for(const f of FILA())if(f.st==='rod'&&!tarVoo.has(f.id)&&Date.now()-f.m>3e4)tarConfere(f.id)},3e4);
+setTimeout(tarAvisa,1500);addEventListener('online',()=>{if(tarOk())for(const f of FILA())if(f.st==='rod'&&!tarVoo.has(f.id))tarConfere(f.id)});
+/* terminou: aviso com o nome da tarefa em qualquer página; se a conversa já está na tela, o resultado basta */
+function tarAvisa(){const n=tarNovas(),aq=n.filter(f=>tvAberto&&!document.hidden&&f.c===cvAt);if(aq.length)tarVe(aq.map(f=>f.id));const r=n.filter(f=>!aq.includes(f)),f=r.at(-1);
+  for(const q of ['#fab','#cvPanBt'])$(q)?.classList.toggle('tarN',!!r.length);const b=document.querySelector('#faleT .fale');b?.classList.toggle('tarN',!!r.length);
+  let d=$('#tarAv');if(!f||$('#lock')?.classList.contains('on')){if(d)d.hidden=true;tarNome='';return}const s=f.id+f.st;if(tarNome===s)return;tarNome=s;
+  if(!d){d=document.createElement('div');d.id='tarAv';d.className='gaAviso desfz';d.setAttribute('role','status');document.body.appendChild(d)}
+  d.innerHTML=`<p>${f.st==='ok'?'Pronto':'Não consegui terminar'}: <b>${esc(f.t)}</b></p><div><button type="button" class="btn ghost" data-tarx>Depois</button><button type="button" class="btn" data-taroff="${esc(f.id)}">Abrir</button></div>`;d.hidden=false}
+function tarAbre(id){const f=FILA().find(x=>x.id===id);if(!f)return;tarVe([id]);const d=$('#tarAv');if(d)d.hidden=true;if(!cvHa(f.c)){avisoCurto('Essa conversa foi apagada.');return}
+  if(tvAberto){cvAbre(f.c);if(!cvPanLarga())cvPanAbre(false)}else tvAbre(undefined,{id:f.c,foco:false});const m=document.querySelector(`#msgs [data-tarm="${CSS.escape(id)}"]`);m?.scrollIntoView({block:'start'});tarAvisa();cvPanR()}
+const TAR_ST={rod:'Em andamento',ok:'Pronta',erro:'Não terminou',x:'Cancelada'};
+function tarCartao(id){const f=FILA().find(x=>x.id===id);if(!f)return'';return`<button type="button" class="cvTk ${f.st}" data-tar="${esc(f.id)}"><i aria-hidden="true"></i><span><b>${esc(f.t)}</b><small>${f.st==='rod'?'Trabalhando em segundo plano. Aviso quando ficar pronto.':f.st==='erro'?esc(f.e||'Não consegui terminar.')+' Toque para tentar de novo.':TAR_ST[f.st]}</small></span></button>`}
+/* ---------- painel da direita: Tarefas e Contexto ---------- */
+function cvPanLarga(){return $('#phone').classList.contains('tela')&&matchMedia('(min-width:1200px)').matches}
+function cvPanVis(){if(!cvPanLarga())return $('#phone').classList.contains('panAb');try{return localStorage.getItem('torvy-cvpan')!=='0'}catch(e){return true}}
+function cvPanAbre(on){const ph=$('#phone');if(cvPanLarga())try{localStorage.setItem('torvy-cvpan',on?'1':'0')}catch(e){}else{if(on)cvGaveta(false);ph.classList.toggle('panAb',!!on);$('#cvMain').inert=!!on;if(on)try{document.activeElement?.blur?.()}catch(e){}}cvPanEstado()}
+function cvPanEstado(){const ph=$('#phone'),v=cvPanVis();if(cvPanLarga()&&ph.classList.contains('panAb')){ph.classList.remove('panAb');$('#cvMain').inert=false}ph.classList.toggle('pan',v&&cvPanLarga());$('#cvPanBt').setAttribute('aria-expanded',v);$('#cvPan').inert=!v;if(v)cvPanR(true)}
+function cvPanR(forca){const box=$('#cvPanC');if(!box||!tvAberto||!cvPanVis())return;const l=FILA().filter(f=>cvHa(f.c)).sort((a,b)=>b.ts-a.ts),tem=tarOk()||l.length;if(!tem)panAba='ctx';
+  $('#cvAbaT').hidden=!tem;for(const[q,k]of[['#cvAbaT','tar'],['#cvAbaC','ctx']])$(q).setAttribute('aria-selected',panAba===k);$('#cvAbaT').classList.toggle('tarN',!!tarNovas().length||l.some(f=>f.st==='rod'));
+  const nv=tarNovas().map(f=>f.id),html=panAba==='tar'?tarPanH(l,nv):ctxPanH();if(!forca&&html===panSig)return;panSig=html;const y=box.scrollTop;box.innerHTML=html;box.scrollTop=y}
+function tarPanH(l,nv){const f=tarAb&&l.find(x=>x.id===tarAb);
+  if(f){const ms=cvMsgs(f.c),u=ms.find(m=>m.tar===f.id&&m.w==='eu'),r=ms.filter(m=>m.tar===f.id&&m.w==='bot').at(-1);return`<button type="button" class="cvLin panV" data-tarv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Tarefas</span></button><h3>${esc(f.t)}</h3><p class="panS ${f.st}"><i aria-hidden="true"></i>${TAR_ST[f.st]} · ${cvHora(f.fim||f.ts)}</p>${u?`<div class="panP">${esc(u.x)}</div>`:''}${f.st==='rod'?'<p>Pode fechar o app. Quando terminar, o resultado aparece aqui e na conversa.</p>':r&&f.st!=='x'?`<div class="panR">${msgHtml(r.x)}</div>`:f.e?`<p>${esc(f.e)}</p>`:''}<div class="panB"><button type="button" class="btn ghost" data-taroff="${esc(f.id)}">Abrir na conversa</button>${f.st==='rod'?`<button type="button" class="btn ghost" data-tarc="${esc(f.id)}">Cancelar</button>`:f.st!=='ok'?`<button type="button" class="btn" data-tarn="${esc(f.id)}">Tentar de novo</button>`:''}</div>`}
+  tarAb='';if(!l.length)return'<p class="panO">Peça algo maior e continue usando o app: um plano, uma análise, um resumo do mês. O Torvy trabalha em segundo plano e avisa quando ficar pronto.</p><button type="button" class="btn ghost" data-tarl>Pedir em segundo plano</button>';
+  return`<div class="panL">${l.map(f=>`<button type="button" class="cvTk ${f.st}${nv.includes(f.id)?' nova':''}" data-tarp="${esc(f.id)}"><i aria-hidden="true"></i><span><b>${esc(f.t)}</b><small>${TAR_ST[f.st]} · ${cvHora(f.fim||f.ts)}</small></span></button>`).join('')}</div>`}
+function ctxPanH(){const p=cvProj(cvAt),ms=cvMsgs(cvAt),fx=MEM().filter(m=>m.id!==CV_JEITO),mes=hoje().slice(0,7),h=hoje(),an=ms.filter(m=>m.w==='eu'&&/^📎 /.test(m.x)).map(m=>String(m.x).slice(3).split(' · ')[0].trim()),n=(q,a,b)=>q+' '+(q===1?a:b);
+  const nTx=(S.tx||[]).filter(t=>String(t.d||'').startsWith(mes)).length,nC=CONTAS().length,nE=(S.ev||[]).filter(e=>e.d>=h).length,nP=PROJ().filter(x=>x.st!=='concluido'&&x.st!=='concluído').length,nM=(S.metas||[]).length;
+  const da=[['fin','Carteira',n(nTx,'lançamento','lançamentos')+' no mês, '+n(nC,'conta','contas')],['ag','Calendário',n(nE,'compromisso marcado','compromissos marcados')],['proj','Projetos e metas',n(nP,'projeto','projetos')+', '+n(nM,'meta','metas')]];
+  return`<section><h4>Quem responde</h4><p>${cvAt.startsWith('ag_')?esc(CER_NOME(cvAt.slice(3))):cvAg?esc(CV_AG[cvAg]):p?'Torvy, neste projeto':'O Torvy escolhe o agente pelo assunto'}</p></section>
+  ${p?`<section><h4>Projeto</h4><button type="button" class="panI" data-panpj="${esc(p.id)}"><b>${esc(p.n)}</b><small>${n((p.etapas||[]).filter(e=>!e.ok).length,'etapa aberta','etapas abertas')}${p.prazo?' · prazo '+esc(dm2(p.prazo)):''}</small></button></section>`:''}
+  ${an.length?`<section><h4>Arquivos desta conversa</h4><ul>${[...new Set(an)].slice(-6).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></section>`:''}
+  <section><h4>Memória</h4>${fx.length?`<ul>${fx.slice(-4).reverse().map(m=>`<li>${esc(m.x)}</li>`).join('')}</ul>`:'<p>Nada guardado ainda.</p>'}<button type="button" class="panI" data-panmem><b>${fx.length>4?'Ver as '+fx.length+' memórias':'Memória e ajustes'}</b></button></section>
+  <section><h4>Seus dados que ele consulta</h4>${da.map(([k,t,x])=>`<button type="button" class="panI" data-panir="${k}"><b>${t}</b><small>${x}</small></button>`).join('')}</section>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const q=s=>t.closest(s);let b;
+  if(q('[data-tarx]')){tarVe(tarNovas().map(f=>f.id));$('#tarAv').hidden=true;tarAvisa();cvPanR();return}
+  if(b=q('[data-taroff]')){tarAbre(b.dataset.taroff);return}
+  if(!q('#phone'))return;
+  if(q('#cvPanBt')){cvPanAbre(!cvPanVis());return}if(q('#cvPanX')){cvPanAbre(false);try{$('#cvPanBt').focus({preventScroll:true})}catch(_){}return}
+  if(b=q('#cvAbaT,#cvAbaC')){panAba=b.id==='cvAbaT'?'tar':'ctx';tarAb='';cvPanR(true);return}
+  if(q('#tarChip')){tarLiga(false);return}
+  if(b=q('[data-tar]')){const f=FILA().find(x=>x.id===b.dataset.tar);if(f?.st==='erro'){tarDeNovo(f.id);return}panAba='tar';tarAb=b.dataset.tar;cvPanAbre(true);return}
+  if(b=q('[data-tarp]')){tarAb=b.dataset.tarp;tarVe([tarAb]);tarAvisa();cvPanR(true);return}if(q('[data-tarv]')){tarAb='';cvPanR(true);return}
+  if(b=q('[data-tarc]')){tarCancela(b.dataset.tarc);return}if(b=q('[data-tarn]')){tarDeNovo(b.dataset.tarn);return}
+  if(q('[data-tarl]')){if(!cvPanLarga())cvPanAbre(false);if(cvAt==='cer'||cvAt.startsWith('ag_'))cvNovaAbre();tarLiga(true);$('#cIn').focus();return}
+  if(b=q('[data-panir]')){tvFecha(b.dataset.panir);return}if(b=q('[data-panpj]')){selProj=b.dataset.panpj;tvFecha('proj');renderProj();return}
+  if(q('[data-panmem]')){if(!cvPanLarga())cvPanAbre(false);cvCfgAbre();return}});
+addEventListener('resize',()=>{if(tvAberto)cvPanEstado()});
 let tts=null,vozOn=false,dic=null,ouvindo=false,falaGer=0;
 /* voz das respostas: escolha (feminina/masculina) e velocidade, guardadas no aparelho */
 const VOZ_F=/luciana|francisca|joana|fernanda|raquel|vit[oó]ria|maria|helena|camila|thalita|let[ií]cia|female|feminina|mulher|afs|-f\b|catarina|ines|in[eê]s|google portugu[eê]s/i,VOZ_M=/felipe|daniel|ant[oô]nio|ricardo|thiago|julio|j[uú]lio|humberto|duarte|male|masculin|homem|ptd|-m\b|donato|fabio|f[aá]bio|valerio/i;
@@ -2717,8 +3007,7 @@ function falaPartes(t){const out=[];for(const f of falaTexto(t).replace(/([.!?;:
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){}if(!tts&&window.speechSynthesis)tts={nav:true,speak:t=>new Promise(fim=>{speechSynthesis.cancel();const g=++falaGer;const ps=falaPartes(t),v=vozEscolhe(),vel=vozPref().vel;if(!ps.length){fim();return}let i=0,pr=null,feito=false;const ok=()=>{if(feito)return;feito=true;clearTimeout(pr);fim()};
   /* se o aparelho não avisar o fim da fala (acontece no iPhone), segue depois do tempo estimado */
   const vigia=x=>{clearTimeout(pr);pr=setTimeout(()=>{if(!speechSynthesis.speaking)ok();else vigia(x)},Math.max(2500,x.length*95/vel)+2500)};
-  const um=()=>{if(feito)return;if(i>=ps.length||g!==falaGer){ok();return}const x=ps[i++],u=new SpeechSynthesisUtterance(x);u.lang=v?.lang||LANG_BCP();try{if(v)u.voice=v}catch(e){}u.rate=vel;u.onend=um;u.onerror=()=>ok();vigia(x);speechSynthesis.speak(u)};um()}),stop:()=>{falaGer++;speechSynthesis.cancel()}};if(tts){$('#voz').hidden=false;try{vozOn=localStorage.getItem('assessor-voz')==='1'}catch(e){}$('#voz').setAttribute('aria-pressed',vozOn)}})();
-$('#voz').onclick=()=>{vozOn=!vozOn;$('#voz').setAttribute('aria-pressed',vozOn);try{localStorage.setItem('assessor-voz',vozOn?'1':'0')}catch(e){}if(!vozOn&&tts)tts.stop?.()};
+  const um=()=>{if(feito)return;if(i>=ps.length||g!==falaGer){ok();return}const x=ps[i++],u=new SpeechSynthesisUtterance(x);u.lang=v?.lang||LANG_BCP();try{if(v)u.voice=v}catch(e){}u.rate=vel;u.onend=um;u.onerror=()=>ok();vigia(x);speechSynthesis.speak(u)};um()}),stop:()=>{falaGer++;speechSynthesis.cancel()}};if(tts)try{vozOn=localStorage.getItem('assessor-voz')==='1'}catch(e){}})();
 (async()=>{try{dic=await window.claude?.use?.('dictation')}catch(e){}if(!dic)return;$('#mic').hidden=false;let base='',dIn=$('#cIn'),dMic=$('#mic'),dFn=t=>enviar(t);
   micPode=()=>true;document.querySelectorAll('.pgMic').forEach(b=>b.hidden=false);
   dic.onPartial(({text})=>{dIn.value=(base+' '+text).trim()});
@@ -2772,15 +3061,18 @@ var micPara=null,micPode=()=>false,micParar=()=>{},cmpModo='preencher';
 const CH={on:false,pausa:false,fluxo:null,rec:null,ac:null,sr:null,voz:false};
 const b64u8=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)};
 function chamSt(st,txt){const c=$('#cham');c.dataset.st=st;$('#chamSt').textContent=txt}
+function chamPausaR(){const b=$('#chamPausa'),l=CH.pausa?'Continuar':'Pausar';b.setAttribute('aria-label',l);b.title=l;b.innerHTML=CH.pausa?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'}
 function chamVozes(){const sel=$('#chamVoz');if(!sel)return;const l=vozesPt(),p=vozPref(),tem=g=>l.some(x=>x.g===g);
   sel.innerHTML=`<option value="">Automática</option>${tem('f')?'<option value="f">Feminina</option>':''}${tem('m')?'<option value="m">Masculina</option>':''}`+l.map(x=>`<option value="${esc(x.v.name)}">${esc(x.v.name.replace(/\s*\(.*?\)\s*/g,' ').trim().slice(0,40))}${x.g?' · '+(x.g==='f'?'feminina':'masculina'):''}</option>`).join('');
   sel.value=[...sel.options].some(o=>o.value===p.n)?p.n:'';$('#chamVel').value=p.vel;$('#chamVelN').textContent=String(p.vel).replace('.',',')+'x'}
-try{speechSynthesis.addEventListener?.('voiceschanged',()=>{if(!$('#cham').hidden)chamVozes()})}catch(e){}
+try{speechSynthesis.addEventListener?.('voiceschanged',()=>chamVozes())}catch(e){}
+/* conversa por voz: só dentro do chat, numa barra no lugar do campo. O que foi dito vira mensagem na própria conversa */
 async function chamAbre(){const SRx=window.SpeechRecognition||window.webkitSpeechRecognition,grava=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder&&micWav&&SRV());
-  if(!grava&&!SRx){avisoCurto('A chamada precisa do app conectado ao servidor e de um microfone.');return}
-  $('#cham').hidden=false;$('#chamTx').textContent='';chamVozes();CH.on=true;CH.pausa=false;CH.voz=vozOn;vozOn=false;$('#chamPausa').textContent='Pausar';
+  if(CH.on)return;if(!grava&&!SRx){avisoCurto('A conversa por voz precisa do app conectado ao servidor e de um microfone.');return}
+  cvCfgFecha();$('#cham').hidden=false;$('#phone').classList.add('emVoz');$('#chamTx').textContent='';CH.on=true;CH.pausa=false;CH.voz=vozOn;vozOn=false;chamPausaR();chamSt('pensando','Ligando o microfone…');renderChat();
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}/* libera a voz no iPhone (precisa de um toque) */
-  if(grava){try{CH.fluxo=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){chamSt('erro',e?.name==='NotAllowedError'?'O microfone está bloqueado. Libere o microfone para este site e tente de novo.':'Não achei um microfone neste aparelho.');return}}
+  if(grava){let fx=null;try{fx=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(CH.on)chamSt('erro',e?.name==='NotAllowedError'?'O microfone está bloqueado. Libere para este site e tente de novo.':'Não achei um microfone neste aparelho.');return}
+    if(!CH.on){fx.getTracks().forEach(x=>x.stop());return}CH.fluxo=fx}
   chamOuve()}
 function chamGrava(){return new Promise(ok=>{const AC=window.AudioContext||window.webkitAudioContext,ac=CH.ac||(CH.ac=new AC());try{if(ac.state==='suspended')ac.resume()}catch(e){}
   const src=ac.createMediaStreamSource(CH.fluxo),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize),rec=new MediaRecorder(CH.fluxo),pd=[];CH.rec=rec;
@@ -2791,33 +3083,33 @@ function chamGrava(){return new Promise(ok=>{const AC=window.AudioContext||windo
   rec.onstop=()=>{try{src.disconnect()}catch(e){}CH.rec=null;ok(falou&&CH.on&&!CH.pausa?new Blob(pd,{type:rec.mimeType||'audio/webm'}):null)};rec.start(250)})}
 function chamOuveSR(){return new Promise(ok=>{const SRx=window.SpeechRecognition||window.webkitSpeechRecognition,sr=new SRx();CH.sr=sr;sr.lang=LANG_BCP();sr.interimResults=true;sr.continuous=false;let t='';
   sr.onresult=e=>{t='';for(const r of e.results)t+=r[0].transcript;$('#chamTx').textContent=t};sr.onend=()=>{CH.sr=null;ok(t.trim())};sr.onerror=()=>{};try{sr.start()}catch(e){ok('')}})}
-async function chamOuve(){if(!CH.on||CH.pausa)return;chamSt('ouvindo','Ouvindo… pode falar');let t='';
+async function chamOuve(){if(!CH.on||CH.pausa)return;chamSt('ouvindo','Pode falar');if(!cvMsgs(cvAt).length)$('#chamTx').textContent='Diga, por exemplo: resumo do meu dia';let t='';
   if(CH.fluxo){const fala=await chamGrava();if(!CH.on||CH.pausa)return;if(!fala){setTimeout(chamOuve,150);return}chamSt('pensando','Entendendo…');
     try{const r=await srvReq('/ouvir',{method:'POST',body:JSON.stringify({audio:b64u8(await micWav(fala)),lang:LANG()})});t=String(r?.j?.texto||'').trim()}catch(e){}}
   else t=await chamOuveSR();
   if(!CH.on)return;if(!t){chamSt('ouvindo','Não entendi. Pode repetir?');setTimeout(chamOuve,500);return}
   if(/^\s*(encerr|deslig|tchau|at[eé] mais|pode desligar|fim da chamada)/i.test(t)){await chamFala('Até mais!');chamFim();return}
   await chamPergunta(t)}
-async function chamPergunta(t){$('#chamTx').textContent='Você: '+t;chamSt('pensando','Pensando…');const n=S.chat.length;
-  try{await enviar(t)}catch(e){}if(!CH.on)return;const r=S.chat.slice(n).reverse().find(m=>m.w==='bot')?.x||'Não consegui responder agora.';
+async function chamPergunta(t){$('#chamTx').textContent='';chamSt('pensando','Pensando…');let r='';
+  try{r=await enviar(t,null,true)}catch(e){}if(!CH.on)return;r=r||'Não consegui responder agora.';
   await chamFala(r);if(CH.on&&!CH.pausa)chamOuve()}
-async function chamFala(t){if(!CH.on)return;$('#chamTx').textContent=t;chamSt('falando','Falando… toque na bola para interromper');try{await tts?.speak(t,{language:LANG_BCP()})}catch(e){}}
-function chamFim(){CH.on=false;try{CH.rec?.stop()}catch(e){}try{CH.sr?.abort?.()}catch(e){}try{tts?.stop?.();speechSynthesis.cancel()}catch(e){}CH.fluxo?.getTracks().forEach(x=>x.stop());CH.fluxo=null;$('#cham').hidden=true;vozOn=CH.voz;try{$('#tvLigar').focus()}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target;if(t.closest('#tvLigar')){chamAbre();return}if($('#cham').hidden)return;
+async function chamFala(t){if(!CH.on)return;$('#chamTx').textContent='';chamSt('falando','Falando… toque aqui para interromper');try{await tts?.speak(t,{language:LANG_BCP()})}catch(e){}}
+function chamFim(){CH.on=false;try{CH.rec?.stop()}catch(e){}try{CH.sr?.abort?.()}catch(e){}try{tts?.stop?.();speechSynthesis.cancel()}catch(e){}CH.fluxo?.getTracks().forEach(x=>x.stop());CH.fluxo=null;$('#cham').hidden=true;$('#phone').classList.remove('emVoz');vozOn=CH.voz;try{if(tvAberto)$('#tvLigar').focus({preventScroll:true})}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#tvLigar')){chamAbre();return}
+  if(t.closest('#chamTeste')){try{speechSynthesis.cancel()}catch(_){}tts?.speak('Oi! Eu sou o Torvy. É assim que eu falo com você.',{language:LANG_BCP()});return}
+  if($('#cham').hidden)return;
   if(t.closest('#chamFim')){chamFim();return}
   if(t.closest('#chamBola')){if($('#cham').dataset.st==='falando'){try{tts?.stop?.();speechSynthesis.cancel()}catch(_){}}return}
-  if(t.closest('#chamPausa')){CH.pausa=!CH.pausa;t.closest('#chamPausa').textContent=CH.pausa?'Continuar':'Pausar';if(CH.pausa){try{CH.rec?.stop();CH.sr?.abort?.();tts?.stop?.();speechSynthesis.cancel()}catch(_){}chamSt('pausa','Pausado')}else chamOuve();return}
-  if(t.closest('#chamResumo')){try{CH.rec?.stop();CH.sr?.abort?.();speechSynthesis.cancel()}catch(_){}CH.pausa=false;setTimeout(()=>chamPergunta('Me dê um resumo falado e curto do meu dia: compromissos, contas e faturas que vencem, como estão as finanças do mês e um próximo passo.'),300);return}
-  if(t.closest('#chamTeste')){try{speechSynthesis.cancel()}catch(_){}const st=$('#cham').dataset.st;tts?.speak('Oi! Eu sou o Torvy. É assim que eu falo com você.',{language:LANG_BCP()});return}});
+  if(t.closest('#chamPausa')){CH.pausa=!CH.pausa;chamPausaR();if(CH.pausa){try{CH.rec?.stop();CH.sr?.abort?.();tts?.stop?.();speechSynthesis.cancel()}catch(_){}chamSt('pausa','Pausado')}else chamOuve();return}
+});
 document.addEventListener('change',e=>{if(e.target.id==='chamVoz'){try{localStorage.setItem('torvy-voz-nome',e.target.value)}catch(_){}}});
 document.addEventListener('input',e=>{if(e.target.id==='chamVel'){try{localStorage.setItem('torvy-voz-vel',e.target.value)}catch(_){}$('#chamVelN').textContent=String(+e.target.value).replace('.',',')+'x'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cham').hidden){e.preventDefault();e.stopPropagation();chamFim()}},true);
 const EX=['contas','paguei internet','lembre que meu cartão fecha dia 3','vendi 197 curso','empresas','gastei 32 no almoço','recebi 650 de freela','agenda amanhã 15h dentista','comi salada com frango 450 kcal','tarefa pagar boleto','fiz treinar','resumo'];
 $('#chips').innerHTML='';$('#chips').hidden=true;
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)enviar(b.textContent)};
-$('#fChat').onsubmit=async e=>{e.preventDefault();const i=$('#cIn'),v=i.value,ph=$('#phone'),a=ph._anexo;i.value='';cmpCresce(i);
-  if(!a){enviar(v);return}if(busy)return;ph._anexo=null;anxMostra(ph);S.chat.push({w:'eu',x:'📎 '+a.nome+(v.trim()?' · '+v.trim():''),ts:Date.now()});busy=true;renderChat();
-  let r;try{r=await anexoEnvia(a,v.trim(),undefined,S.chat)}catch(err){r='Não consegui ler o arquivo agora. Tente de novo.'}busy=false;S.chat.push({w:'bot',x:r,ts:Date.now()});save();renderChat()};
+$('#fChat').onsubmit=async e=>{e.preventDefault();const i=$('#cIn'),v=i.value,ph=$('#phone'),a=ph._anexo||null;if(!v.trim()&&!a)return;if(!a&&v.trim()&&tarPode()&&(tarOn||TAR_RE.test(v))){if(enviarFundo(v)){i.value='';cmpCresce(i)}return}if(tarOn&&a)avisoCurto('Com arquivo eu respondo na hora.');tarLiga(false);if(busy){avisoCurto('Espere a resposta que está em andamento.');return}
+  i.value='';cmpCresce(i);ph._anexo=null;anxMostra(ph);await enviar(v,a)};
 
 /* ---------- forms & clicks ---------- */
 $('#txCat').innerHTML=CATN.map(c=>`<option>${c}</option>`).join('');
@@ -3165,7 +3457,7 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <li>Fora isso, nenhum dado é compartilhado, salvo por ordem judicial ou exigência da lei.</li></ul>
 <h4>6. Transferência para fora do Brasil</h4><p>Anthropic, Cloudflare, Resend e os serviços de notificação podem tratar dados nos Estados Unidos e em outros países. A transferência acontece porque é necessária para prestar o serviço que você pediu (art. 33, IX), com as garantias contratuais desses fornecedores. Para os dados de saúde, a sua autorização inclui o envio à IA quando você fala de refeições, peso ou remédios.</p>
 <h4>7. Cookies e rastreamento</h4><p>O ${APP} não usa cookies de publicidade nem pixel. Usa o armazenamento do navegador para guardar os seus dados e preferências, o que é necessário para o app funcionar. A medição de visitas com o Google Analytics é opcional e só liga se você aceitar no aviso ou em Ajustes &gt; Privacidade e seus dados: ela conta visitas e telas abertas (com endereço de IP tratado pelo Google, que fica nos Estados Unidos), sem nome, sem dados do app, sem os links de acesso e sem anúncios. Você pode desligar quando quiser.</p>
-<h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Mensagens: as 200 mais recentes. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
+<h4>8. Por quanto tempo</h4><ul><li>Seus dados ficam enquanto você usar o ${APP}, até você apagar.</li><li>Conversas: as 200 mensagens mais recentes de cada uma, até você apagar. Ao apagar uma conversa, ela sai dos seus aparelhos e do servidor. Se o histórico ficar grande demais, as conversas mais antigas (fora as fixadas) são apagadas para dar lugar às novas. Lembretes de uma vez: apagados 2 dias depois de avisar.</li><li>Link de convite: 15 minutos, uso único. Entrada no app pelo link: 180 dias.</li><li>Quando a lei exigir, registros de acesso podem ser guardados por 6 meses (Marco Civil da Internet, art. 15).</li><li>Backups que você baixou ficam com você.</li></ul>
 <h4>9. Seus direitos</h4><p>Pelo art. 18 da LGPD, você pode, a qualquer momento:</p><ul>
 <li>ter acesso e levar os seus dados (Ajustes &gt; Baixar backup, um arquivo aberto);</li>
 <li>corrigir, editando direto no app ou em Ajustes &gt; Seu perfil;</li>
@@ -3245,7 +3537,7 @@ const TECLAS_={'1':'hoje','2':'ag','3':'fin','4':'pla','5':'imp','6':'proj','7':
 const wide=matchMedia('(min-width:1241px)');
 let ultHash=null;
 function show(v){ultHash=location.hash;if(!VIEWS.includes(v))v='hoje';
-  if(v==='zap'){setTimeout(()=>tvAbre());v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
+  if(v==='zap'){setTimeout(()=>tvAbre(undefined,{id:'geral'}));v=document.querySelector('section[data-v].on')?.dataset.v||'hoje';try{history.replaceState(history.state,'','#'+v)}catch(e){}}
   if(v==='die')v='hoje';if(v==='car')v='fin';if(v==='ntf')setTimeout(()=>{try{ntfAdmCarrega(true)}catch(e){}},0);if(v==='cer'){if(!souAdmin())v='hoje';else setTimeout(()=>{try{cerCarrega()}catch(e){}},0)}if(v!=='aj'&&corEd){corEd=null;temaAplicar()}
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===(v==='lan'?'fin':v)));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
@@ -3358,7 +3650,7 @@ function shFecha(rapido){const el=shAberta;if(!el)return;shAberta=null;el.classL
   if(!rapido&&shVolta&&document.contains(shVolta))try{shVolta.focus({preventScroll:true})}catch(e){}}
 document.addEventListener('keydown',e=>{if(!shAberta||e.key!=='Tab')return;const f=[...shAberta.querySelectorAll('button,input,[href],select,textarea')].filter(x=>!x.hidden&&x.offsetParent!==null);if(!f.length)return;
   const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
-function abreChat(txt){tvAbre(txt)}
+function abreChat(txt,a){tvAbre(txt,{novo:a})}
 function irPara(v){location.hash=v;show(v)}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-fecha]')){shFecha();return}
@@ -3394,7 +3686,7 @@ function temaAlterna(){const esc=document.documentElement.dataset.theme==='dark'
 const TECLAS=TECLAS_;
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){if(bloqueioTela())return;e.preventDefault();shAberta?.id==='cmdk'?shFecha():shAbre('cmdk');return}
-  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}const ti=e.target;if(ti&&ti!==document.body&&(ti.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ti.tagName))&&!bloqueioTela()){e.preventDefault();const ar=ti.closest('section[data-v].on,.side'),l=ar?itensDe(ar):[],j=l.indexOf(ti),nx=j<0?null:l.slice(j+1).find(x=>!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName));ti.blur();nx?nx.focus({preventScroll:true}):$('#conteudo').focus({preventScroll:true});dicaAtalho('Atalhos liberados. Aperte ? para ver a lista.');return}if(!$('#intro').hidden){introFecha();return}if(tvAberto&&$('#phone').classList.contains('tela')){e.preventDefault();tvFecha();return}}
+  if(e.key==='Escape'){if(shAberta){e.preventDefault();shFecha();return}const ti=e.target;if(ti&&ti!==document.body&&(ti.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ti.tagName))&&!bloqueioTela()){e.preventDefault();const ar=ti.closest('section[data-v].on,.side'),l=ar?itensDe(ar):[],j=l.indexOf(ti),nx=j<0?null:l.slice(j+1).find(x=>!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName));ti.blur();nx?nx.focus({preventScroll:true}):$('#conteudo').focus({preventScroll:true});dicaAtalho('Atalhos liberados. Aperte ? para ver a lista.');return}if(!$('#intro').hidden){introFecha();return}if(tvAberto&&$('#phone').classList.contains('tela')){e.preventDefault();if(!cvVolta())tvFecha();return}}
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(bloqueioTela())return;
@@ -4075,7 +4367,7 @@ async function srvReq(path,opt={}){const s=SRV();if(!s)return null;
   if(r.status===401)throw Object.assign(new Error(j?.erro||'Usuário ou senha incorretos.'),{auth:true});
   if(!r.ok&&r.status!==409)throw new Error(j?.erro||('Erro '+r.status));
   return{st:r.status,j}}
-const LISTAS=['tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas'];
+const LISTAS=['convs','fila','tx','ev','tasks','notes','mem','contas','cartoes','receber','bancos','parcelas','faturasImp','hab','meals','emps','metas'];
 /* Junta o que está no aparelho com o que está no servidor (o assistente e outros aparelhos também gravam lá).
    "Foto" = resumo do último estado que veio do servidor (um código por item). Com ela dá para saber quem mudou o quê:
    item igual à foto no aparelho = não foi mexido aqui, vale o do servidor (inclusive se o assistente apagou);
@@ -4084,13 +4376,13 @@ const LKF='torvy-servidor-foto',CAMPOS_J=['cfg','orc','metaKcal','consent','perf
 const hashJ=v=>{const t=JSON.stringify(v===undefined?null:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
 let FOTO=null;try{FOTO=JSON.parse(localStorage.getItem(LKF)||'null')}catch(e){}
 function fotoGuarda(st){const o={_c:{}};for(const k of LISTAS){const m={};for(const x of st?.[k]||[])if(x&&x.id)m[x.id]=hashJ(x);o[k]=m}for(const k of CAMPOS_J)o._c[k]=hashJ(st?.[k]);FOTO=o;try{localStorage.setItem(LKF,JSON.stringify(o))}catch(e){}}
-function unirChat(a,b){const vis=new Set((a||[]).map(c=>c.ts+'|'+c.x));return [...(a||[]),...(b||[]).filter(c=>!vis.has(c.ts+'|'+c.x))].sort((x,y)=>x.ts-y.ts).slice(-300)}
+function unirChat(a,b){const vis=new Set((a||[]).map(c=>c.ts+'|'+c.x));return [...(a||[]),...(b||[]).filter(c=>!vis.has(c.ts+'|'+c.x))].sort((x,y)=>x.ts-y.ts).filter((c,i,l)=>c.x!==OI_TORVY||c.w!=='bot'||l.findIndex(m=>m.x===OI_TORVY)===i).slice(-300)}
 function unirChatPg(a,b){const o={...(a||{})};for(const[k,v]of Object.entries(b||{}))o[k]=unirChat(o[k],v).slice(-200);return o}
 function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;out.chatPg=unirChatPg(srv.chatPg,loc.chatPg);
   for(const k of CAMPOS_J){if(loc[k]===undefined)continue;const b=F?._c?.[k];if(b===undefined||hashJ(loc[k])!==b)out[k]=loc[k]}
   for(const k of LISTAS){const B=F?.[k],sv=out[k]||[],lm=new Map((loc[k]||[]).map(x=>[x?.id,x])),sIds=new Set(sv.map(y=>y?.id)),res=[];
     for(const y of sv){const x=lm.get(y?.id),b=B?.[y?.id];
-      if(!x){if(b!==undefined&&hashJ(y)===b)continue;res.push(y);continue}
+      if(!x){if(b!==undefined&&hashJ(y)===b)continue;res.push(y);continue}if(k==='fila'){res.push((x.m||0)>(y.m||0)?x:y);continue}
       const lc=b===undefined||hashJ(x)!==b,sc=b===undefined||hashJ(y)!==b;
       if(!lc){res.push(y);continue}if(!sc){res.push(x);continue}
       const z={...y,...x};if(x.done||y.done)z.done={...(y.done||{}),...(x.done||{})};if(x.pagos||y.pagos)z.pagos={...(y.pagos||{}),...(x.pagos||{})};if(x.recebidos||y.recebidos)z.recebidos={...(y.recebidos||{}),...(x.recebidos||{})};res.push(z)}
@@ -4111,9 +4403,10 @@ function juntar(loc,srv){const out=JSON.parse(JSON.stringify(srv)),F=FOTO;out.ch
   out.lembretes=[...lm.values()].filter(x=>!la.has(x.id));if(la.size)out.lemApag=[...la].slice(-100);
   const sev=new Map((srv.ev||[]).map(e=>[e.id,e]));for(const e of out.ev||[]){const y=sev.get(e.id);if(!y)continue;if(y.av&&(!e.av||y.av>e.av))e.av=y.av;if(y.avh&&(!e.avh||y.avh>e.avh))e.avh=y.avh}
   if(srv.contasAv&&(!loc.contasAv||srv.contasAv>loc.contasAv))out.contasAv=srv.contasAv;
+  const cx={...(srv.convX||{})};for(const[k,v]of Object.entries(loc.convX||{}))if(cx[k]===undefined||Math.abs(v)>Math.abs(cx[k])||(Math.abs(v)===Math.abs(cx[k])&&v<0))cx[k]=v;if(Object.keys(cx).length)out.convX=cx;cvLimpa(out);
   out.exemplo=false;return out}
 function srvMudou(){if(!SRV())return;srvSujo=true;srvMarca();clearTimeout(srvT);srvT=setTimeout(srvSync,2500)}
-function trocaEstado(v){S=v;S.exemplo=false;if(!S.notes?.some(n=>n.id===selNote))selNote=S.notes?.[0]?.id;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}render()}
+function trocaEstado(v){S=cvLimpa(v);S.exemplo=false;if(!S.notes?.some(n=>n.id===selNote))selNote=S.notes?.[0]?.id;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}render();tarAvisa();cvPanR()}
 async function srvSync(){
   if(!SRV()||srvRodando)return;srvRodando=true;
   try{
@@ -4123,7 +4416,7 @@ async function srvSync(){
         trocaEstado(juntar(S,r.j.estado));srvBase=r.j.u}
     }else{
       const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
-      if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat');
+      if(r.j?.estado&&r.j.u>srvBase){srvBase=r.j.u;const ativo=document.activeElement;const ed=ativo&&ativo.matches?.('input,textarea')&&ativo.closest('main,#fChat')&&!(ativo.id==='cIn'&&!busy);
         if(!ed){if(srvSujo||busy||tSave)trocaEstado(juntar(S,r.j.estado));else{const e=r.j.estado;e.chat=unirChat(e.chat,S.chat);e.chatPg=unirChatPg(e.chatPg,S.chatPg);trocaEstado(e);fotoGuarda(r.j.estado)}}else srvBase=0}
     }
     srvOk=true;srvErro='';
@@ -4454,7 +4747,7 @@ function renderPla(){const i=$('#objIn');if(!i)return;const o=PERFIL().objetivo|
 $('#objAdd').onclick=()=>abreChat(PERFIL().objetivo?'Quero mudar o meu objetivo para: ':'Quero definir o meu objetivo: ');
 $('#fObj').onsubmit=e=>{e.preventDefault();PERFIL().objetivo=$('#objIn').value.trim().slice(0,140);save();renderPla()};
 $('#objSug').addEventListener('click',e=>{const b=e.target.closest('[data-obj]');if(b){$('#objIn').value=b.dataset.obj;$('#fObj').requestSubmit()}});
-$('#objTorvy').onclick=()=>abreChat('Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.');
+$('#objTorvy').onclick=()=>abreChat('Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.','pla');
 /* ---------- Projetos e metas, Book de conquistas, perguntas ---------- */
 const AREAS={dinheiro:'💰 Dinheiro',saude:'💪 Saúde',estudo:'📚 Estudo',trabalho:'💼 Trabalho',pessoal:'✨ Pessoal'};
 var pergPula=0;
@@ -4487,7 +4780,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-metaok],[d
 function renderRotPerg(){const b=$('#rotPerg');if(!b)return;const pf=PERFIL(),Q=[['acorda','Que horas você acorda?','time'],['dorme','E dorme?','time'],['rotina','Como é o seu dia de trabalho ou estudo?','text']];
   b.innerHTML=Q.map(([k,q,t])=>`<label class="pergL">${q}<input type="${t}" data-rotp="${k}" value="${esc(pf[k]||'')}" ${t==='text'?'maxlength="140" placeholder="Ex.: trabalho das 8h às 18h"':''}></label>`).join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-rotp]');if(!i)return;PERFIL()[i.dataset.rotp]=i.value.trim().slice(0,140);save()});
-$('#rotTorvy').onclick=()=>{const pf=PERFIL();abreChat(`Monte uma rotina para mim. Acordo ${pf.acorda||'?'}, durmo ${pf.dorme||'?'}. ${pf.rotina||''}`.trim())};
+$('#rotTorvy').onclick=()=>{const pf=PERFIL();abreChat(`Monte uma rotina para mim. Acordo ${pf.acorda||'?'}, durmo ${pf.dorme||'?'}. ${pf.rotina||''}`.trim(),'rot')};
 /* ---------- data completa dd/mm/aa ---------- */
 function dmyLe(x){x=String(x||'').trim();let m=x.match(/^(\d{1,2})$/);if(m){const d=+m[1];return d>=1&&d<=31?{d,mk:null}:null}
   m=x.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{2}|\d{4})$/)||x.match(/^(\d{2})(\d{2})(\d{2})$/);if(!m)return null;const d=+m[1],mo=+m[2];let y=+m[3];if(y<100)y+=2000;
@@ -4558,16 +4851,20 @@ const tvLadoOk=matchMedia('(min-width:1100px)');
 var tvModo=localStorage.getItem('torvy-tvmodo')==='lado'?'lado':'tela';var tvAberto=false;
 function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='lado'&&tvLadoOk.matches;
   ph.classList.toggle('tela',tvAberto&&!lado);app.classList.toggle('lado',lado);ph.classList.toggle('aberto',tvAberto);ph.setAttribute('aria-hidden',!tvAberto);ph.inert=!tvAberto;
-  document.body.classList.toggle('tvTela',tvAberto&&!lado);$('#fab').hidden=tvAberto;fundoTrava(tvAberto&&!lado,'tv');tvVV();if(!(tvAberto&&!lado)&&renderPend){renderPend=false;setTimeout(render,0)}
+  document.body.classList.toggle('tvTela',tvAberto&&!lado);$('#fab').hidden=tvAberto;fundoTrava(tvAberto&&!lado,'tv');tvVV();if(!tvAberto){cvGaveta(false);ph.classList.remove('panAb');$('#cvMain').inert=false;cvCfgFecha();try{if(CH.on)chamFim();if(document.querySelector('#fChat.gravando'))micParar('cancelar')}catch(e){}}cvPanEstado();cvLatEstado();if(!(tvAberto&&!lado)&&renderPend){renderPend=false;setTimeout(render,0)}
   const b=$('#tvModo');b.hidden=!tvLadoOk.matches;const l=tvModo==='lado'&&lado;b.setAttribute('aria-label',l?'Abrir em tela cheia':'Fixar ao lado');b.title=b.getAttribute('aria-label')}
 function semEntrar(){return $('#lock').classList.contains('on')}
-function tvAbre(txt){if(semEntrar())return;const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}chatSig='';renderChat();
-  setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
+function cvRecente(){const u=cvMsgs(cvUlt()).at(-1);return!!u&&Date.now()-u.ts<18e5}
+/* op.id = conversa a abrir; op.novo = começa uma nova (com esse agente, se houver); sem nada, volta à última se for recente, ou começa uma nova; op.ctx = relatório aberto; op.foco=false não abre o teclado */
+function tvAbre(txt,op){op=op||{};const era=tvAberto,tx=typeof txt==='string'&&txt;
+  if(op.id)cvVai(op.id);else if(op.novo!==undefined||tx||(!era&&!busy&&!cvRecente())){cvAt='novo';cvAg=CV_AG[op.novo]?op.novo:'';cvQtd=80}else if(!era)cvVai(busy&&busyCv||cvUlt());cvPag=document.querySelector('section[data-v].on')?.dataset.v||'';cvCtx=op.ctx||'';
+  tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.state?.torvyRel?history.replaceState({torvy:1},''):history.pushState({torvy:1},'')}catch(e){}cvCfgFecha();cvGaveta(false);chatSig='';renderChat();if(op.foco!==false)$('#cIn')?.focus({preventScroll:true});/* no toque: o iPhone só abre o teclado aqui */
+  setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input',{bubbles:true}))}if(op.foco===false||!tvAberto)return;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
 /* ir = página para onde a pessoa vai ao sair. A página ocupa o lugar do balão no histórico: um history.back() aqui voltaria para a página de antes, desfazendo a troca */
-function tvFecha(ir){if(!tvAberto)return;$('#phone').classList.remove('memOn');const mb=$('#tvMemBt');if(mb)mb.innerHTML='<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();
+function tvFecha(ir){if(!tvAberto)return;cvRenFim(false);const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();
   if(ir){if(tela&&history.state?.torvy)try{history.replaceState(null,'','#'+ir)}catch(e){}irPara(ir);expGFecha();return}
   if(tela&&history.state?.torvy)try{history.back()}catch(e){}$('#fab').focus({preventScroll:true})}
-addEventListener('popstate',()=>{if(tvAberto&&$('#phone').classList.contains('tela')){tvAberto=false;tvAplica()}});
+addEventListener('popstate',()=>{if(!tvAberto||!$('#phone').classList.contains('tela'))return;if(cvVolta()){try{history.pushState({torvy:1},'')}catch(e){}return}tvAberto=false;tvAplica()});
 tvLadoOk.addEventListener?.('change',tvAplica);
 $('#tvFecha').onclick=()=>tvFecha();
 $('#tvModo').onclick=()=>{const lado=$('#app').classList.contains('lado');tvModo=lado?'tela':'lado';try{localStorage.setItem('torvy-tvmodo',tvModo)}catch(e){}if(lado){tvAplica();try{history.pushState({torvy:1},'')}catch(e){}}else{if(history.state?.torvy)try{history.back()}catch(e){}tvAplica()}$('#cIn').focus()};
@@ -4576,7 +4873,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-torvy]');i
   const poe=(x,y)=>{const w=f.offsetWidth||56;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-w-8-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menuB'))||0),y));f.style.left=x+'px';f.style.top=y+'px';f.style.right='auto';f.style.bottom='auto';return{x,y}};
   if(pos)requestAnimationFrame(()=>poe(pos.x,pos.y));addEventListener('resize',()=>{if(pos)pos=poe(pos.x,pos.y)});
   let t=null,arr=false,ox=0,oy=0,ini=null;
-  f.addEventListener('pointerdown',e=>{if(e.button>0)return;ini={x:e.clientX,y:e.clientY};const r=f.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;arr=false;
+  f.addEventListener('pointerdown',e=>{if(e.button>0)return;if(innerWidth<=760)return;ini={x:e.clientX,y:e.clientY};const r=f.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;arr=false;
     t=setTimeout(()=>{arr=true;f.classList.add('arrasta');try{f.setPointerCapture(e.pointerId)}catch(x){}navigator.vibrate?.(15)},280)});
   f.addEventListener('pointermove',e=>{if(!ini)return;if(!arr&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)>8){clearTimeout(t);ini=null;return}if(arr){e.preventDefault();pos=poe(e.clientX-ox,e.clientY-oy)}});
   const fim=()=>{clearTimeout(t);if(arr){f.classList.remove('arrasta');try{localStorage.setItem('torvy-fab',JSON.stringify(pos))}catch(x){}f._arrastou=Date.now()}arr=false;ini=null};
@@ -4821,15 +5118,16 @@ async function cerOrdem(o,bt){if(!SRV()){avisoCurto('Entre com o servidor para d
 document.addEventListener('click',async e=>{const t=e.target;
   const o=t.closest('[data-cerordem]');if(o){cerOrdem(o.dataset.cerordem,o);return}
   const d=t.closest('[data-cerdep]');if(d){cerFala=null;cerDepAt=cerDepAt===d.dataset.cerdep?null:d.dataset.cerdep;renderCer();return}
-  const ir=t.closest('[data-cerir]');if(ir){const v=ir.dataset.cerir;if(v.startsWith('pg:')){irPara(v.slice(3));setTimeout(()=>document.querySelector(`[data-pgchat="${v.slice(3)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),250)}else $('#'+v)?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  const ir=t.closest('[data-cerir]');if(ir){const v=ir.dataset.cerir;if(v.startsWith('pg:')){irPara(v.slice(3));}else $('#'+v)?.scrollIntoView({block:'center',behavior:'smooth'});return}
   const sp=t.closest('[data-cerspec],[data-cerspecpad]');if(sp){if(!SRV()){avisoCurto('Entre com o servidor para editar.');return}const k=sp.dataset.cerspec||sp.dataset.cerspecpad,txt=sp.dataset.cerspecpad?'':$('#cerSpec').value;const r=await srvReq('/cerebro/spec',{method:'POST',body:JSON.stringify({k,spec:txt})});avisoCurto(r?.j?.ok?(r.j.padrao?'Voltou ao padrão.':'Instruções salvas. Já valem para todos.'):(r?.j?.erro||'Não deu certo.'));cerCarrega();return}
   const b=t.closest('[data-cerbloq]');if(b){const bloq=b.dataset.bloq==='1';if(bloq&&!confirm('Bloquear este convidado? Ele sai de todos os aparelhos.'))return;b.disabled=true;const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.cerbloq,bloquear:bloq})});avisoCurto(r?.j?.erro||(bloq?'Bloqueado.':'Liberado.'));cerCarrega();return}
   if(t.closest('#cerAtualiza')){cerCarrega();return}
   if(t.closest('#cerChatClr')){const old=CHATPG('cer').slice();if(!old.length)return;S.chatPg.cer=[];save();renderCer();desfazerMostra('Conversa limpa.',()=>{S.chatPg.cer=old;save();renderCer()});return}
   if(t.closest('#cerMic')){if(!micOk())return;micPara($('#cerMic'),$('#cerChatIn'),x=>cerPergunta(x))}});
-async function cerPergunta(t){t=String(t||'').trim();if(!t)return;const l=CHATPG('cer');l.push({w:'eu',x:t,ts:Date.now()});const c=$('#cerChat');c.classList.add('pensando');renderCer();let resp;
-  if(!SRV())resp='Entre com o seu login de administrador para eu ler os números do app.';
+async function cerResp(t,l){let resp;if(!SRV())resp='Entre com o seu login de administrador para eu ler os números do app.';
   else{const nav=performance.getEntriesByType?.('navigation')?.[0];const r=await srvReq('/cerebro/perguntar',{method:'POST',body:JSON.stringify({texto:t,chat:l.slice(-13),desempenho:{carregamentoMs:nav?Math.round(nav.duration):null,dadosKB:Math.round(JSON.stringify(S).length/1024),versao:VERSAO,errosAqui:cerLS('torvy-erros',[]).slice(0,10)}})}).catch(()=>null);resp=r?.j?.resposta||r?.j?.erro||'Não consegui responder agora.'}
+  return resp}
+async function cerPergunta(t){t=String(t||'').trim();if(!t)return;const l=CHATPG('cer');l.push({w:'eu',x:t,ts:Date.now()});const c=$('#cerChat');c.classList.add('pensando');renderCer();const resp=await cerResp(t,l);
   c.classList.remove('pensando');const l2=CHATPG('cer');l2.push({w:'bot',x:resp,ts:Date.now()});if(l2.length>100)S.chatPg.cer=l2.slice(-100);save();renderCer()}
 $('#cerChatF').addEventListener('submit',e=>{e.preventDefault();const i=$('#cerChatIn'),v=i.value;i.value='';cerPergunta(v)});
 setInterval(()=>{try{cerVis()}catch(e){}},3000);
@@ -4838,10 +5136,11 @@ var cerFala=null;
 const CER_NOME=k=>k==='ger'?'Gerente geral':(CER_DEPS.find(x=>x[0]===k)||CER_SIS.find(x=>x[0]===k)||[,k])[1];
 function cerFalaRender(){const box=$('#cerFalaM');if(!box||!cerFala)return;const l=CHATPG('ag_'+cerFala);box.innerHTML=l.length?l.slice(-40).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${esc(c.x)}</div>`).join(''):`<p class="mut pgcV">Fale direto com ${esc(CER_NOME(cerFala))}. Ele tem memória própria e pode registrar e mudar o app.</p>`;if($('#cerFala')?.classList.contains('pensando'))box.insertAdjacentHTML('beforeend','<div class="m bot dig"><i></i><i></i><i></i></div>');box.scrollTop=box.scrollHeight}
 function cerFalaAbre(k){cerFala=k;cerDepAt=k;renderCer();setTimeout(()=>{$('#cerFala')?.scrollIntoView({block:'nearest',behavior:'smooth'});$('#cerFalaIn')?.focus()},60)}
-async function cerFalaEnvia(t){t=String(t||'').trim();const k=cerFala;if(!t||!k)return;const l=CHATPG('ag_'+k);l.push({w:'eu',x:t,ts:Date.now()});const c=$('#cerFala');c?.classList.add('pensando');cerFalaRender();
-  const sis=CER_SIS.find(x=>x[0]===k),dep=CER_DEPS.some(x=>x[0]===k)?k:null;
+async function cerAgResp(k,t,l){const sis=CER_SIS.find(x=>x[0]===k),dep=CER_DEPS.some(x=>x[0]===k)?k:null;
   const pre=k==='ger'?'[Você é o gerente geral do Torvy falando com o administrador. Coordene os departamentos; se pedirem para mudar o app, faça o que estiver ao seu alcance pelas ações e explique o passo a passo do resto.]\n':sis?`[Você é o agente ${sis[1]} do Torvy: ${sis[3]} Responda como esse agente.]\n`:'';
-  let r;try{r=await pensar(pre+t,l,dep)}catch(e){r='Não consegui responder agora.'}
+  try{return await pensar(pre+t,l,dep)}catch(e){return'Não consegui responder agora.'}}
+async function cerFalaEnvia(t){t=String(t||'').trim();const k=cerFala;if(!t||!k)return;const l=CHATPG('ag_'+k);l.push({w:'eu',x:t,ts:Date.now()});const c=$('#cerFala');c?.classList.add('pensando');cerFalaRender();
+  const r=await cerAgResp(k,t,l);
   c?.classList.remove('pensando');const l2=CHATPG('ag_'+k);l2.push({w:'bot',x:r,ts:Date.now()});if(l2.length>100)S.chatPg['ag_'+k]=l2.slice(-100);save();cerFalaRender()}
 document.addEventListener('click',e=>{if(!e.target.closest('#objMic'))return;if(!micOk())return;micPara($('#objMic'),$('#objIn'),t=>{$('#objIn').value=String(t||'').trim();if($('#objIn').value)$('#fObj').requestSubmit()})});
 document.addEventListener('contextmenu',e=>{const a=e.target.closest('.fnA[data-cerdep]');if(!a)return;e.preventDefault();const k=a.dataset.cerdep,ops=[['💬 Falar com '+CER_NOME(k),()=>cerFalaAbre(k)],['Ver o que faz',()=>{cerFala=null;cerDepAt=k;renderCer()}]];
@@ -4863,7 +5162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.micF');if(!b)re
     if(fato){alvo.value=out.trim();alvo.focus()}else{const [tt,...rest]=out.trim().split('\n');$('#nT').value=tt.replace(/^#+\s*|^título:\s*/i,'').trim();$('#nB').value=rest.join('\n').trim();for(const el of [$('#nT'),$('#nB')])el.dispatchEvent(new Event('input',{bubbles:true}))}})});
 
 function micOk(){if(micPode()&&micPara)return true;avisoCurto('O áudio funciona no app instalado ou no site com o servidor ligado. Aqui, escreva a mensagem.');return false}
-function anxMostra(card){const p=card.querySelector('.pgAnx');if(!p)return;const a=card._anexo;p.hidden=!a;p.innerHTML=a?`📎 ${esc(a.nome)} <button type="button" class="lk" data-anxx>remover</button>`:''}
+function anxMostra(card){const p=card.querySelector('.pgAnx');if(!p)return;const a=card._anexo;p.hidden=!a;p.innerHTML=a?`📎 ${esc(a.nome)} <button type="button" class="lk" data-anxx>remover</button>`:'';card.querySelector('form.cmp')?.classList.toggle('temAnx',!!a)}
 async function anexoLe(f){const nome=f.name||'arquivo',tipo=f.type||'';if(f.size>15e6)throw new Error('Arquivo grande demais (máx. 15 MB).');
   const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
   if(/^image\//.test(tipo)){const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -4914,17 +5213,18 @@ function cmpOnda(f,stream){const cv=f.querySelector('.cmpOnda canvas'),tx=f.quer
   const I=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   m.innerHTML=`<button type="button" role="menuitem" data-cmpm="arq">${I('<path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/>')}<span>Adicionar fotos e arquivos</span></button>
 <button type="button" role="menuitem" data-cmpm="foto">${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span>Tirar foto</span></button>
-<button type="button" role="menuitem" data-cmpm="imp">${I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span>Importar extrato ou fatura</span></button>`;
+<button type="button" role="menuitem" data-cmpm="imp">${I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span>Importar extrato ou fatura</span></button>
+<button type="button" role="menuitem" data-cmpm="fundo" hidden>${I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>')}<span>Fazer em segundo plano</span></button>`;
   document.body.appendChild(m);let alvo=null;
   const pos=()=>{const b=alvo?.querySelector('.cmpMais');if(!b||m.hidden)return;const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;if(r.bottom<0||r.top>innerHeight){fecha();return}let y=r.top-h-8;if(y<8)y=r.bottom+8;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';m.style.top=y+'px'};
   const fecha=()=>{if(m.hidden)return;m.hidden=true;alvo?.querySelector('.cmpMais')?.setAttribute('aria-expanded','false')};
-  document.addEventListener('click',e=>{const b=e.target.closest('.cmpMais');if(b){e.preventDefault();if(!m.hidden&&alvo===b.closest('form')){fecha();return}alvo=b.closest('form');b.setAttribute('aria-expanded','true');m.hidden=false;pos();if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button').focus({preventScroll:true});return}
+  document.addEventListener('click',e=>{const b=e.target.closest('.cmpMais');if(b){e.preventDefault();if(!m.hidden&&alvo===b.closest('form')){fecha();return}alvo=b.closest('form');b.setAttribute('aria-expanded','true');m.querySelector('[data-cmpm=fundo]').hidden=!(alvo.id==='fChat'&&tarPode());m.hidden=false;pos();if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button').focus({preventScroll:true});return}
     const it=e.target.closest('[data-cmpm]');if(it){const k=it.dataset.cmpm,f=alvo;fecha();if(!f)return;const arq=f.querySelector('.pgArq');
-      if(k==='imp'){if(tvAberto)tvFecha('imp');else irPara('imp');$('#ofx').click();return}
+      if(k==='fundo'){tarLiga(true);$('#cIn').focus();return}if(k==='imp'){if(tvAberto)tvFecha('imp');else irPara('imp');$('#ofx').click();return}
       if(!arq)return;if(f.id==='cerChatF'||f.id==='cerFalaF'){avisoCurto('Aqui é só texto e áudio. Para ler arquivos, use as conversas das páginas.');return}
       if(k==='foto'){arq.setAttribute('capture','environment');arq.accept='image/*'}else{arq.removeAttribute('capture');arq.accept='image/*,application/pdf,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv,.txt,.ofx,text/plain,.xls,application/vnd.ms-excel,application/octet-stream'}arq.click();return}
     if(!m.contains(e.target))fecha()},true);
-  m.addEventListener('keydown',e=>{const bs=[...m.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();fecha();alvo?.querySelector('.cmpMais')?.focus()}else if(/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}});
+  m.addEventListener('keydown',e=>{const bs=[...m.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();fecha();alvo?.querySelector('.cmpMais')?.focus()}else if(/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){e.stopPropagation();fecha()}},true);
   addEventListener('resize',pos);addEventListener('scroll',e=>{if(!m.contains(e.target))pos()},true)})();
 /* Enter envia (Shift+Enter quebra linha); gravando: Enter para e deixa o texto, Enter de novo envia; Enviar durante a gravação já envia */
@@ -4933,12 +5233,18 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComp
   if(ouvindo&&document.querySelector('form.cmp.gravando')){e.preventDefault();e.stopImmediatePropagation();micParar('preencher');return}
   const t=e.target;if(t.matches?.('textarea.cmpTxt')){e.preventDefault();const f=t.closest('form');if(f&&(t.value.trim()||f.closest('.pgChat,#phone')?._anexo))f.requestSubmit()}},true);
 document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form.cmp.gravando'))return;e.preventDefault();e.stopImmediatePropagation();micParar('enviar')},true);
-for(const[v,x]of Object.entries(PG_CHAT)){const sec=document.querySelector(`section[data-v="${v}"]`);if(!sec)continue;const c=document.createElement('div');c.className='card pgChat';c.dataset.pgchat=v;
-  c.innerHTML=`<div class="pgcH"><svg aria-hidden="true"><use href="#logo"/></svg><b>Torvy · ${esc(x.n)}</b><span class="grow"></span><button type="button" class="btn memBt" data-pgmem><span class="mLg">Consultar a memória</span><span class="mSm">Memória</span></button><button type="button" class="lk mut" data-pgclr>Limpar</button><button type="button" class="icb pgBig" data-pgbig aria-pressed="false" aria-label="Expandir a conversa" title="Expandir">${EXP_SVG}</button></div><div class="pgcM" aria-live="polite"></div><div class="pgMem" aria-live="polite"></div>${CMP({ph:'Pergunte sobre '+esc(x.t),aria:'Mensagem para o Torvy sobre '+esc(x.t),mcls:'pgMic'})}<p class="pgAnx mut" hidden></p>`;
-  const ref=v==='pla'?sec.querySelector('.plaObj'):null;if(ref)ref.after(c);else sec.appendChild(c)}
-function renderPgChat(v){const box=document.querySelector(`[data-pgchat="${v}"] .pgcM`);if(!box)return;const l=CHATPG(v),pen=box.closest('.pgChat').classList.contains('pensando');
-  box.innerHTML=(l.length?l.slice(-60).map(c=>`<div class="m ${c.w==='eu'?'eu':'bot'}">${c.w==='eu'?esc(c.x):msgHtml(c.x)}</div>`).join(''):`<p class="mut pgcV">Pergunte o que quiser sobre ${esc(PG_CHAT[v].t)}, por texto ou áudio. Peça um resumo quando quiser e exporte em Word ou Excel.</p>`)+(pen?'<div class="m bot dig" aria-label="Torvy está escrevendo"><i></i><i></i><i></i></div>':'');box.scrollTop=box.scrollHeight;
-}
+/* um chat só: no celular, "Fale com o Torvy" fica fixo embaixo, com o botão do Torvy à direita; no computador, o botão flutuante */
+function faleHtml(){return`<button type="button" class="faleB" data-fale>Fale com o Torvy</button><button type="button" class="faleM" data-falem aria-label="Falar por áudio com o Torvy" title="Falar por áudio">${MIC_SVG}</button>`}
+/* barra do celular, como o usuário pediu: no topo da página fica aberta (campo em cima, atalhos e o T embaixo); ao rolar encolhe para uma linha só: a página atual, o campo e o T */
+$('#faleT').innerHTML=`<div class="fale">${faleHtml()}</div><div class="faleA" role="navigation" aria-label="Atalhos"></div>`;
+function faleAR(){const v=document.querySelector('section[data-v].on')?.dataset.v||'hoje',at=v==='lan'?'fin':v,off=new Set(CFG().menuOff||[]),ks=['hoje',...['fin','ag'].filter(k=>!off.has(k)||k===at)];if(!ks.includes(at))ks.push(at);
+  const sig=ks+'|'+at,b=$('.faleA');if(b.dataset.sig===sig)return;b.dataset.sig=sig;
+  b.innerHTML=ks.map(k=>{const n=document.querySelector(`.side .nav[data-t="${k}"]`),t=k==='hoje'?'Início':n?[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():'Esta página',sv=k==='hoje'?'<path d="M4 11 12 4l8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>':n?.querySelector('svg')?.innerHTML||'<circle cx="12" cy="12" r="7"/>';return`<button type="button" data-t="${k}" aria-current="${k===at}" aria-label="${esc(t)}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${sv}</svg></button>`}).join('')}
+new MutationObserver(faleAR).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']});faleAR();
+/* na barra encolhida, tocar no ícone da página volta ao topo, onde ela abre de novo */
+$('.faleA').addEventListener('click',e=>{const b=e.target.closest('[aria-current=true]');if(b){e.stopPropagation();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+let faleP=false;function faleRola(){if(faleP)return;faleP=true;requestAnimationFrame(()=>{faleP=false;const H=document.documentElement.classList,on=H.contains('torvyRola');if(!on&&scrollY>48)H.add('torvyRola');else if(on&&scrollY<14)H.remove('torvyRola')})}
+addEventListener('scroll',faleRola,{passive:true});faleRola();
 /* ---------- relatório em página nova (Carteira: categorias e quadros do mês) ---------- */
 let relEst=null;
 const REL_NOME={saldo:'Saldo do mês',entrou:'O que entrou',saiu:'O que saiu',falta:'Falta pagar',receber:'A receber'};
@@ -4974,32 +5280,44 @@ function relMonta(tipo,k){const mk=relMesK(0),mp=relMesK(-1),t=new Date(),dia=t.
   return{tit,cat,ctx,html:`<div class="relKpi">${kpi.map(([a,b,neg])=>`<div><span>${esc(a)}</span><b class="${neg?'neg':''}">${esc(b)}</b></div>`).join('')}</div><section class="relSec"><h3>Resumo</h3><p class="relRes">${res}</p></section>`+sec.join('')}}
 function relAbre(tipo,k){if(semEntrar())return;const D=$('#relPg');if(!D)return;let r;try{r=relMonta(tipo,k)}catch(e){console.error(e);return}
   $('#relT').textContent=r.tit;$('#relC').textContent=r.cat;$('#relCorpo').innerHTML=r.html;
-  const pc=document.querySelector('[data-pgchat="fin"]');if(pc){if(!relEst)relEst={pai:pc.parentNode,dep:pc.nextSibling,foco:document.activeElement};pc.dataset.relctx=r.ctx;$('#relPerg').appendChild(pc);renderPgChat('fin')}else if(!relEst)relEst={foco:document.activeElement};
+  if(!relEst)relEst={foco:document.activeElement};const fl=$('#relPerg');fl.innerHTML='<div class="fale noprint">'+faleHtml()+'</div>';fl.firstChild.dataset.ctx=r.ctx;
   const era=!D.hidden;D.hidden=false;D.querySelector('.relBox').scrollTop=0;if(!era){D.dataset.app=$('#app').inert?'1':'';$('#app').inert=true;document.body.classList.add('relAberta');fundoTrava(true,'rel');try{history.pushState({torvyRel:1},'')}catch(e){}}
   setTimeout(()=>$('#relX').focus({preventScroll:true}),40)}
-function relFecha(pop){const D=$('#relPg');if(!D||D.hidden)return;D.hidden=true;const pc=$('#relPerg [data-pgchat]');if(pc){delete pc.dataset.relctx;if(relEst?.pai)relEst.pai.insertBefore(pc,relEst.dep&&relEst.dep.parentNode===relEst.pai?relEst.dep:null)}
+function relFecha(pop){const D=$('#relPg');if(!D||D.hidden)return;D.hidden=true;
   if(!D.dataset.app)$('#app').inert=false;document.body.classList.remove('relAberta');fundoTrava(false,'rel');const f=relEst?.foco;relEst=null;if(!pop&&history.state?.torvyRel)try{history.back()}catch(e){}try{if(f&&f.isConnected)f.focus({preventScroll:true})}catch(e){}}
 addEventListener('popstate',()=>{if(!$('#relPg').hidden)relFecha(true)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#relPg').hidden&&!document.querySelector('#relPg .cmpMenu:not([hidden])')){e.preventDefault();e.stopPropagation();relFecha()}},true);
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#relX')||t.id==='relPg'){relFecha();return}const b=t.closest('[data-rel]');if(b&&b.closest('section[data-v="fin"],section[data-v="lan"],#relPg')){e.preventDefault();relAbre(b.dataset.rel,b.dataset.k)}});
-function renderPgChats(){for(const v of Object.keys(PG_CHAT))renderPgChat(v)}
-async function enviarPg(v,t){t=String(t||'').trim();const card=document.querySelector(`[data-pgchat="${v}"]`),anx=card?._anexo||null;if(!t&&!anx)return;if(card?.classList.contains('pensando'))return;const l=CHATPG(v);l.push({w:'eu',x:(anx?'📎 '+anx.nome+(t?' · ':''):'')+t,ts:Date.now()});if(card){card._anexo=null;anxMostra(card)}
-  if(anx){card?.classList.add('pensando');renderPgChat(v);const r0=await anexoEnvia(anx,t,v,l);card?.classList.remove('pensando');const l3=CHATPG(v);l3.push({w:'bot',x:r0,ts:Date.now()});save();renderPgChat(v);return}
-  const ia=SRV()||window.claude;let r=(ia&&(variosPedidos(t)||/resum|plano|analis|análise|como (est|vou|t[oô])/i.test(t)))?null:interpretar(falaLimpa(t));
-  if(r===null){card?.classList.add('pensando');renderPgChat(v);try{r=await pensar(`[Conversa na página ${PG_CHAT[v].n} do app: foque em ${PG_CHAT[v].t}. Se pedirem resumo, entregue um resumo curto e claro com os números do contexto.]${card?.dataset.relctx?'\n[A pessoa está vendo o relatório: '+card.dataset.relctx+'. Responda sobre ele.]':''}\n${t}`,l,v)}catch(e){r='Não consegui responder agora. Tente de novo.'}card?.classList.remove('pensando')}
-  const l2=CHATPG(v);l2.push({w:'bot',x:r,ts:Date.now()});if(l2.length>100)S.chatPg[v]=l2.slice(-100);save();renderPgChat(v);
-  if(vozOn&&tts)tts.speak(String(r).replace(/[•*_]/g,''),{language:'pt-BR'}).catch(()=>{})}
-document.addEventListener('submit',e=>{const f=e.target.closest('.pgcF');if(!f||!f.closest('[data-pgchat]'))return;e.preventDefault();const i=f.querySelector('.pgTxt'),v=f.closest('[data-pgchat]').dataset.pgchat,t=i.value;i.value='';cmpCresce(i);enviarPg(v,t)});
-document.addEventListener('click',e=>{const m=e.target.closest('.pgMic');if(m){const card=m.closest('[data-pgchat]'),v=card.dataset.pgchat,i=card.querySelector('.pgTxt');if(!micOk())return;micPara(m,i,t=>enviarPg(v,t));return}
-  const g=e.target.closest('[data-pgbig]');if(g){const c=g.closest('.pgChat'),on=c.classList.toggle('grande');g.setAttribute('aria-pressed',on);g.setAttribute('aria-label',on?'Recolher a conversa':'Expandir a conversa');const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
-  const mm=e.target.closest('[data-pgmem]');if(mm){const c=mm.closest('.pgChat'),v=c.dataset.pgchat,on=c.classList.toggle('memOn');mm.innerHTML=on?'<span class="mLg">Voltar à conversa</span><span class="mSm">Voltar</span>':'<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';
-    if(on){const l=CHATPG(v),eu=l.filter(x=>x.w==='eu').slice(-6).reverse(),fatos=MEM().slice(-20).reverse();
-      c.querySelector('.pgMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra nesta página (${l.length} mensagem(ns) guardada(s)) e o que sabe de você em todo o app.</p><b>Últimos assuntos aqui</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" em qualquer conversa.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
-    else{const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight}return}
-  const k=e.target.closest('.pgClip');if(k){k.closest('.pgcF').querySelector('.pgArq').click();return}
-  const xa=e.target.closest('[data-anxx]');if(xa){const c=xa.closest('.pgChat');c._anexo=null;anxMostra(c);return}
-  const c=e.target.closest('[data-pgclr]');if(c){const v=c.closest('[data-pgchat]').dataset.pgchat,old=CHATPG(v).slice();if(!old.length)return;S.chatPg[v]=[];save();renderPgChat(v);desfazerMostra('Conversa limpa.',()=>{S.chatPg[v]=old;save();renderPgChat(v)})}});
-$('#objTorvy').onclick=()=>{const i=document.querySelector('[data-pgchat="pla"] .pgTxt');if(!i)return;i.value='Meu objetivo é '+(($('#objIn').value||PERFIL().objetivo||'organizar meu dinheiro').trim())+'. Monte um plano com o que já registrei.';i.focus()};
+document.addEventListener('submit',e=>{const f=e.target;
+  if(f.id==='cvMemF'){e.preventDefault();const x=$('#cvMemX').value.trim();if(!x)return;MEM().push({id:uid(),x,ts:Date.now()});save();cvCfgR();$('#cvMemX').focus()}});
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
+  const fa=t.closest('[data-fale],[data-falem]');if(fa){const mic=fa.matches('[data-falem]'),ctx=fa.closest('.fale').dataset.ctx||'';if(mic&&!micOk())return;if(!$('#relPg').hidden)relFecha(true);tvAbre(undefined,{...(ctx?{novo:'fin',ctx}:{}),foco:!mic});if(mic)$('#mic').click();return}
+  const g=t.closest('[data-pgbig]');if(g){const c=g.closest('.pgChat'),on=c.classList.toggle('grande');g.setAttribute('aria-pressed',on);g.setAttribute('aria-label',on?'Recolher a conversa':'Expandir a conversa');const b=c.querySelector('.pgcM');b.scrollTop=b.scrollHeight;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const xa=t.closest('[data-anxx]');if(xa){const c=xa.closest('.pgChat,#phone');c._anexo=null;anxMostra(c);return}
+  if(!t.closest('#phone'))return;
+  const op=t.closest('[data-cvop],#cvTit');if(op){const id=op.dataset.cvop||cvAt,r=op.getBoundingClientRect(),ops=cvOps(id);if(ops.length)setTimeout(()=>ctxMostra(ops,r.left,r.bottom+4),0);return}
+  const ga=t.closest('[data-cvag]');if(ga){cvAgPoe(ga.dataset.cvag===cvAg?'':ga.dataset.cvag);$('#cIn').focus();return}
+  if(t.closest('#cvAgBt')){const r=$('#cvAgBt').getBoundingClientRect();setTimeout(()=>{ctxMostra([[(cvAg?'':'✓ ')+'Torvy escolhe',()=>cvAgPoe('')],...Object.entries(CV_AG).map(([k,n])=>[(k===cvAg?'✓ ':'')+n,()=>cvAgPoe(k)])],r.left,0);const c=$('#ctx');c.style.top=Math.max(8,r.top-c.offsetHeight-6)+'px'},0);return}
+  const c=t.closest('[data-cv]');if(c){cvAbre(c.dataset.cv);return}
+  if(t.closest('#cvNova,#cvNova2')){cvNovaAbre();return}
+  if(t.closest('#cvLatBt')){cvLatAlterna(true);return}if(t.closest('#cvLatX')){cvLatAlterna(false);return}if(t.id==='cvFundo'){cvGaveta(false);if($('#phone').classList.contains('panAb'))cvPanAbre(false);return}
+  if(t.closest('#tvMemBt')){$('#phone').classList.contains('cfg')?cvCfgFecha():cvCfgAbre();return}
+  if(t.closest('#cvMais')){const m=$('#msgs'),h=m.scrollHeight-m.scrollTop;cvQtd+=80;renderChat(true);m.scrollTop=m.scrollHeight-h;return}
+  const mx=t.closest('[data-cvmemx]');if(mx){const l=MEM(),i=l.findIndex(m=>m.id===mx.dataset.cvmemx);if(i<0)return;const[x]=l.splice(i,1);save();cvCfgR();desfazerMostra('Esquecido.',()=>{MEM().splice(i,0,x);save();cvCfgR()});return}
+  if(t.closest('#cvApTudo')){if(!await confirma('Apagar todas as conversas, inclusive as fixadas e as de projetos? Seus lançamentos, notas e a memória continuam.'))return;
+    const ids=[...cvTodas().map(c=>c.id),...PROJ().filter(p=>p.chat.length).map(p=>'pj:'+p.id)];cvApaga(ids,'Conversas apagadas.');cvCfgR()}});
+document.addEventListener('click',e=>{const s=e.target.closest?.('#cvPj>summary');if(s)cvProjAb=!s.parentNode.open});
+document.addEventListener('contextmenu',e=>{const c=e.target.closest?.('.cvI');if(!c)return;e.preventDefault();e.stopImmediatePropagation();const ops=cvOps(c.querySelector('[data-cv]').dataset.cv);if(ops.length)ctxMostra(ops,e.clientX,e.clientY)},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cvFilS'){cvFil=t.value;cvLatR(true);$('#cvFilS')?.focus()}
+  else if(t.id==='cvEst'){PERFIL().estilo=t.value;save()}
+  else if(t.id==='voz'){vozOn=t.checked;try{localStorage.setItem('assessor-voz',vozOn?'1':'0')}catch(_){}if(!vozOn)tts?.stop?.()}
+  else if(t.id==='cvJeito'){const l=MEM(),i=l.findIndex(m=>m.id===CV_JEITO),v=t.value.replace(/\s+/g,' ').trim();if(!v){if(i>=0)l.splice(i,1)}else if(i>=0)l[i].x=CV_JPRE+v;else l.push({id:CV_JEITO,x:CV_JPRE+v,ts:Date.now()});save()}});
+$('#cvBusca').addEventListener('input',()=>cvLatR());
+$('#cvTitIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cvRenFim(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cvRenFim(false)}});$('#cvTitIn').addEventListener('blur',()=>cvRenFim(true));
+matchMedia('(min-width:900px)').addEventListener?.('change',()=>{$('#phone').classList.remove('gav');$('#cvMain').inert=false;cvLatEstado()});
+/* celular: puxar para a direita abre o histórico, para a esquerda fecha */
+(()=>{let d=null;const ph=$('#phone');ph.addEventListener('touchstart',e=>{d=null;if(cvLarga()||e.touches.length!==1||e.target.closest('input,textarea,select,.mTb'))return;d={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+  ph.addEventListener('touchend',e=>{if(!d)return;const p=e.changedTouches[0],dx=p.clientX-d.x,dy=Math.abs(p.clientY-d.y),dt=Date.now()-d.t;d=null;if(dt>700||Math.abs(dx)<70||dy>Math.abs(dx)*.5||String(getSelection?.()||''))return;const g=ph.classList.contains('gav');if(dx>0&&!g)cvGaveta(true);else if(dx<0&&g)cvGaveta(false)},{passive:true})})();
 /* ---------- Relatórios: evolução mês a mês ---------- */
 function relEvolucao(){const t=new Date(),M=[],hj=hoje();
   for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),k=ymd(d).slice(0,7),tx=S.tx.filter(x=>x.d.startsWith(k)&&!x.emp),e=tx.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+ +x.val,0),s=tx.filter(x=>x.tipo==='saida').reduce((a,x)=>a+ +x.val,0),nd=diasMes(d.getFullYear(),d.getMonth());
@@ -5034,11 +5352,6 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-falatorvy]'))tv
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tela]');if(!b)return;const c=CFG();if(b.dataset.tela==='lado')delete c.tela;else c.tela=b.dataset.tela;delete c.menuBaixo;save();menuAplica()});
 document.addEventListener('change',e=>{if(e.target.id!=='cfgVerAt')return;CFG().verAtalhos=e.target.checked;save();menuAplica()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.menuopc;if(!k)return;const c=CFG(),off=new Set(c.menuOff||[]);e.target.checked?off.delete(k):off.add(k);c.menuOff=[...off];save();menuAplica()});
-/* Torvy flutuante: Consultar a memória (no mesmo cartão, depois volta à conversa) */
-$('#tvMemBt').addEventListener('click',()=>{const c=$('#phone'),b=$('#tvMemBt'),on=c.classList.toggle('memOn');b.innerHTML=on?'<span class="mLg">Voltar à conversa</span><span class="mSm">Voltar</span>':'<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';
-  if(on){const l=S.chat||[],eu=l.filter(x=>x.w==='eu').slice(-8).reverse(),fatos=MEM().slice(-30).reverse();
-    $('#tvMem').innerHTML=`<p class="mut" style="margin:0 0 8px;font-size:13.5px">O que o Torvy lembra das suas conversas (${l.length} mensagem(ns) guardada(s)) e o que sabe de você.</p><b>Últimos assuntos</b>${eu.length?`<ul>${eu.map(x=>`<li>${esc(String(x.x).slice(0,140))}</li>`).join('')}</ul>`:'<p class="mut">Nada ainda.</p>'}<b style="display:block;margin-top:10px">O que o Torvy sabe de você</b>${fatos.length?`<ul>${fatos.map(x=>`<li>${esc(x.x)}</li>`).join('')}</ul>`:'<p class="mut">Nenhum fato guardado. Diga "lembre que…" e ele guarda.</p>'}<p class="mut" style="margin:10px 0 0;font-size:13px">Para mudar ou apagar fatos, abra Notas &gt; Memória do Torvy.</p>`}
-  else $('#cIn')?.focus()});
 /* pergunta antes de sair do app */
 function sairPergunta(fn){let d=$('#sairDlg');if(!d){d=document.createElement('div');d.id='sairDlg';d.className='sairDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','sairT');
     d.innerHTML='<div class="sairBox"><h3 id="sairT">Deseja mesmo sair do app?</h3><p class="mut">Sua sessão e o seu login serão encerrados neste aparelho. Seus dados continuam guardados na sua conta. Para voltar, é só entrar de novo com e-mail e senha.</p><div class="sairAc"><button type="button" class="btn ghost" data-sair="nao">Cancelar</button><button type="button" class="btn" data-sair="sim">Sair do app</button></div></div>';document.body.appendChild(d);
@@ -5189,7 +5502,7 @@ function empTorvy(){try{if(!srvInfo?.dono)return;const c=CFG();if(c.empTorvy)ret
   $('#contaSair').addEventListener('click',()=>{if(!SRV()?.sessao&&!window.claude){$('#contaMsg').textContent='Você não está conectado a uma conta neste aparelho.';return}sairPergunta(()=>{if(window.claude){$('#contaMsg').textContent='Na prévia não dá para sair. No app de verdade, este botão volta para a tela de entrada.';return}$('#srvSair').click()})});
   ap.addEventListener('click',()=>{if(!ap.classList.contains('conf')){ap.classList.add('conf');ap.querySelector('span').textContent='Toque de novo para apagar tudo para sempre';clearTimeout(t);t=setTimeout(()=>{ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta'},5000);return}
     clearTimeout(t);ap.classList.remove('conf');ap.querySelector('span').textContent='Apagar minha conta';const b=$('#apagaTudo');delete b.dataset.conf;b.click();b.click();$('#contaMsg').textContent='Apagando sua conta e todos os dados…'})})();
-novoPronto=true;setTimeout(()=>{try{pendAvisa()}catch(e){}},4000);setTimeout(verAvisa,2500);try{expGInjeta();cerVis();renderCer();renderNtf();menuAplica();renderPgChats();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
+novoPronto=true;setTimeout(()=>{try{pendAvisa()}catch(e){}},4000);setTimeout(verAvisa,2500);try{expGInjeta();cerVis();renderCer();renderNtf();menuAplica();renderCarteira();renderCal();renderCar();renderPla();renderMetas();renderRotPerg()}catch(e){console.error(e)}
 }
 
 

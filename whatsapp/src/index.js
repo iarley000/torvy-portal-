@@ -175,6 +175,7 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   await rodarLembretes(env).catch((e) => console.error("erro nos lembretes", e));
   // Versão nova implantada: avisa dono e convidados uma vez (notificação, e-mail e conversa do app)
   await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
+  await retomarTarefas(env).catch((e) => console.error("erro nas tarefas em segundo plano", e));
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -272,7 +273,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -638,75 +639,25 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
       if (url.pathname === "/pensar" && req.method === "POST") {
         if (!(await ritmoOk(env, "pensar:" + quem.k, 20))) return json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, env, origem);
         let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
-        // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
-        const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
-        const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
-        const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
-        if (!texto) return json({ erro: "Sem mensagem." }, 400, env, origem);
-        const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
-        const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
-        const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
-        // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
-        // acabado de ser criado e ainda não ter chegado ao servidor.
-        const info = corpo.projeto && typeof corpo.projeto === "object" ? corpo.projeto : null;
-        const idProj = info ? String(info.id || "").slice(0, 40) : String(corpo.projeto || "").slice(0, 40);
-        let ia = null;
-        for (let tentativa = 0; tentativa < 4; tentativa++) {
-          const { S, u } = await lerEstado(env, quem.k);
-          const chatSalvo = S.chat;
-          if (chatApp) S.chat = chatApp;
-          S.projetos = Array.isArray(S.projetos) ? S.projetos : [];
-          let pj = idProj ? S.projetos.find((x) => x.id === idProj) : null;
-          if (!pj && info && info.n && !(S.projApagados || []).includes(idProj)) {
-            pj = { id: idProj, n: String(info.n).slice(0, 80), st: String(info.st || "ativo"), ini: String(info.ini || hoje()),
-              notas: (Array.isArray(info.notas) ? info.notas : []).slice(-50).map((n) => ({ d: String(n.d || hoje()), x: String(n.x || "").slice(0, 2000), ts: +n.ts || Date.now() })),
-              etapas: (Array.isArray(info.etapas) ? info.etapas : []).slice(-60).map((e) => ({ id: String(e.id || "").slice(0, 20) || Math.random().toString(36).slice(2, 10), t: String(e.t || "").slice(0, 200), ok: !!e.ok, ts: +e.ts || Date.now() })).filter((e) => e.t),
-              ...(/^\d{4}-\d{2}-\d{2}$/.test(String(info.prazo || "")) ? { prazo: info.prazo } : {}) };
-            S.projetos.push(pj);
-          }
-          // Resposta curta à pergunta "Pix ou crédito?" e "fatura vence dia X": resolve sem IA
-          if (!ia && !pj && !dep && corpo.analise !== true && !img && !pdfB64 && texto.length <= 60) {
-            S.chat = chatSalvo;
-            const r = torvy(S).rapido(texto);
-            if (r) { if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: r, aplicado: true }, 200, env, origem); continue; }
-            if (chatApp) S.chat = chatApp;
-          }
-          if (!ia) {
-            const pedido = pj
-              ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}${pj.prazo ? ", prazo " + pj.prazo : ""}). Etapas: ${(pj.etapas || []).slice(-30).map((e) => (e.ok ? "[feita] " : "[aberta] ") + e.t).join(" | ") || "nenhuma"}. Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
-                `Ajude a planejar e decidir. Quando pedirem um plano, quebre em etapas curtas e acionáveis (projeto_etapa, uma ação por etapa, até 8). Etapa concluída: projeto_etapa_ok. Prazo: projeto_prazo. Decisões e ideias: projeto_nota. Use sempre projeto "${pj.n}". ` +
-                `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
-              : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
-              : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
-            let pedidoF = pedido;
-            if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
-              const R = await resumoCerebro(env);
-              pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
-            }
-            // Relatório de fatura importada: os números vêm do sistema
-            const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
-            if (corpo.relFatura && !relF) return json({ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200, env, origem);
-            ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF }, quem);
-            if (relF) ia = { ...ia, acoes: [] };
-            // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
-            const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
-            if (sims.length && !ia.erro) {
-              let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
-              if (res) {
-                const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
-                const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
-                ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
-              }
-            }
-          }
-          if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
-          // Análise do relatório: só lê, nunca grava nada
-          if (corpo.analise === true || !ia.acoes.length) return json({ comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200, env, origem);
-          S.chat = chatSalvo;
-          const feitas = torvy(S).aplicar(ia.acoes);
-          if (await gravar(env, S, u, quem.k)) return json({ comando: "", resposta: juntarResposta(ia.resposta, feitas), aplicado: true }, 200, env, origem);
-        }
-        return json({ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200, env, origem);
+        const [r, st] = await responder(env, quem, corpo);
+        return json(r, st, env, origem);
+      }
+      // ----- tarefas em segundo plano: a pessoa pede no chat e continua usando o app -----
+      if (url.pathname === "/tarefas" && req.method === "GET") return json({ ids: await tarefasDe(env, quem.k) }, 200, env, origem);
+      if (url.pathname === "/tarefas" && req.method === "POST") {
+        let corpo; try { corpo = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400, env, origem); }
+        const id = String(corpo?.id || "");
+        if (!/^[\w-]{4,40}$/.test(id)) return json({ erro: "Pedido inválido." }, 400, env, origem);
+        if (corpo.cancelar === true) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(chaveTar(quem.k, id)).run(); return json({ ok: true }, 200, env, origem); }
+        if (!String(corpo.texto || "").trim()) return json({ erro: "Sem mensagem." }, 400, env, origem);
+        const ja = await tarefasDe(env, quem.k);
+        if (ja.includes(id)) return json({ ok: true, andando: true }, 200, env, origem); // mesmo pedido de novo (internet caiu): não faz duas vezes
+        if (ja.length >= MAX_TAREFAS) return json({ erro: `Já tenho ${MAX_TAREFAS} tarefas em andamento. Espere uma terminar.` }, 429, env, origem);
+        if (!(await ritmoOk(env, "tarefa:" + quem.k, 10))) return json({ erro: "Muitas tarefas seguidas. Espere um minuto." }, 429, env, origem);
+        const p = criarTarefa(env, quem, id, corpo).then((t) => rodarTarefa(env, t));
+        ctx?.waitUntil?.(p.catch(() => {})); // se a pessoa fechar o app, o servidor ainda tem 30 s; o que faltar o agendador termina
+        const r = await p;
+        return json(r, 200, env, origem);
       }
       return json({ erro: "Caminho inválido." }, 404, env, origem);
     }
@@ -714,6 +665,143 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
     if (req.method === "GET") return new Response("Torvy no ar.", { status: 200 });
     return new Response("", { status: 404 });
   }
+}
+
+// Responde uma mensagem do app. Devolve [corpo, status]. fim = tarefa em segundo plano (ver rodarTarefa)
+async function responder(env, quem, corpo, fim = null) {
+  // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
+  const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
+  const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
+  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
+  if (!texto) return [{ erro: "Sem mensagem." }, 400];
+  const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
+  const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
+  const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
+  // Chat dentro de um projeto do app. O app manda o projeto junto, porque ele pode ter
+  // acabado de ser criado e ainda não ter chegado ao servidor.
+  const info = corpo.projeto && typeof corpo.projeto === "object" ? corpo.projeto : null;
+  const idProj = info ? String(info.id || "").slice(0, 40) : String(corpo.projeto || "").slice(0, 40);
+  let ia = null;
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    const { S, u } = await lerEstado(env, quem.k);
+    const chatSalvo = S.chat;
+    if (chatApp) S.chat = chatApp;
+    S.projetos = Array.isArray(S.projetos) ? S.projetos : [];
+    let pj = idProj ? S.projetos.find((x) => x.id === idProj) : null;
+    if (!pj && info && info.n && !(S.projApagados || []).includes(idProj)) {
+      pj = { id: idProj, n: String(info.n).slice(0, 80), st: String(info.st || "ativo"), ini: String(info.ini || hoje()),
+        notas: (Array.isArray(info.notas) ? info.notas : []).slice(-50).map((n) => ({ d: String(n.d || hoje()), x: String(n.x || "").slice(0, 2000), ts: +n.ts || Date.now() })),
+        etapas: (Array.isArray(info.etapas) ? info.etapas : []).slice(-60).map((e) => ({ id: String(e.id || "").slice(0, 20) || Math.random().toString(36).slice(2, 10), t: String(e.t || "").slice(0, 200), ok: !!e.ok, ts: +e.ts || Date.now() })).filter((e) => e.t),
+        ...(/^\d{4}-\d{2}-\d{2}$/.test(String(info.prazo || "")) ? { prazo: info.prazo } : {}) };
+      S.projetos.push(pj);
+    }
+    // Resposta curta à pergunta "Pix ou crédito?" e "fatura vence dia X": resolve sem IA
+    if (!ia && !fim && !pj && !dep && corpo.analise !== true && !img && !pdfB64 && texto.length <= 60) {
+      S.chat = chatSalvo;
+      const r = torvy(S).rapido(texto);
+      if (r) { if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta: r, aplicado: true }, 200]; continue; }
+      if (chatApp) S.chat = chatApp;
+    }
+    if (!ia) {
+      const pedido = pj
+        ? `[Conversa dentro do projeto "${pj.n}" (status ${pj.st}${pj.prazo ? ", prazo " + pj.prazo : ""}). Etapas: ${(pj.etapas || []).slice(-30).map((e) => (e.ok ? "[feita] " : "[aberta] ") + e.t).join(" | ") || "nenhuma"}. Anotações do projeto: ${(pj.notas || []).slice(-20).map((n) => n.d + ": " + n.x).join(" | ") || "nenhuma"}. ` +
+          `Ajude a planejar e decidir. Quando pedirem um plano, quebre em etapas curtas e acionáveis (projeto_etapa, uma ação por etapa, até 8). Etapa concluída: projeto_etapa_ok. Prazo: projeto_prazo. Decisões e ideias: projeto_nota. Use sempre projeto "${pj.n}". ` +
+          `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
+        : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
+        : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
+      let pedidoF = fim ? SEGUNDO + pedido : pedido;
+      if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
+        const R = await resumoCerebro(env);
+        pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
+      }
+      // Relatório de fatura importada: os números vêm do sistema
+      const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
+      if (corpo.relFatura && !relF) return [{ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200];
+      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim }, quem);
+      if (relF) ia = { ...ia, acoes: [] };
+      // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
+      const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
+      if (sims.length && !ia.erro) {
+        let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
+        if (res) {
+          const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
+          const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
+          ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
+        }
+      }
+    }
+    if (ia.erro || (!ia.acoes.length && /n[aã]o (entendi|consegui)/i.test(String(ia.resposta || "")))) await somarDif(env, quem, ia.erro ? "erro da IA" : "não entendeu").catch(() => {});
+    // Análise do relatório: só lê, nunca grava nada
+    if (corpo.analise === true || !ia.acoes.length) return [{ erroIA: !!ia.erro || undefined, comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200];
+    S.chat = chatSalvo;
+    if (fim && !(await fim.vale())) return [{ cancelada: true }, 200];
+    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas);
+    fim?.poe(S, resposta); // tarefa em segundo plano: o resultado entra junto com o que foi gravado, de uma vez só
+    if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta, aplicado: true }, 200];
+  }
+  return [{ comando: "", resposta: "Não consegui salvar agora. Tenta de novo em um minuto?" }, 200];
+}
+
+// ---------------- tarefas em segundo plano ----------------
+// Cada pedido fica guardado (cifrado) em tar:<conta>|<id> até terminar; u = quando começou a última tentativa.
+// O resultado entra na conversa e em S.fila, e o aparelho recebe uma notificação.
+const MAX_TAREFAS = 3, TAREFA_PARADA = 4 * 60000;
+const SEGUNDO = "[Tarefa em segundo plano: a pessoa pediu e continuou usando o app, então não está aqui para responder. Faça o trabalho inteiro agora e entregue o resultado pronto, com os números dos dados dela, em tópicos curtos. Não faça perguntas de volta: se faltar algo, use o mais provável e diga no fim o que você assumiu.]\n";
+const chaveTar = (k, id) => `tar:${k}|${id}`;
+async function tarefasDe(env, k) {
+  const { results } = await env.DB.prepare("SELECT k FROM dados WHERE k >= ? AND k < ?").bind(`tar:${k}|`, `tar:${k}}`).all();
+  return (results || []).map((r) => r.k.slice(`tar:${k}|`.length));
+}
+async function criarTarefa(env, quem, id, corpo) {
+  const k = chaveTar(quem.k, id), agora = Date.now();
+  const t = { id, tent: 1, ts: agora, conv: String(corpo.conv || "geral").slice(0, 60), titulo: String(corpo.titulo || corpo.texto).replace(/\s+/g, " ").trim().slice(0, 60),
+    quem: { k: quem.k, amigo: !!quem.amigo, chave: quem.chave || "" },
+    corpo: { texto: String(corpo.texto).slice(0, 8000), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
+  await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, await fechar(env, "tarefa|" + k, JSON.stringify(t)), agora).run();
+  return t;
+}
+async function rodarTarefa(env, t) {
+  const { quem } = t, k = chaveTar(quem.k, t.id), apaga = () => env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
+  const vale = async () => !!(await env.DB.prepare("SELECT 1 AS s FROM dados WHERE k = ?").bind(k).first()); // cancelada ou conta apagada: a linha some
+  let deu = true;
+  const poe = (S, x) => {
+    const agora = Date.now(), item = { id: t.id, c: t.conv, t: t.titulo, a: t.corpo.dep || "", st: deu ? "ok" : "erro", ts: t.ts, m: agora, fim: agora };
+    S.fila = [...(Array.isArray(S.fila) ? S.fila : []).filter((f) => f && f.id !== t.id), item].slice(-40);
+    const msg = { w: "bot", x, ts: agora, tar: t.id, ...(t.corpo.dep ? { dep: t.corpo.dep } : {}) };
+    if (t.conv === "geral") S.chat = [...(S.chat || []), msg].slice(-MAX_CHAT);
+    else if (t.conv.startsWith("pj:")) { const p = (S.projetos || []).find((y) => y.id === t.conv.slice(3)); if (p) p.chat = [...(p.chat || []), msg].slice(-200); }
+    else if (!(S.convX?.[t.conv] > 0)) { S.chatPg = S.chatPg && typeof S.chatPg === "object" ? S.chatPg : {}; S.chatPg[t.conv] = [...(S.chatPg[t.conv] || []), msg].slice(-200); }
+  };
+  try {
+    const antes = await lerEstado(env, quem.k);
+    if ((quem.amigo && !antes.u) || (antes.S.fila || []).some((f) => f?.id === t.id && f.st === "ok" && f.fim >= t.ts)) { await apaga(); return { ok: true }; }
+    let r = null;
+    if (t.tent > 2) { deu = false; r = { resposta: "Não consegui terminar essa tarefa. Tente de novo, se possível com um pedido menor." }; }
+    else [r] = await responder(env, quem, t.corpo, { vale, poe });
+    if (r.cancelada || !(await vale())) return { cancelada: true };
+    if (!r.aplicado) {
+      if (r.erroIA || r.erro || !r.resposta) deu = false;
+      const x = r.resposta || r.erro || "Não consegui terminar essa tarefa agora.";
+      let foi = 0;
+      for (let i = 0; i < 5 && !foi; i++) { const { S, u } = await lerEstado(env, quem.k); poe(S, x); foi = await gravar(env, S, u, quem.k); }
+      if (!foi) return { ok: false }; // fica guardada: o agendador tenta de novo
+    }
+    await apaga();
+    // Notificação só com o nome da tarefa: o resultado pode ter dados de dinheiro e a tela pode estar bloqueada
+    const { S } = await lerEstado(env, quem.k), n = S.cfg?.notif || {};
+    await dispararAviso(env, quem.k, { ...S, cfg: { ...S.cfg, notif: { ...n, email: n.canal === "email" ? n.email : false } } }, deu ? `Pronto: ${t.titulo}` : `Não consegui terminar: ${t.titulo}`, Date.now()).catch((e) => console.error("aviso da tarefa", e));
+    return { ok: true, pronta: deu };
+  } catch (e) { console.error("tarefa em segundo plano", e); return { ok: false }; }
+}
+// Agendador: retoma uma tarefa que parou no meio (a pessoa fechou o app e o tempo do pedido acabou). Uma por volta.
+async function retomarTarefas(env) {
+  const agora = Date.now();
+  const l = await env.DB.prepare("SELECT k, v, u FROM dados WHERE k >= 'tar:' AND k < 'tar;' AND u < ? ORDER BY u LIMIT 1").bind(agora - TAREFA_PARADA).first();
+  if (!l) return;
+  let t; try { t = JSON.parse(await abrir(env, "tarefa|" + l.k, l.v)); } catch (e) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(l.k).run(); return; }
+  t.tent++;
+  const r = await env.DB.prepare("UPDATE dados SET v = ?, u = ? WHERE k = ? AND u = ?").bind(await fechar(env, "tarefa|" + l.k, JSON.stringify(t)), agora, l.k, l.u).run();
+  if (r?.meta?.changes === 1) await rodarTarefa(env, t);
 }
 
 // ---------------- contas: dono e convidados ----------------
@@ -1090,6 +1178,7 @@ async function donoDoLink(env, tipo, t) {
 async function apagarPessoa(env, quem) {
   const chave = quem.k === "estado" ? "estado" : quem.chave;
   for (const tipo of ["ics", "atalho"]) await apagarLink(env, tipo, quem.k);
+  await env.DB.prepare("DELETE FROM dados WHERE k >= ? AND k < ?").bind(`tar:${quem.k}|`, `tar:${quem.k}}`).run(); // tarefas em andamento
   await env.DB.prepare("DELETE FROM dados WHERE k IN (?, ?, ?, ?)").bind(quem.k, "push:" + quem.k, "pluggy:" + quem.k, "aviso:" + quem.k).run();
   await env.DB.prepare("DELETE FROM dados WHERE (k >= 'sessao:' AND k < 'sessao;') AND (v = ? OR v LIKE ?)").bind(chave, chave + "|%").run();
   if (quem.amigo) {
