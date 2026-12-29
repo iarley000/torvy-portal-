@@ -1,10 +1,12 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.10";
+export const VERSAO = "2.11";
 export const NOVIDADES = {
   data: "29/12/2026",
   novo: [
+    "Três pontinhos em tudo o que você cria à mão, com Editar, Reagendar e Excluir",
+    "Contas e salário pedem a data e se repetem (até 24 vezes): ficam em dia até o vencimento",
     "Criar conta só com o link do app: a pessoa preenche nome, e-mail e senha e confirma com um código de 6 números que chega no e-mail",
     "O assistente sabe explicar o Torvy inteiro: como criar conta, convidar, importar, receber avisos e o que tem em cada página",
     "Corrigido o erro que fazia o assistente responder pelo caminho reserva",

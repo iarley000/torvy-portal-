@@ -62,7 +62,7 @@ PÁGINAS
 - Dieta: refeições e calorias. Só funciona com a autorização de dados de saúde.
 - Plugins: lembretes e notificações, link da agenda para o calendário do celular (iPhone, Google ou Outlook), atalho da Siri, extrato dos bancos pelo Meu Pluggy (só lê, não move dinheiro), clima e câmbio.
 - Ajustes: conta, cor e tema, modelo da tela (Menu lateral, Menu embaixo, Torvy no meio ou Só o botão), segurança e aparelhos, perfil, acessibilidade (letra, zoom, contraste), idioma (português, inglês ou espanhol), preferências, horário dos avisos, relatório mensal, privacidade e backup.
-- No celular: passar o dedo da borda esquerda volta; puxar a barra de baixo para cima mostra os atalhos; segurar um item edita, copia ou apaga. No computador: N cria, / busca, ? mostra todos os atalhos.
+- No celular: passar o dedo da borda esquerda volta; puxar a barra de baixo para cima mostra os atalhos; segurar um item edita, copia ou apaga. Os três pontinhos ao lado de cada item criado à mão (conta, a receber, gasto, compromisso, tarefa, hábito, lembrete, meta, peso, projeto, etapa, anotação, empresa e memória) abrem Editar, Reagendar (no que tem data; em tarefa e hábito, marca o aviso) e Excluir. No computador: N cria, / busca, ? mostra todos os atalhos.
 
 SEUS DADOS (LGPD)
 - Cada pessoa tem a própria área; uma não vê os dados da outra. Os dados ficam criptografados no servidor. Não há anúncio nem venda de dados.
@@ -92,7 +92,7 @@ Máximo de 50 convidados. Você nunca vê a senha de ninguém.
 
 COMO O TORVY FOI FEITO
 - Começou em 12/12/2026 como um portal de criação e um assistente no WhatsApp, programado com o Claude Code a partir dos seus pedidos. Em 15/12 a Meta restringiu a conta por automação; em 20/12 a versão 2.0 virou plataforma própria e o WhatsApp saiu do código.
-- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos; 2.9 criar conta com código por e-mail; 2.10 contas com data certa, repetição e edição, agenda, metas e avisos mais precisos, pedidos grandes e avisos do assessor. Versão deste servidor: ${VERSAO}.
+- Depois: 2.2 assessor financeiro, importação de fatura e voz; 2.3 menu lateral e relatórios em página; 2.5 entrada e e-mails refeitos; 2.8 chat único, tarefas em segundo plano, leitura de qualquer planilha e layout novo; 2.8.1 cartões na cor do banco e gestos; 2.9 criar conta com código por e-mail; 2.10 contas com data certa, repetição e edição, agenda, metas e avisos mais precisos, pedidos grandes e avisos do assessor; 2.11 três pontinhos com Editar, Reagendar e Excluir em tudo o que se cria à mão. Versão deste servidor: ${VERSAO}.
 - O site é um arquivo só (index.html, em HTML, CSS e JavaScript, sem framework), publicado pelo GitHub Pages a partir da main do repositório, no domínio torvy.com.br. Juntar um pedido na main publica o site em poucos minutos.
 - O servidor é um Cloudflare Worker (código em whatsapp/src; o nome da pasta ficou da época do WhatsApp). Ele NÃO atualiza sozinho: é preciso abrir whatsapp/dist/torvy-whatsapp.js, copiar tudo, colar no Worker no Cloudflare e tocar em Implantar. O endereço do servidor com /saude no fim mostra a versão que está no ar. Se o app disser que o servidor está desatualizado, é esse passo que falta.
 - Banco de dados: D1, do Cloudflare. Dados criptografados com AES-256-GCM, com chave própria por pessoa.
