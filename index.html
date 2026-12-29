@@ -305,7 +305,7 @@ kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:
 .lock .btn.ghost{background:transparent;color:var(--lkI);border:1.5px solid var(--lkL)}
 .lock input{background:transparent;color:var(--lkI);border-color:var(--lkL)}.lock input::placeholder{color:var(--lkM);opacity:.7}
 .lock :focus-visible{outline-color:var(--lkI)}
-.lkCampo{display:flex!important;align-items:center;gap:10px;border-bottom:1.5px solid var(--lkL);margin:4px 0 14px!important;position:relative;transition:border-color .2s}
+.lkCampo{display:flex!important;align-items:center!important;padding:0!important;gap:10px;border-bottom:1.5px solid var(--lkL);margin:4px 0 14px!important;position:relative;transition:border-color .2s}
 .lkCampo:focus-within{border-color:var(--lkI)}
 .lkCampo svg{width:20px;height:20px;fill:none;stroke:var(--lkM);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:stroke .2s}.lkCampo:focus-within svg{stroke:var(--lkI)}
 .lkRot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1818,10 +1818,10 @@ function exemplo(){
 }
 let S=exemplo(),db=null,docRef=null,canSave=false,selNote=S.notes[0]?.id,busy=false;
 const LK='assessor-v1';
-const VERSAO='2.4'; /* versão do app (site) */
-const VERSAO_SRV='2.2'; /* versão do servidor que este app espera: igual a whatsapp/src/versao.js. Só suba quando o Worker mudar */
+const VERSAO='2.5'; /* versão do app (site) */
+const VERSAO_SRV='2.5'; /* versão do servidor que este app espera: igual a whatsapp/src/versao.js. Só suba quando o Worker mudar */
 /* novidades desta versão: o próprio app avisa uma vez (página de notificação + aviso no aparelho), sem depender do servidor */
-const NOVIDADES_APP=['Data completa (ex.: 05/01/27) em "Dia que cai" e no vencimento das contas. Conta que começa num mês à frente fica marcada "Começa em" e não conta antes da hora','Tela Novo: um botão só com a setinha para escolher o que criar','Contas a pagar e a receber organizadas: data à esquerda, situação embaixo do nome e os botões no canto','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque','Da 2.3: conversa com topo fixo e rolagem leve, relatório ao tocar nas categorias e nos quadros da Carteira, Carteira em blocos com a setinha'];
+const NOVIDADES_APP=['Entrada mais clara: o app avisa quando falta o e-mail completo, e "Esqueci a senha" também funciona para quem foi convidado e ainda não criou a conta','O menu não abre mais por cima da tela de entrar','O código de entrada não se perde se o celular recarregar a página quando você vai olhar o e-mail','Data completa (ex.: 05/01/27) em "Dia que cai" e no vencimento das contas. Conta que começa num mês à frente fica marcada "Começa em" e não conta antes da hora','Tela Novo: um botão só com a setinha para escolher o que criar','Contas a pagar e a receber organizadas: data à esquerda, situação embaixo do nome e os botões no canto','O app confere sozinho se tem versão nova e mostra um aviso para atualizar com um toque','Da 2.3: conversa com topo fixo e rolagem leve, relatório ao tocar nas categorias e nos quadros da Carteira, Carteira em blocos com a setinha'];
 try{const raw=localStorage.getItem(LK);if(raw){S=JSON.parse(raw);selNote=S.notes[0]?.id}}catch(e){}
 canSave=true;
 /* ---------- temas (cada pessoa escolhe o seu; vai junto com os dados) ---------- */
@@ -2889,8 +2889,10 @@ function legHTML(){const c=S.cfg||{},R=esc(c.resp||RESP_NOME),D=c.doc?', '+esc(c
 <h4>10. Segurança</h4><p>Conexão criptografada (HTTPS); dados guardados criptografados no servidor (AES-256-GCM), com uma chave separada para cada pessoa e para cada tipo de dado, quando a chave de criptografia do servidor está ligada; entrada por sessão (a senha não fica guardada no aparelho nem no servidor: o servidor guarda só um resumo embaralhado dela, PBKDF2 com sal, também criptografado; a sessão vale 180 dias e pode ser encerrada em Ajustes, em "Sair de todos"); convite por e-mail com link de uso único (48 horas; senha nova, 1 hora), em que a própria pessoa confirma o e-mail e cria a senha; convidados de teste podem ser bloqueados a qualquer momento, e o bloqueio encerra as sessões deles na hora; senhas e chaves do servidor guardadas só como segredos no provedor; chaves do Pluggy e assinaturas de notificação criptografadas; links pessoais guardados só como código embaralhado e bloqueio de quem erra a senha várias vezes. Nenhum sistema é totalmente seguro: se houver um incidente que possa causar risco ou dano relevante, você e a ANPD são avisados em até 3 dias úteis (Resolução CD/ANPD nº 15/2024).</p>
 <h4>11. Idade</h4><p>O ${APP} é para maiores de 18 anos.</p>
 <h4>12. Mudanças nesta política</h4><p>Se esta política mudar de forma importante, o ${APP} avisa e pede um novo aceite antes de você continuar. Versão 3 (13/12/2026): criptografia dos dados no servidor, entrada por sessão, usuário e senha para convidados, cadastro de convidados pelo app, convite e senha nova por e-mail, bloqueio de convidados, etapas e prazos dos projetos, fim do uso do Google Fonts. Versão 2 (13/12/2026): perfil, peso, projetos, lembretes e notificações, convidados, plugins, transferência internacional e prazos.</p>`}
+/* a entrada venceu com algo aberto por cima (menu, conversa, relatório): fecha tudo antes de mostrar a tela de entrar */
+function fechaTudo(){try{if(shAberta)shFecha(true);const m=$('#more');if(m&&!m.hidden){m.classList.remove('on','arrasta');m.hidden=true;fundoTrava(false)}ctxFecha();if(!$('#ntfAb').hidden)ntfFecha();if(!$('#relPg').hidden)relFecha();if($('#phone').classList.contains('tela')||tvAberto)tvFecha();if(expGAt)expGFecha();const sd=$('#sairDlg');if(sd)sd.remove()}catch(e){}}
 function gateUpd(){const lk=typeof precisaEntrar==='function'&&precisaEntrar(),p=!consOk(),on=!lk&&p&&document.querySelector('section[data-v].on')?.dataset.v!=='leg',io=!!$('#intro')&&!$('#intro').hidden;
-  $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);$('#app').inert=lk||on||io;document.querySelector('.bb').inert=lk||on||io;$('#lock').inert=io;$('#gate').inert=io;document.querySelector('.bb').hidden=lk;$('#legPend').hidden=!p;if(typeof boasUpd==='function'&&!lk&&!on)try{boasUpd()}catch(e){}}
+  $('#lock').classList.toggle('on',lk);$('#gate').classList.toggle('on',on);document.documentElement.classList.toggle('semEntrar',lk);if(lk)fechaTudo();$('#app').inert=lk||on||io;document.querySelector('.bb').inert=lk||on||io;$('#lock').inert=io;$('#gate').inert=io;document.querySelector('.bb').hidden=lk;$('#legPend').hidden=!p;if(typeof boasUpd==='function'&&!lk&&!on)try{boasUpd()}catch(e){}}
 function renderLeg(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===legTab));
   $('#legTxt').innerHTML=legHTML();
@@ -3039,7 +3041,8 @@ function fundoTrava(on,k){k=k||'sh';const h=document.documentElement;if(on){if(!
 function tvVV(){const vv=window.visualViewport,ph=document.getElementById('phone');if(!ph)return;if(!vv||!ph.classList.contains('tela')||!menuCel()){ph.style.removeProperty('--vvh');ph.style.removeProperty('--vvt');return}ph.style.setProperty('--vvh',Math.round(vv.height)+'px');ph.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px')}
 if(window.visualViewport){visualViewport.addEventListener('resize',tvVV);visualViewport.addEventListener('scroll',tvVV)}
 document.addEventListener('touchmove',e=>{if(!document.documentElement.classList.contains('travaFundo')||e.touches.length!==1)return;const sh=e.target.closest&&e.target.closest('.shv,.chat.tela,#relPg');if(!sh)return;for(let x=e.target;x&&x!==sh;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight+1)return}e.preventDefault()},{passive:false});
-function shAbre(id,de){const el=$('#'+id);if(!el)return;if(shAberta&&shAberta!==el)shFecha(true);shVolta=de||document.activeElement;el.hidden=false;shAberta=el;fundoTrava(true);
+function shAbre(id,de){const el=$('#'+id);if(!el||bloqueioTela())return; /* sem entrar, nada do app abre por cima */
+  if(shAberta&&shAberta!==el)shFecha(true);shVolta=de||document.activeElement;el.hidden=false;shAberta=el;fundoTrava(true);
   document.querySelectorAll('[data-mais]').forEach(b=>b.setAttribute('aria-expanded',id==='more'));
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   setTimeout(()=>{const f=id==='cmdk'?$('#cmdkIn'):id==='exp'?el.querySelector('.shBox'):el.querySelector('.tile[aria-current=true]')||el.querySelector('.tile,button:not(.x),input');(f||el.querySelector('.shBox')).focus()},60)}
@@ -3047,7 +3050,7 @@ function menuCel(){return matchMedia('(max-width:760px)').matches}
 (()=>{let d=null;const M=()=>$('#more'),B=()=>$('#more .shBox'),cel=menuCel;
  const rolaX=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}return false};
  const bloq=t=>t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,#relPg,#cham')||rolaX(t);
- window.addEventListener('touchstart',e=>{d=null;if(!cel()||e.touches.length!==1)return;const t=e.target;if(!t.closest)return;const ab=shAberta?.id==='more';
+ window.addEventListener('touchstart',e=>{d=null;if(!cel()||e.touches.length!==1||bloqueioTela())return;const t=e.target;if(!t.closest)return;const ab=shAberta?.id==='more';
    if(shAberta&&!ab)return;if(document.querySelector('dialog[open]')||document.querySelector('.app.chatv')||!$('#ntfAb').hidden||!$('#relPg').hidden)return;if(!ab&&bloq(t))return;
    const p=e.touches[0];d={x:p.clientX,y:p.clientY,t:performance.now(),ab,on:false,dx:0}},{capture:true,passive:true});
  window.addEventListener('touchmove',e=>{if(!d)return;const p=e.touches[0],dx=p.clientX-d.x,dy=p.clientY-d.y;
@@ -3218,7 +3221,7 @@ function abaSeguinte(){const l=[...new Set([...document.querySelectorAll('.side 
   const sc=document.querySelector('main section[data-v].on');if(sc){sc.classList.remove('entra');void sc.offsetWidth;sc.classList.add('entra');setTimeout(()=>sc.classList.remove('entra'),400)}}
 {let g=null;const cel=()=>matchMedia('(max-width:760px)').matches;
  const rolaX=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
- document.addEventListener('touchstart',e=>{g=null;if(!cel()||e.touches.length!==1)return;const t=e.target;if(!t.closest)return;
+ document.addEventListener('touchstart',e=>{g=null;if(!cel()||e.touches.length!==1||bloqueioTela())return;const t=e.target;if(!t.closest)return;
    const menu=shAberta?.id==='more';if(shAberta&&!menu)return;if(document.querySelector('dialog[open]')||document.querySelector('.app.chatv'))return;
    if(!menu&&(t.closest('input,textarea,select,[contenteditable],.chat,.fab,#ctx,#carRail,#ntfAb,#relPg,#cham')||rolaX(t)))return;
    const p=e.touches[0];g={x:p.clientX,y:p.clientY,t:Date.now(),menu}},{passive:true});
@@ -3815,14 +3818,14 @@ async function srvSync(){
 }
 // Usuário e senha viram uma sessão no servidor (o aparelho não guarda a senha). Servidor antigo, sem /login: usa a senha como antes.
 async function pedirSessao(url,usuario,senha){try{const r=await srvFetch(url+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:String(usuario).trim(),senha,aparelho:APAR})});
-  const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
+  const j=await r.json().catch(()=>null);if(r.ok&&j?.sessao)return{sessao:j.sessao,convidado:!!j.convidado};if(r.status===202&&j?.verificar)return{verificar:{...j,url,usuario:String(usuario).trim()}};if(j?.erro)return{erro:j.erro,travada:!!j.travada,jaEnviado:!!j.jaEnviado};return{antigo:true}}catch(e){return{erro:'Endereço errado ou sem internet.'}}}
 // outra conta neste aparelho: começa limpo, para os dados de uma pessoa nunca irem para a conta de outra
 function contaNoAparelho(usuario,convidado){const conta=String(usuario).trim().toLowerCase(),antes=localStorage.getItem('torvy-conta');
   if(!window.claude&&((antes&&antes!==conta)||(convidado&&antes!==conta))){clearTimeout(tSave);for(const k of [LK,'torvy-servidor-base','torvy-servidor-sujo','torvy-servidor-foto'])localStorage.removeItem(k);S=exemplo();selNote=null;FOTO=null}
   localStorage.setItem('torvy-conta',conta)}
 async function srvConectar(url,usuario,senha,sessao){
   url=url.trim().replace(/\/+$/,'');
-  if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
+  if(!sessao&&usuario){const x=await pedirSessao(url,usuario,senha);if(x.erro)return{ok:false,erro:x.erro,travada:x.travada,jaEnviado:x.jaEnviado};if(x.verificar)return{ok:false,verificar:x.verificar,erro:'Confirme este aparelho com o código.'};if(x.sessao){sessao=x.sessao;contaNoAparelho(usuario,x.convidado)}}localStorage.setItem(LKS,JSON.stringify(sessao?{url,sessao}:{url,usuario:usuario.trim(),senha}));localStorage.setItem('torvy-servidor-url',url);srvBase=0;
   try{const r=await srvReq('/estado');if(r.j&&'cripto' in r.j)srvInfo={cripto:r.j.cripto,dono:r.j.dono,admin:r.j.admin,versao:r.j.versao||'antiga'};renderVer();
     if(r.j?.estado){const temLocal=!S.exemplo&&(S.tx.length||S.ev.length||S.notes.length||S.tasks.length);
       trocaEstado(temLocal?juntar(S,r.j.estado):r.j.estado);if(!temLocal)fotoGuarda(r.j.estado);srvBase=r.j.u;srvSujo=!!temLocal}
@@ -3840,9 +3843,9 @@ async function segCarrega(){const s=SRV(),card=$('#segCard');if(!card)return;car
 }
 async function convCarrega(){const cc=$('#cerConv');if(!cc)return;if(window.claude&&!SRV()?.sessao){cc.hidden=false;$('#convBox').hidden=false;convEmail=true;if(!convLista.length)convRender([{num:'1',final:'0001',nome:'Francisco',papel:'usuario',soEmail:true,app:true,convite:{email:'francisco@exemplo.com',ts:Date.now()-36e5}},{num:'2',final:'0002',nome:'Ana',papel:'admin',soEmail:true,app:true,aceito:true,usuario:'ana',email:'ana@exemplo.com',visto:Date.now()-6e4,ultimo:Date.now()-6e4}],[{ts:Date.now()-6e4,tipo:'aceito',email:'ana@exemplo.com',nome:'Ana'},{ts:Date.now()-36e5,tipo:'enviado',email:'francisco@exemplo.com',nome:'Francisco'},{ts:Date.now()-72e5,tipo:'enviado',email:'ana@exemplo.com',nome:'Ana'}]);return}
   if(!SRV()||srvInfo.dono===false){cc.hidden=true;return}
-  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){cc.hidden=true;return}cc.hidden=false;$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnDica1').textContent=convEmail?'O convite sai na hora por e-mail: a pessoa confirma e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha. ';convRender(r.j.convidados,r.j.historico||[])}catch(e){cc.hidden=true}}
+  try{const r=await srvReq('/convidados');if(r?.st!==200||!r.j?.convidados){cc.hidden=true;return}cc.hidden=false;$('#convBox').hidden=false;pacCarrega();convEmail=!!r.j.email;$('#cnDica1').textContent=convEmail?'O convite sai na hora por e-mail: a pessoa confirma e cria a própria senha. ':'Depois, toque em Criar acesso para dar usuário e senha. ';convFora=r.j.fora||[];convRender(r.j.convidados,r.j.historico||[])}catch(e){cc.hidden=true}}
 let convEmail=false;
-let convFil='todos',convLista=[],convHist=[];
+let convFil='todos',convLista=[],convHist=[],convFora=[];
 const convOn=c=>!!c.visto&&Date.now()-c.visto<5*60e3;
 const CONV_H={enviado:['Convite enviado','✉️'],reenviado:['Convite reenviado','✉️'],aceito:['Convite aceito','✅'],autorizado:['Pedido autorizado','🔓'],falhou:['E-mail não saiu','⚠️']};
 function convRender(l,h){if(l)convLista=l;if(h)convHist=h;l=convLista;
@@ -3853,7 +3856,8 @@ function convRender(l,h){if(l)convLista=l;if(h)convHist=h;l=convLista;
   if(convFil==='hist'){$('#convList').innerHTML=convHist.length?convHist.map(x=>`<li><span class="ntfIc" aria-hidden="true">${(CONV_H[x.tipo]||['',''])[1]}</span><span class="grow"><b>${esc((CONV_H[x.tipo]||[x.tipo])[0])}${x.nome?' · '+esc(x.nome):''}</b><span class="ntfTx">${esc(x.email||'')}${x.papel?' · '+(x.papel==='admin'?'Administrador':'Usuário'):''}</span><span class="ntfQ">${esc(quandoTs(x.ts))}</span></span></li>`).join(''):'<li class="empty">Nenhum convite ainda.</li>';return}
   const lst=convFil==='enviados'?esp:convFil==='aceitos'?ac:convFil==='online'?on:l;
   const passos=c=>{const o=convOn(c);return `<span class="convPassos"><span class="${c.convite||c.aceito?'ok':''}">Enviado</span><span class="${c.aceito?'ok':''}">Aceito</span><span class="${o?'ok on':''}">${o?'Online':c.visto?'Visto '+esc(quandoTs(c.visto)):'Online'}</span></span>`};
-  $('#convList').innerHTML=(convFil==='todos'?`<li class="convEu"><span class="grow"><b>Você</b> <span class="papel adm">Administrador</span><br><span class="mut">Dono do Torvy · vê tudo do Cérebro e da caixa de entrada</span></span></li>`:'')+(lst.length?lst.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> ':''}<span class="papel${c.papel==='admin'?' adm':''}">${c.papel==='admin'?'Administrador':'Usuário'}</span>${c.bloqueado?' <span class="papel">Bloqueado</span>':''}<br><span class="mut">${esc(c.email||c.convite?.email||'')}${c.convite&&!c.aceito?' · convite de '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR')):''}</span><br>${passos(c)}</span>${convEmail&&!c.bloqueado&&!c.aceito?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convpapel="${esc(c.num)}" data-papel="${c.papel==='admin'?'usuario':'admin'}">${c.papel==='admin'?'Tornar usuário normal':'Tornar administrador'}</button>`:''}${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):`<li class="empty">${convFil==='todos'?'Nenhum convidado ainda. Convide acima com o nome e o e-mail.':convFil==='online'?'Ninguém online agora.':convFil==='aceitos'?'Nenhum convite aceito ainda.':'Nenhum convite esperando resposta.'}</li>`)}
+  $('#convList').innerHTML=(convFil==='todos'?`<li class="convEu"><span class="grow"><b>Você</b> <span class="papel adm">Administrador</span><br><span class="mut">Dono do Torvy · vê tudo do Cérebro e da caixa de entrada</span></span></li>`:'')+(lst.length?lst.map(c=>`<li style="flex-wrap:wrap"><span class="grow">${c.nome?'<b>'+esc(c.nome)+'</b> ':''}<span class="papel${c.papel==='admin'?' adm':''}">${c.papel==='admin'?'Administrador':'Usuário'}</span>${c.bloqueado?' <span class="papel">Bloqueado</span>':''}<br><span class="mut">${esc(c.email||c.convite?.email||'')}${c.convite&&!c.aceito?' · convite de '+esc(new Date(c.convite.ts).toLocaleDateString('pt-BR')):''}</span><br>${passos(c)}</span>${convEmail&&!c.bloqueado&&!c.aceito?`<button class="btn ghost" type="button" data-convmail="${esc(c.num)}" data-em="${esc(c.convite?.email||'')}">${c.convite?'Reenviar convite':'Convidar por e-mail'}</button>`:''}${c.convite&&!c.aceito&&!c.bloqueado?`<button class="btn ghost" type="button" data-convlink="${esc(c.num)}">Copiar link do convite</button>`:''}<button class="btn ghost" type="button" data-acesso="${esc(c.num)}" data-usr="${esc(c.usuario||'')}">${c.usuario?'Trocar senha':'Criar acesso'}</button><button class="btn ghost" type="button" data-conv="${esc(c.num)}" data-bloq="${c.bloqueado?0:1}">${c.bloqueado?'Liberar':'Bloquear'}</button>${c.app?`<button class="btn ghost" type="button" data-convpapel="${esc(c.num)}" data-papel="${c.papel==='admin'?'usuario':'admin'}">${c.papel==='admin'?'Tornar usuário normal':'Tornar administrador'}</button>`:''}${c.app?`<button class="btn ghost" type="button" data-convrem="${esc(c.num)}" data-nome="${esc(c.nome||'final '+c.final)}">Remover</button>`:''}</li>`).join(''):`<li class="empty">${convFil==='todos'?'Nenhum convidado ainda. Convide acima com o nome e o e-mail.':convFil==='online'?'Ninguém online agora.':convFil==='aceitos'?'Nenhum convite aceito ainda.':'Nenhum convite esperando resposta.'}</li>`)
+    +(convFil==='todos'?convFora.map(c=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(c.usuario||'final '+c.final)}</b> <span class="papel">Fora da lista</span><br><span class="mut">${esc(c.email||'')}${c.email?' · ':''}Tem conta e dados guardados, mas não consegue entrar</span></span><button class="btn ghost" type="button" data-convlig="${esc(c.num)}">Liberar entrada</button></li>`).join(''):'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-convfil]');if(b){convFil=b.dataset.convfil;convRender()}});
 const gerarSenha=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{4})(?!$)/g,'$1-')};
 $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[data-acform]');if(!f)return;e.preventDefault();const num=f.dataset.acform,usuario=f.querySelector('[name=u]').value.trim(),senha=f.querySelector('[name=s]').value;
@@ -3866,18 +3870,26 @@ $('#convList').addEventListener('submit',async e=>{const f=e.target.closest('[da
   const bt=f.querySelector('button');bt.disabled=true;$('#convMsg').textContent='Enviando…';
   try{const r=await srvReq('/convite-email',{method:'POST',body:JSON.stringify({num:f.dataset.mailform,email})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent='E-mail enviado para '+email+'. O convite vale 48 horas.'}else{bt.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){bt.disabled=false;$('#convMsg').textContent=err.message}});
 $('#convList').addEventListener('click',e=>{const cm=e.target.closest('[data-convmail]');if(!cm)return;const li=cm.closest('li'),ja=li.querySelector('[data-mailform]');if(ja){ja.remove();return}li.querySelector('[data-acform]')?.remove();
-  li.insertAdjacentHTML('beforeend',`<form data-mailform="${esc(cm.dataset.convmail)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="e" type="email" placeholder="E-mail da pessoa" autocomplete="off" style="flex:1 1 200px" aria-label="E-mail do convidado"><button class="btn">Enviar convite</button></form>`);li.querySelector('[name=e]').focus()});
+  li.insertAdjacentHTML('beforeend',`<form data-mailform="${esc(cm.dataset.convmail)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="e" type="email" value="${esc(cm.dataset.em||'')}" placeholder="E-mail da pessoa" autocomplete="off" style="flex:1 1 200px" aria-label="E-mail do convidado"><button class="btn">Enviar convite</button></form>`);li.querySelector('[name=e]').focus()});
 $('#convList').addEventListener('click',e=>{const rm=e.target.closest('[data-acrem]');if(rm){const f=rm.closest('form');f.dataset.rem='1';f.requestSubmit();return}
   const g=e.target.closest('[data-gerar]');if(g){const i=g.closest('form').querySelector('[name=s]');i.value=gerarSenha();i.type='text';return}
   const b=e.target.closest('[data-acesso]');if(!b)return;const li=b.closest('li');const ja=li.querySelector('[data-acform]');if(ja){ja.remove();return}li.querySelector('[data-mailform]')?.remove();
   li.insertAdjacentHTML('beforeend',`<form data-acform="${esc(b.dataset.acesso)}" class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input name="u" placeholder="Usuário (ex.: joao)" value="${esc(b.dataset.usr)}" autocapitalize="none" spellcheck="false" style="flex:1 1 130px" aria-label="Usuário do convidado"><input name="s" type="password" placeholder="Senha (8 ou mais)" autocomplete="new-password" style="flex:1 1 150px" aria-label="Senha do convidado"><button type="button" class="btn ghost" data-gerar>Gerar senha</button><button class="btn">Salvar</button>${b.dataset.usr?'<button type="button" class="btn ghost" data-acrem>Remover acesso</button>':''}</form>`);li.querySelector('[name=u]').focus()});
+// Link do convite para mandar por conta própria (quando o e-mail não chega). Dois toques: o iPhone só deixa copiar logo depois do toque.
+$('#convList').addEventListener('click',async e=>{const cp=e.target.closest('[data-copialink]');if(cp){const i=cp.parentElement.querySelector('input');i.select();copia(i.value);return}
+  const b=e.target.closest('[data-convlink]');if(b){const li=b.closest('li'),ja=li.querySelector('[data-linkbox]');if(ja){ja.remove();return}b.disabled=true;
+    try{const r=await srvReq('/convite-link',{method:'POST',body:JSON.stringify({num:b.dataset.convlink})});
+      if(r?.j?.link){li.insertAdjacentHTML('beforeend',`<div data-linkbox class="add" style="flex-basis:100%;flex-wrap:wrap;margin-top:8px"><input readonly value="${esc(r.j.link)}" style="flex:1 1 200px" aria-label="Link do convite"><button type="button" class="btn" data-copialink>Copiar</button><span class="mut" style="flex-basis:100%;font-size:14px">Mande só para a própria pessoa: quem abrir cria a senha da conta. Vale 48 horas e funciona uma vez.</span></div>`);li.querySelector('[data-copialink]').focus()}
+      else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}b.disabled=false;return}
+  const l=e.target.closest('[data-convlig]');if(l){l.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({religar:l.dataset.convlig})});
+    if(r?.j?.convidados){convFora=r.j.fora||[];convRender(r.j.convidados);$('#convMsg').textContent='Entrada liberada. A pessoa entra com o e-mail e a senha de antes.'}else{l.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){l.disabled=false;$('#convMsg').textContent=err.message}}});
 $('#fMeuAc').onsubmit=async e=>{e.preventDefault();const usuario=$('#maUser').value.trim(),senha=$('#maSenha').value;if(senha.length<8){$('#maMsg').textContent='A senha precisa ter pelo menos 8 caracteres.';$('#maSenha').focus();return}
   try{const r=await srvReq('/acesso',{method:'POST',body:JSON.stringify({usuario,senha})});if(r?.j?.ok){$('#maSenha').value='';$('#maMsg').textContent='Salvo. Da próxima vez, entre com o usuário "'+r.j.usuario+'" e essa senha.';localStorage.setItem('torvy-conta',r.j.usuario);segCarrega()}else $('#maMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#maMsg').textContent=err.message}};
 $('#fConvNovo').onsubmit=async e=>{e.preventDefault();const nome=$('#cnNome').value.trim(),email=$('#cnMail').value.trim(),papel=$('#cnPapel').value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('#convMsg').textContent='Digite o e-mail da pessoa.';$('#cnMail').focus();return}
   const bt=e.target.querySelector('button');bt.disabled=true;$('#convMsg').textContent='Salvando…';
   try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({adicionar:{nome,email,papel}})});
-    if(r?.j?.convidados){convRender(r.j.convidados);for(const id of ['#cnNome','#cnMail'])$(id).value='';$('#cnPapel').value='usuario';$('#convMsg').textContent=r.j.aviso||(r.j.enviado?'E-mail enviado para '+(r.j.para||email)+'. O convite vale 48 horas.':'Convidado adicionado. Agora toque em Criar acesso para dar usuário e senha.')}
+    if(r?.j?.convidados){if(r.j.fora)convFora=r.j.fora;convRender(r.j.convidados);for(const id of ['#cnNome','#cnMail'])$(id).value='';$('#cnPapel').value='usuario';$('#convMsg').textContent=r.j.aviso||(r.j.enviado?'E-mail enviado para '+(r.j.para||email)+'. O convite vale 48 horas.':'Convidado adicionado. Agora toque em Criar acesso para dar usuário e senha.')}
     else $('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}catch(err){$('#convMsg').textContent=err.message}bt.disabled=false};
 $('#convList').addEventListener('click',async e=>{const b=e.target.closest('[data-convpapel]');if(!b)return;const adm=b.dataset.papel==='admin';
   b.disabled=true;try{const r=await srvReq('/convidados',{method:'POST',body:JSON.stringify({num:b.dataset.convpapel,papel:b.dataset.papel})});if(r?.j?.convidados){convRender(r.j.convidados);$('#convMsg').textContent=adm?'Agora é administrador: vê o Cérebro e a caixa de entrada do administrador.':'Agora é usuário normal.'}else{b.disabled=false;$('#convMsg').textContent=r?.j?.erro||'Não deu certo.'}}catch(err){b.disabled=false;$('#convMsg').textContent=err.message}});
@@ -3904,15 +3916,17 @@ $('#srvSair').onclick=()=>{const s=SRV();if(s?.sessao)srvFetch(s.url+'/sair',{me
   $('#srvMsg').textContent='Desconectado. Os dados continuam neste aparelho.';renderZap()};
 // Tela de entrada
 function lockPrep(){const u=localStorage.getItem('torvy-servidor-url')||SRV_PADRAO;$('#lockUrl').value=u;$('#lockSrvBox').hidden=true}
+const MAIL_OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;let lockNome='';
 $('#lockTroca').onclick=()=>{const b=$('#lockSrvBox');b.hidden=!b.hidden;if(!b.hidden)$('#lockUrl').focus()};
 $('#lockVer').onclick=()=>{const i=$('#lockPass'),v=i.type==='password';i.type=v?'text':'password';$('#lockVer').textContent=v?'Esconder':'Mostrar';$('#lockVer').setAttribute('aria-pressed',v);i.focus()};
 $('#fLock').onsubmit=async e=>{e.preventDefault();const u=$('#lockUrl').value.trim();
   if(!urlOk(u)){$('#lockSrvBox').hidden=false;$('#lockMsg').textContent='O endereço do servidor começa com https://';$('#lockUrl').focus();return}
   if(!$('#lockUser').value.trim()){$('#lockMsg').textContent='Digite o seu e-mail.';$('#lockUser').focus();return}
   if(!$('#lockPass').value){$('#lockMsg').textContent='Digite a senha.';$('#lockPass').focus();return}
+  const id=$('#lockUser').value.trim();if(!MAIL_OK.test(id)&&lockNome!==id){lockNome=id;$('#lockMsg').textContent='Digite o e-mail completo, como nome@email.com. Só o nome não funciona. Se o responsável passou um usuário sem @, toque em Entrar de novo.';$('#lockUser').focus();return}
   const bt=e.target.querySelector('.lkBtn');bt.disabled=true;$('#lockMsg').textContent='Entrando…';APASS=$('#lockPass').value;const r=await srvConectar(u,$('#lockUser').value,APASS);bt.disabled=false;if(!r.verificar)APASS='';
   $('#lockPass').value='';$('#lockMsg').textContent=r.ok||r.verificar?'':r.erro;$('#lockEsq').classList.toggle('alerta',!!r.travada);
-  if(r.ok){location.hash='hoje';show('hoje')}else if(r.verificar)abrirAparelho(r.verificar);else if(r.travada)$('#lockEsq').focus();else $('#lockPass').focus()};
+  if(r.ok){location.hash='hoje';show('hoje')}else if(r.verificar)abrirAparelho(r.verificar);else if(r.jaEnviado&&apSalvo(id)){abrirAparelho(apSalvo(id));$('#apMsgL').textContent='Use o código que já foi para o seu e-mail.'}else if(r.travada)(MAIL_OK.test(id)?$('#lockEsq'):$('#lockUser')).focus();else $('#lockPass').focus()};
 lockPrep();
 // Quem entrou com a versão antiga (senha guardada no aparelho) passa a usar sessão, sem precisar digitar de novo
 setTimeout(async()=>{const s=SRV();if(!s||s.sessao||!s.senha)return;const x=await pedirSessao(s.url.replace(/\/+$/,''),s.usuario,s.senha);if(x.sessao){localStorage.setItem(LKS,JSON.stringify({url:s.url,sessao:x.sessao}));srvSync()}},3000);
@@ -3950,9 +3964,9 @@ $('#fCriar').onsubmit=async e=>{e.preventDefault();const c=LINKMAIL;if(!c)return
     const x=await srvConectar(url,'','',j.sessao);$('#criarMsg').textContent=x.ok?'':x.erro;fecharLinkEmail();if(x.ok){location.hash='hoje';show('hoje')}
   }catch(err){bt.disabled=false;$('#criarMsg').textContent='Sem internet ou endereço errado.'}};
 $('#lockEsq').onclick=async()=>{const u=$('#lockUser').value.trim(),url=$('#lockUrl').value.trim().replace(/\/+$/,'');
-  if(!u){$('#lockMsg').textContent='Digite o seu e-mail acima e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
+  if(!MAIL_OK.test(u)){$('#lockMsg').textContent=(u?'Só o nome não funciona: escreva o seu e-mail completo':'Escreva o seu e-mail completo')+' acima, como nome@email.com, e toque de novo em "Esqueci a senha".';$('#lockUser').focus();return}
   $('#lockMsg').textContent='Enviando…';try{const r=await srvFetch(url+'/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u})});const j=await r.json().catch(()=>({}));
-    $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.email?'Se esse e-mail tiver conta, mandamos um link para criar uma senha nova. Ele vale 1 hora. Veja também o spam.':'Peça uma senha nova ao responsável pelo Torvy (torvy.app@outlook.com).'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
+    $('#lockMsg').textContent=r.status===429?(j.erro||'Muitas tentativas. Espere 15 minutos.'):j.falha?'O envio de e-mails está com problema agora. O responsável já foi avisado. Tente de novo em alguns minutos ou fale com ele: torvy.app@outlook.com.':j.email?'Se '+u+' tiver conta ou convite, o link chega em até 2 minutos. Confira se o e-mail está certo e olhe também o spam. Não chegou? Toque de novo em "Esqueci a senha" ou fale com quem convidou você.':'Peça uma senha nova ao responsável pelo Torvy (torvy.app@outlook.com).'}catch(e){$('#lockMsg').textContent='Sem internet ou endereço errado.'}};
 // Pedir acesso (quem achou o site sem convite) e confirmação do e-mail pelo link #acesso=...
 function lerAcesso(){const m=location.hash.match(/^#acesso=([\w-]{20,})&s=([^&]+)/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{t:m[1],s:decodeURIComponent(m[2])}}
 function abrirPedir(){$('#fLock').hidden=true;$('#fPedir').hidden=false;$('#pdMsgL').textContent='';gateUpd();$('#pdNome').focus()}
@@ -3981,36 +3995,39 @@ $('#pacBox').addEventListener('click',async e=>{const b=e.target.closest('[data-
   b.disabled=true;try{const r=await srvReq('/pedidos-acesso',{method:'POST',body:JSON.stringify({acao,id})});$('#pacMsg').textContent=r?.j?.erro||(acao==='aprovar'?(r.j.aviso||(r.j.enviado?'Aprovado. O convite foi para o e-mail da pessoa.':'Aprovado. A pessoa já está na lista de convidados.')):'Recusado e apagado.');segCarrega()}catch(err){b.disabled=false;$('#pacMsg').textContent=err.message}});
 // Aparelho novo: código de 6 números (e-mail) ou aprovação no aparelho principal
 let APED=null,apT=null,APASS='',apRT=null;
+const LKP='torvy-pedido-codigo';
+function apGuarda(v,fechado){try{v?localStorage.setItem(LKP,JSON.stringify({...v,ate:v.ate||Date.now()+(v.minutos||10)*60000,fechado:!!fechado})):localStorage.removeItem(LKP)}catch(e){}}
+function apSalvo(usuario){try{const v=JSON.parse(localStorage.getItem(LKP)||'null');if(!v)return null;if(!(v.ate>Date.now())){apGuarda(null);return null}return usuario&&String(v.usuario).toLowerCase()!==String(usuario).trim().toLowerCase()?null:v}catch(e){return null}}
 // Código por e-mail em toda entrada (tela no estilo: envelope, 6 caixas, conferindo, tentar de novo, verificado)
 function apEstado(st,tit,dica){const f=$('#fAparelho');f.dataset.st=st;if(tit)$('#apT').textContent=tit;if(dica!=null)$('#apDica').textContent=dica}
 function apCaixas(){const v=$('#apCod').value,at=document.activeElement===$('#apCod');document.querySelectorAll('#apCodW .codBx i').forEach((b,i)=>{b.textContent=v[i]||'';b.classList.toggle('tem',!!v[i]);b.classList.toggle('at',at&&i===Math.min(v.length,5))})}
 function apContagem(){clearInterval(apRT);let n=60;const b=$('#apReenv');b.disabled=true;b.textContent='Reenviar código em '+n+' s';
   apRT=setInterval(()=>{n--;if(n<=0){clearInterval(apRT);b.disabled=false;b.textContent='Reenviar código'}else b.textContent='Reenviar código em '+n+' s'},1000)}
-function apDicaTxt(v){return (v.por?.length?'Mandamos um código de 6 números para '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos.':'Digite o código de 6 números que chegou no seu e-mail.')+(v.conhecido?'':' Este aparelho é novo na sua conta.')}
-function abrirAparelho(v){APED=v;$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fPedir').hidden=true;$('#fAparelho').hidden=false;gateUpd();
+function apDicaTxt(v){if(v.semCodigo)return 'O código não saiu por e-mail agora. Aprove este aparelho no seu aparelho principal ou volte e tente de novo em alguns minutos.';return (v.por?.length?'Mandamos um código de 6 números para '+v.por.join(' e ')+'. Ele vale '+(v.minutos||10)+' minutos.':'Digite o código de 6 números que chegou no seu e-mail.')+(v.conhecido?'':' Este aparelho é novo na sua conta.')}
+function abrirAparelho(v){APED=v;if(!v.ate)v.ate=Date.now()+(v.minutos||10)*60000;apGuarda(v);$('#fLock').hidden=true;$('#fCriar').hidden=true;$('#fPedir').hidden=true;$('#fAparelho').hidden=false;gateUpd();
   apEstado('cod','Confira seu e-mail',apDicaTxt(v));$('#apEspera').hidden=!!v.conhecido;
   $('#apCod').value='';$('#apMsgL').textContent='';apCaixas();$('#apCod').focus();apContagem();clearInterval(apT);if(!v.conhecido)apT=setInterval(apSituacao,4000)}
-function fecharAparelho(){APED=null;APASS='';clearInterval(apT);clearInterval(apRT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
-async function apEntrou(j){const v=APED;clearInterval(apT);clearInterval(apRT);APASS='';
+function fecharAparelho(){if(APED&&!APED.morto)apGuarda(APED,true);APED=null;APASS='';clearInterval(apT);clearInterval(apRT);$('#fAparelho').hidden=true;$('#fLock').hidden=false;gateUpd()}
+async function apEntrou(j){const v=APED;apGuarda(null);clearInterval(apT);clearInterval(apRT);APASS='';
   apEstado('ok','Verificado','Seu e-mail foi confirmado. Entrando…');$('#apMsgL').textContent='';
   await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?300:1300));
   contaNoAparelho(v.usuario,j.convidado);APED=null;
   const x=await srvConectar(v.url,'','',j.sessao);$('#fAparelho').hidden=true;$('#fLock').hidden=false;$('#lockMsg').textContent=x.ok?'':x.erro;if(x.ok){location.hash='hoje';show('hoje')}}
 async function apSituacao(){const v=APED;if(!v||document.hidden||$('#fAparelho').dataset.st!=='cod')return;try{const r=await srvFetch(v.url+'/aparelho/situacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR})});const j=await r.json().catch(()=>({}));
-  if(APED!==v)return;if(r.ok&&j.sessao)return apEntrou(j);if(!r.ok){clearInterval(apT);$('#apMsgL').textContent=j.erro||'Esse pedido venceu. Volte e entre de novo.'}}catch(e){}}
+  if(APED!==v)return;if(r.ok&&j.sessao)return apEntrou(j);if(!r.ok){clearInterval(apT);if(r.status===401||r.status===403){apGuarda(null);v.morto=true}$('#apMsgL').textContent=j.erro||'Esse pedido venceu. Volte e entre de novo.'}}catch(e){}}
 $('#apVoltar').onclick=fecharAparelho;
 $('#apCod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if($('#fAparelho').dataset.st==='erro'&&e.target.value)apEstado('cod','Confira seu e-mail',apDicaTxt(APED||{}));apCaixas();if(e.target.value.length===6)$('#fAparelho').requestSubmit()};
 for(const ev of ['focus','blur','keyup','click'])$('#apCod').addEventListener(ev,apCaixas);
 $('#apReenv').onclick=async()=>{const v=APED;if(!v)return;if(!APASS){fecharAparelho();$('#lockMsg').textContent='Entre de novo com e-mail e senha para receber outro código.';return}
   const b=$('#apReenv');b.disabled=true;b.textContent='Enviando…';const x=await pedirSessao(v.url,v.usuario,APASS);
-  if(x.verificar){APED={...x.verificar};$('#apMsgL').textContent='Código novo enviado. Veja também o spam.';apEstado('cod','Confira seu e-mail',apDicaTxt(APED));$('#apCod').value='';apCaixas();$('#apCod').focus();apContagem()}
+  if(x.verificar){APED={...x.verificar};apGuarda(APED);$('#apMsgL').textContent='Código novo enviado. Veja também o spam.';apEstado('cod','Confira seu e-mail',apDicaTxt(APED));$('#apCod').value='';apCaixas();$('#apCod').focus();apContagem()}
   else if(x.sessao)apEntrou({sessao:x.sessao,convidado:x.convidado});else{$('#apMsgL').textContent=x.erro||'Não deu certo. Tente de novo.';b.disabled=false;b.textContent='Reenviar código'}};
 $('#fAparelho').onsubmit=async e=>{e.preventDefault();const v=APED;if(!v||$('#fAparelho').dataset.st==='conf')return;const c=$('#apCod').value;if(c.length!==6){$('#apMsgL').textContent='Digite os 6 números.';$('#apCod').focus();return}
   apEstado('conf','Conferindo seu código','Só um instante.');$('#apMsgL').textContent='';$('#apCod').blur();const t0=Date.now();
   try{const r=await srvFetch(v.url+'/aparelho/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido:v.pedido,aparelho:APAR,codigo:c})});const j=await r.json().catch(()=>({}));
     await new Promise(z=>setTimeout(z,Math.max(0,900-(Date.now()-t0))));
     if(r.ok&&j.sessao)return apEntrou(j);
-    const fim=r.status===401||r.status===403;if(fim)clearInterval(apT);
+    const fim=r.status===401||r.status===403;if(fim){clearInterval(apT);apGuarda(null);v.morto=true}
     apEstado('erro','Vamos tentar de novo',j.erro||'Esse código não confere.');$('#apCod').value='';apCaixas();if(!fim)$('#apCod').focus()}
   catch(err){apEstado('erro','Vamos tentar de novo','Sem internet agora. Tente de novo.');$('#apCod').value='';apCaixas()}};
 // Ajustes > Segurança > Aparelhos
@@ -4026,6 +4043,7 @@ $('#apBox').addEventListener('click',async e=>{const b=e.target.closest('[data-a
   b.disabled=true;try{const r=await srvReq('/aparelhos',{method:'POST',body:JSON.stringify({acao,id})});$('#apMsg').textContent=r?.j?.erro||({aprovar:'Aprovado. O outro aparelho entra sozinho em alguns segundos.',recusar:'Recusado.',principal:'Pronto: o principal agora é outro aparelho.',remover:'Removido.'})[acao];apCarrega()}catch(err){b.disabled=false;$('#apMsg').textContent=err.message}});
 setInterval(()=>{if(!document.hidden&&document.querySelector('section[data-v="aj"].on')&&!$('#apBox').hidden)apCarrega()},10000);
 if(LINKMAIL)abrirLinkEmail();
+else if(!CONVITE&&precisaEntrar()){const v=apSalvo();if(v&&!v.fechado&&urlOk(v.url||''))abrirAparelho(v)}
 addEventListener('hashchange',()=>{const c=lerConvite();if(c)entrarConvite(c);const m=lerLinkEmail();if(m){LINKMAIL=m;abrirLinkEmail()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});
 setInterval(()=>{if(!document.hidden)srvSync()},15000);
@@ -4177,7 +4195,7 @@ function nvMonta(k,pre={}){nvTipo=NV[k]?k:'saida';const x=NV[nvTipo];
   $('#nvTipoSel').value=nvTipo;$('#nvSelTx').textContent=x.n;$('#nvSelIc').innerHTML=IC[x.ic]||'';
   $('#nvCampos').innerHTML=x.c.map(c=>nvCampo(c,pre)).join('');$('#nvMais').innerHTML=x.m.map(c=>nvCampo(c,pre)).join('');$('#nvMaisBox').hidden=!x.m.length;$('#nvMaisBox').open=false;
   if(nvTipo==='compromisso'){if(!pre.data)$('#nv_data').value=hoje();$('#nv_data').min=hoje()}$('#nvMsg').textContent='';$('#nvSalvar').textContent='Salvar '+x.n.toLowerCase()}
-function novoAbre(k,pre){shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
+function novoAbre(k,pre){if(bloqueioTela())return;shAbre('novo');nvMonta(k||nvTipo,pre||{});setTimeout(()=>$('#nvCampos').querySelector('input,select,textarea')?.focus(),70)}
 $('#nvTipoSel').addEventListener('change',e=>{nvMonta(e.target.value)});
 $('#nvFrase').onsubmit=e=>{e.preventDefault();const v=$('#nvFraseIn').value.trim();if(!v)return;$('#nvFraseIn').value='';shFecha(true);abreChat();enviar(v)};
 const nvv=k=>{const el=document.getElementById('nv_'+k);return !el?'':el.type==='checkbox'?el.checked:el.value.trim()};
@@ -4206,7 +4224,8 @@ function tvAplica(){const ph=$('#phone'),app=$('#app'),lado=tvAberto&&tvModo==='
   ph.classList.toggle('tela',tvAberto&&!lado);app.classList.toggle('lado',lado);ph.classList.toggle('aberto',tvAberto);ph.setAttribute('aria-hidden',!tvAberto);ph.inert=!tvAberto;
   document.body.classList.toggle('tvTela',tvAberto&&!lado);$('#fab').hidden=tvAberto;fundoTrava(tvAberto&&!lado,'tv');tvVV();if(!(tvAberto&&!lado)&&renderPend){renderPend=false;setTimeout(render,0)}
   const b=$('#tvModo');b.hidden=!tvLadoOk.matches;const l=tvModo==='lado'&&lado;b.setAttribute('aria-label',l?'Abrir em tela cheia':'Fixar ao lado');b.title=b.getAttribute('aria-label')}
-function tvAbre(txt){const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}chatSig='';renderChat();
+function semEntrar(){return $('#lock').classList.contains('on')}
+function tvAbre(txt){if(semEntrar())return;const era=tvAberto;tvAberto=true;tvAplica();if(!era&&$('#phone').classList.contains('tela'))try{history.pushState({torvy:1},'')}catch(e){}chatSig='';renderChat();
   setTimeout(()=>{const i=$('#cIn');if(!i)return;if(typeof txt==='string'){i.value=txt;i.dispatchEvent(new Event('input'))}i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}},60)}
 /* ir = página para onde a pessoa vai ao sair. A página ocupa o lugar do balão no histórico: um history.back() aqui voltaria para a página de antes, desfazendo a troca */
 function tvFecha(ir){if(!tvAberto)return;$('#phone').classList.remove('memOn');const mb=$('#tvMemBt');if(mb)mb.innerHTML='<span class="mLg">Consultar a memória</span><span class="mSm">Memória</span>';const tela=$('#phone').classList.contains('tela');tvAberto=false;tvAplica();
@@ -4229,7 +4248,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-torvy]');i
   f.addEventListener('click',e=>{if(f._arrastou&&Date.now()-f._arrastou<400)return;tvAbre()})})();
 /* ---------- botão direito: menu com Novo, Torvy e Apagar (com Desfazer) ---------- */
 function ctxFecha(){const c=$('#ctx');if(!c.hidden){c.hidden=true;c.innerHTML=''}}
-document.addEventListener('contextmenu',e=>{if(e.shiftKey||e.target.closest('input,textarea,[contenteditable],.lock,.intro,a[href]'))return;
+document.addEventListener('contextmenu',e=>{if(e.shiftKey||bloqueioTela()||e.target.closest('input,textarea,[contenteditable],.lock,.intro,a[href]'))return;
   e.preventDefault();ctxMostra(ctxOps(e.target),e.clientX,e.clientY)});
 /* o que dá para fazer com um item: Copiar, Editar, Excluir (botão direito, toque longo e clique) */
 function itemTexto(li){const c=li.cloneNode(true);c.querySelectorAll('button,svg,input,select,.track,kbd').forEach(x=>x.remove());return c.innerText.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' · ').replace(/^ · | · $/g,'').trim()}
@@ -4379,7 +4398,7 @@ function expGInjeta(){document.querySelectorAll('section[data-v]:not([data-v="ho
   const b=document.createElement('button');b.type='button';b.className='expBt expG';b.setAttribute('aria-label','Expandir '+h.textContent.trim().toLowerCase());b.title='Expandir';b.innerHTML=EXPG_SVG;c.prepend(b)})}
 let expGAt=null;
 function expGFecha(){const c=expGAt;if(!c)return;expGAt=null;c.classList.remove('cardG');c._ph?.remove();c._ph=null;$('#expGFundo')?.remove();const b=c.querySelector(':scope>.expG');if(b){b.setAttribute('aria-pressed','false');b.title='Expandir';b.focus({preventScroll:true})}}
-function expGAbre(c){if(expGAt)expGFecha();const ph=document.createElement('div');ph.className='cardPh';ph.style.height=c.offsetHeight+'px';c.before(ph);c._ph=ph;c.classList.add('cardG');expGAt=c;
+function expGAbre(c){if(semEntrar())return;if(expGAt)expGFecha();const ph=document.createElement('div');ph.className='cardPh';ph.style.height=c.offsetHeight+'px';c.before(ph);c._ph=ph;c.classList.add('cardG');expGAt=c;
   const f=document.createElement('div');f.id='expGFundo';f.className='expGFundo';f.addEventListener('click',expGFecha);document.body.appendChild(f);const b=c.querySelector(':scope>.expG');if(b){b.setAttribute('aria-pressed','true');b.title='Recolher'}}
 document.addEventListener('click',e=>{const b=e.target.closest('.expG');if(!b)return;e.preventDefault();const c=b.closest('.card');if(expGAt===c)expGFecha();else expGAbre(c)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expGAt){e.preventDefault();expGFecha()}},true);
@@ -4398,13 +4417,16 @@ function cerErroLocal(m,pg){const l=cerLS('torvy-erros',[]),x=l.find(e=>e.m===m)
   if(SRV())srvReq('/erro',{method:'POST',body:JSON.stringify({m,pg,v:VERSAO})}).catch(()=>{})}
 addEventListener('error',e=>{try{cerErroLocal(e.message||'erro',document.querySelector('section[data-v].on')?.dataset.v||'')}catch(x){}});
 addEventListener('unhandledrejection',e=>{try{cerErroLocal('Promessa: '+(e.reason?.message||e.reason||''),document.querySelector('section[data-v].on')?.dataset.v||'')}catch(x){}});
-async function cerCarrega(){convCarrega();if(!SRV()){CER=null;renderCer();return}try{const r=await srvReq('/cerebro');CER=r?.st===200?r.j:{erro:r?.j?.erro||'Sem acesso a esta área.'}}catch(e){CER={erro:'Sem conexão agora.'}}renderCer()}
+async function cerCarrega(){convCarrega();if(!SRV()){CER=null;renderCer();return}try{const r=await srvReq('/cerebro');CER=r?.st===200?r.j:{erro:r?.j?.erro||'Sem acesso a esta área.'}}catch(e){CER={erro:'Sem conexão agora.'}}renderCer();
+  if(srvInfo.dono&&Array.isArray(CER?.emails))try{const r=await srvReq('/cerebro/emails');if(r?.st===200&&Array.isArray(r.j?.emails)&&CER&&!CER.erro){CER.emails=r.j.emails;CER.semPermissao=r.j.semPermissao;renderCerMail()}}catch(e){}}
 function cerRes(t,txt){const l=cerLS('torvy-cer-res',[]);l.unshift({ts:Date.now(),t,txt:String(txt||'').slice(0,8000)});cerLSp('torvy-cer-res',l.slice(0,12));renderCer()}
 const quandoTs=ts=>{const d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+// O que aconteceu com o e-mail depois que o Resend aceitou
+const MAIL_EV={delivered:['✅','chegou'],opened:['✅','chegou e foi aberto'],clicked:['✅','chegou e foi aberto'],bounced:['⚠️','voltou: o endereço recusou. Confira se está escrito certo'],complained:['⚠️','chegou, mas foi marcado como spam'],suppressed:['⚠️','não foi entregue: o Resend bloqueou este endereço porque um e-mail anterior voltou. Tire da lista em resend.com > Emails > Suppressions'],failed:['⚠️','falhou no envio'],delivery_delayed:['⏳','atrasado: o provedor da pessoa ainda não aceitou'],sent:['⏳','a caminho'],queued:['⏳','na fila']};
 function renderCerMail(){const box=$('#cerMail');if(!box)return;let C=CER&&!CER.erro?CER:null;if(!C&&window.claude&&!SRV()?.sessao)C={emailPronto:true,emailDe:'Torvy <convite@torvy.com.br>',emails:[{ts:Date.now()-6e4,para:'francisco@exemplo.com',assunto:'Seu convite para o Torvy',ok:true},{ts:Date.now()-36e5,para:'maria@exemplo.com',assunto:'Código do Torvy: ••••••',ok:false,erro:'Resend 403: The torvy.com.br domain is not verified.'}]};
-  box.hidden=!C||!Array.isArray(C.emails);if(box.hidden)return;const l=C.emails,f=l.filter(x=>!x.ok).length;
-  $('#cerMailSt').textContent=!C.emailPronto?'O envio de e-mail está desligado: falta a chave RESEND_API_KEY no servidor.':(l.length?`Saem de ${C.emailDe}. ${l.length-f} enviado(s)${f?', '+f+' com erro (veja o motivo abaixo)':''}. Se saiu e a pessoa não recebeu, peça para olhar o lixo eletrônico.`:`Saem de ${C.emailDe}. Nenhum e-mail enviado ainda.`);
-  $('#cerMailL').innerHTML=l.slice(0,20).map(x=>`<li><span class="ntfIc" aria-hidden="true">${x.ok?'✅':'⚠️'}</span><span class="grow"><b>${esc(x.para)}</b><span class="ntfTx">${esc(x.assunto)}${x.ok?' · enviado':' · não saiu'}${x.erro?'\n'+esc(x.erro):''}</span><span class="ntfQ">${esc(quandoTs(x.ts))}</span></span></li>`).join('')}
+  box.hidden=!C||!Array.isArray(C.emails);if(box.hidden)return;const l=C.emails,ruim=x=>!x.ok||MAIL_EV[x.ev]?.[0]==='⚠️',f=l.filter(ruim).length;
+  $('#cerMailSt').textContent=!C.emailPronto?'O envio de e-mail está desligado: falta a chave RESEND_API_KEY no servidor.':(l.length?`Saem de ${C.emailDe}. ${l.length-f} sem problema${f?', '+f+' com problema (veja o motivo abaixo)':''}. ${C.semPermissao?'Para saber se cada e-mail chegou, a chave do Resend precisa ter acesso completo (Full access).':'Se chegou e a pessoa não viu, peça para olhar o lixo eletrônico.'}`:`Saem de ${C.emailDe}. Nenhum e-mail enviado ainda.`);
+  $('#cerMailL').innerHTML=l.slice(0,20).map(x=>`<li><span class="ntfIc" aria-hidden="true">${x.ok?MAIL_EV[x.ev]?.[0]||'✅':'⚠️'}</span><span class="grow"><b>${esc(x.para)}</b><span class="ntfTx">${esc(x.assunto)}${x.ok?' · '+(MAIL_EV[x.ev]?.[1]||'enviado'):/nenhum e-mail enviado/.test(x.assunto)?'':' · não saiu'}${x.erro?'\n'+esc(x.erro):''}</span><span class="ntfQ">${esc(quandoTs(x.ts))}</span></span></li>`).join('')}
 function renderCer(){if(!$('#cerFunil'))return;try{renderCerMail()}catch(e){}const C=CER&&!CER.erro?CER:null,deps=C?.departamentos||[];
   $('#cerAviso').hidden=!!C;$('#cerAviso').textContent=!SRV()?'Prévia sem servidor: entre no Torvy com o seu login de administrador para ver os números reais.':CER?.erro||'Carregando…';
   const nU=C?C.usuarios.length:0,depN=k=>deps.find(d=>d.k===k);
@@ -4588,7 +4610,7 @@ function relMonta(tipo,k){const mk=relMesK(0),mp=relMesK(-1),t=new Date(),dia=t.
     res=l.length?`Ainda faltam entrar ${brl(v)} em ${mesN}.`+(l[0]?` O próximo é ${esc(l[0].r.n)} (${esc(String(l[0].st.txt||'').toLowerCase())}).`:''):`Nada mais para receber em ${mesN}.`;
     sec.push(`<section class="relSec"><h3>A receber em ${mesN}</h3>${l.length?`<ul class="relLista">${l.map(x=>`<li><span class="mut">dia ${x.r.dia}</span><span class="grow">${esc(x.r.n)}</span><b>${brl(+x.r.val||0)}</b></li>`).join('')}</ul>`:'<p class="mut" style="margin:0">Nada pendente.</p>'}</section>`);ctx=`contas a receber em ${mesN}: ${brl(v)}`}
   return{tit,cat,ctx,html:`<div class="relKpi">${kpi.map(([a,b,neg])=>`<div><span>${esc(a)}</span><b class="${neg?'neg':''}">${esc(b)}</b></div>`).join('')}</div><section class="relSec"><h3>Resumo</h3><p class="relRes">${res}</p></section>`+sec.join('')}}
-function relAbre(tipo,k){const D=$('#relPg');if(!D)return;let r;try{r=relMonta(tipo,k)}catch(e){console.error(e);return}
+function relAbre(tipo,k){if(semEntrar())return;const D=$('#relPg');if(!D)return;let r;try{r=relMonta(tipo,k)}catch(e){console.error(e);return}
   $('#relT').textContent=r.tit;$('#relC').textContent=r.cat;$('#relCorpo').innerHTML=r.html;
   const pc=document.querySelector('[data-pgchat="fin"]');if(pc){if(!relEst)relEst={pai:pc.parentNode,dep:pc.nextSibling,foco:document.activeElement};pc.dataset.relctx=r.ctx;$('#relPerg').appendChild(pc);renderPgChat('fin')}else if(!relEst)relEst={foco:document.activeElement};
   const era=!D.hidden;D.hidden=false;D.querySelector('.relBox').scrollTop=0;if(!era){D.dataset.app=$('#app').inert?'1':'';$('#app').inert=true;document.body.classList.add('relAberta');fundoTrava(true,'rel');try{history.pushState({torvyRel:1},'')}catch(e){}}
@@ -4692,7 +4714,7 @@ async function ntfAdmCarrega(forca){if(!souAdmin()||ntfAdmBusy)return;if(!forca&
 function ntfBadge(n){document.querySelectorAll('.ntfN').forEach(b=>{b.textContent=n>99?'99+':String(n);b.hidden=!n})}
 let ntfUlt=[],ntfAbId=null,ntfFoco=null;
 const ntfAcoes=(i,ok)=>`${i.pend&&!ok[i.id]?`<button class="btn" type="button" data-pendinf="${esc(i.pend.c)}">Informar</button><button class="btn ghost" type="button" data-pendnao="${esc(i.pend.c)}" data-k="${i.pend.k}">Não vou informar</button>`:''}${i.pagar&&!ok[i.id]?`<button class="btn" type="button" data-ntfpaga="${esc(i.pagar)}" data-id="${esc(i.id)}">Paguei</button>`:''}${i.go?`<button class="btn ghost" type="button" data-ntfgo="${i.go}">Abrir</button>`:''}<button class="btn ghost" type="button" data-ntfok="${esc(i.id)}">${ok[i.id]?'Reabrir':'Resolvido'}</button>`;
-function ntfAbre(id){const i=ntfUlt.find(x=>x.id===id);if(!i)return;const ok=ntfOk(),D=$('#ntfAb');ntfAbId=id;ntfFoco=document.activeElement;
+function ntfAbre(id){if(semEntrar())return;const i=ntfUlt.find(x=>x.id===id);if(!i)return;const ok=ntfOk(),D=$('#ntfAb');ntfAbId=id;ntfFoco=document.activeElement;
   $('#ntfAbT').textContent=i.t;$('#ntfAbC').textContent=(ok[i.id]?'Resolvida':'Nova notificação')+' · '+(NTF_CAT[i.cat]||['Aviso'])[0];const dt=new Date(i.ts||Date.now()),hr=new Date().getHours(),nm=String((PERFIL().nome||CFG().nome||'')).trim().split(/\s+/)[0];$('#ntfAbQ').textContent=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('#ntfAbOla').textContent='Olá'+(nm?', '+nm:'')+', '+(hr<12?'bom dia':hr<18?'boa tarde':'boa noite')+'!';
   $('#ntfAbTx').textContent=i.x||'Sem mais detalhes.';$('#ntfAbAc').innerHTML=ntfAcoes(i,ok);D.hidden=false;D.dataset.app=$('#app').inert?'1':'';$('#app').inert=true;document.body.classList.add('ntfAberta');setTimeout(()=>$('#ntfAbX').focus(),30)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ntfAb').hidden){e.preventDefault();e.stopPropagation();ntfFecha()}},true);
