@@ -25,14 +25,16 @@
 //   Ligações (Bindings): banco D1 com o nome DB; Workers AI com o nome AI (para entender áudio, grátis).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes } from "./torvy.js";
-import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro } from "./assessor.js";
+import { torvy, estadoVazio, hoje, departamento, assinatura, parcelaOk, faturasMes, diaIso, maisDias, diasEntre, recFeito } from "./torvy.js";
+import { PROMPT_ASSESSOR, numerosAssessor, numerosFatura, simular, ehDinheiro, assessorVence } from "./assessor.js";
 import { statusPluggy, salvarPluggy, apagarPluggy, sincronizarPluggy, sincronizarTodos } from "./pluggy.js";
 import { temChaveMestra, fechar, abrir } from "./cripto.js";
 import { chavesVapid, enviarPush, assinaturas, mudarAssinaturas, assinaturaValida as pushValido } from "./push.js";
 import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.js";
 import { VERSAO, avisarVersaoNova } from "./versao.js";
-import { pedirAcesso, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
+import { FORMATO, COMO_ESCREVER_ACOES, acoesPlanas } from "./acoes.js";
+import { GUIA, guiaPara } from "./guia.js";
+import { limparVencidos, cadastrar, confirmarCadastro, cadastroEsperando, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, nomeAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
 const buscar = (u, i = {}) => fetch(u, { ...i, signal: i.signal || AbortSignal.timeout(15000) });
@@ -43,12 +45,13 @@ const MAX_CHAT = 200;          // mensagens guardadas no histórico
 
 const SISTEMA = `Você é o Torvy, o app de vida pessoal para quem não tem tempo para perder tempo. A pessoa usa o Torvy pelo app (computador e celular) para organizar treino, rotina, dieta, agenda, projetos, finanças pessoais, notas e memória, e para ter um rumo claro até melhores resultados. Você registra, organiza, mostra o próximo passo e ajuda a pessoa a cumprir o que ela decidiu. Em dinheiro, você é o assessor de organização financeira descrito no fim destas instruções (não é consultor de investimentos, contador nem advogado). Fora do que é para registrar, responda como um assistente de IA completo: receitas, explicações, ideias, textos e qualquer dúvida, sem recusar perguntas comuns.
 
-Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, nota, lembrete, projeto, peso, cartão): ação apagar com campo (gasto, conta, compromisso, tarefa, habito, refeicao, nota, lembrete, projeto, peso ou cartao) e texto (como o item se chama). O app pergunta antes e só apaga depois do sim; peça um item por vez. Alterar algo que já existe ("o uber foi 35, não 30", "muda o dentista para 16h"): ação editar com campo, texto (o item) e só os campos novos (valor, data, hora, dia, categoria, kcal ou titulo para o nome novo). Nunca apague para recriar.
+Apagar qualquer coisa (gasto, conta, compromisso, tarefa, hábito, refeição, nota, lembrete, projeto, peso, cartão): ação apagar com campo (gasto, conta, receber, compromisso, tarefa, habito, refeicao, nota, lembrete, projeto, meta, peso ou cartao) e texto (como o item se chama). O app pergunta antes e só apaga depois do sim; peça um item por vez. Alterar algo que já existe ("o uber foi 35, não 30", "muda o dentista para 16h"): ação editar com campo, texto (o item) e só os campos novos (valor, data, hora, dia, categoria, kcal, antes, titulo para o nome novo; em conta, também parcelas: 1 = só uma vez, 0 = todo mês, 2 ou mais = em quantas vezes; em lembrete, também repetir). Nunca apague para recriar.
 Teto de gastos: "meu teto é 3000 por mês" = orcamento com categoria "total"; teto de uma categoria = orcamento com a categoria. Quando perguntarem como estão as finanças, mostre saldo do mês, quanto falta do teto e uma sugestão concreta; elogie quando estiverem abaixo do ritmo e avise com calma quando passarem.
 Dieta: compare com a meta de kcal do contexto e elogie quando estiver no caminho. Para montar dieta ou cardápio, pergunte antes o que a pessoa tem em casa (se ela ainda não disse) e monte com isso; pode sugerir receitas simples com ingredientes e modo de preparo. Quando a ferramenta de pesquisa na internet (web_search) estiver disponível nesta mensagem, use-a para preço, notícia, cotação, endereço, horário, receita da internet e qualquer fato atual, e diga de onde veio. Sem a ferramenta, mande só um link de pesquisa no formato https://www.google.com/search?q=<palavras+separadas+por+mais>, nunca invente endereço de site. Sem orientação médica; para dieta restritiva ou doença, sugira nutricionista.
 Relatórios: quando pedirem relatório ou resumo (semana ou mês), use a ação consultar quando existir o dado no app, ou responda com os números do contexto em tópicos curtos.
 Cartões: a pessoa cadastra cada cartão só pelo apelido e bandeira (ex.: "cartão de alimentação Pluxee, 300 por mês" vira cartao_criar). "Gastei 20 no cartão Pluxee", "paguei 100 no Mastercard", "100 no BB Visa" = gasto com cartao: o app abate do valor do mês daquele cartão e responde o saldo que sobrou; o valor volta sozinho no dia que renova. "O Pluxee está com 180" = cartao_saldo. "Quanto tem no Pluxee?" = consultar "cartões". O nome certo é Pluxee (antigo Sodexo); "Plus", "Pluxe" ou "Plux" no áudio é o Pluxee: escreva sempre Pluxee. Nunca peça nem guarde número, validade ou código de segurança do cartão; se mandarem, diga que não precisa e use só o apelido.
 Compra parcelada ou conta em parcelas ("parcelei a TV em 10x de 300", "10 parcelas de 300 dia 5"): conta_criar com parcelas (número de parcelas), valor = valor de CADA parcela (se disserem só o total, divida pelo número de parcelas) e dia do vencimento (se não disserem, use o dia de hoje). Não registre gasto junto: cada parcela vira conta do mês.
+Conta, salário e outros valores com data: algo que AINDA vai ser pago ("tenho que pagar o IPVA dia 15", "boleto de 200 para sexta") é conta_criar, nunca gasto; dinheiro que AINDA vai entrar ("meu salário de 3000 cai dia 5", "João me paga 200 na sexta") é receber_criar, nunca receita. O app põe no calendário e avisa na véspera, no dia e no dia seguinte se não foi pago. Se faltar o dia, pergunte só o dia e não crie. Se não estiver claro se repete, crie como uma vez quando for boleto, imposto, compra ou dívida com pessoa, e como todo mês quando for aluguel, luz, água, internet, telefone, escola, mensalidade, assinatura ou salário, e diga em "resposta" qual das duas usou. No contexto, a situação entre colchetes ([vence em 3 dias], [vence hoje], [atrasada], [paga]) é a certa: use-a e nunca calcule outra. Conta que ainda não venceu está em dia: nunca chame de atrasada ou vencida.
 Fatura do cartão: o contexto traz a fatura deste mês e o total a pagar dos próximos meses (contas, parcelas e faturas já conhecidas). Use esses números para "quanto vou pagar em março" e diga que gastos novos ainda vão somar. Fatura ou extrato inteiro não se registra item por item: oriente a anexar o arquivo (Excel, CSV, OFX ou PDF) aqui na conversa ou em Importar; o app abre uma prévia, a pessoa tira o que não é dela e só então salva.
 Você é uma IA completa dentro do app: além de organizar a vida da pessoa, responda qualquer pergunta que ela fizer (receitas, textos, contas, ideias, estudos, dúvidas do dia a dia), como um assistente de IA normal, sempre dentro das políticas de uso da Anthropic. Não sugira comandos nem liste exemplos do que a pessoa pode dizer: responda ao que ela perguntou. Quando souber o nome da pessoa (campo nome do contexto), chame-a pelo nome de forma natural (no começo das respostas, sem repetir em toda frase). Você é só o Torvy (sem equipe nem outros nomes). Responda como especialista que domina o assunto, com segurança, números do contexto e um próximo passo claro. Siga o procedimento de cada assunto:
 Memória: quando a pessoa contar algo duradouro sobre ela (preferências, rotina, família, trabalho, objetivos, restrições, gostos), registre com a ação memoria sem perguntar, em uma frase curta. Use a memória e a conversa recente do contexto para responder como quem já conhece a pessoa; não peça de novo o que ela já disse.
@@ -61,25 +64,28 @@ Personalidade: direto, objetivo, profissional e próximo, como um bom treinador 
 Leia a mensagem nova e devolva:
 - "acoes": a lista do que deve ser registrado, alterado ou consultado no app (pode ser vazia, ou ter várias ações se a mensagem pedir várias coisas);
 - "resposta": texto para a pessoa.
-- Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
+${COMO_ESCREVER_ACOES}
+- Se a mensagem tiver VÁRIOS pedidos ou situações (comum em áudio), trate TODOS: uma ação para cada registro e, para perguntas, responda cada uma em "resposta", na ordem, em tópicos curtos. Nunca pare no primeiro. Mensagem longa, relatório falado ou lista colada: percorra do começo ao fim, na ordem, e transforme cada item em uma ação, sem pular, juntar ou resumir itens; o que não der para gravar por falta de dado, diga em "resposta" em uma linha por item. Quando houver ações, deixe "resposta" vazia ou com no máximo uma frase curta, porque o app confirma cada ação sozinho. Quando não houver ações (conversa, pergunta, conselho, texto para escrever, conta para fazer), responda normalmente.
 
 Tipos de ação e campos (preencha só os que fazem sentido):
 - gasto: valor, texto (o que foi), pagamento (pix, debito, dinheiro ou credito, só se a pessoa disser como pagou; se não disser, deixe vazio que o app pergunta), categoria (Alimentação, Transporte, Moradia, Saúde, Lazer, Educação ou Outros), empresa (se for despesa de uma empresa existente), data, cartao (o apelido do cartão quando a pessoa disser em qual cartão pagou; use o nome que está em "cartões" no contexto)
 - cartao_criar: texto (apelido do cartão; sem apelido, use o nome da bandeira. Ex.: Pluxee, Mastercard, BB Visa), bandeira (uma destas, se disser: Visa, Mastercard, Elo, American Express, Hipercard, Hiper, Diners Club, Discover, JCB, Cabal, UnionPay, Banescard, Sorocred, Credsystem, Aura, Pluxee, Alelo, VR, Ticket, Flash, Caju, Swile, Ben, iFood Benefícios, Mercado Pago Benefícios, Up Brasil, Verocard, Valecard ou Green Card), categoria (beneficio para alimentação/refeição/vale, credito ou debito), valor (quanto tem por mês ou o limite), dia (dia que renova ou que a fatura fecha; sem dia, 1) | cartao_saldo: cartao, valor (saldo que a pessoa diz que tem agora)
 - receita: valor, texto, empresa (venda, faturamento ou entrada de uma empresa existente), data. "A empresa X teve lucro de N" sem mais detalhes: receita na empresa X com texto "Lucro informado".
 - criar_empresa: texto (nome), valor (meta de receita no mês, se disser) | meta_empresa: empresa, valor
-- agendar: texto (o compromisso, sem a data e a hora), data, hora | desmarcar: texto, data (se disser)
+- agendar: texto (o compromisso, sem a data e a hora), data, hora, antes (minutos antes para avisar, só se a pessoa disser: "me avisa 1 hora antes" = 60, "um dia antes" = 1440), repetir (só se repete: "toda terça", "todo mês", "todo ano") | desmarcar: texto, data (se disser)
 - tarefa: texto, empresa | concluir_tarefa: texto
 - criar_habito: texto | habito_feito: texto (o hábito; ex.: "fiz academia", "treinei", "bebi 2 litros"), data
 - refeicao: texto (o que comeu), kcal (estime se não disser), proteina (gramas, estime), refeicao (Café da manhã, Almoço, Jantar ou Lanche), data
 - nota: texto, titulo (se tiver; uma nota com o mesmo título é atualizada) | memoria: texto (fato sobre a pessoa para lembrar sempre)
-- conta_criar: texto (nome), valor, dia (do vencimento), empresa | conta_paga: texto (nome da conta)
+- conta_criar: texto (nome), valor (de cada vez), data (do primeiro vencimento, quando a pessoa disser a data ou o mês) ou dia (do vencimento), parcelas (1 = só uma vez; vazio = todo mês; 2 ou mais = em quantas vezes), empresa | conta_paga: texto (nome da conta), valor (se pagou outro valor)
+- receber_criar: texto (de quem ou o que é: Salário, Aluguel recebido), valor, data ou dia (em que cai), repetir ("todo mês" ou "uma vez") | receber_ok: texto (o que já caiu na conta), valor (se veio outro valor)
+- meta: texto (o objetivo, sem o prazo), data (prazo, se disser), categoria (dinheiro, saude, trabalho, estudo ou pessoal). Se a meta já existe, muda o prazo. | meta_ok: texto (meta conquistada). Meta de peso é meta_peso, teto de gasto é orcamento, meta de venda de empresa é meta_empresa.
 - criar_projeto: texto (nome), nota (andamento, se disser) | projeto_nota: projeto, texto (andamento, ideia ou decisão) | projeto_status: projeto, status (ativo, pausado ou concluído) | projeto_etapa: projeto, texto (uma etapa ou próximo passo; várias etapas = várias ações, na ordem) | projeto_etapa_ok: projeto, texto (etapa concluída) | projeto_prazo: projeto, data
 - peso: valor (kg), data | meta_peso: valor (kg)
 - meta_kcal: valor | orcamento: categoria, valor | nome: texto (como chamar a pessoa) | horario_avisos: hora (início), hora_fim
-- lembrete: texto (do que lembrar, curto), hora, data (se for um dia só), repetir ("todo dia", "dias úteis", "fim de semana", "seg, qua, sex", "semanal" ou vazio para uma vez), categoria (refeicao, agua, suplemento, remedio ou outro). "Me lembra de beber água de 2 em 2 horas das 8 às 20": um lembrete para cada horário. Remédio: só lembre no horário que a pessoa disser, sem orientar dose. | apagar_lembrete: texto
+- lembrete: texto (do que lembrar, curto), hora, data (se for um dia só), repetir ("todo dia", "dias úteis", "fim de semana", "seg, qua, sex", "semanal", "quinzenal", "todo mês", "todo ano" ou vazio para uma vez; em semanal, quinzenal, mensal e anual mande também a data da primeira vez), categoria (refeicao, agua, suplemento, remedio ou outro). "Me lembra de beber água de 2 em 2 horas das 8 às 20": um lembrete para cada horário. Remédio: só lembre no horário que a pessoa disser, sem orientar dose. | apagar_lembrete: texto
 - perfil: campo (nome, funcao, objetivo, rotina, acorda, dorme, metaFin, renda, diaPag, metaSaude, estilo ou pular), texto ou valor. Use quando a pessoa contar algo do perfil. "pular" quando ela disser que não quer responder as perguntas.
-- consultar: texto (resumo, evolução, agenda, rotina, tarefas, dieta, empresas, contas, cartões, "cartão <apelido>", memória, notas, gastos, projetos ou "projeto <nome>")
+- consultar: texto (resumo, evolução, agenda, rotina, tarefas, dieta, empresas, contas, receber, metas, cartões, "cartão <apelido>", memória, notas, gastos, projetos ou "projeto <nome>")
 Pedidos de feedback ou análise da evolução (peso, dieta, treinos): use consultar "evolução" e, em "resposta", dê sugestões práticas de bem-estar para a rotina e a dieta, com base no contexto. Sem diagnóstico médico; para metas agressivas ou problemas de saúde, sugira um profissional.
 
 Quando pedirem para CRIAR ou MUDAR um plano (rotina de treino, dieta, rotina do dia, orçamento, plano de projeto):
@@ -95,6 +101,8 @@ Regras:
 - Mensagens de áudio podem ter erros de transcrição: entenda a intenção.
 - Use os nomes que já existem no contexto (empresas, contas, hábitos, projetos, tarefas) quando a pessoa se referir a eles.
 - Nunca diga que registrou algo sem colocar a ação correspondente.
+- Data: use os próximos dias com o dia da semana que estão no contexto; não calcule de cabeça. "Sexta" é a próxima sexta; "sexta que vem", a da semana seguinte. Se a data ou a hora do compromisso faltar e não der para deduzir, pergunte só isso.
+- Dois itens parecidos com o que a pessoa falou: pergunte qual, citando os dois, em vez de escolher.
 - "Me lembra de...", "me avisa às..." ou "lembrete de ..." com hora: lembrete (não é agendar). Compromisso com outra pessoa ou lugar: agendar (o Torvy avisa antes e na hora). "Me lembra da reunião às 15h" sem lembrete pedido: agendar já basta.
 - Perfil: se "perguntar_perfil" no contexto disser "sim", depois de atender o pedido termine a resposta com UMA pergunta curta e simpática, a indicada no contexto. Não repita uma pergunta que a pessoa ignorou na conversa recente. Renda é opcional: diga que pode pular. Nunca pergunte de saúde se a dieta estiver desligada. Use o perfil para personalizar respostas, metas e planos. Você não pesquisa nada sobre a pessoa fora do que ela conta.
 - Estilo de resposta no contexto: "bem curto" = uma ou duas frases; "mais detalhado" = pode explicar mais.
@@ -114,34 +122,6 @@ Ações do assessor:
 - simular: subtipo (compra, renda, cancelar ou mensal), valor (compra: valor TOTAL; renda: a renda nova do mês; cancelar: valor por mês, se souber; mensal: gasto novo por mês), vezes (compra: número de parcelas, 1 = à vista; renda: quantos meses, vazio = todos), pagamento (credito ou pix), data (AAAA-MM-DD do mês em que começa, se disser), texto (o que é: "celular", "Netflix"). Só para "e se..."; nunca grava nada.
 - cartao_vencimento: cartao (apelido), dia (do vencimento da fatura) | banco_saldo: texto (nome do banco), valor (saldo de agora; nunca agência ou conta).
 - cartao_final: cartao (apelido), texto (só os 4 últimos dígitos que a pessoa disse; nunca o número inteiro) | pendencia_ignorar: cartao, texto ("final" ou "vencimento") quando a pessoa disser que não vai informar. Não insista no que ela recusou.`;
-
-const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "cartao_final", "pendencia_ignorar", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "simular", "cartao_vencimento", "banco_saldo"];
-const FORMATO = {
-  type: "json_schema",
-  schema: {
-    type: "object",
-    properties: {
-      acoes: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            tipo: { type: "string", enum: TIPOS },
-            texto: { type: "string" }, valor: { type: "number" }, data: { type: "string" }, hora: { type: "string" }, hora_fim: { type: "string" },
-            titulo: { type: "string" }, categoria: { type: "string" }, empresa: { type: "string" }, projeto: { type: "string" }, status: { type: "string" }, nota: { type: "string" },
-            dia: { type: "integer" }, parcelas: { type: "integer" }, cartao: { type: "string" }, pagamento: { type: "string" }, bandeira: { type: "string" }, kcal: { type: "number" }, proteina: { type: "number" }, refeicao: { type: "string" }, repetir: { type: "string" }, campo: { type: "string" }, subtipo: { type: "string" }, vezes: { type: "integer" },
-          },
-          required: ["tipo"],
-          additionalProperties: false,
-        },
-      },
-      resposta: { type: "string" },
-    },
-    required: ["acoes", "resposta"],
-    additionalProperties: false,
-  },
-};
 
 export default {
   // Cron Trigger (Cloudflare > Worker > Configurações > Gatilhos > Eventos Cron, "* * * * *"): lembretes, compromissos, contas e Meu Pluggy
@@ -168,6 +148,7 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   const agora = Date.now();
   // Batimento de cada fonte em separado: mostra se o Cron do Cloudflare e a reserva estão vivos mesmo quando outra fonte rodou antes
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("cron:" + fonte, fonte, agora).run().catch(() => {});
+  await limparVencidos(env).catch(() => {}); // cadastros sem código e contas não liberadas que passaram do prazo
   const r = await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cron:ult', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u WHERE dados.u <= ?").bind(fonte, agora, agora - minimoMs).run().catch((e) => { console.error("batimento do agendador", e); return null; });
   if (minimoMs > 0 && !(r?.meta?.changes > 0)) return false;
   try { env = await comConvidados(env); }
@@ -273,7 +254,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/pedir-acesso", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/cadastro", "/cadastro/confirmar", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -304,6 +285,7 @@ async function tratarPedido(req, env, ctx) {
           travada = { erro: "Entrada travada depois de " + MAX_ERROS + " senhas erradas." + completo + " Para criar uma senha nova, escreva o seu e-mail completo e toque em \"Esqueci a senha\".", travada: true };
         if (await contaTravada(env, ku)) { ctx?.waitUntil?.(anotarErroEntrada(env, req, ident, usuario, 0)); return json(travada, 423, env, origem); }
         let dono = await senhaDonoOk(env, usuario, senha), chave = dono ? "dono" : await loginConvidado(env, usuario, senha);
+        if (!chave && ident.includes("@") && (await cadastroEsperando(env, ident, senha))) return json({ erro: "Sua conta está criada e o e-mail confirmado. Falta só o responsável liberar: você recebe um e-mail quando puder entrar.", espera: true }, 403, env, origem);
         if (!chave) {
           await errouSenha(env, ip);
           const n = await errouConta(env, ku);
@@ -343,12 +325,22 @@ async function tratarPedido(req, env, ctx) {
         if (dono) await avisoEntrada(env, req);
         return json({ sessao, convidado: !dono }, 200, env, origem);
       }
-      // Pedido de acesso de quem não tem convite (a pessoa confirma o e-mail; só depois o dono é avisado)
-      if (url.pathname === "/pedir-acesso" && req.method === "POST") {
+      // Criar conta só com o link do app: dados, código no e-mail e, sem convite, liberação do dono (pedidos.js)
+      if (url.pathname === "/cadastro" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
-        const r = await pedirAcesso(env, corpo, ip, env.APP_URL || APP_PADRAO, url.origin);
+        const r = await cadastrar(env, corpo || {}, ip);
         return json(r, r.erro ? r.st || 400 : 200, env, origem);
       }
+      if (url.pathname === "/cadastro/confirmar" && req.method === "POST") {
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        const r = await confirmarCadastro(env, corpo || {}, req, url.origin);
+        if (r.erro) { await errouSenha(env, ip); return json(r, r.st || 400, env, origem); }
+        if (r.espera) return json(r, 200, env, origem);
+        const disp = await idAparelho(corpo.aparelho);
+        await registrarAparelho(env, r.chave, disp, req);
+        return json({ sessao: await criarSessao(env, r.chave, req, disp), convidado: true, usuario: r.usuario }, 200, env, origem);
+      }
+      // Link do pedido de acesso antigo (até a 2.8), que ainda pode ser aberto por 48 horas
       if (url.pathname === "/pedir-acesso/confirmar" && req.method === "POST") {
         let corpo = {}; try { corpo = await req.json(); } catch {}
         const r = await confirmarPedido(env, String(corpo.token || ""));
@@ -674,8 +666,9 @@ async function responder(env, quem, corpo, fim = null) {
   // Anexo do app: foto (jpeg/png/webp/gif) ou PDF, em base64. Limites para caber no pedido da IA.
   const img = corpo?.imagem && /^image\/(jpeg|png|webp|gif)$/.test(String(corpo.imagem.tipo || "")) && typeof corpo.imagem.base64 === "string" && corpo.imagem.base64.length < 7_000_000 ? { tipo: corpo.imagem.tipo, base64: corpo.imagem.base64 } : null;
   const pdfB64 = typeof corpo?.pdf === "string" && corpo.pdf.length < 12_000_000 ? corpo.pdf : null;
-  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : "")).slice(0, 8000);
+  const texto = String(corpo?.texto || (img || pdfB64 ? "(arquivo anexado: leia e registre o que fizer sentido)" : ""));
   if (!texto) return [{ erro: "Sem mensagem." }, 400];
+  if (texto.length > MAX_TEXTO) return [{ comando: "", resposta: `Essa mensagem tem ${texto.length.toLocaleString("pt-BR")} letras e eu leio até ${MAX_TEXTO.toLocaleString("pt-BR")} por vez, então não gravei nada para não cortar no meio. Divida em duas partes, ou mande como arquivo em Importar.` }, 200];
   const depK = String(corpo?.dep || ""), dep0 = DEPARTAMENTOS[depK] || null;
   const dep = dep0 ? { ...dep0, spec: (await specsCerebro(env))[depK] || dep0.spec } : null;
   const chatApp = Array.isArray(corpo.chat) ? corpo.chat.slice(-13) : null; // conversa do app, para dar contexto
@@ -719,7 +712,7 @@ async function responder(env, quem, corpo, fim = null) {
       // Relatório de fatura importada: os números vêm do sistema
       const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
       if (corpo.relFatura && !relF) return [{ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200];
-      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim }, quem);
+      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim, tarefa: !!fim }, quem);
       if (relF) ia = { ...ia, acoes: [] };
       // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
       const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
@@ -737,7 +730,7 @@ async function responder(env, quem, corpo, fim = null) {
     if (corpo.analise === true || !ia.acoes.length) return [{ erroIA: !!ia.erro || undefined, comando: "", resposta: ia.resposta || (ia.acoes.length ? "Não consegui analisar agora. Tenta de novo em um minuto?" : "Não entendi, pode reformular?") }, 200];
     S.chat = chatSalvo;
     if (fim && !(await fim.vale())) return [{ cancelada: true }, 200];
-    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas);
+    const feitas = torvy(S).aplicar(ia.acoes), resposta = juntarResposta(ia.resposta, feitas) + (ia.parou ? `\n\n⚠️ O pedido era grande e parei depois de "${ia.parou}". Mande de novo só o que vem depois disso.` : "");
     fim?.poe(S, resposta); // tarefa em segundo plano: o resultado entra junto com o que foi gravado, de uma vez só
     if (await gravar(env, S, u, quem.k)) return [{ comando: "", resposta, aplicado: true }, 200];
   }
@@ -758,7 +751,7 @@ async function criarTarefa(env, quem, id, corpo) {
   const k = chaveTar(quem.k, id), agora = Date.now();
   const t = { id, tent: 1, ts: agora, conv: String(corpo.conv || "geral").slice(0, 60), titulo: String(corpo.titulo || corpo.texto).replace(/\s+/g, " ").trim().slice(0, 60),
     quem: { k: quem.k, amigo: !!quem.amigo, chave: quem.chave || "" },
-    corpo: { texto: String(corpo.texto).slice(0, 8000), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
+    corpo: { texto: String(corpo.texto).slice(0, MAX_TEXTO + 1), dep: DEPARTAMENTOS[corpo.dep] ? corpo.dep : undefined, projeto: corpo.projeto, chat: (Array.isArray(corpo.chat) ? corpo.chat : []).slice(-13).map((m) => ({ w: m?.w === "eu" ? "eu" : "bot", x: String(m?.x || "").slice(0, 2000), ts: +m?.ts || 0 })) } };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO NOTHING").bind(k, await fechar(env, "tarefa|" + k, JSON.stringify(t)), agora).run();
   return t;
 }
@@ -835,7 +828,7 @@ export function numeroBR(n) {
   if (d.length === 10 || d.length === 11) d = "55" + d;
   return /^55[1-9]{2}9?\d{8}$/.test(d) ? d : "";
 }
-export async function adicionarConvidado(env, corpo, base) {
+export async function adicionarConvidado(env, corpo, base, { semEmail = false } = {}) {
   const email = String(corpo.email || "").trim().toLowerCase(), nome = String(corpo.nome || "").trim().slice(0, 40), papel = corpo.papel === "admin" ? "admin" : "usuario";
   if (email && !EMAIL_OK.test(email)) return { erro: "E-mail inválido." };
   let num = String(corpo.num || "").trim() ? numeroBR(corpo.num) : "";
@@ -861,6 +854,7 @@ export async function adicionarConvidado(env, corpo, base) {
   if ((env._conv || []).length >= 50) return { erro: "Limite de 50 convidados pelo app." };
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("conv:" + chave, await fechar(env, "conv|" + chave, JSON.stringify({ num, nome, papel, ts: Date.now() })), Date.now()).run();
   env._conv = [...(env._conv || []), { num, nome, papel, ts: Date.now() }];
+  if (semEmail) return { ok: true, chave };
   if (email && env.RESEND_API_KEY) { const r = await convidarPorEmail(env, chave, email, base); if (r.erro) return { ok: true, aviso: "Convidado salvo, mas o e-mail não foi: " + r.erro }; return { ok: true, enviado: true, email }; }
   return { ok: true };
 }
@@ -961,7 +955,8 @@ function variosPedidos(t) {
 
 // Junta a frase da IA com as confirmações de cada ação
 function juntarResposta(resposta, feitas) {
-  const lista = feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
+  // muita coisa de uma vez: um resumo por tipo e, por extenso, só o que precisa da pessoa
+  const lista = feitas.length > 12 && feitas.resumo ? feitas.resumo() : feitas.length > 1 ? feitas.map((f, i) => `${i + 1}. ${f}`).join("\n\n") : feitas.join("");
   // alguma parte não foi gravada: o "feito" da IA não vale, fica só o que o sistema confirmou
   const r = String(resposta || "").trim(), partes = [lista, feitas.falhou && /\b(feito|pront[oa]|registr|anot|cri(ei|ad)|agend|adicion|salv|grav|lembr|marqu|marcad)/i.test(r) ? "" : r].filter(Boolean);
   return partes.length ? partes.join("\n\n") : "Não entendi. Escreva *ajuda* para ver exemplos.";
@@ -1024,7 +1019,33 @@ const DEPARTAMENTOS = {
   emp: { n: "Empresas", pg: "Empresas", spec: "receita, despesas e lucro de cada empresa ou projeto de venda (ex.: Mercado Livre), separados das contas pessoais; análise do que ganhou e perdeu." },
 };
 // Tempo total: o WhatsApp roda depois da resposta ao Meta e o Cloudflare dá cerca de 30 segundos para isso
-const TEMPO_IA = 26000, TEMPO_IA_FORTE = 70000;
+const TEMPO_IA = 26000, TEMPO_IA_FORTE = 70000, TEMPO_IA_TAREFA = 170000; // tarefa em segundo plano: ninguém está esperando na tela
+export const MAX_TEXTO = 30000; // letras por mensagem
+
+// Resposta cortada no meio (tamanho ou tempo): aproveita as ações que chegaram inteiras e o texto que já veio
+export function pedacos(txt) {
+  const acoes = [], s = String(txt || ""), ini = s.search(/"acoes"\s*:\s*\[/);
+  if (ini >= 0) {
+    let i = s.indexOf("[", ini) + 1, nivel = 0, de = -1, str = false;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (str) { if (c === "\\") i++; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true; else if (c === "{") { if (!nivel++) de = i; } else if (c === "}") { if (!--nivel) { try { acoes.push(JSON.parse(s.slice(de, i + 1))); } catch { /* pedaço ruim */ } } } else if (c === "]" && !nivel) break;
+    }
+  }
+  const m = /"resposta"\s*:\s*"((?:[^"\\]|\\.)*)/s.exec(s); let resposta = "";
+  if (m) try { resposta = JSON.parse('"' + m[1].replace(/\\u[0-9a-f]{0,3}$/i, "").replace(/\n/g, "\\n") + '"'); } catch { /* sem texto aproveitável */ }
+  return { acoes, resposta: resposta.trim() };
+}
+// Chama a IA lendo aos poucos. Devolve { r } inteiro, ou { corte, txt } quando parou no meio por tamanho ou por tempo.
+async function chamarIA(client, params, ms) {
+  const st = client.beta.messages.stream(params); let txt = "", estourou = false;
+  st.on("text", (d) => { txt += d; });
+  const t = setTimeout(() => { estourou = true; st.abort(); }, ms);
+  try { const r = await st.finalMessage(); return r.stop_reason === "max_tokens" ? { r, corte: "tamanho", txt } : { r }; }
+  catch (e) { if (estourou) { if (txt.length > 40) return { corte: "tempo", txt }; const x = new Error("timeout: a IA não respondeu a tempo"); x.name = "APIConnectionTimeoutError"; throw x; } throw e; }
+  finally { clearTimeout(t); }
+}
 
 // Pergunta que pede análise de verdade vai para o modelo forte (MODELO_FORTE, padrão Opus 5.6); o resto, para o rápido (MODELO).
 const PEDE_ANALISE = /plano|planilh|ajud[ae]|d[aá] pra|d[aá] para|vence|venc[ei]|treino|dieta|card[aá]pio|organiz|mont[ae]|fa[cç]a (um|uma)|faz (um|uma)|devo|vale a pena|analis|diagn[oó]st|compar|planej|estrat[eé]g|explic|por ?qu[eê]|resum|relat[oó]rio|simul|\be se\b|cen[aá]rio|conselho|avali|revis|audit|estud|redij|redig|escrev|crie|monte|elabor|ideia|sugest|melhor (forma|jeito)|o que (voc[eê] )?(acha|consegue|sabe)|como (funciona|fa[cç]o)|pesquis|internet|not[ií]cia|cota[cç][aã]o|pre[cç]o d/i;
@@ -1037,7 +1058,7 @@ export const rotaIA = (texto, { imagem, pdf, dinheiro, forte } = {}) => {
   const web = !registro && PEDE_INTERNET.test(t);
   return { forte: !!(forte || imagem || pdf || dinheiro || web || (!registro && (t.length > 400 || PEDE_ANALISE.test(t) || perguntaDinheiro || (/\?/.test(t) && t.length > 28)))), web };
 };
-async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, extra }, quem = { amigo: false }) {
+async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, forte: querForte, tarefa, extra }, quem = { amigo: false }) {
   if (quem.amigo && (await usoHoje(env, quem)) >= limiteAmigo(env)) {
     return { acoes: [], resposta: `Você chegou ao limite de ${limiteAmigo(env)} perguntas à IA hoje, neste teste. Comandos simples como "gastei 20 no uber" continuam funcionando, e amanhã libera de novo.` };
   }
@@ -1065,14 +1086,16 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
     : pedido;
 
   const model = rota.forte ? env.MODELO_FORTE || MODELO_FORTE : env.MODELO || MODELO_PADRAO;
-  const tempo = rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
+  const tempo = tarefa ? TEMPO_IA_TAREFA : rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
   const web = rota.web && env.PESQUISA !== "nao" ? [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }] : null;
+  // Instruções em blocos com cache: o primeiro é igual para todos; o segundo só vai para dono ou administrador (guia.js).
+  const cache = { cache_control: { type: "ephemeral" } }, soDele = guiaPara(quem);
+  const system = [{ type: "text", text: SISTEMA + "\n\n" + GUIA, ...cache }, ...(soDele ? [{ type: "text", text: soDele, ...cache }] : [])];
   // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
   const principal = {
     model,
-    max_tokens: rota.forte ? 16000 : 8000,
-    system: SISTEMA,
-    cache_control: { type: "ephemeral" },
+    max_tokens: rota.forte ? 32000 : 12000, // é só o teto: o que segura de verdade é o tempo
+    system,
     output_config: { effort: rota.forte ? "medium" : "low", format: FORMATO },
     messages: [{ role: "user", content }],
     ...(web ? { tools: web } : {}),
@@ -1086,40 +1109,64 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   // modelo padrão, sem o formato fixo, pedindo o mesmo JSON no texto
   const reserva = {
     model: MODELO_PADRAO,
-    max_tokens: 8000,
-    system: SISTEMA + "\n\nResponda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois.",
+    max_tokens: rota.forte ? 32000 : 12000,
+    system: [...system, { type: "text", text: "Responda SOMENTE com um objeto JSON no formato {\"acoes\": [...], \"resposta\": \"...\"}, sem texto antes ou depois." }],
     output_config: { effort: rota.forte ? "medium" : "low" },
     messages: [{ role: "user", content }],
     ...(web ? { tools: web } : {}),
   };
 
+  // Pedido grande: a resposta parou no meio. Guarda o que veio inteiro e pede só o que falta, até acabar ou o tempo terminar.
+  const continuar = async (client, params, v) => {
+    let p = pedacos(v.txt), acoes = p.acoes, resposta = p.resposta, corte = v.corte;
+    for (let volta = 0; corte && acoes.length && volta < 4; volta++) {
+      const resta = Math.max(tempo, 55000) - (Date.now() - inicio) - 1000; if (resta < 8000) break;
+      const falta = `\n\n[Continuação. A sua resposta anterior foi cortada no meio, mas estas ${acoes.length} ações já estão garantidas, nesta ordem: ${JSON.stringify(acoesPlanas(acoes))}. Devolva agora só as ações que FALTAM da mensagem, a partir da seguinte, sem repetir nenhuma. Se não faltar nada, devolva acoes vazio.]`;
+      const c = params.messages[0].content, messages = [{ role: "user", content: typeof c === "string" ? c + falta : [...c, { type: "text", text: falta }] }];
+      let w; try { w = await chamarIA(client, { ...params, messages }, resta); } catch (e) { console.error("continuação da IA", codigoErro(e)); break; }
+      await somarUso(env).catch(() => {}); if (quem.amigo) await somarUso(env, quem).catch(() => {});
+      if (w.r && !["end_turn", "max_tokens"].includes(w.r.stop_reason)) break;
+      const txt = w.txt ?? w.r.content.filter((b) => b.type === "text").map((b) => b.text).join(""), q = pedacos(txt);
+      // às vezes ela repete o último item da emenda: não grava duas vezes
+      const fim = new Set(acoes.slice(-3).map((x) => JSON.stringify(x))); while (q.acoes.length && fim.has(JSON.stringify(q.acoes[0]))) q.acoes.shift();
+      acoes = [...acoes, ...q.acoes]; resposta = q.resposta || resposta; corte = w.corte && q.acoes.length ? w.corte : w.corte ? "parou" : "";
+      if (corte === "parou") break;
+    }
+    const planas = acoesPlanas(acoes);
+    if (corte && planas.length) { const u = planas.at(-1); return { acoes: planas, resposta: "", parou: String(u.texto || u.cartao || u.projeto || u.tipo).slice(0, 60) }; }
+    if (corte) return resposta ? { acoes: [], resposta: resposta + "\n\n(Parei aqui porque ficou longo. Escreva *continue* que eu sigo deste ponto.)" } : { acoes: [], resposta: "Esse pedido é grande e não deu tempo de terminar. Nada foi gravado. Mande de novo pedindo *em segundo plano*, que eu faço com calma e aviso quando ficar pronto.", erro: true };
+    return { acoes: planas, resposta };
+  };
   let ultimoErro = null;
   for (const [etapa, params] of [["principal", principal], ["reserva", reserva]]) {
     const resta = tempo - (Date.now() - inicio);
     if (resta < 6000) break;
     try {
-      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), timeout: etapa === "principal" ? (rota.forte ? resta - 14000 : Math.min(13000, resta - 9000)) : resta - 500, maxRetries: 0 });
-      let r = await client.beta.messages.create(params);
+      const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), maxRetries: 0 });
+      const prazo = etapa === "principal" ? (rota.forte ? resta - 14000 : Math.min(17000, resta - 9000)) : resta - 500;
+      let v = await chamarIA(client, params, prazo), r = v.r;
       // pesquisa na internet longa: a API pausa a vez; continua de onde parou (até 2 vezes)
-      for (let i = 0; i < 2 && r.stop_reason === "pause_turn"; i++) r = await client.beta.messages.create({ ...params, messages: [...params.messages, { role: "assistant", content: r.content }] });
-      if (r.stop_reason === "schema_enforcement_failed" || r.stop_reason === "pause_turn") throw new Error("formato: " + r.stop_reason);
+      for (let i = 0; i < 2 && r?.stop_reason === "pause_turn" && !v.corte; i++) { v = await chamarIA(client, { ...params, messages: [...params.messages, { role: "assistant", content: r.content }] }, Math.max(5000, tempo - (Date.now() - inicio) - 500)); r = v.r; }
+      if (r?.stop_reason === "schema_enforcement_failed" || r?.stop_reason === "pause_turn") throw new Error("formato: " + r.stop_reason);
       await somarUso(env).catch(() => {});
       if (quem.amigo) await somarUso(env, quem).catch(() => {});
-      if (r.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
-      if (r.stop_reason === "max_tokens") return { acoes: [], resposta: "A resposta ficou longa demais. Pode pedir uma parte de cada vez?" };
-      const txt = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-      const out = lerJSON(txt);
-      if (!out || typeof out !== "object") {
+      if (r?.stop_reason === "refusal") return { acoes: [], resposta: "Desculpa, não posso ajudar com isso." };
+      if (v.corte) return await continuar(client, params, v);
+      // com pesquisa na internet pode vir texto antes: o JSON é o último bloco
+      const partes = r.content.filter((b) => b.type === "text").map((b) => b.text), txt = partes.join("");
+      const serve = (o) => (o && typeof o === "object" && ("resposta" in o || "acoes" in o) ? o : null);
+      const out = serve(lerJSON(partes.at(-1))) || serve(lerJSON(txt));
+      if (!out) {
         if (etapa === "reserva" && txt.trim()) return { acoes: [], resposta: txt.trim() };
         throw new Error("resposta sem JSON");
       }
-      return { acoes: Array.isArray(out.acoes) ? out.acoes : [], resposta: String(out.resposta || "").trim() };
+      return { acoes: acoesPlanas(out.acoes), resposta: String(out.resposta || "").trim() };
     } catch (e) {
       ultimoErro = e;
       console.error("erro na IA (" + etapa + ")", codigoErro(e), e?.message);
       await guardarErroIA(env, e, etapa, params.model);
       if (e instanceof Anthropic.AuthenticationError) return { acoes: [], resposta: "A chave da IA está errada ou foi apagada. Confira ANTHROPIC_API_KEY no Cloudflare.", erro: true };
-      if (e instanceof Anthropic.RateLimitError) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
+      if (e instanceof Anthropic.RateLimitError && !/schema/i.test(String(e.message))) return { acoes: [], resposta: "Muitas perguntas seguidas. Espera um minutinho e manda de novo.", erro: true };
       if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) return { acoes: [], resposta: "O crédito da IA acabou. Dá para recarregar em console.anthropic.com, em Billing.", erro: true };
     }
   }
@@ -1229,7 +1276,7 @@ function icsDe(S) {
   for (const e of (S.ev || []).filter((x) => x.d >= lim)) {
     const [h, m] = String(e.h || "09:00").split(":").map(Number), ini = e.d.replace(/-/g, "") + "T" + String(h).padStart(2, "0") + String(m || 0).padStart(2, "0") + "00";
     const f = new Date(Date.UTC(2000, 0, 1, h, (m || 0) + 60)), fim = e.d.replace(/-/g, "") + "T" + String(f.getUTCHours()).padStart(2, "0") + String(f.getUTCMinutes()).padStart(2, "0") + "00";
-    L.push("BEGIN:VEVENT", "UID:" + e.id + "@torvy", "DTSTAMP:" + st, "DTSTART;TZID=America/Sao_Paulo:" + ini, "DTEND;TZID=America/Sao_Paulo:" + (fim > ini ? fim : ini), "SUMMARY:" + esc(e.t), ...alarmes(e.t, [antes, 0]), "END:VEVENT");
+    L.push("BEGIN:VEVENT", "UID:" + e.id + "@torvy", "DTSTAMP:" + st, "DTSTART;TZID=America/Sao_Paulo:" + ini, "DTEND;TZID=America/Sao_Paulo:" + (fim > ini ? fim : ini), "SUMMARY:" + esc(e.t), ...alarmes(e.t, [Number.isFinite(e.an) && e.an >= 0 ? Math.min(10080, e.an) : antes, 0]), "END:VEVENT");
   }
   // Lembretes (água, remédio, "me lembra de..."): evento curto no horário, com alarme na hora e repetição
   for (const x of (S.lembretes || []).filter((y) => y.on !== false && /^\d{1,2}:\d{2}$/.test(String(y.h || "")))) {
@@ -1241,9 +1288,14 @@ function icsDe(S) {
   for (const c of S.contas || []) for (let i = 0; i < 3; i++) {
     const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
     const d = a.toISOString().slice(0, 8) + String(Math.min(c.dia, nd)).padStart(2, "0"), mk = d.slice(0, 7);
-    if (c.pagos?.[mk] || !parcelaOk(c, mk)) continue;
+    if (c.pagos?.[mk] || !parcelaOk(c, mk) || d < (c.cri || "") || c.duv === mk) continue;
     const dd = d.replace(/-/g, ""), prox = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
     L.push("BEGIN:VEVENT", "UID:conta-" + c.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + dd, "DTEND;VALUE=DATE:" + prox, "SUMMARY:" + esc("Vence: " + c.n + " R$ " + Number(c.val).toFixed(2).replace(".", ",")), "END:VEVENT");
+  }
+  for (const r of S.receber || []) for (let i = 0; i < 3; i++) {
+    const mk = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)).toISOString().slice(0, 7), d = diaIso(r.dia, mk);
+    if (!r.dia || (r.fixo ? r.ini && r.ini > mk : r.mes !== mk) || d < (r.cri || "") || r.duv === mk || recFeito(S, r, mk)) continue;
+    L.push("BEGIN:VEVENT", "UID:receber-" + r.id + "-" + mk + "@torvy", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + d.replace(/-/g, ""), "DTEND;VALUE=DATE:" + maisDias(d, 1).replace(/-/g, ""), "SUMMARY:" + esc("Entra: " + r.n + " R$ " + Number(r.val).toFixed(2).replace(".", ",")), "END:VEVENT");
   }
   for (let i = 0; i < 3; i++) {
     const a = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)), mk = a.toISOString().slice(0, 7), nd = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate();
@@ -1262,36 +1314,59 @@ export const contatoVapid = (env, url) => env.APP_URL || (url ? url.origin : APP
 const TXT_TIPO = { refeicao: "🍽️", agua: "💧", suplemento: "💊", remedio: "💊", outro: "⏰" };
 // Devolve a lista do que vence agora (e marca para não repetir). "agoraMs" permite testar.
 export function vencidos(S, agoraMs = Date.now()) {
-  const n = new Date(agoraMs - 3 * 3600000), dia = n.toISOString().slice(0, 10), dow = n.getUTCDay();
+  const n = new Date(agoraMs - 3 * 3600000), dia = n.toISOString().slice(0, 10);
   const min = n.getUTCHours() * 60 + n.getUTCMinutes(), hm = (x) => { const [a, b] = String(x || "").split(":").map(Number); return a * 60 + (b || 0); };
-  const noPrazo = (alvo) => alvo <= min && min - alvo < 15; // tolera atraso do cron
+  // "alvo" em minutos a partir da meia-noite de hoje: negativo é ontem, 1440 ou mais é amanhã. Assim nada se perde na virada do dia.
+  const noPrazo = (alvo, tol = 15) => alvo <= min && min - alvo < tol; // tolera atraso do cron
   const cfg = S.cfg || {}, notif = cfg.notif || {}, tipos = notif.tipos || {}, out = [];
   if (notif.ligado === false) return out;
+  const ontem = maisDias(dia, -1);
   for (const x of S.lembretes || []) {
-    if (x.on === false || tipos[x.tipo || "outro"] === false) continue;
-    const hoje = x.dias?.length ? x.dias.includes(dow) : x.d === dia;
-    const marca = dia + " " + x.h;
-    if (hoje && noPrazo(hm(x.h)) && x.ult !== marca) { x.ult = marca; if (!x.dias?.length) x.on = false; out.push((TXT_TIPO[x.tipo] || "⏰") + " Lembrete: " + x.t); }
+    if (x.on === false || tipos[x.tipo || "outro"] === false || !/^\d{1,2}:\d{2}$/.test(String(x.h || ""))) continue;
+    for (const d of [dia, ontem]) {
+      if (!(x.dias?.length ? x.dias.includes(new Date(d + "T12:00:00Z").getUTCDay()) : x.d === d)) continue;
+      const alvo = hm(x.h) - (d === dia ? 0 : 1440), marca = d + " " + x.h;
+      // criado depois da hora de hoje: começa na próxima vez. Lembrete de uma vez com o agendador parado ainda sai, até 2 horas depois
+      if (x.ult === marca || (x.ts && x.ts > agoraMs - (min - alvo - 1) * 60000)) continue;
+      if (!noPrazo(alvo, !x.dias?.length && x.ts ? 120 : 15)) continue;
+      x.ult = marca; if (!x.dias?.length) x.on = false;
+      out.push((TXT_TIPO[x.tipo] || "⏰") + " Lembrete: " + x.t + (min - alvo >= 15 ? ` (era às ${x.h})` : "")); break;
+    }
   }
-  // Compromissos: um aviso antes (30 min, ou o que a pessoa escolher) e outro na hora.
+  // Compromissos: um aviso antes (30 min, ou o que a pessoa escolher) e outro na hora. A marca leva dia e hora: remarcou, avisa de novo.
   // Marcado pouco antes da hora (ex.: teste para daqui a 5 min), o aviso "antes" sai na hora seguinte do agendador.
   const antes = Math.min(240, Math.max(0, Number.isFinite(+notif.antes) ? +notif.antes : 30));
   if (tipos.agenda !== false) for (const e of S.ev || []) {
-    if (e.d !== dia || !/^\d{1,2}:\d{2}$/.test(String(e.h || ""))) continue;
-    const alvo = hm(e.h);
-    if (e.avh !== dia && noPrazo(alvo)) { e.avh = dia; e.av = dia; out.push(`📅 Agora: ${e.t}, às ${e.h}.`); continue; }
-    if (antes && e.av !== dia && min >= alvo - antes && min < alvo) { e.av = dia; const f = alvo - min; out.push(`📅 Daqui a ${f} minuto${f > 1 ? "s" : ""}: ${e.t}, às ${e.h}.`); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.d || "")) || !/^\d{1,2}:\d{2}$/.test(String(e.h || ""))) continue;
+    const dd = diasEntre(dia, e.d); if (dd < -1 || dd > 8) continue;
+    const alvo = dd * 1440 + hm(e.h), marca = e.d + " " + e.h, ja = (v) => v === marca || v === e.d; // só o dia = marca das versões até a 2.9
+    const meu = Number.isFinite(e.an) && e.an >= 0 ? Math.min(10080, e.an) : null, perto = meu !== null && meu <= 240 ? meu : antes, falta = alvo - min;
+    if (!ja(e.avh) && noPrazo(alvo)) { e.avh = marca; e.av = marca; out.push(`📅 Agora: ${e.t}, às ${e.h}.`); continue; }
+    if (falta <= 0) continue;
+    if (meu > 240 && !ja(e.avl) && falta <= meu && falta > meu - 360 && falta > perto) { e.avl = marca; out.push(`📅 ${dd === 0 ? "Hoje" : dd === 1 ? "Amanhã" : `Daqui a ${dd} dias`}: ${e.t}, às ${e.h}.`); }
+    else if (perto && !ja(e.av) && falta <= perto) { e.av = marca; out.push(`📅 Daqui a ${falta} minuto${falta > 1 ? "s" : ""}: ${e.t}, às ${e.h}.`); }
   }
-  if (tipos.contas !== false && S.contasAv !== dia && noPrazo(hm(notif.horaContas || "09:00"))) {
-    const mk = dia.slice(0, 7), nd = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate();
-    const l = (S.contas || []).filter((c) => !c.pagos?.[mk] && parcelaOk(c, mk) && Math.min(c.dia, nd) - n.getUTCDate() >= 0 && Math.min(c.dia, nd) - n.getUTCDate() <= 1);
+  // Uma vez por dia, no horário escolhido (até 6 h depois, se o agendador atrasar): contas, faturas, a receber e prazos
+  const alvoDia = hm(notif.horaContas || "09:00"), amanha = maisDias(dia, 1), real = (v) => "R$ " + Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  if (tipos.contas !== false && S.contasAv !== dia && noPrazo(alvoDia, 360)) {
+    // cada vencimento em volta de hoje (também na virada do mês). Quem ainda vai confirmar a data (duv) não recebe cobrança.
+    const cai = (x, d) => diaIso(x.dia, d.slice(0, 7)) === d && !(x.duv === d.slice(0, 7) && d <= dia), l = [], rc = [];
+    for (const [d, q] of [[ontem, "venceu ontem e ainda está em aberto"], [dia, "vence hoje"], [amanha, "vence amanhã"]]) {
+      for (const c of S.contas || []) if (cai(c, d) && parcelaOk(c, d.slice(0, 7)) && !c.pagos?.[d.slice(0, 7)] && (d !== ontem || (c.cri && c.cri <= d))) l.push([c, q]);
+      if (d !== amanha) for (const r of S.receber || []) { const mk = d.slice(0, 7); if (cai(r, d) && (r.fixo ? !r.ini || r.ini <= mk : r.mes === mk) && !recFeito(S, r, mk) && (d === dia || (r.cri && r.cri <= d))) rc.push([r, d === dia]); }
+    }
     S.contasAv = dia;
-    if (l.length) out.push("💳 " + l.map((c) => `${c.n} de R$ ${Number(c.val).toFixed(2).replace(".", ",")} vence ${Math.min(c.dia, nd) === n.getUTCDate() ? "hoje" : "amanhã"}`).join("; ") + '. Responda "paguei ' + l[0].n.toLowerCase() + '" quando pagar.');
+    if (l.length) out.push("💳 " + l.map(([c, q]) => `${c.n} de ${real(c.val)} ${q}`).join("; ") + '. Responda "paguei ' + l[0][0].n.toLowerCase() + '" quando pagar.');
+    if (rc.length) out.push("💰 " + rc.map(([r, h]) => `${r.n} de ${real(r.val)} ${h ? "cai hoje" : "era para ter caído ontem"}`).join("; ") + ". Quando entrar, marque Recebi na Carteira.");
     // fatura do cartão que vence hoje ou amanhã (um dia 31 em mês curto conta como o último dia)
-    const mk1 = nd === n.getUTCDate() ? new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)).toISOString().slice(0, 7) : "", fv = [];
-    for (const f of faturasMes(S, mk)) { const q = Math.min(f.dia, nd) - n.getUTCDate(); if (f.dia && (q === 0 || q === 1)) fv.push([f, q]); }
-    if (mk1) for (const f of faturasMes(S, mk1)) if (f.dia === 1) fv.push([f, 1]);
-    if (fv.length) out.push("💳 " + fv.map(([f, q]) => `A fatura ${f.n} de R$ ${f.val.toFixed(2).replace(".", ",")} vence ${q ? "amanhã" : "hoje"}`).join("; ") + ".");
+    const fv = [];
+    for (const d of [dia, amanha]) for (const f of faturasMes(S, d.slice(0, 7))) if (f.dia && diaIso(f.dia, d.slice(0, 7)) === d) fv.push(`A fatura ${f.n} de ${real(f.val)} vence ${d === dia ? "hoje" : "amanhã"}`);
+    if (fv.length) out.push("💳 " + fv.join("; ") + ".");
+  }
+  if (tipos.agenda !== false && S.prazosAv !== dia && noPrazo(alvoDia, 360)) {
+    const pz = [...(S.metas || []).filter((m) => !m.feito).map((m) => [m.t, m.prazo, "a meta"]), ...(S.projetos || []).filter((p) => p.st === "ativo").map((p) => [p.n, p.prazo, "o projeto"])].filter(([t, p]) => t && (p === dia || p === amanha));
+    S.prazosAv = dia;
+    if (pz.length) out.push("🎯 " + pz.map(([t, p, q]) => `O prazo d${q} "${t}" é ${p === dia ? "hoje" : "amanhã"}`).join("; ") + ".");
   }
   // limpa lembretes de uma vez já passados há mais de 2 dias
   const corte = new Date(agoraMs - 3 * 3600000 - 2 * 86400000).toISOString().slice(0, 10);
@@ -1303,13 +1378,17 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
   for (const { k } of r.results || []) {
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const { S, u } = await lerEstado(env, k);
-      const msgs = vencidos(S, agoraMs);
-      if (!msgs.length) { break; }
+      const msgs = vencidos(S, agoraMs), av = assessorVence(S, agoraMs);
+      if (!msgs.length && !av) { break; }
       const texto = msgs.join("\n");
       S.chat = Array.isArray(S.chat) ? S.chat : [];
-      S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" }); S.chat = S.chat.slice(-MAX_CHAT);
+      if (texto) S.chat.push({ w: "bot", x: texto, ts: agoraMs, via: "lembrete" });
+      // aviso do assessor: os números ficam na conversa e em Notificações; no aparelho vai só o título
+      if (av) S.chat.push({ w: "bot", x: av.t + (av.x ? "\n" + av.x : ""), ts: agoraMs, via: "assessor" });
+      S.chat = S.chat.slice(-MAX_CHAT);
       if (!(await gravar(env, S, u, k))) continue;
-      await dispararAviso(env, k, S, texto, agoraMs);
+      if (texto) await dispararAviso(env, k, S, texto, agoraMs);
+      if (av) await dispararAviso(env, k, S, av.t, agoraMs, false, { soPush: true, tag: "assessor" });
       break;
     }
   }
@@ -1317,10 +1396,10 @@ async function rodarLembretes(env, agoraMs = Date.now()) {
 // Manda o aviso pelos canais que a pessoa deixou ligados (notificação do app e e-mail) e guarda o resultado (sem o texto).
 // canal: "auto" = notificação e e-mail; "push" = só notificação; "email" = só e-mail. Sem WhatsApp.
 const MAX_EMAIL_AVISO_DIA = 20;
-async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
+async function dispararAviso(env, k, S, texto, agoraMs, teste = false, op = {}) {
   const notif = S.cfg?.notif || {}, canal = ["auto", "push", "email"].includes(notif.canal) ? notif.canal : "auto";
   const res = { ts: agoraMs, push: "desligado", email: "desligado", teste: teste || undefined };
-  if (notif.email !== false && canal !== "push") {
+  if (notif.email !== false && canal !== "push" && !op.soPush) {
     const conta = k === "estado" ? "dono" : k.slice(7);
     const para = await emailDaConta(env, conta).catch(() => "");
     if (!para || !env.RESEND_API_KEY) res.email = !para ? "sem e-mail" : "e-mail não ligado";
@@ -1332,7 +1411,7 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false) {
     if (!subs.length) res.push = "nenhum aparelho";
     else {
       const fica = []; let ok = 0;
-      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: "lembrete-" + agoraMs, urgente: true }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
+      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: op.tag || "lembrete-" + agoraMs, urgente: !op.tag }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
       // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
       const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
       if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));
@@ -1590,7 +1669,7 @@ export async function usuarioDoEmail(env, email) {
 }
 // Acha a conta pelo e-mail: {chave, u (usuário), e (e-mail), pendente (convidado que ainda não criou a senha), fora (saiu da lista)}.
 // Vale o e-mail confirmado e também o do convite: conta criada pelo dono em "Criar acesso" só tem o do convite.
-async function contaDoEmail(env, email) {
+export async function contaDoEmail(env, email) {
   const e = String(email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return null;
   if (env.EMAIL_DONO && e === String(env.EMAIL_DONO).trim().toLowerCase() && env.USUARIO) return { chave: "dono", u: normUsuario(env.USUARIO), e };
@@ -1616,7 +1695,7 @@ async function contaDoEmail(env, email) {
   return fora;
 }
 // Tira a trava de 3 senhas erradas do usuário e dos e-mails da conta (a trava pode ter nascido antes de a conta existir)
-async function destravarTudo(env, ...nomes) {
+export async function destravarTudo(env, ...nomes) {
   for (const n of new Set(nomes.map(normUsuario).filter(Boolean))) await destravarConta(env, await chaveUsuario(n));
 }
 // Usuário interno criado a partir do e-mail (a pessoa não precisa escolher um)
@@ -1630,7 +1709,14 @@ async function usuarioLivre(env, email, chave) {
   }
   return base + Date.now().toString(36).slice(-5);
 }
-async function definirAcesso(env, chave, corpo) {
+// Resumo novo de uma senha: { s (sal), h (resumo), it }
+export async function novoResumoSenha(senha) {
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  return { s: b64(sal), h: b64(await resumoSenha(senha, sal, ITERACOES)), it: ITERACOES };
+}
+export const conferirResumo = async (a, senha) => iguais(b64(await resumoSenha(senha, deB64(a.s), a.it || ITERACOES)), a.h);
+// pronto: resumo da senha já calculado (conta criada pela própria pessoa, que espera o dono); nunca vem do pedido do app
+export async function definirAcesso(env, chave, corpo, pronto = null) {
   const dono = donoChave(env);
   if (!chave || chave === dono || !quemPelaChave(env, chave)) return { erro: "Esse número não está na lista de convidados." };
   const atual = await acessoDe(env, chave);
@@ -1642,12 +1728,12 @@ async function definirAcesso(env, chave, corpo) {
   const usuario = normUsuario(corpo.usuario || atual?.u || (email0 ? await usuarioLivre(env, email0, chave) : "")), senha = String(corpo.senha || "");
   if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) return { erro: "Usuário com 3 a 30 letras, números, ponto, hífen ou sublinhado, sem espaço." };
   if (usuario === normUsuario(env.USUARIO)) return { erro: "Esse usuário já está em uso." };
-  if (senha.length < 8 || senha.length > 128) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
+  if (!pronto && (senha.length < 8 || senha.length > 128)) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
   const outro = await env.DB.prepare("SELECT v FROM dados WHERE k = ?").bind("login:" + usuario).first();
   if (outro && outro.v !== chave) return { erro: "Esse usuário já está em uso." };
-  const sal = crypto.getRandomValues(new Uint8Array(16)), h = await resumoSenha(senha, sal, ITERACOES);
+  const res = pronto || (await novoResumoSenha(senha));
   const email = corpo.email ? String(corpo.email).toLowerCase() : atual?.e || ""; // e-mail confirmado pelo link do convite
-  const v = await fechar(env, "acesso|" + chave, JSON.stringify({ u: usuario, s: b64(sal), h: b64(h), it: ITERACOES, ts: Date.now(), ...(email ? { e: email } : {}) }));
+  const v = await fechar(env, "acesso|" + chave, JSON.stringify({ u: usuario, s: res.s, h: res.h, it: res.it, ts: Date.now(), ...(email ? { e: email } : {}) }));
   if (atual?.u && atual.u !== usuario) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("login:" + atual.u).run();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("acesso:" + chave, v, Date.now()).run();
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind("login:" + usuario, chave, Date.now()).run();
@@ -1943,6 +2029,14 @@ async function ritmo(env, alvo, max) {
   return n;
 }
 // Alerta de segurança: guarda (criptografado) para o dono ver em Ajustes e avisa por notificação e e-mail. No máximo 1 por assunto por hora.
+// Aviso comum para o dono (não é alerta de segurança): notificação nos aparelhos dele e um e-mail
+export async function avisarDono(env, titulo, texto) {
+  try {
+    const link = (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") + "#cer";
+    for (const sub of await assinaturas(env, "estado").catch(() => [])) await enviarPush(env, sub, { titulo, texto, tag: "conta-nova" }, contatoVapid(env)).catch(() => {});
+    if (env.EMAIL_DONO && env.RESEND_API_KEY) await enviarEmail(env, String(env.EMAIL_DONO).trim(), titulo, emailHtml(titulo, texto, "Abrir o Cérebro", link, "Quem não for liberado em 30 dias sai da lista sozinho, com os dados apagados."), texto);
+  } catch (e) { console.error("erro ao avisar o dono", e); }
+}
 export async function alertar(env, assunto, texto) {
   try {
     const agoraMs = Date.now(), ka = "alertou:" + (await sha256(assunto)).slice(0, 24);

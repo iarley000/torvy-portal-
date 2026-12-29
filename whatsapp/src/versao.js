@@ -1,16 +1,21 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.8";
+export const VERSAO = "2.10";
 export const NOVIDADES = {
   data: "29/12/2026",
   novo: [
+    "Criar conta só com o link do app: a pessoa preenche nome, e-mail e senha e confirma com um código de 6 números que chega no e-mail",
+    "O assistente sabe explicar o Torvy inteiro: como criar conta, convidar, importar, receber avisos e o que tem em cada página",
+    "Corrigido o erro que fazia o assistente responder pelo caminho reserva",
     "O chat faz na hora o que você pede do seu jeito: gasto, conta, compromisso, lembrete e tarefa. Se faltar o dia ou o valor, ele pergunta",
     "Importar entende quase qualquer planilha e entrega o resumo pronto: para onde foi o dinheiro, os próximos meses e o que fazer",
     "Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto",
     "Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto",
   ],
   testar: [
+    "Saia do app, toque em \"Criar conta\" na tela de entrar e faça o cadastro com outro e-mail seu",
+    "No chat, pergunte \"qual o processo que meus convidados passam para criar uma conta?\"",
     "No chat, escreva \"gastei 20 no uber e me lembra de pagar a luz amanhã às 9h\"",
     "No chat, escreva \"analise meu mês em segundo plano\", feche a conversa e espere o aviso",
   ],
