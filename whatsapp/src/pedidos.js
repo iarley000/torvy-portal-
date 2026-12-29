@@ -36,10 +36,11 @@ export async function pedirAcesso(env, corpo, ipHash, appUrl, base) {
   const r = await env.DB.prepare(`INSERT INTO dados (k, v, u) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT) RETURNING v`).bind(kip, agora + DIA).first().catch(() => null);
   if (Number(r?.v || 0) > MAX_IP_DIA) return { erro: "Muitos pedidos daqui hoje. Tente amanhã.", st: 429 };
   const igual = lista.find((p) => p.he === he);
-  if (igual && agora - igual.ts < DIA) return { ok: true }; // mesmo e-mail há pouco: não manda de novo (resposta igual)
+  // já confirmado (esperando o dono) ou pedido há menos de 1 minuto: não manda de novo. Se o e-mail se perdeu, pedir outra vez manda outro.
+  if (igual && (igual.ok ? agora - igual.ts < DIA : agora - igual.ts < 60000)) return { ok: true };
   if (lista.length >= MAX_ABERTOS) return { erro: "Muitos pedidos na fila agora. Tente de novo em alguns dias.", st: 429 };
   if (igual) await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pacesso:" + igual.id).run();
-  const id = tokenAleatorio().slice(0, 16), t = tokenAleatorio();
+  const id = igual?.id || tokenAleatorio().slice(0, 16), t = tokenAleatorio();
   await gravar(env, { id, nome, email, num, msg, he, ts: agora, ok: false, u: agora + 30 * DIA });
   await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES (?, ?, ?)").bind("pactok:" + (await sha256(t)), id, agora + 2 * DIA).run();
   const link = `${appUrl.replace(/#.*$/, "")}#acesso=${t}&s=${encodeURIComponent(base)}`;
@@ -75,6 +76,7 @@ export async function decidirPedido(env, corpo, base) {
   if (!p) return { erro: "Esse pedido não existe mais.", st: 404 };
   if (corpo.acao === "aprovar") {
     const r = await adicionarConvidado(env, { nome: p.nome, num: p.num, email: p.email }, base);
+    if (r.temConta) { await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pacesso:" + p.id).run(); return { ok: true, aviso: r.erro }; }
     if (r.erro) return { erro: r.erro, st: 400 };
     await registrarConvite(env, "autorizado", { email: p.email, nome: p.nome });
     await env.DB.prepare("DELETE FROM dados WHERE k = ?").bind("pacesso:" + p.id).run();
