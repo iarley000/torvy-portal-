@@ -1,10 +1,11 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.11";
+export const VERSAO = "2.12";
 export const NOVIDADES = {
   data: "29/12/2026",
   novo: [
+    "Comunicados do Torvy: avisos importantes chegam por notificação e e-mail e ficam guardados em Notificações. Dá para desligar em Plugins > Lembretes e notificações",
     "Três pontinhos em tudo o que você cria à mão, com Editar, Reagendar e Excluir",
     "Contas e salário pedem a data e se repetem (até 24 vezes): ficam em dia até o vencimento",
     "Criar conta só com o link do app: a pessoa preenche nome, e-mail e senha e confirma com um código de 6 números que chega no e-mail",
@@ -21,6 +22,12 @@ export const NOVIDADES = {
     "No chat, escreva \"gastei 20 no uber e me lembra de pagar a luz amanhã às 9h\"",
     "No chat, escreva \"analise meu mês em segundo plano\", feche a conversa e espere o aviso",
   ],
+  // Só para o dono: novidades da área do administrador
+  novoDono: [
+    "Cérebro resumido em blocos com setinha: Pessoas, Agentes, Comunicados, Saúde do app e IA do app",
+    "Toque num agente do funil para falar com ele: ele sabe os erros registrados na área dele",
+    "Comunicados: converse com a IA, veja o aviso pronto no padrão Torvy e toque em Publicar",
+  ],
   // Só para o dono: o que falta configurar
   pendenteDono: [
     "Ative as notificações no aparelho (Plugins), para o aviso de tarefa pronta chegar com o app fechado",
@@ -28,7 +35,7 @@ export const NOVIDADES = {
 };
 export function textoVersao(dono) {
   const N = NOVIDADES, l = (t, a) => (a?.length ? `\n\n*${t}*\n` + a.map((x) => "- " + x).join("\n") : "");
-  return `*Torvy atualizado: versão ${VERSAO}* (${N.data})` + l("Novidades", N.novo) + l("Para testar", N.testar) + (dono ? l("Falta você conferir", N.pendenteDono) : "") +
+  return `*Torvy atualizado: versão ${VERSAO}* (${N.data})` + l("Novidades", N.novo) + (dono ? l("No Cérebro", N.novoDono) : "") + l("Para testar", N.testar) + (dono ? l("Falta você conferir", N.pendenteDono) : "") +
     "\n\nSe o app já estava aberto, feche e abra de novo. Achou erro? Conte para o Torvy na conversa do app.";
 }
 // Uma vez por versão (a marca no banco segura duas voltas do agendador ao mesmo tempo).

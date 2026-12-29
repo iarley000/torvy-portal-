@@ -34,6 +34,7 @@ import { rodarRelatorios, relatorioTeste, destinosRelatorio } from "./relatorio.
 import { VERSAO, avisarVersaoNova } from "./versao.js";
 import { FORMATO, COMO_ESCREVER_ACOES, acoesPlanas } from "./acoes.js";
 import { GUIA, guiaPara } from "./guia.js";
+import { publicar, publicados, seguir, escrever, rodarComunicados } from "./comunicados.js";
 import { limparVencidos, cadastrar, confirmarCadastro, cadastroEsperando, confirmarPedido, pedidosDoDono, decidirPedido } from "./pedidos.js";
 import { MAX_ERROS, chaveUsuario, contaTravada, errouConta, acertouConta, destravarConta, senhaDonoOk, definirSenhaDono, emailDaConta, idAparelho, nomeAparelho, aparelhosDe, registrarAparelho, criarSessao, pedirAparelho, confirmarAparelho, situacaoAparelho, listaAparelhos, mexerAparelhos, contar } from "./acesso.js";
 // Toda chamada externa tem tempo máximo, para nada ficar preso esperando
@@ -157,6 +158,7 @@ async function rodarAgendador(env, evento, fonte, minimoMs = 0) {
   // Versão nova implantada: avisa dono e convidados uma vez (notificação, e-mail e conversa do app)
   await avisarVersaoNova(env, { lerEstado, gravar, dispararAviso, enviarEmail, emailDaConta, destinosRelatorio, emailHtml, maxChat: MAX_CHAT }).catch((e) => console.error("erro no aviso de versão", e));
   await retomarTarefas(env).catch((e) => console.error("erro nas tarefas em segundo plano", e));
+  await rodarComunicados(env, FCOM).catch((e) => console.error("erro nos comunicados", e));
   // Relatório mensal por e-mail: dia 2, a partir das 20h de Brasília, uma vez por conta
   await rodarRelatorios(env, { lerEstado, enviarEmail, emailDaConta, link: (env.APP_URL || APP_PADRAO).replace(/#.*$/, "") }).catch((e) => console.error("erro no relatório mensal", e));
   // Extrato do Meu Pluggy: uma vez por dia, perto das 6h de Brasília
@@ -254,7 +256,7 @@ async function tratarPedido(req, env, ctx) {
     }
 
     // ----- app no GitHub -----
-    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/cadastro", "/cadastro/confirmar", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/erro"].includes(url.pathname)) {
+    if (["/estado", "/pensar", "/tarefas", "/entrar", "/login", "/convidados", "/acesso", "/convite-email", "/convite-email/ver", "/convite-email/aceitar", "/convite-link", "/esqueci", "/sair", "/sair-todos", "/pluggy", "/pluggy/sincronizar", "/push", "/push/teste", "/relatorio/teste", "/links", "/apagar-tudo", "/alertas", "/ouvir", "/aparelho/confirmar", "/aparelho/situacao", "/aparelhos", "/cadastro", "/cadastro/confirmar", "/pedir-acesso/confirmar", "/pedidos-acesso", "/caixa", "/cerebro", "/cerebro/revisao", "/cerebro/spec", "/cerebro/perguntar", "/cerebro/emails", "/cerebro/comunicados", "/cerebro/comunicados/criar", "/cerebro/comunicados/publicar", "/cerebro/comunicados/seguir", "/erro"].includes(url.pathname)) {
       if (!env.DB) return json({ erro: "Falta ligar o banco D1 com o nome DB no Cloudflare." }, 500, env, origem);
       await prepararBanco(env);
       // Bloqueia o endereço que erra senha ou link muitas vezes (20 erros em 15 minutos). Vale só para quem ainda não entrou:
@@ -436,9 +438,10 @@ async function tratarPedido(req, env, ctx) {
         const t = String(corpo.texto || "").slice(0, 2000); if (!t) return json({ erro: "Sem pergunta." }, 400, env, origem);
         const R = await resumoCerebro(env), { S, u } = await lerEstado(env, quem.k), chatReal = S.chat;
         if (Array.isArray(corpo.chat)) S.chat = corpo.chat.slice(-21);
+        const agente = blocoAgente(corpo.agente, R, await specsCerebro(env));
         const desemp = corpo.desempenho && typeof corpo.desempenho === "object" ? JSON.stringify(corpo.desempenho).slice(0, 1500) : "";
         let diag = ""; try { diag = (await diagnostico(env, { testar: false })).replace(/sk-ant-[\w-]+/g, "sk-ant-…").slice(0, 3000); } catch (e) { diag = "diagnóstico indisponível: " + e.message; }
-        const extra = `[IA do app para o ADMINISTRADOR, no Cérebro. Você é o assistente completo do dono: responda qualquer pergunta (sobre o Torvy ou de fora, como um assistente de IA normal), faça diagnóstico do app com os dados abaixo, diga com franqueza o que funciona, o que falhou, o que você consegue e o que não consegue fazer e por quê (se depender de mudar o código, dê o passo a passo para o desenvolvedor). Pode devolver ações para mexer nos dados do PRÓPRIO dono (as mesmas da conversa normal); nunca mexa em dados de convidado nem mostre conteúdo pessoal deles (LGPD). Apagar sempre pede confirmação no app.]
+        const extra = `[IA do app para o ADMINISTRADOR, no Cérebro. Você é o assistente completo do dono: responda qualquer pergunta (sobre o Torvy ou de fora, como um assistente de IA normal), faça diagnóstico do app com os dados abaixo, diga com franqueza o que funciona, o que falhou, o que você consegue e o que não consegue fazer e por quê (se depender de mudar o código, dê o passo a passo para o desenvolvedor). Pode devolver ações para mexer nos dados do PRÓPRIO dono (as mesmas da conversa normal); nunca mexa em dados de convidado nem mostre conteúdo pessoal deles (LGPD). Apagar sempre pede confirmação no app.]${agente}
 Diagnóstico do servidor agora:
 ${diag}
 Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesempenho no aparelho do administrador: " + desemp : ""}`;
@@ -450,6 +453,31 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
           return json({ resposta: (ia.resposta || "") + "\n(Não consegui salvar a mudança agora. Tente de novo.)" }, 200, env, origem);
         }
         return json({ resposta: String(ia.resposta || "Sem resposta agora.").slice(0, 8000) }, 200, env, origem);
+      }
+      // Cérebro > Comunicados: só o dono cria, testa e publica
+      if (url.pathname.startsWith("/cerebro/comunicados")) {
+        if (quem.amigo) return json({ erro: "Só o dono do Torvy publica comunicados." }, 403, env, origem);
+        if (url.pathname === "/cerebro/comunicados" && req.method === "GET") return json({ publicados: await publicados(env), pessoas: await FCOM.pessoas(env), email: !!env.RESEND_API_KEY }, 200, env, origem);
+        let corpo = {}; try { corpo = await req.json(); } catch {}
+        if (url.pathname === "/cerebro/comunicados/criar" && req.method === "POST") {
+          if (!(await ritmoOk(env, "comcriar:" + quem.k, 12))) return json({ erro: "Muitas mensagens seguidas. Espere um minuto." }, 429, env, origem);
+          if (!String(corpo.texto || "").trim()) return json({ erro: "Sem mensagem." }, 400, env, origem);
+          if (!env.ANTHROPIC_API_KEY) return json({ erro: "A chave da IA não está no Cloudflare." }, 503, env, origem);
+          if ((await usoHoje(env)) >= limite(env)) return json({ erro: "Cheguei ao limite de perguntas à IA hoje. Você ainda pode escrever o comunicado à mão." }, 429, env, origem);
+          try {
+            const r = await escrever(env, corpo, { modelo: env.MODELO || MODELO_PADRAO, chamarIA, ultimos: await publicados(env, 5) });
+            await somarUso(env).catch(() => {});
+            return json(r, 200, env, origem);
+          } catch (e) { console.error("comunicado: IA", codigoErro(e)); await guardarErroIA(env, e, "comunicado", env.MODELO || MODELO_PADRAO); return json({ erro: "Não consegui escrever agora. Tente de novo em um minuto." }, 502, env, origem); }
+        }
+        if (url.pathname === "/cerebro/comunicados/publicar" && req.method === "POST") {
+          if (!(await ritmoOk(env, "compub:" + quem.k, 10))) return json({ erro: "Muitos pedidos seguidos. Espere um minuto." }, 429, env, origem);
+          const [r, st] = await publicar(env, corpo, FCOM); return json(r, st, env, origem);
+        }
+        if (url.pathname === "/cerebro/comunicados/seguir" && req.method === "POST") {
+          const c = await seguir(env, corpo.id, FCOM); return c ? json({ comunicado: c }, 200, env, origem) : json({ erro: "Comunicado não encontrado." }, 404, env, origem);
+        }
+        return json({ erro: "Caminho inválido." }, 404, env, origem);
       }
       if (url.pathname === "/cerebro/revisao" && req.method === "POST") {
         if (!quem.admin) return json({ erro: "Área só do administrador." }, 403, env, origem);
@@ -1404,14 +1432,14 @@ async function dispararAviso(env, k, S, texto, agoraMs, teste = false, op = {}) 
     const para = await emailDaConta(env, conta).catch(() => "");
     if (!para || !env.RESEND_API_KEY) res.email = !para ? "sem e-mail" : "e-mail não ligado";
     else if ((await contar(env, "avmail:" + k, 86400000)) > MAX_EMAIL_AVISO_DIA) res.email = "limite do dia";
-    else res.email = (await enviarEmail(env, para, teste ? "Torvy · teste de aviso" : "Torvy: " + texto.split("\n")[0].slice(0, 70), emailHtml("Lembrete do Torvy", texto, "Abrir o Torvy", (env.APP_URL || APP_PADRAO).replace(/#.*$/, "")), texto)) ? "ok" : "erro";
+    else res.email = (await enviarEmail(env, para, teste ? "Torvy · teste de aviso" : op.titulo || "Torvy: " + texto.split("\n")[0].slice(0, 70), emailHtml(op.titulo || "Lembrete do Torvy", texto, "Abrir o Torvy", (env.APP_URL || APP_PADRAO).replace(/#.*$/, ""), op.rodape), texto + (op.rodape ? "\n\n" + op.rodape : ""))) ? "ok" : "erro";
   }
   if (notif.push !== false && canal !== "email") {
     const subs = await assinaturas(env, k);
     if (!subs.length) res.push = "nenhum aparelho";
     else {
       const fica = []; let ok = 0;
-      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: teste ? "Torvy · teste" : "Torvy", texto: S.cfg?.curto && !teste ? texto.split("\n")[0] : texto, tag: op.tag || "lembrete-" + agoraMs, urgente: !op.tag }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
+      for (const sub of subs) { const r = await enviarPush(env, sub, { titulo: op.titulo || (teste ? "Torvy · teste" : "Torvy"), texto: op.resumo || (S.cfg?.curto && !teste ? texto.split("\n")[0] : texto), tag: op.tag || "lembrete-" + agoraMs, urgente: !op.tag }, contatoVapid(env)); if (r === "ok") ok++; if (r !== "sumiu") fica.push(sub); }
       // tira só os que sumiram (desinstalou ou revogou), sem apagar um aparelho que ativou enquanto o aviso saía
       const sumiram = new Set(subs.filter((x) => !fica.includes(x)).map((x) => x.endpoint));
       if (sumiram.size) await mudarAssinaturas(env, k, (l) => l.filter((x) => !sumiram.has(x.endpoint)));
@@ -1503,6 +1531,29 @@ function dadosAdmin(R) {
   return { usuarios: R.usuarios.map((u) => ({ final: u.final, bloqueado: u.bloqueado, ultimoUsoDias: u.ultimo ? Math.round((Date.now() - u.ultimo) / 864e5) : null, iaHoje: u.iaHoje, dificuldades: u.dif })),
     dono: R.dono, pedidosAbertos: R.pedidos, ultimoErroIA: R.iaErro, errosDoApp: (R.erros || []).slice(0, 25).map(({ m, pg, v, n, ts }) => ({ m, pg, v, n, ts })), versao: VERSAO };
 }
+// Conversa com um agente do funil: quem ele é, a instrução dele e os erros guardados da área dele
+const AG_PG = { fin: ["fin", "car", "lan"], ag: ["ag"], rot: ["rot"], proj: ["proj", "die"], pla: ["pla"], rel: ["rel"], emp: ["emp"], leitor: ["imp"] };
+const AG_SIS = { ger: ["Gerente geral", "coordena os departamentos, distribui os pedidos, vigia o app inteiro e diz o que melhorar."], leitor: ["Leitor", "lê fotos, PDFs, planilhas e textos anexados nas conversas e em Importar."], vigia: ["Vigia", "vigia prazos, contas, compromissos e o clima e manda os avisos por notificação e e-mail; a saúde dele são as linhas de avisos automáticos, Cron, notificações e e-mail do diagnóstico."] };
+function blocoAgente(k, R, sp) {
+  k = String(k || ""); const d = DEPARTAMENTOS[k], s = AG_SIS[k]; if (!d && !s) return "";
+  const er = (R.erros || []).filter((e) => !AG_PG[k] || AG_PG[k].includes(e.pg)).slice(0, 15).map(({ m, pg, v, n, ts }) => ({ erro: m, pagina: pg, versao: v, vezes: n || 1, quando: new Date(ts - 3 * 3600000).toISOString().slice(0, 16).replace("T", " ") }));
+  return `\n[Nesta conversa você responde como o agente ${d ? d.n : s[0]} do Torvy, em primeira pessoa. ${d ? "Sua função: " + (sp[k] || d.spec) : "Sua função: " + s[1]} Se perguntarem se teve erro, como está funcionando ou o que melhorar, responda com os registros abaixo: quantos, em que página, quando e o que significam em palavras simples. Se a lista estiver vazia, diga que não há erro registrado na sua área e que isso não prova que nada falhou. Não invente erro, número nem execução que não esteja nos dados.]\nErros registrados ${AG_PG[k] ? "na sua área" : "no app"}: ${er.length ? JSON.stringify(er) : "nenhum"}`;
+}
+// O que os comunicados usam do servidor (comunicados.js)
+const FCOM = {
+  lerEstado, gravar, dispararAviso, contar,
+  podeReceber: async (env, c) => !!quemPelaChave(env, c)?.amigo && !(await convidadoBloqueado(env, c)) && !!(await acessoDe(env, c))?.u,
+  // quem já criou a conta e não está bloqueado
+  pessoas: async (env) => {
+    const out = [], dono = donoChave(env);
+    for (const n of permitidosDe(env)) {
+      const c = chaveNumero(n); if (c === dono || out.some((x) => x.num === c)) continue;
+      const a = await acessoDe(env, c).catch(() => null); if (!a?.u || (await convidadoBloqueado(env, c))) continue;
+      out.push({ num: c, nome: (env._conv || []).find((x) => chaveNumero(x.num) === c)?.nome || a.u, email: a.e ? mascararEmail(a.e) : "" });
+    }
+    return out;
+  },
+};
 async function resumoCerebro(env) {
   const lista = await listaConvidados(env), usuarios = [];
   for (const u of lista) usuarios.push({ num: u.num, final: u.final, nome: u.nome, bloqueado: u.bloqueado, ultimo: u.ultimo, usuario: u.usuario, email: u.email, iaHoje: await usoHoje(env, { amigo: true, chave: u.num }), dif: await lerDif(env, u.num) });
@@ -1805,7 +1856,7 @@ async function lerTokenEmail(env, t) {
 }
 const linkApp = (env, tipo, t, base) => `${(env.APP_URL || APP_PADRAO).replace(/#.*$/, "")}#${tipo === "convite" ? "criar" : "senha"}=${t}&s=${encodeURIComponent(base)}`;
 // Modelo único dos e-mails do Torvy: faixa escura com a marca, título, texto, botão, link reserva e rodapé da empresa
-export function emailHtml(titulo, texto, botao, link, rodape) {
+export function emailHtml(titulo, texto, botao, link, rodape = "") {
   const e = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${e(titulo)}</title></head>
 <body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#111111">
@@ -1823,7 +1874,7 @@ export function emailHtml(titulo, texto, botao, link, rodape) {
 <p style="font-size:12.5px;line-height:1.6;color:#666666;margin:16px 0 0">${e(rodape)}</p>
 </td></tr>
 <tr><td style="padding:22px 28px 26px"><hr style="border:0;border-top:1px solid #eeeeee;margin:0 0 16px">
-<p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Responsável: Iarley Assis · <a href="mailto:torvy.app@outlook.com" style="color:#888888">torvy.app@outlook.com</a> · <a href="https://torvy.com.br" style="color:#888888">torvy.com.br</a> · Instagram @torvy.ai<br>Mensagem automática sobre o seu acesso. O Torvy nunca pede sua senha por e-mail. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
+<p style="font-size:12px;line-height:1.6;color:#888888;margin:0"><b style="color:#111111">Torvy</b> · Para quem não tem tempo para perder tempo.<br>Responsável: Iarley Assis · <a href="mailto:torvy.app@outlook.com" style="color:#888888">torvy.app@outlook.com</a> · <a href="https://torvy.com.br" style="color:#888888">torvy.com.br</a> · Instagram @torvy.ai<br>Mensagem automática do Torvy. O Torvy nunca pede sua senha por e-mail. Seus dados seguem a LGPD (Lei 13.709/2018).</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 export async function enviarEmail(env, para, assunto, html, texto) {
