@@ -1341,7 +1341,7 @@ ul.list li.txDia{display:block;font-size:13px;font-weight:600;color:var(--mut);p
 .msgs .cvTk{flex:none}.cvPanBt{flex:none}#fab.tarN::after{inset:-1px -1px auto auto;margin:0;padding:0;animation:none;opacity:1;transform:none;filter:none;mask:none;-webkit-mask:none}
 @media(max-width:480px){.cmp:has(#tarChip:not([hidden])) #cvAgBt{display:none}}
 /* ---------- chat no celular: três peças soltas no alto, conversa por baixo e campo em pílula ---------- */
-.soCel{display:none!important}.cvBase,.vzL{display:contents}.cvDia,.cvDe,.cvFal{display:none}#cham[hidden]{display:none!important}
+.chat .soCel{display:none!important}.cvBase,.vzL{display:contents}.cvDia,.cvDe,.cvFal{display:none}#cham[hidden]{display:none!important}
 .chat.emVoz:not(.tela) .cin{display:none!important}
 @media(min-width:900px){.chat.emVoz .cin{display:none!important}}
 @media(max-width:899px){
@@ -1476,7 +1476,7 @@ li.lconta .lcV.neg{color:light-dark(#B3261E,#FF8A80)}li.lconta .lcV.pos{color:li
 </defs></svg>
 <div class="app" id="app">
 <nav class="side" aria-label="Páginas">
-  <div class="brand"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje" title="Voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><button type="button" class="marcaNome" data-torvy title="Falar com o Torvy (C)">torvy<small>.AI</small></button><small id="sync">Salvo neste navegador</small></div></div>
+  <div class="brand"><button type="button" class="casa" data-casa aria-label="Torvy: voltar para Hoje" title="Voltar para Hoje"><svg aria-hidden="true"><use href="#logo"/></svg></button><div><button type="button" class="marcaNome" data-casa title="Voltar para Hoje">torvy<small>.AI</small></button><small id="sync">Salvo neste navegador</small></div></div>
   <button class="sideAdd" type="button" data-novo aria-keyshortcuts="N"><span aria-hidden="true">+</span> Novo <kbd>N</kbd></button>
   <button class="sideBusca" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar função <kbd class="kK">Ctrl K</kbd></button>
   <button class="nav" data-t="hoje" aria-current="true"><svg data-ic="hoje"></svg>Painel<kbd class="navK">1</kbd></button>
