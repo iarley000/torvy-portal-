@@ -4,9 +4,9 @@
 // Por isso cada ação é { tipo, dados: [{ nome, conteudo }] } e acoesPlanas() devolve o objeto simples que torvy.js usa.
 // Campo novo: acrescente em CAMPOS (e em NUMEROS ou INTEIROS, se for número).
 export const TIPOS = ["gasto", "receita", "criar_empresa", "meta_empresa", "agendar", "desmarcar", "tarefa", "concluir_tarefa", "criar_habito", "habito_feito",
-  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "cartao_final", "pendencia_ignorar", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "simular", "cartao_vencimento", "banco_saldo"];
-export const CAMPOS = ["texto", "valor", "data", "hora", "hora_fim", "titulo", "categoria", "empresa", "projeto", "status", "nota", "dia", "parcelas", "cartao", "pagamento", "bandeira", "kcal", "proteina", "refeicao", "repetir", "campo", "subtipo", "vezes"];
-const NUMEROS = ["valor", "kcal", "proteina"], INTEIROS = ["dia", "parcelas", "vezes"];
+  "refeicao", "peso", "meta_peso", "nota", "memoria", "conta_criar", "conta_paga", "cartao_criar", "cartao_saldo", "cartao_final", "pendencia_ignorar", "criar_projeto", "projeto_nota", "projeto_status", "projeto_etapa", "projeto_etapa_ok", "projeto_prazo", "meta_kcal", "orcamento", "nome", "horario_avisos", "consultar", "lembrete", "apagar_lembrete", "perfil", "apagar", "editar", "simular", "cartao_vencimento", "banco_saldo", "receber_criar", "receber_ok", "meta", "meta_ok"];
+export const CAMPOS = ["texto", "valor", "data", "hora", "hora_fim", "titulo", "categoria", "empresa", "projeto", "status", "nota", "dia", "parcelas", "cartao", "pagamento", "bandeira", "kcal", "proteina", "refeicao", "repetir", "campo", "subtipo", "vezes", "antes"];
+const NUMEROS = ["valor", "kcal", "proteina"], INTEIROS = ["dia", "parcelas", "vezes", "antes"];
 
 const objeto = (properties) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
 export const FORMATO = {
