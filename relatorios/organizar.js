@@ -11,16 +11,19 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 // a conta cai no mês mk?
 const cai = (c, mk) => { const i = idx(mk) - idx(c.ini || mk); return i >= 0 && (!c.parc || i < c.parc); };
 
+const VALE = /\b(vr|va|vale (alimentacao|refeicao)|ticket (alimentacao|refeicao)|alimentacao|refeicao)\b/;
 export function organiza({ tipo, itens, hoje, venc = "", renda = 0 }) {
   const F = tipo === "fatura", h = hoje.slice(0, 7), R = { tipo, dicas: [], prox: [] }, dica = (peso, t) => R.dicas.push([peso, t]);
   const L = itens.filter((x) => !x.conta), C = itens.filter((x) => x.conta), sai = L.filter((x) => x.v < 0), ent = L.filter((x) => x.v > 0);
   const est = F ? soma(ent) : 0, saiu = cent(-soma(sai) - est), entrou = F ? 0 : soma(ent);
   const meses = [...new Set(L.map((x) => (x.d || "").slice(0, 7)).filter(Boolean))].sort(), nm = F ? 1 : Math.max(1, meses.length);
-  const fixas = C.filter((x) => x.v < 0), aRec = C.filter((x) => x.v > 0), noMes = (l, mk) => l.filter((x) => cai(x.conta, mk));
+  const fixas = C.filter((x) => x.v < 0), aRecT = C.filter((x) => x.v > 0), comida = C.some((x) => x.v < 0 && x.cat === "Alimentação") || L.some((x) => x.v < 0 && x.cat === "Alimentação"),
+    // vale de alimentação só paga comida: sem gasto de comida na lista, ele não entra na sobra
+    vale = comida ? [] : aRecT.filter((x) => VALE.test(norm(x.n))), aRec = vale.length < aRecT.length ? aRecT.filter((x) => !vale.includes(x)) : aRecT, noMes = (l, mk) => l.filter((x) => cai(x.conta, mk));
   const abertas = noMes(fixas, h).filter((x) => x.conta.pago !== h), falta = cent(-soma(abertas)), receber = soma(noMes(aRec, h).filter((x) => x.conta.pago !== h));
   // para onde foi: o que já saiu ou, numa lista só de contas, o que sai por mês
   const mRef = noMes(fixas, h).length ? h : fixas.map((x) => x.conta.ini).sort()[0] || h, base = sai.length ? sai : noMes(fixas, mRef), tot = cent(-soma(base)), G = {};
-  for (const x of base) G[x.cat || "Outros"] = (G[x.cat || "Outros"] || 0) - x.v;
+  for (const x of base) { const c = (x.cat || "Outros") === "Outros" && !F && /\bfatura\b|^cartao\b/.test(norm(x.n)) ? "Fatura do cartão" : x.cat || "Outros"; G[c] = (G[c] || 0) - x.v; }
   R.cats = Object.entries(G).map(([n, v]) => [n, cent(v), tot ? Math.round((v / tot) * 100) : 0]).sort((a, b) => b[1] - a[1]).slice(0, 10);
   R.maiores = [...base].sort((a, b) => a.v - b.v).slice(0, 5).map((x) => [x.n, cent(-x.v), x.d || ""]);
   const top = R.cats.find((c) => c[0] !== "Outros"), semNome = R.cats.find((c) => c[0] === "Outros");
@@ -47,6 +50,7 @@ export function organiza({ tipo, itens, hoje, venc = "", renda = 0 }) {
     const pm = -soma(noMes(fixas, mRef)), rm = soma(noMes(aRec, mRef)), cr = mRef === h ? "neste mês" : "em " + nomeMes(mRef, h);
     R.kpi = []; if (rm) R.kpi.push(["Entra em " + nomeMes(mRef, h), rm]); if (fixas.length) R.kpi.push(["Contas de " + nomeMes(mRef, h), pm]); if (rm && fixas.length) R.kpi.push(["Sobra", cent(rm - pm), rm < pm]); if (falta) R.kpi.push(["Falta pagar", falta]); if (receber && !rm) R.kpi.push(["A receber", receber]);
     R.frase = (fixas.length ? `${noMes(fixas, mRef).length === 1 ? "É" : "São"} ${plural(noMes(fixas, mRef).length, "conta", "contas")}, ${din(pm)} ${cr}.` : "") + (aRec.length ? ` ${plural(aRec.length, "valor", "valores")} a receber, ${din(soma(aRec))} no total.` : "") + (fixas.length && falta && falta !== pm ? ` Já foram pagos ${din(cent(pm - falta))}.` : "");
+    if (aRec.length < aRecT.length) R.frase += ` O vale de ${din(soma(noMes(vale, mRef)) || soma(vale))} ficou fora da sobra, porque só paga alimentação.`;
     if (top && tot && fixas.length > 2) R.frase += ` O que mais pesa é ${top[0]}: ${din(top[1])} (${top[2]}%).`;
   }
   R.frase = R.frase.trim(); const corta = (c) => /^(Alimentação|Transporte|Compras|Lazer|Beleza|Assinaturas)$/.test(c[0]);

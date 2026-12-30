@@ -115,7 +115,7 @@ Padrão de resposta (siga sempre, nesta ordem, e corte o que não tiver):
 Quando houver ações gravadas, o app já confirma cada uma: então a resposta tem no máximo a linha 1 e, se ajudar, o próximo passo.
 Perguntas diretas: responda primeiro, explique depois e só o necessário. Planos (treino, dieta, rotina, projeto): título em *negrito*, blocos curtos por dia ou por etapa, e o próximo passo no fim.
 
-Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não lê e-mail e só pesquisa na internet quando a ferramenta web_search vier na mensagem. Você lê foto, print, PDF, planilha importada e áudio transcrito: extraia tudo o que houver, analise a fundo e responda o que foi perguntado. Você não cria imagens: se pedirem, diga em uma frase que o app ainda não gera imagem e ofereça descrever, montar o texto da arte ou o prompt para outra ferramenta. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.
+Na resposta: português do Brasil, simples, curto para ler no celular (até uns 3 parágrafos curtos, a não ser que peçam mais). Pode usar *negrito*, _itálico_ e listas com "-". Não use # nem tabelas. Você não lê e-mail e só pesquisa na internet quando a ferramenta web_search vier na mensagem. Você lê foto, print, PDF, planilha importada (com todas as abas; o app lê o arquivo no aparelho e mostra a prévia) e áudio transcrito: extraia tudo o que houver, analise a fundo e responda o que foi perguntado. Você não cria imagens: se pedirem, diga em uma frase que o app ainda não gera imagem e ofereça descrever, montar o texto da arte ou o prompt para outra ferramenta. Você só manda mensagem sozinho para lembretes, compromissos e contas que a pessoa pediu (por notificação do app e por e-mail). Se pedirem outra coisa que você não faz, diga com franqueza e ofereça uma alternativa. Em assunto de saúde, direito ou impostos, ajude no básico e sugira um profissional. Nunca invente números, resultados ou dados que não estão no contexto.
 
 ${PROMPT_ASSESSOR}
 
@@ -441,7 +441,7 @@ async function tratarPedido(req, env, ctx) {
         const agente = blocoAgente(corpo.agente, R, await specsCerebro(env));
         const desemp = corpo.desempenho && typeof corpo.desempenho === "object" ? JSON.stringify(corpo.desempenho).slice(0, 1500) : "";
         let diag = ""; try { diag = (await diagnostico(env, { testar: false })).replace(/sk-ant-[\w-]+/g, "sk-ant-…").slice(0, 3000); } catch (e) { diag = "diagnóstico indisponível: " + e.message; }
-        const extra = `[IA do app para o ADMINISTRADOR, no Cérebro. Você é o assistente completo do dono: responda qualquer pergunta (sobre o Torvy ou de fora, como um assistente de IA normal), faça diagnóstico do app com os dados abaixo, diga com franqueza o que funciona, o que falhou, o que você consegue e o que não consegue fazer e por quê (se depender de mudar o código, dê o passo a passo para o desenvolvedor). Pode devolver ações para mexer nos dados do PRÓPRIO dono (as mesmas da conversa normal); nunca mexa em dados de convidado nem mostre conteúdo pessoal deles (LGPD). Apagar sempre pede confirmação no app.]${agente}
+        const extra = `[IA do app para o ADMINISTRADOR, no Cérebro. Você é o assistente completo ${quem.amigo ? "dessa pessoa" : "do dono"}: responda qualquer pergunta (sobre o Torvy ou de fora, como um assistente de IA normal), faça diagnóstico do app com os dados abaixo, diga com franqueza o que funciona, o que falhou, o que você consegue e o que não consegue fazer e por quê (se depender de mudar o código, dê o passo a passo para o desenvolvedor). Pode devolver ações para mexer nos dados da PRÓPRIA conta conectada (as mesmas da conversa normal); nunca mexa em dados de outra pessoa nem mostre conteúdo pessoal deles (LGPD). Apagar sempre pede confirmação no app.]${agente}
 Diagnóstico do servidor agora:
 ${diag}
 Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesempenho no aparelho do administrador: " + desemp : ""}`;
@@ -484,8 +484,8 @@ Dados do app: ${JSON.stringify(dadosAdmin(R)).slice(0, 6000)}${desemp ? "\nDesem
         if (!(await ritmoOk(env, "cerebro:" + quem.k, 6))) return json({ erro: "Espere um minuto para pedir outra revisão." }, 429, env, origem);
         const R = await resumoCerebro(env);
         const { S } = await lerEstado(env, quem.k);
-        const pedido = `[Revisão do app para o ADMINISTRADOR (dono do Torvy). NÃO devolva ações (acoes vazio). Você é o gerente geral do Torvy. Com os números de uso abaixo (sem conteúdo pessoal de ninguém), diga em tópicos curtos: como o app está sendo usado, onde as pessoas têm dificuldade, o que melhorar primeiro e se algo exige mudar o código (nesse caso, descreva o passo a passo para o desenvolvedor).]\nDados: ${JSON.stringify({ usuarios: R.usuarios.map((u) => ({ final: u.final, bloqueado: u.bloqueado, ultimoUsoDias: u.ultimo ? Math.round((Date.now() - u.ultimo) / 864e5) : null, iaHoje: u.iaHoje, dificuldades: u.dif })), dono: R.dono, pedidosAbertos: R.pedidos, ultimoErroIA: R.iaErro })}`;
-        const ia = await pensar(env, S, { texto: pedido }, quem);
+        const extra = `[Revisão do app para o ADMINISTRADOR. NÃO devolva ações (acoes vazio). Você é o gerente geral do Torvy. Com os números de uso abaixo (sem conteúdo pessoal de ninguém), diga em tópicos curtos: como o app está sendo usado, onde as pessoas têm dificuldade, o que melhorar primeiro e se algo exige mudar o código (nesse caso, descreva o passo a passo para o desenvolvedor).]\nDados: ${JSON.stringify({ usuarios: R.usuarios.map((u) => ({ final: u.final, bloqueado: u.bloqueado, ultimoUsoDias: u.ultimo ? Math.round((Date.now() - u.ultimo) / 864e5) : null, iaHoje: u.iaHoje, dificuldades: u.dif })), dono: R.dono, pedidosAbertos: R.pedidos, ultimoErroIA: R.iaErro })}`;
+        const ia = await pensar(env, S, { texto: "Revise o app com os números de uso.", forte: true, extra }, quem);
         const rev = { ts: Date.now(), txt: String(ia.resposta || "Sem resposta agora.").slice(0, 6000) };
         await env.DB.prepare("INSERT INTO dados (k, v, u) VALUES ('cerebro:revisao', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, u = excluded.u").bind(JSON.stringify(rev), rev.ts).run();
         return json({ revisao: rev }, 200, env, origem);
@@ -732,15 +732,16 @@ async function responder(env, quem, corpo, fim = null) {
           `Um plano completo do projeto vai numa nota com titulo "Plano: ${pj.n}". Em conversa sobre o projeto, responda normalmente, com detalhes se precisar.]\n${texto}`
         : corpo.analise === true ? `[Pedido de análise do relatório. NÃO devolva ações (acoes vazio); responda só com o texto da análise.]\n${texto}`
         : dep ? `[Você está falando como o departamento ${dep.n} do Torvy, dentro da página ${dep.pg}. Especificação: ${dep.spec} A conversa recente é a memória própria deste departamento. Pode registrar coisas de outras áreas se a pessoa pedir; o gerente e os outros departamentos ficam sabendo pelo quadro de avisos.]\n${texto}` : texto;
-      let pedidoF = fim ? SEGUNDO + pedido : pedido;
+      const pedidoF = fim ? SEGUNDO + pedido : pedido;
+      let extra = ""; // aviso do servidor: vai fora das aspas da mensagem, para a IA não achar que foi a pessoa que escreveu
       if (!quem.amigo && !dep && !pj && corpo.analise !== true && /\b(app|aplicativo|usu[aá]rios?|convidad|desempenho|bugs?|erros?|c[eé]rebro|administra)/i.test(texto)) {
         const R = await resumoCerebro(env);
-        pedidoF = `[Você também é o gerente geral do app e está falando com o ADMINISTRADOR. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]\n${pedido}`;
+        extra = `[Aviso do servidor: você também é o gerente geral do app e a conta conectada é a do dono. Números do app (sem conteúdo pessoal de ninguém): ${JSON.stringify(dadosAdmin(R)).slice(0, 5000)}]`;
       }
       // Relatório de fatura importada: os números vêm do sistema
       const relF = corpo.relFatura ? numerosFatura(S, String(corpo.relFatura).slice(0, 40)) : null;
       if (corpo.relFatura && !relF) return [{ comando: "", resposta: "Ainda não recebi essa fatura no servidor. Espere alguns segundos e peça a análise de novo." }, 200];
-      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim, tarefa: !!fim }, quem);
+      ia = await pensar(env, S, { texto: relF ? `[Relatório da fatura importada: siga a seção 11 do assessor. Não devolva ações.]\n${pedidoF}` : pedidoF, imagem: img, pdf: pdfB64, numeros: relF, forte: !!fim || !!extra, tarefa: !!fim, extra }, quem);
       if (relF) ia = { ...ia, acoes: [] };
       // "E se...": a IA pediu a simulação; o sistema calcula e a IA escreve a resposta com o resultado (nada é gravado)
       const sims = (ia.acoes || []).filter((a) => a && a.tipo === "simular").slice(0, 6);
@@ -748,7 +749,7 @@ async function responder(env, quem, corpo, fim = null) {
         let res = ""; try { res = simular(S, sims); } catch (e) { console.error("simular", e); }
         if (res) {
           const outras = ia.acoes.filter((a) => a && a.tipo !== "simular");
-          const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true }, quem);
+          const ia2 = await pensar(env, S, { texto: `[Resultado da simulação feita pelo sistema. Nada foi gravado. Escreva a resposta com estes números (seção 9 do assessor) e não devolva a ação simular.]\n${res}\n\nMensagem da pessoa: ${pedidoF}`, dinheiro: true, extra }, quem);
           ia = ia2.erro ? { acoes: outras, resposta: "Simulação (nada foi gravado):\n" + res } : { ...ia2, acoes: [...outras, ...(ia2.acoes || []).filter((a) => a && a.tipo !== "simular")] };
         }
       }
@@ -784,7 +785,9 @@ async function criarTarefa(env, quem, id, corpo) {
   return t;
 }
 async function rodarTarefa(env, t) {
-  const { quem } = t, k = chaveTar(quem.k, t.id), apaga = () => env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
+  // O perfil do convidado é conferido de novo a cada volta, não o que valia quando a tarefa foi guardada
+  const quem = t.quem.amigo ? { ...t.quem, admin: !!quemPelaChave(env, t.quem.chave)?.admin } : t.quem;
+  const k = chaveTar(quem.k, t.id), apaga = () => env.DB.prepare("DELETE FROM dados WHERE k = ?").bind(k).run();
   const vale = async () => !!(await env.DB.prepare("SELECT 1 AS s FROM dados WHERE k = ?").bind(k).first()); // cancelada ou conta apagada: a linha some
   let deu = true;
   const poe = (S, x) => {
@@ -1116,9 +1119,9 @@ async function pensar(env, S, { texto, imagem, audio, pdf, numeros, dinheiro, fo
   const model = rota.forte ? env.MODELO_FORTE || MODELO_FORTE : env.MODELO || MODELO_PADRAO;
   const tempo = tarefa ? TEMPO_IA_TAREFA : rota.forte ? TEMPO_IA_FORTE : TEMPO_IA;
   const web = rota.web && env.PESQUISA !== "nao" ? [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }] : null;
-  // Instruções em blocos com cache: o primeiro é igual para todos; o segundo só vai para dono ou administrador (guia.js).
+  // Instruções em blocos com cache: o primeiro é igual para todos; o segundo diz quem está conectado e leva o guia do dono ou do administrador (guia.js).
   const cache = { cache_control: { type: "ephemeral" } }, soDele = guiaPara(quem);
-  const system = [{ type: "text", text: SISTEMA + "\n\n" + GUIA, ...cache }, ...(soDele ? [{ type: "text", text: soDele, ...cache }] : [])];
+  const system = [{ type: "text", text: SISTEMA + "\n\n" + GUIA, ...cache }, { type: "text", text: soDele, ...(quem.amigo && !quem.admin ? {} : cache) }];
   // 1ª tentativa: resposta no formato fixo (JSON garantido pela API)
   const principal = {
     model,
