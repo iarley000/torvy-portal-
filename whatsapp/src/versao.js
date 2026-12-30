@@ -1,10 +1,12 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.13";
+export const VERSAO = "2.14";
 export const NOVIDADES = {
   data: "30/12/2026",
   novo: [
+    "A planilha com a fatura num valor só e as compras em outra aba entra compra por compra, com a loja de cada uma e o mesmo total por mês",
+    "Pergunte no chat quanto você gasta com moradia, alimentação ou qualquer categoria: o app soma cada uma, deste mês e dos próximos, e a IA responde com o número pronto",
     "Importar planilha ficou muito mais preciso: lê todas as abas, entende quando cada conta começa e acaba, não conta duas vezes o que só repete o total e avisa se a soma não bater",
     "Comunicados do Torvy: avisos importantes chegam por notificação e e-mail e ficam guardados em Notificações. Dá para desligar em Plugins > Lembretes e notificações",
     "Três pontinhos em tudo o que você cria à mão, com Editar, Reagendar e Excluir",
@@ -18,6 +20,7 @@ export const NOVIDADES = {
     "Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto",
   ],
   testar: [
+    "No chat, pergunte \"quais são meus gastos com moradia, alimentação e os demais?\"",
     "Em Importar, escolha a sua planilha de contas e confira na prévia as abas lidas e o total de cada mês",
     "Saia do app, toque em \"Criar conta\" na tela de entrar e faça o cadastro com outro e-mail seu",
     "No chat, pergunte \"qual o processo que meus convidados passam para criar uma conta?\"",

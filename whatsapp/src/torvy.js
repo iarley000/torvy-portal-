@@ -13,7 +13,8 @@ const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0
 const uid = () => Math.random().toString(36).slice(2, 10);
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const CATS = { "Alimentação": /almo|janta|mercado|ifood|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira/i, "Transporte": /uber|99|gasolina|combust|[oô]nibus|metr[oô]|estacion|carro/i, "Moradia": /aluguel|luz|[aá]gua|internet|condom|energia|g[aá]s/i, "Saúde": /farm[aá]cia|rem[eé]dio|academia|m[eé]dico|dentista|consulta/i, "Lazer": /cinema|bar|show|netflix|spotify|viagem|jogo|festa/i, "Educação": /curso|livro|escola|faculdade/i };
+// iguais às do index.html (o teste t_cat.mjs confere)
+const CATS = {'Alimentação':/almo[cç]|janta|jantar|mercado|supermerc|atacad|assa[ií]|carrefour|ifood|rappi|delivery|lanche|restaurante|padaria|caf[eé]|pizza|comida|feira|a[cç]ougue|hortifruti|sacol[aã]o|burger|mc ?donald|bk\b|subway|sushi|churras|marmita|refei[cç]|p[aã]o\b|bebida|cerveja|pluxee|sodexo|alelo|vr\b|ticket/i,'Transporte':/uber|\b99\b|99pop|taxi|t[aá]xi|gasolina|combust|etanol|posto|shell|ipiranga|petrobras|[oô]nibus|metr[oô]|estacion|ped[aá]gio|sem parar|carro|moto|mec[aâ]nic|oficina|ipva|seguro auto|autos\b|autope[cç]/i,'Moradia':/aluguel|luz|[aá]gua\b|internet|condom|energia|g[aá]s\b|iptu|enel|cemig|sabesp|vivo fibra|claro net|reforma|m[oó]veis|enxova/i,'Saúde':/farm[aá]cia|drogaria|drogasil|raia|pague menos|rem[eé]dio|academia|smart ?fit|m[eé]dico|dentista|consulta|exame|plano de sa[uú]de|unimed|hospital|psic[oó]log/i,'Beleza':/sal[aã]o|cabel|barbear|manicure|unha|est[eé]tic|perfum|maquiag|botic[aá]rio|\bnatura\b|sephora/i,'Compras':/amazon|shopee|shein|mercado livre|magalu|magazine|americanas|aliexpress|roupa|t[eê]nis|sapato|loja|presente|eletr[oô]n/i,'Assinaturas':/netflix|spotify|prime video|amazon prime|disney|hbo|max\b|youtube premium|deezer|icloud|google one|globoplay|assinatura|chatgpt|claude/i,'Lazer':/cinema|\bbar\b|show|viagem|hotel|airbnb|passagem|jogo|festa|ingresso|parque|balada/i,'Educação':/curso|livro|escola|faculdade|mensalidade|udemy|alura|apostila/i};
 const CATN = [...Object.keys(CATS), "Outros"];
 // "Mercado Livre" e "Mercado Pago" não são supermercado
 export const guessCat = (t) => { const x = String(t || "").replace(/mercado ?pago/ig, " "); return /mercado ?livre|netshoes/i.test(x) ? "Compras" : CATN.find((c) => CATS[c] && CATS[c].test(x)) || "Outros"; };
@@ -130,6 +131,35 @@ export function faturasMes(S, mk) {
   return Object.values(G).map((f) => ({ ...f, val: Math.round(f.val * 100) / 100 })).filter((f) => f.val > 0);
 }
 
+// Gastos por categoria: o SISTEMA soma e a IA só lê. gastosCat = o que já saiu no mês (compra no cartão conta no dia da compra).
+// pagarCat = o que vence no mês: contas mais fatura do cartão (mesmas regras de faturasMes). Conta de empresa fica à parte.
+const FATURA_CAT = "Fatura do cartão sem detalhe", SEM_CAT = "Sem categoria";
+const catConta = (c) => { if (c.emp) return "Empresas"; const k = c.cat || guessCat(c.n); return k !== "Outros" ? k : /\bfatura\b/i.test(c.n) ? FATURA_CAT : SEM_CAT; };
+const somaCat = (l) => { const o = {}; for (const [k, v] of l) { const n = !k || k === "Outros" ? SEM_CAT : k; o[n] = Math.round(((o[n] || 0) + (+v || 0)) * 100) / 100; } return Object.entries(o).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); };
+export const gastosCat = (S, mk) => somaCat((S.tx || []).filter((x) => x && !x.emp && x.tipo === "saida" && String(x.d).startsWith(mk)).map((x) => [x.cat, x.val]));
+export function pagarCat(S, mk, soAberto = false) {
+  const cartoes = Array.isArray(S.cartoes) ? S.cartoes : [], l = [];
+  for (const c of S.contas || []) if (parcelaOk(c, mk) && !(soAberto && c.pagos?.[mk])) l.push([catConta(c), c.val]);
+  for (const x of S.tx || []) if (x && !x.emp && x.d && x.tipo === "saida" && (x.pag === "credito" || (!!x.cartao && cartoes.find((c) => c.id === x.cartao)?.tipo === "credito")) && (x.fat || mkMais(String(x.d).slice(0, 7), 1)) === mk) l.push([x.cat, x.val]);
+  for (const q of Array.isArray(S.parcelas) ? S.parcelas : []) { const i = mesIdx(mk) - mesIdx(q.fat); if (i >= 1 && (q.rep || i <= q.t - q.p)) l.push([q.cat || guessCat(q.n), q.val]); }
+  return somaCat(l);
+}
+// de onde veio cada categoria: só o nome da loja ou da maquininha, igual ao organizar.js
+const origemN = (n) => String(n || "").replace(/\s*(,|·|\().*$/, "").trim() || String(n || "");
+function origemTxt(S, mk, pagar) {
+  const G = {}, p = (k, n, v) => { const c = !k || k === "Outros" ? SEM_CAT : k, o = origemN(n); (G[c] = G[c] || {})[o] = (G[c][o] || 0) + (+v || 0); };
+  if (pagar) for (const c of S.contas || []) { if (parcelaOk(c, mk)) p(catConta(c), c.n, c.val); }
+  else for (const x of S.tx || []) if (x && !x.emp && x.tipo === "saida" && String(x.d).startsWith(mk)) p(x.cat, x.desc, x.val);
+  return Object.entries(G).map(([c, o]) => c + ": " + Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => n + " " + brl(Math.round(v * 100) / 100)).join(", ")).join("; ");
+}
+const catTxt = (l) => l.map(([k, v]) => k + " " + brl(v)).join(", ") + " (total " + brl(Math.round(l.reduce((a, x) => a + x[1], 0) * 100) / 100) + ")";
+// 12 meses à frente; meses seguidos com os mesmos valores viram um trecho só
+function pagarCatTxt(S, mk0) {
+  const G = [];
+  for (let i = 1; i <= 12; i++) { const mk = mkMais(mk0, i), l = pagarCat(S, mk), t = l.length ? catTxt(l) : "nada", u = G.at(-1); if (u && u.t === t) u.ate = mk; else G.push({ de: mk, ate: mk, t }); }
+  return G.map((g) => (g.de === g.ate ? g.de : g.de + " até " + g.ate + ", em cada mês") + ": " + g.t).join("; ");
+}
+
 export function estadoVazio() {
   return { v: 1, exemplo: false, metaKcal: 2200, orc: { "Alimentação": 900, "Transporte": 300, "Moradia": 1500, "Saúde": 250, "Lazer": 250, "Educação": 200, "Outros": 200 },
     cfg: { nome: "", ini: "18:00", fim: "22:00", fds: true, curto: true }, emps: [], contas: [], cartoes: [], mem: [], tx: [], ev: [], hab: [], tasks: [], meals: [], notes: [],
@@ -155,7 +185,7 @@ export function torvy(S) {
   const kcalHoje = () => { const h = hoje(); const ms = S.meals.filter((m) => m.d === h); return { ms, k: ms.reduce((a, m) => a + (+m.kcal || 0), 0), p: ms.reduce((a, m) => a + (+m.prot || 0), 0) }; };
   const contaSt = (c) => contaSit(c);
   const pagar = (c) => { const mk = mesDaConta(c, hoje()); delete c.duv; c.pagos = c.pagos || {}; if (c.pagos[mk]) { delete c.pagos[mk]; S.tx = S.tx.filter((x) => x.conta !== c.id + mk); return false; }
-    c.pagos[mk] = 1; S.tx.push({ id: uid(), conta: c.id + mk, d: hoje(), desc: c.n, cat: c.emp ? "Despesas" : guessCat(c.n), val: +c.val, tipo: "saida", emp: c.emp || undefined }); return true; };
+    c.pagos[mk] = 1; S.tx.push({ id: uid(), conta: c.id + mk, d: hoje(), desc: c.n, cat: c.emp ? "Despesas" : c.cat || guessCat(c.n), val: +c.val, tipo: "saida", emp: c.emp || undefined }); return true; };
   // de duas contas com o mesmo nome, a que está aberta e vence antes
   const achaConta = (t) => { const l = pontua(CONTAS_V(), (c) => c.n, t); return l.length ? l.filter((x) => x.p === l[0].p).map((x) => x.it).sort((a, b) => contaSt(a).dif - contaSt(b).dif)[0] : undefined; };
   const contasAbertas = () => CONTAS().filter((c) => !["ok", "fut"].includes(contaSt(c).k));
@@ -280,10 +310,14 @@ export function torvy(S) {
       `metas: ${METAS().slice(0, 30).map((m) => m.t + (m.area ? " [" + m.area + "]" : "") + (m.feito ? " (conquistada)" : m.prazo ? " (" + m.prazo + ", " + prazoTxt(m.prazo) + ")" : " (sem prazo)")).join("; ") || "nenhuma"}`,
       `a receber: ${RECEBER().filter((r) => r.fixo || recSit(S, r).k !== "ok").slice(0, 25).map((r) => r.n + " " + brl(+r.val) + " dia " + r.dia + (r.fixo ? " todo mês" : " uma vez") + " [" + recSit(S, r).txt + "]").join("; ") || "nada"}`,
       `empresas: ${EMPS().map((e) => { const p = e.perfil || {}; const d = [p.cargo && "papel: " + p.cargo, p.tipo, p.serve && "faz: " + String(p.serve).slice(0, 140), p.quem && "atende " + p.quem, p.como, Array.isArray(p.canais) && p.canais.length && "canais: " + p.canais.join("/"), p.fase, p.obj && "objetivo: " + p.obj].filter(Boolean).join("; "); return e.n + (e.meta ? " (meta " + brl(e.meta) + ")" : "") + (d ? " [" + d + "]" : ""); }).join(", ") || "nenhuma"}`,
-      `contas a pagar (a situação entre colchetes é a certa, não recalcule): ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc > 1 || (c.parc && c.p0) ? " parcela " + (Math.max(1, parcelaNum(c, contaAtr(c) || h.slice(0, 7))) + (c.p0 || 0)) + "/" + (c.parc + (c.p0 || 0)) : " " + repTxt(c)) + " [" + contaSt(c).txt + "]").join(", ") || "nenhuma"}`,
-      `contas que começam nos próximos meses: ${S.contas.filter((c) => c.ini && c.ini > ymd(agora()).slice(0, 7)).slice(0, 15).map((c) => c.n + " " + brl(+c.val) + " " + repTxt(c) + " [" + contaSt(c).txt + "]").join(", ") || "nenhuma"}`,
+      `contas a pagar (a situação entre colchetes é a certa, não recalcule): ${CONTAS().map((c) => c.n + " " + brl(+c.val) + " dia " + c.dia + (c.parc > 1 || (c.parc && c.p0) ? " parcela " + (Math.max(1, parcelaNum(c, contaAtr(c) || h.slice(0, 7))) + (c.p0 || 0)) + "/" + (c.parc + (c.p0 || 0)) : " " + repTxt(c)) + " (" + catConta(c) + ") [" + contaSt(c).txt + "]").join(", ") || "nenhuma"}`,
+      `contas que começam nos próximos meses: ${S.contas.filter((c) => c.ini && c.ini > ymd(agora()).slice(0, 7)).slice(0, 60).map((c) => c.n + " " + brl(+c.val) + " " + repTxt(c) + " (" + catConta(c) + ") [" + contaSt(c).txt + "]").join(", ") || "nenhuma"}`,
       `faturas do cartão deste mês: ${faturasMes(S, ymd(agora()).slice(0, 7)).map((f) => f.n + " " + brl(f.val) + (f.dia ? " vence dia " + f.dia : "")).join("; ") || "nenhuma"}`,
       `próximos meses, total a pagar (contas fixas, parcelas e faturas do cartão já conhecidas): ${[1, 2, 3, 4, 5, 6].map((i) => { const mk = mkMais(ymd(agora()).slice(0, 7), i), l = (S.contas || []).filter((c) => parcelaOk(c, mk)), f = faturasMes(S, mk); const ult = [...l.filter((c) => c.parc > 1 && parcelaNum(c, mk) === +c.parc).map((c) => c.n), ...f.flatMap((x) => x.ult)]; return mk + " " + brl([...l, ...f].reduce((t, c) => t + (+c.val || 0), 0)) + (f.length ? " (" + f.map((x) => "fatura " + x.n + " " + brl(x.val)).join(", ") + ")" : "") + (ult.length ? " (última parcela de " + ult.slice(0, 6).join(", ") + ")" : ""); }).join("; ")}`,
+      `gastos por categoria, já somados pelo sistema: neste mês (${h.slice(0, 7)}) ${gastosCat(S, h.slice(0, 7)).length ? catTxt(gastosCat(S, h.slice(0, 7))) : "nenhum gasto registrado"}; mês passado (${mkMais(h.slice(0, 7), -1)}) ${gastosCat(S, mkMais(h.slice(0, 7), -1)).length ? catTxt(gastosCat(S, mkMais(h.slice(0, 7), -1))) : "nenhum gasto registrado"}`,
+      `de onde vêm os gastos deste mês: ${origemTxt(S, h.slice(0, 7)) || "nada"}`,
+      `de onde vêm as contas a pagar${(() => { const mk = [0, 1, 2, 3, 4, 5, 6].map((i) => mkMais(h.slice(0, 7), i)).find((m) => (S.contas || []).some((c) => parcelaOk(c, m))); return mk ? " em " + mk + " (contas; a fatura vem à parte): " + origemTxt(S, mk, true) : ": nada"; })()}`,
+      `a pagar por categoria, já somado pelo sistema (contas e fatura do cartão): ainda em aberto neste mês: ${pagarCat(S, h.slice(0, 7), true).length ? catTxt(pagarCat(S, h.slice(0, 7), true)) : "nada"}; ${pagarCatTxt(S, h.slice(0, 7))}`,
       `cartões (apelido, bandeira e final): ${S.cartoes.map((c) => c.n + (c.fim ? " *" + c.fim : "") + (c.band ? " (" + c.band + ")" : "") + (c.tipo ? " " + c.tipo : "") + ": " + linhaCartao(c).replace(/^Saldo do [^:]+: /, "saldo ")).join("; ") || "nenhum"}`,
       `saldo do mês ${brl(totais().b)} (entrou ${brl(totais().e)}, saiu ${brl(totais().s)}); teto do mês: ${S.cfg.teto ? brl(+S.cfg.teto) : "não definido"}; orçamento por categoria: ${Object.entries(S.orc).map(([c, v]) => c + " " + v).join(", ")}`,
       `agenda dos próximos 60 dias: ${proxEv(60).filter((x) => x.d <= ymd(addD(n, 60))).map((x) => sem[parseD(x.d).getDay()] + " " + x.d + " " + x.h + " " + x.t).join("; ") || "vazia"}`,
@@ -630,7 +664,7 @@ const x = norm(rep), D = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"], w = 
     if (k === "lembretes" && a.repetir && serieDe(a.repetir)) return `Não consegui mudar ${ant} para essa repetição. Apague este e me peça de novo, com o dia, que eu marco no calendário.`;
     if (k === "lembretes") { if (a.repetir && diasDe(a.repetir, dataA || x.d)) { x.dias = diasDe(a.repetir, dataA || x.d); x.d = x.dias.length ? null : dataFutura(dataA) || x.d || hoje(); } if (h || dataA || a.repetir) { x.on = true; if (!x.dias?.length && x.d + x.h <= hoje() + pad(agora().getHours()) + ":" + pad(agora().getMinutes())) x.d = ymd(addD(agora(), 1)); } }
     if (k === "ev" && a.antes != null) { if (a.antes >= 0 && a.antes <= 10080) x.an = Math.round(a.antes); }
-    if (a.categoria && k === "tx") x.cat = a.categoria;
+    if (a.categoria && (k === "tx" || k === "contas")) { x.cat = catOk(a.categoria, k === "tx" ? x.desc : x.n); if (k === "tx") x.catMan = 1; }
     if (a.kcal > 0 && k === "meals") x.kcal = +a.kcal;
     if (a.titulo) { const n = cap(String(a.titulo).slice(0, 80)); if (k === "tx") x.desc = n; else if ("n" in x) x.n = n; else x.t = n; }
     if (JSON.stringify(x) === foto) return `Qual mudança devo fazer em ${ant}? Ainda não alterei nada.`;
