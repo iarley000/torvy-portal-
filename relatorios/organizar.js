@@ -11,6 +11,8 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 // a conta cai no mês mk?
 const cai = (c, mk) => { const i = idx(mk) - idx(c.ini || mk); return i >= 0 && (!c.parc || i < c.parc); };
 
+// de onde veio: só o nome da loja ou da maquininha ("Jim.com, compra de 08/08" e "Mercado Pago (Pix no crédito)" viram Jim.com e Mercado Pago)
+const origem = (n) => String(n || "").replace(/\s*(,|·|\().*$/, "").trim() || String(n || "");
 const VALE = /\b(vr|va|vale (alimentacao|refeicao)|ticket (alimentacao|refeicao)|alimentacao|refeicao)\b/;
 export function organiza({ tipo, itens, hoje, venc = "", renda = 0 }) {
   const F = tipo === "fatura", h = hoje.slice(0, 7), R = { tipo, dicas: [], prox: [] }, dica = (peso, t) => R.dicas.push([peso, t]);
@@ -22,9 +24,9 @@ export function organiza({ tipo, itens, hoje, venc = "", renda = 0 }) {
     vale = comida ? [] : aRecT.filter((x) => VALE.test(norm(x.n))), aRec = vale.length < aRecT.length ? aRecT.filter((x) => !vale.includes(x)) : aRecT, noMes = (l, mk) => l.filter((x) => cai(x.conta, mk));
   const abertas = noMes(fixas, h).filter((x) => x.conta.pago !== h), falta = cent(-soma(abertas)), receber = soma(noMes(aRec, h).filter((x) => x.conta.pago !== h));
   // para onde foi: o que já saiu ou, numa lista só de contas, o que sai por mês
-  const mRef = noMes(fixas, h).length ? h : fixas.map((x) => x.conta.ini).sort()[0] || h, base = sai.length ? sai : noMes(fixas, mRef), tot = cent(-soma(base)), G = {};
-  for (const x of base) { const c = (x.cat || "Outros") === "Outros" && !F && /\bfatura\b|^cartao\b/.test(norm(x.n)) ? "Fatura do cartão" : x.cat || "Outros"; G[c] = (G[c] || 0) - x.v; }
-  R.cats = Object.entries(G).map(([n, v]) => [n, cent(v), tot ? Math.round((v / tot) * 100) : 0]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const mRef = noMes(fixas, h).length ? h : fixas.map((x) => x.conta.ini).sort()[0] || h, base = sai.length ? sai : noMes(fixas, mRef), tot = cent(-soma(base)), G = {}, OR = {};
+  for (const x of base) { const c = (x.cat || "Outros") === "Outros" && !F && /\bfatura\b|^cartao\b/.test(norm(x.n)) ? "Fatura do cartão" : x.cat || "Outros"; G[c] = (G[c] || 0) - x.v; const o = origem(x.n); (OR[c] = OR[c] || {})[o] = (OR[c][o] || 0) - x.v; }
+  R.cats = Object.entries(G).map(([n, v]) => [n, cent(v), tot ? Math.round((v / tot) * 100) : 0, Object.entries(OR[n]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([o, x]) => [o, cent(x)])]).sort((a, b) => b[1] - a[1]).slice(0, 10);
   R.maiores = [...base].sort((a, b) => a.v - b.v).slice(0, 5).map((x) => [x.n, cent(-x.v), x.d || ""]);
   const top = R.cats.find((c) => c[0] !== "Outros"), semNome = R.cats.find((c) => c[0] === "Outros");
   // próximos meses
@@ -89,7 +91,7 @@ const mesCurto = (mk) => MESES[+mk.slice(5, 7) - 1].replace(/^./, (c) => c.toUpp
 export function orgHtml(r, completo = false) {
   const mx = Math.max(1, ...r.prox.map((x) => x[1])), sec = (t, x) => `<section class="relSec"><h3>${t}</h3>${x}</section>`, out = [];
   const barra = (n, v, p, x = "") => `<div class="bar"><span>${esc(n)}</span><div class="track"><span style="width:${Math.max(2, p)}%"></span></div><span class="num">${din(v)}${x}</span></div>`;
-  if (r.cats.length) out.push(sec(r.saiu ? "Para onde foi o dinheiro" : "Para onde vai o dinheiro", `<div class="rows">${r.cats.slice(0, completo ? 10 : 5).map(([n, v, p]) => barra(n === "Outros" ? "Sem categoria" : n, v, p)).join("")}</div>`));
+  if (r.cats.length) out.push(sec(r.saiu ? "Para onde foi o dinheiro" : "Para onde vai o dinheiro", `<div class="rows">${r.cats.slice(0, completo ? 10 : 5).map(([n, v, p, o]) => barra(n === "Outros" ? "Sem categoria" : n, v, p) + (o?.length && (completo || n === "Outros") ? `<small class="mut orgO">${o.map(([a, b]) => `${esc(a)} ${din(b)}`).join(" · ")}</small>` : "")).join("")}</div>`));
   if (r.cartoes?.length) out.push(sec("Por cartão", `<ul class="relLista">${r.cartoes.map(([n, v]) => `<li><span class="grow">${esc(n)}</span><b>${din(v)}</b></li>`).join("")}</ul>`));
   if (r.prox.length) out.push(sec(r.tipo === "fatura" ? "Já marcado para os próximos meses" : "Próximos meses", `<div class="rows">${r.prox.map(([mk, v, e]) => barra(mesCurto(mk), v, Math.round((v / mx) * 100), e ? `<small class="mut orgE">entra ${din(e)}</small>` : "")).join("")}</div>`));
   if (r.dicas.length) out.push(sec("O que fazer agora", `<ul class="orgD">${r.dicas.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`));
@@ -101,6 +103,7 @@ export const orgKpi = (r) => `<div class="relKpi">${r.kpi.map(([n, v, neg]) => `
 export function orgTexto(r) {
   const l = (t) => String(t).replace(/[|*\n]/g, " "), out = [r.frase];
   if (r.cats.length) out.push("", r.saiu ? "*Para onde foi*" : "*Para onde vai*", ...r.cats.slice(0, 5).map(([n, v, p]) => `| ${l(n === "Outros" ? "Sem categoria" : n)} | ${din(v)} | ${p}% |`));
+  const so = r.cats.find((c) => c[0] === "Outros")?.[3]; if (so?.length) out.push("", `Sem categoria veio de: ${so.map(([a, b]) => `${l(a)} ${din(b)}`).join(", ")}. Me diga o que foi e eu separo.`);
   if (r.prox.length) out.push("", "*Próximos meses*", ...r.prox.filter((x) => x[1]).slice(0, 4).map(([mk, v]) => `| ${mesCurto(mk)} | ${din(v)} |`));
   if (r.dicas.length) out.push("", "*O que fazer agora*", ...r.dicas.slice(0, 3).map((t) => "• " + l(t)));
   return out.join("\n");

@@ -320,14 +320,14 @@ function lerBloco(L, ctx) {
       let ano = M[0].m.a || anoAba || +mkH.slice(0, 4), ant = 0; for (const x of M) { if (x.m.a) ano = x.m.a; else if (ant && x.m.m < ant) ano++; ant = x.m.m; x.mk = `${ano}-${String(x.m.m).padStart(2, "0")}`; }
       const jd = js.find((j) => T[j].k === "txt" && !M.some((x) => x.j === j)) ?? 0, jv = js.find((j) => /venc|\bdia\b/.test(h[j] || "") && T[j].dia);
       // o que mais a linha diz: categoria, cartão, dia ("vence todo dia 8"), total de parcelas e quando acaba
-      const fj = (re, k) => js.find((j) => T[j].n && !M.some((x) => x.j === j) && j !== jd && re.test(h[j] || "") && (!k || T[j].k === k)), jc = fj(/categoria|classific|grupo|setor/, "txt"), jq = fj(/cartao|forma|como pag/, "txt"), jt = fj(/total de parcelas|^parcelas$/, "num"), ja = fj(/^parcela (em|atual|n|do mes)/, "num"), je = fj(/^(acaba|termina|ultimo mes|fim|ultima parcela)/);
+      const fj = (re, k) => js.find((j) => T[j].n && !M.some((x) => x.j === j) && j !== jd && re.test(h[j] || "") && (!k || T[j].k === k)), jc = fj(/categoria|classific|grupo|setor/, "txt"), jo = fj(/^o que (foi|e|comprei)\b|^para que\b|finalidade/, "txt"), jq = fj(/cartao|forma|como pag/, "txt"), jt = fj(/total de parcelas|^parcelas$/, "num"), ja = fj(/^parcela (em|atual|n|do mes)/, "num"), je = fj(/^(acaba|termina|ultimo mes|fim|ultima parcela)/);
       let s = sinal || sinalDe(h[jd] || "");
       for (const l of R) {
         const n = String(l[jd] ?? "").trim(), vs = M.map((x) => ({ mk: x.mk, v: Math.abs(valor(l[x.j])) })).filter((x) => x.v > 0);
         if (!n || SOMA.test(semAcento(n))) continue;
         if (!vs.length) { if (sinalDe(n)) s = sinalDe(n); continue; }
         const sg = GANHO.test(semAcento(n)) ? 1 : s || -1, fimL = je === undefined ? "" : dataLivre(l[je], hj), frase = l.map((x) => (typeof x === "string" && (semAcento(x).match(/\bdia (\d{1,2})\b/) || [])[1]) || 0).find((x) => x >= 1 && x <= 31), dia = jv !== undefined ? valor(l[jv]) || 0 : frase ? +frase : fimL && +fimL.slice(8) !== 1 ? +fimL.slice(8) : 0;
-        const pt = jt === undefined ? 0 : valor(l[jt]) || 0, pa = ja === undefined ? 0 : valor(l[ja]) || 0, acaba = pt > 1 || !!(je !== undefined && mesCel(l[je], hj)), ex = { ...(jc !== undefined && l[jc] ? { cat: String(l[jc]).trim() } : {}), ...(jq !== undefined && l[jq] && sg < 0 && !/^(saldo|pix$|boleto|dinheiro|conta|debito)/.test(semAcento(l[jq])) && /cartao|\(\d{4}\)|visa|master|\belo\b/.test(semAcento(l[jq]) + " " + (/^cartao/.test(h[jq]) ? "cartao" : "")) ? { cartao: String(l[jq]).trim() } : {}) };
+        const oq = jc !== undefined && l[jc] ? l[jc] : jo !== undefined && l[jo] && !/\d/.test(l[jo]) && String(l[jo]).length <= 40 ? l[jo] : "", pt = jt === undefined ? 0 : valor(l[jt]) || 0, pa = ja === undefined ? 0 : valor(l[ja]) || 0, acaba = pt > 1 || !!(je !== undefined && mesCel(l[je], hj)), ex = { ...(oq ? { cat: String(oq).trim() } : {}), ...(jq !== undefined && l[jq] && sg < 0 && !/^(saldo|pix$|boleto|dinheiro|conta|debito)/.test(semAcento(l[jq])) && /cartao|\(\d{4}\)|visa|master|\belo\b/.test(semAcento(l[jq]) + " " + (/^cartao/.test(h[jq]) ? "cartao" : "")) ? { cartao: String(l[jq]).trim() } : {}) };
         for (const x of vs.filter((x) => x.mk < mkH)) out.push({ d: `${x.mk}-${String(dia || 5).padStart(2, "0")}`, desc: n, v: sg * x.v });
         // daqui para a frente, por trechos de valor igual: até o fim da planilha é conta fixa; se parar antes, é parcela
         const fim = M.at(-1).mk, tr = []; for (const x of vs.filter((x) => x.mk >= mkH)) { const t = tr.at(-1); if (t && t.v === x.v && mesDist(x.mk, t.ini) === t.n) t.n++; else tr.push({ ini: x.mk, v: x.v, n: 1 }); }
@@ -448,10 +448,26 @@ function pedeFora(abas) {
     if (/\b(est[ea]|ess[ea]) (resumo|aba|pagina|planilha) (e|serve) (so|apenas|somente)? ?para (conferir|conferencia)/.test(s)) F.set(a, "é só para conferir");
   } return F;
 }
+// "Fatura do cartão" vem num valor só, mas outra aba traz cada compra dela: se as compras somam a fatura em todos os meses, entram as compras no lugar
+const RE_FAT = /\bfatura\b|^cart(ao|oes)\b/;
+function abreFatura(l, blocos, info, hj) {
+  const F = l.filter((x) => x.v < 0 && x.conta && RE_FAT.test(semAcento(x.desc))); if (!F.length) return l;
+  const nomes = new Set(l.filter((x) => !F.includes(x)).map((x) => semAcento(x.desc))), G = new Map(); for (const x of F) { const k = semAcento(x.desc); G.set(k, [...(G.get(k) || []), x]); }
+  for (const f of G.values()) {
+    const ms = []; for (let k = 0; k < 48; k++) { const mk = mesSoma(hj.slice(0, 7), k); if (saidaMes(f, mk) > 0) ms.push(mk); } if (ms.length < 2) continue;
+    for (const b of blocos) {
+      const c = b.l.filter((x) => x.v < 0 && x.conta && !nomes.has(semAcento(x.desc)) && !RE_FAT.test(semAcento(x.desc))); if (c.length < 2) continue;
+      if (ms.some((mk) => Math.abs(saidaMes(c, mk) - saidaMes(f, mk)) > 0.03) || saidaMes(c, mesSoma(ms[0], -1)) > 0.03) continue;
+      const dia = f.find((x) => x.conta.dia)?.conta.dia || 0, i = l.indexOf(f[0]); info.abriu = [b.aba, f[0].desc, c.length];
+      const n = [...l]; n.splice(i, 0, ...c.map((x) => ({ ...x, pag: "credito", conta: { ...x.conta, dia: dia || x.conta.dia } }))); return n.filter((x) => !f.includes(x));
+    }
+  }
+  return l;
+}
 export function lerPropria(abas, hj = hojeIso(), info = {}) {
   const pf = abas.length > 1 ? pedeFora(abas) : new Map(), fora = [], RES = /resumo|painel|dashboard|grafico|^tota(l|is)\b|consolidado|visao geral|conferencia/;
   let B = abas.flatMap((a) => blocos(a.linhas).map((L) => ({ a, aba: a.nome || "", l: junta(lerBloco(L, { hj, aba: a.nome || "", fora })), forte: /venc|parcela|a pagar|a receber|fix|divida/.test(semAcento(a.nome + " " + L.slice(0, 3).flat().join(" "))) }))).filter((b) => b.l.length);
-  const lidas = [...new Set(B.map((b) => b.aba))], motivo = {}, tira = (f, m) => { const r = B.filter((b) => !f(b)); if (r.length && r.length < B.length && r.some((b) => b.l.some((x) => x.v < 0) || !B.some((c) => c.l.some((x) => x.v < 0)))) { for (const b of B) if (f(b)) motivo[b.aba] = motivo[b.aba] || (typeof m === "function" ? m(b) : m); B = r; } };
+  const B0 = [...B], lidas = [...new Set(B.map((b) => b.aba))], motivo = {}, tira = (f, m) => { const r = B.filter((b) => !f(b)); if (r.length && r.length < B.length && r.some((b) => b.l.some((x) => x.v < 0) || !B.some((c) => c.l.some((x) => x.v < 0)))) { for (const b of B) if (f(b)) motivo[b.aba] = motivo[b.aba] || (typeof m === "function" ? m(b) : m); B = r; } };
   tira((b) => pf.has(b.a), (b) => pf.get(b.a)); tira((b) => b.a.oculta, "está oculta");
   // aba de resumo repete os mesmos valores: fica de fora quando existe a lista detalhada
   const det = B.filter((b) => b.l.filter((x) => x.d).length >= 3);
@@ -461,6 +477,7 @@ export function lerPropria(abas, hj = hojeIso(), info = {}) {
   if (abas.length > 1) for (const b of [...B]) { const o = B.find((c) => c !== b && c.a !== b.a && B.includes(b) && repete(c.l, b.l, hj)); if (o) { const nota = (x) => (x.l.some((y) => y.v > 0) ? 1e4 : 0) + x.l.length, sai = nota(o) >= nota(b) ? b : o, fica = sai === b ? o : b; tira((x) => x === sai, `repete as contas da aba ${fica.aba}`); } }
   let l = B.flatMap((b) => b.l); const ok = new Set(B.map((b) => b.aba));
   if (abas.length > 1) { info.abas = lidas.filter((n) => ok.has(n)); info.fora = lidas.filter((n) => !ok.has(n)).map((n) => [n, motivo[n] || "repete valores de outra aba"]); }
+  if (abas.length > 1) { l = abreFatura(l, B0.filter((b) => !B.includes(b) && !b.a.oculta), info, hj); if (info.abriu) info.fora = info.fora.filter((x) => x[0] !== info.abriu[0]); }
   // total escrito na planilha, mês a mês: confere com o que foi lido
   const C = []; for (const f of fora) if (totais(f.l, hj).length) C.push(f.l);
   if (!C.length && abas.length > 1) for (const a of abas) { if (ok.has(a.nome || "")) continue; const i = a.linhas.findIndex((x) => x.some((c) => /^mes$/.test(semAcento(c))) && x.some((c) => /^total/.test(semAcento(c)))); if (i >= 0 && totais(a.linhas.slice(i), hj).length) C.push(a.linhas.slice(i)); }
