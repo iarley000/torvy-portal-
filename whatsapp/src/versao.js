@@ -1,10 +1,11 @@
 // Versão do Torvy. Suba o número (e a mesma constante VERSAO no index.html) a cada atualização:
 // na primeira volta do agendador depois de Implantar, o servidor avisa o dono e os convidados uma vez só
 // (notificação no celular, e-mail e conversa do app).
-export const VERSAO = "2.12";
+export const VERSAO = "2.13";
 export const NOVIDADES = {
-  data: "29/12/2026",
+  data: "30/12/2026",
   novo: [
+    "Importar planilha ficou muito mais preciso: lê todas as abas, entende quando cada conta começa e acaba, não conta duas vezes o que só repete o total e avisa se a soma não bater",
     "Comunicados do Torvy: avisos importantes chegam por notificação e e-mail e ficam guardados em Notificações. Dá para desligar em Plugins > Lembretes e notificações",
     "Três pontinhos em tudo o que você cria à mão, com Editar, Reagendar e Excluir",
     "Contas e salário pedem a data e se repetem (até 24 vezes): ficam em dia até o vencimento",
@@ -12,11 +13,12 @@ export const NOVIDADES = {
     "O assistente sabe explicar o Torvy inteiro: como criar conta, convidar, importar, receber avisos e o que tem em cada página",
     "Corrigido o erro que fazia o assistente responder pelo caminho reserva",
     "O chat faz na hora o que você pede do seu jeito: gasto, conta, compromisso, lembrete e tarefa. Se faltar o dia ou o valor, ele pergunta",
-    "Importar entende quase qualquer planilha e entrega o resumo pronto: para onde foi o dinheiro, os próximos meses e o que fazer",
+    "Importar entrega o resumo pronto: para onde foi o dinheiro, os próximos meses e o que fazer",
     "Um chat só, que sabe de tudo: histórico das conversas, busca, fixadas, projetos e memória, com um agente para cada assunto",
     "Tarefas em segundo plano: peça um plano ou uma análise, continue usando o app e receba um aviso quando ficar pronto",
   ],
   testar: [
+    "Em Importar, escolha a sua planilha de contas e confira na prévia as abas lidas e o total de cada mês",
     "Saia do app, toque em \"Criar conta\" na tela de entrar e faça o cadastro com outro e-mail seu",
     "No chat, pergunte \"qual o processo que meus convidados passam para criar uma conta?\"",
     "No chat, escreva \"gastei 20 no uber e me lembra de pagar a luz amanhã às 9h\"",
